@@ -6,6 +6,7 @@
  * @category Components - Pattern
  */
 import * as React from "react";
+import { CategoryLayouts, CATEGORY_INKS } from "./CategoryLayouts";
 import type { BarChartDatum } from "./BarChart";
 import { Button } from "../../base/form/Button";
 import { interactive } from "../../../styles/recipes";
@@ -25,17 +26,13 @@ export interface CategorySeries {
   /** Optional reference values in the exact readout, localized by the consumer. */
   readonly referenceLabel?: string;
 }
-const INKS = [
-  "var(--primary)",
-  "var(--info)",
-  "var(--success)",
-  "var(--warning)",
-  "var(--muted-foreground)",
-];
+const INKS = CATEGORY_INKS;
 interface Props extends React.HTMLAttributes<HTMLDivElement> {
   data: readonly BarChartDatum[];
   series: readonly CategorySeries[];
-  variant?: "bar" | "line" | undefined;
+  variant?:
+    "bar" | "line" | "horizontal" | "stacked" | "donut" | "matrix" | undefined;
+  renderLabel?: ((datum: BarChartDatum) => React.ReactNode) | undefined;
   referenceValue?: number | undefined;
   selectedKey?: string | null | undefined;
   onSelectKey?: ((key: string | null) => void) | undefined;
@@ -49,6 +46,7 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
       series,
       variant = "bar",
       referenceValue,
+      renderLabel,
       selectedKey,
       onSelectKey,
       formatValue: fmt,
@@ -126,6 +124,22 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
               );
       setActive(data[next]!.key);
     }
+    if (variant !== "bar" && variant !== "line")
+      return (
+        <CategoryLayouts
+          data={data}
+          series={series}
+          variant={variant}
+          referenceValue={referenceValue}
+          selectedKey={selectedKey}
+          onSelectKey={onSelectKey}
+          formatValue={fmt}
+          plotHeight={plotHeight}
+          renderLabel={renderLabel}
+          className={className}
+          {...props}
+        />
+      );
     return (
       <div
         ref={ref}
@@ -202,6 +216,37 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
             >
+              {visible.flatMap((s) => {
+                if (!s.references) return [];
+                const segments: string[][] = [[]];
+                data.forEach((d, index) => {
+                  const v = s.references?.[d.key];
+                  if (v == null || !Number.isFinite(v)) {
+                    segments.push([]);
+                    return;
+                  }
+                  segments
+                    .at(-1)!
+                    .push(
+                      `${((index + 0.5) / Math.max(1, data.length)) * 100},${position(v)}`,
+                    );
+                });
+                return segments
+                  .filter((x) => x.length)
+                  .map((points, j) => (
+                    <polyline
+                      key={`reference-${s.key}-${j}`}
+                      data-chart-reference={s.key}
+                      points={points.join(" ")}
+                      fill="none"
+                      stroke={INKS[series.indexOf(s) % INKS.length]}
+                      strokeDasharray="4 4"
+                      strokeOpacity="var(--opacity-muted)"
+                      strokeWidth="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ));
+              })}
               {visible.map((s) => {
                 const i = series.indexOf(s);
                 const segments: string[][] = [[]];

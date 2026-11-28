@@ -47,7 +47,9 @@ export interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly plotHeight?: keyof typeof PLOT_HEIGHT;
   /** Optional comparable series; null is unknown and never plotted as zero. */
   readonly series?: readonly CategorySeries[];
-  readonly variant?: "bar" | "line";
+  readonly variant?:
+    "bar" | "line" | "horizontal" | "stacked" | "donut" | "matrix";
+  readonly renderLabel?: (datum: BarChartDatum) => React.ReactNode;
   /** Reference ratio in the same unit as values (e.g. 1 for a ratio). */
   readonly referenceValue?: number;
   readonly selectedKey?: string | null;
@@ -185,6 +187,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       series,
       variant,
       referenceValue,
+      renderLabel,
       selectedKey: controlledKey,
       onSelectKey,
       ...props
@@ -214,6 +217,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           series={series}
           variant={variant}
           referenceValue={referenceValue}
+          renderLabel={renderLabel}
           selectedKey={controlledKey}
           onSelectKey={onSelectKey}
           formatValue={fmt}
