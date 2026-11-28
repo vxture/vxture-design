@@ -1850,7 +1850,7 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "BarChart",
-    covers: ["CategorySeriesPlot"],
+    covers: ["CategorySeriesPlot", "CategoryLayouts"],
     layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
@@ -4494,6 +4494,43 @@ function BarChartDemo() {
   // peakLabel 由调用方给（DS 零语言假设，件里不烧死中文）
   return (
     <div className="flex flex-col gap-xl">
+      {(["horizontal", "stacked", "donut", "matrix"] as const).map(
+        (variant) => (
+          <BarChart
+            key={variant}
+            aria-label={variant}
+            data={data.slice(0, 5)}
+            variant={variant}
+            plotHeight="large"
+            series={[
+              {
+                key: "actual",
+                label: "Actual",
+                values: Object.fromEntries(
+                  data
+                    .slice(0, 5)
+                    .map((d, i) => [d.key, i === 2 ? null : d.value]),
+                ),
+                references: Object.fromEntries(
+                  data.slice(0, 5).map((d) => [d.key, d.value * 1.2]),
+                ),
+                referenceLabel: "Target",
+              },
+              ...(variant === "stacked" || variant === "matrix"
+                ? [
+                    {
+                      key: "other",
+                      label: "Other",
+                      values: Object.fromEntries(
+                        data.slice(0, 5).map((d) => [d.key, d.value * 0.4]),
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ),
+      )}
       <BarChart aria-label="近 30 天用量" data={data} peakLabel="Peak" />
       <BarChart
         aria-label="Comparable series"

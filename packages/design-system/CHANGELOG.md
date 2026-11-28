@@ -1,5 +1,11 @@
 # @vxture/design-system — 更新日志
 
+## 15.14.0 - 2026-11-28
+
+- Add horizontal target tracks, stacked support tracks, donut distribution and value matrices to category charts.
+- Draw paired trend references as dashed paths, with unknown-value gaps and local selection.
+- Reuse existing chart, spacing and typography tokens; no new tokens.
+
 ## 15.13.0 — 2026-11-28
 
 - Add `BarChart.plotHeight="large"` using the existing `media-3xl` token. This fills the gap between small plots and tall charts in two-row dashboards; existing defaults are unchanged.

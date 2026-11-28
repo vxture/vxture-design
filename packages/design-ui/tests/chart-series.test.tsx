@@ -108,3 +108,61 @@ describe("category series", () => {
     expect(Number(pointsString.split(",")[1])).toBeGreaterThan(5);
   });
 });
+
+describe("category layouts", () => {
+  it.each(["horizontal", "stacked", "donut", "matrix"] as const)(
+    "keeps missing values distinct in %s and supports repeat selection",
+    (variant) => {
+      const selected = vi.fn();
+      const { container } = render(
+        <BarChart
+          data={data}
+          series={series}
+          variant={variant}
+          onSelectKey={selected}
+        />,
+      );
+      expect(
+        container.querySelector(`[data-chart-layout="${variant}"]`),
+      ).toBeInTheDocument();
+      const point = screen.getByRole("button", {
+        name: "Beta: Actual \u2014; Target 70",
+      });
+      fireEvent.click(point);
+      expect(selected).toHaveBeenLastCalledWith("b");
+      fireEvent.click(point);
+      expect(selected).toHaveBeenLastCalledWith(null);
+      fireEvent.keyDown(point, { key: "Escape" });
+      expect(selected).toHaveBeenLastCalledWith(null);
+    },
+  );
+  it("does not publish a partial donut total as a complete total", () => {
+    const { container } = render(
+      <BarChart data={data} series={series} variant="donut" />,
+    );
+    expect(container.querySelector('svg[role="img"]')).toHaveAttribute(
+      "aria-label",
+      "\u2014",
+    );
+    expect(container.querySelectorAll("circle")).toHaveLength(1);
+  });
+  it("draws paired reference paths without bridging missing observations", () => {
+    const { container } = render(
+      <BarChart
+        data={[...data, { key: "c", label: "C", value: 0 }]}
+        series={[
+          {
+            key: "x",
+            label: "X",
+            values: { a: 10, b: 20, c: 30 },
+            references: { a: 20, b: null, c: 40 },
+          },
+        ]}
+        variant="line"
+      />,
+    );
+    expect(container.querySelectorAll("[data-chart-reference]")).toHaveLength(
+      2,
+    );
+  });
+});
