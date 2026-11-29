@@ -8,22 +8,18 @@ import { buttonVariants } from "../src/components/base/form/Button/Button";
 import { toggleVariants } from "../src/components/base/form/Toggle";
 
 const SIZES = [
-  ["xs", "text-label-micro", "size-icon-xs"],
+  ["xs", "text-label-small", "size-icon-xs"],
   ["sm", "text-label-small", "size-icon-xs"],
-  ["md", "text-label-small", "size-icon-sm"],
+  ["md", "text-label", "size-icon-sm"],
   ["lg", "text-label", "size-icon-sm"],
-  ["xl", "text-label", "size-icon-sm"],
+  ["xl", "text-body-large", "size-icon-md"],
 ] as const;
 
 describe("单行控件 size 契约", () => {
   it.each(SIZES)(
-    "%s：Button / Toggle / Badge 同高、同字号、同图标",
+    "%s：Button / Toggle 同高、同字号、同图标",
     (size, text, icon) => {
-      const classes = [
-        buttonVariants({ size }),
-        toggleVariants({ size }),
-        badgeVariants({ size }),
-      ];
+      const classes = [buttonVariants({ size }), toggleVariants({ size })];
 
       for (const className of classes) {
         expect(className).toContain(`h-control-${size}`);
@@ -43,3 +39,12 @@ describe("单行控件 size 契约", () => {
     expect(BUTTON_SIZES).not.toContain("3xl" as ButtonSize);
   });
 });
+
+// Badges intentionally retain the old annotation scale, not interaction targets.
+it.each(["xs", "sm", "md", "lg", "xl"] as const)(
+  "badge %s stays independent",
+  (size) => {
+    expect(badgeVariants({ size })).toContain(`h-badge-${size}`);
+    expect(badgeVariants({ size })).not.toContain(`h-control-${size}`);
+  },
+);

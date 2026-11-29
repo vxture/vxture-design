@@ -1,6 +1,6 @@
 # 接入陷阱：四条「看起来对、实际错」的地方
 
-适用版本：**DS 15.14.0** · 立项：2026-08-21 ｜ 更新：2026-11-10
+适用版本：**DS 16.0.0** · 立项：2026-08-21 ｜ 更新：2026-11-10
 
 本文只收一类东西：**接上去不报错、构建全绿、但结果是错的**。用法差异、API 说明在
 [`01-usage.md`](./01-usage.md)，那些错了会有报错，靠读文档能避开；这里这四条不会报错，
@@ -103,3 +103,7 @@ install。
 `check-server-entry-safety.mjs`（`/server` 在 react-server 下真的可求值）与
 `check-packed-consumability.mjs`（按 registry 安装形态验 `@source` 目标、工具类产出、
 `/server` 类型面）。两条都跑在发布流水线上——**发布前**，不是发布后。
+
+## DS16升级检查
+
+不能只升级伞包就宣布通过：按size表逐项测真实高度；清理旧产品CSS height/block-size/min-height覆盖。NativeSelect必须把原生数值size改为htmlSize；普通控件API size只接受xs–xl。Badge不使用control高度。检查三种密度×三种字号：高度不变，但文本、padding与行距依各自轴变化；不要用“宽松密度”修复选错的小档位。

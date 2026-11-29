@@ -73,7 +73,7 @@ export function ViewModeSwitch({
       }}
       data-slot="view-mode-switch"
       className={cn(
-        "inline-flex shrink-0 h-control-xl gap-0 rounded-md bg-transparent inset-ring inset-ring-border/35",
+        "inline-flex shrink-0 h-control-md gap-0 rounded-md bg-transparent inset-ring inset-ring-border/35",
         className,
       )}
     >

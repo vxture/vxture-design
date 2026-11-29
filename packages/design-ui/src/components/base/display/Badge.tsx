@@ -8,7 +8,7 @@
  * - 增 `asChild`，使 Badge 能直接渲染成 <a>（上游 2024 后的版本已有此能力）。
  * - 保留 `forwardRef`：上游新版把它去掉是因为面向 React 19（ref 作为普通 prop
  *   传递），本包的 peer 范围仍含 React 18，去掉会让 StatusBadge 这类包装件拿不到 ref。
- * - 尺度走 T2（h-control-* / px-* / text-label-*），与单行控件五档同名同值；
+ * - 尺度走 T2（h-badge-* / px-* / text-label-*），只读标签独立刻度；
  *   上游的裸数值 px-2.5 / py-0.5 / text-xs 不跟随，故不用。
  * - **缺省是 `outline` 而非 `default`**（2026-08-05 owner 定，理由见下）。
  * - `size` 使用单行控件统一五档；缺省为 `sm=20px`，适合常规标签。
@@ -31,7 +31,7 @@
  *
  * ## 五档尺寸
  *
- * `xs/sm/md/lg/xl = 16/20/24/28/32px`，与 Button / Toggle 同名档一致。标题旁的
+ * `xs/sm/md/lg/xl = 16/20/24/28/32px`，与交互控件尺寸轴独立。标题旁的
  * 短角标用 `xs`；常规徽章缺省用 `sm`。
  *
  * 原实现用对象式 cn 手写变体，且挂了一个已随遗留样式层退役的 .vx-badge。
@@ -42,7 +42,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../utils/cn";
 import {
-  controlContent,
+  badgeContent,
   iconInset,
   inlineIconBase,
   interactive,
@@ -78,11 +78,11 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a&]:hover:bg-accent",
       },
       size: {
-        xs: cn("h-control-xs px-2xs", controlContent.xs),
-        sm: cn("h-control-sm px-xs", controlContent.sm),
-        md: cn("h-control-md px-sm", controlContent.md),
-        lg: cn("h-control-lg px-md", controlContent.lg),
-        xl: cn("h-control-xl px-lg", controlContent.xl),
+        xs: cn("h-badge-xs px-2xs", badgeContent.xs),
+        sm: cn("h-badge-sm px-xs", badgeContent.sm),
+        md: cn("h-badge-md px-sm", badgeContent.md),
+        lg: cn("h-badge-lg px-md", badgeContent.lg),
+        xl: cn("h-badge-xl px-lg", badgeContent.xl),
       },
     },
     defaultVariants: {

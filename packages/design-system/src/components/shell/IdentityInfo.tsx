@@ -55,11 +55,11 @@ export interface UserInfoOnelineProps extends IdentityInfoBaseProps {
 
 const onelineSize = {
   sm: {
-    root: "min-h-control-sm gap-2xs px-2xs",
+    root: "min-h-badge-sm gap-2xs px-2xs",
     identity: "size-icon-sm",
   },
   md: {
-    root: "h-control-md gap-xs px-xs",
+    root: "h-badge-md gap-xs px-xs",
     identity: "size-icon-lg",
   },
 } as const;

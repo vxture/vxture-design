@@ -59,6 +59,11 @@
   --heading-3-letter-spacing: var(--vx-tracking-normal);
 
   /* body */
+  --body-large-font-family: var(--vx-font-sans);
+  --body-large-font-size: var(--vx-text-base);
+  --body-large-font-weight: var(--vx-font-weight-normal);
+  --body-large-line-height: calc(var(--vx-text-base--line-height) + var(--vx-cjk-leading-add));
+  --body-large-letter-spacing: var(--vx-tracking-normal);
   --body-font-family: var(--vx-font-sans);
   --body-font-size: var(--vx-text-sm);
   --body-font-weight: var(--vx-font-weight-normal);
@@ -143,6 +148,11 @@ html.vx-font-small {
   --heading-3-letter-spacing: var(--vx-tracking-normal);
 
   /* body */
+  --body-large-font-family: var(--vx-font-sans);
+  --body-large-font-size: var(--vx-text-sm);
+  --body-large-font-weight: var(--vx-font-weight-normal);
+  --body-large-line-height: calc(var(--vx-text-sm--line-height) + var(--vx-cjk-leading-add));
+  --body-large-letter-spacing: var(--vx-tracking-normal);
   --body-font-family: var(--vx-font-sans);
   --body-font-size: var(--vx-text-xs);
   --body-font-weight: var(--vx-font-weight-normal);
@@ -227,6 +237,11 @@ html.vx-font-large {
   --heading-3-letter-spacing: var(--vx-tracking-normal);
 
   /* body */
+  --body-large-font-family: var(--vx-font-sans);
+  --body-large-font-size: var(--vx-text-lg);
+  --body-large-font-weight: var(--vx-font-weight-normal);
+  --body-large-line-height: calc(var(--vx-text-lg--line-height) + var(--vx-cjk-leading-add));
+  --body-large-letter-spacing: var(--vx-tracking-normal);
   --body-font-family: var(--vx-font-sans);
   --body-font-size: var(--vx-text-base);
   --body-font-weight: var(--vx-font-weight-normal);

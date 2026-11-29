@@ -11,20 +11,33 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { interactive, invalid } from "../../../styles/recipes";
+import {
+  controlPadding,
+  controlMobileValue,
+  controlValue,
+  type ControlSize,
+  interactive,
+  invalid,
+} from "../../../styles/recipes";
 
-export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  readonly size?: ControlSize;
+}
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  function Textarea({ className, ...props }, ref) {
+  function Textarea({ className, size = "md", ...props }, ref) {
     return (
       <textarea
         ref={ref}
         data-slot="textarea"
+        data-size={size}
         className={cn(
-          "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-control-border px-sm py-xs",
+          "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-control-border py-xs",
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body text-foreground placeholder:text-muted-foreground",
+          controlPadding[size],
+          controlValue[size],
+          controlMobileValue[size],
+          "max-md:leading-tight text-foreground placeholder:text-muted-foreground",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

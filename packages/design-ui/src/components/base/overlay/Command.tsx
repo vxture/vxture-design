@@ -127,7 +127,7 @@ const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
         <CommandPrimitive.Input
           ref={ref}
           className={cn(
-            "flex h-control-xl w-full bg-transparent py-sm text-body-small outline-none",
+            "flex h-control-md w-full bg-transparent py-sm text-body-small outline-none",
             "placeholder:text-muted-foreground",
             "disabled:cursor-not-allowed disabled:opacity-disabled",
             className,

@@ -1,5 +1,9 @@
 # @vxture/design-ui — 更新日志
 
+## 13.0.0 - 2026-11-30
+
+Breaking: standard controls adopt 24/28/32/40/48px. Input and NativeSelect semantic size replaces native numeric size (use htmlSize). SelectTrigger, Combobox, InputGroup, TabsList, Textarea and SegmentedControl share the five-size API. Preserve read-only badges, keyboard hints, level markers and counters on the independent annotation scale. Button action remains an xl compatibility alias; use xl in new code.
+
 ## 12.11.0 - 2026-11-28
 
 - Add horizontal target tracks, stacked support tracks, donut distribution and value matrices to category charts.

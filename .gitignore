@@ -229,3 +229,6 @@ docs/architecture/package-architecture.html
 deploy/dev/data/
 
 # End of additional ignores
+
+# Browser acceptance reports and screenshots
+/output/playwright/

@@ -678,7 +678,7 @@ describe("ShellPanelSlots · 一排槽位", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const group = screen.getByRole("group", { name: "账户标识" });
     const earned = screen.getByLabelText("已解锁的");
-    expect(hasClass(group, "h-control-xl")).toBe(true);
+    expect(hasClass(group, "h-control-md")).toBe(true);
     expect(hasClass(earned, "size-icon-lg")).toBe(true);
     expect(hasClass(earned, "size-icon-md")).toBe(false);
   });
@@ -925,7 +925,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
   it("单行项与双行项同一最小行高", () => {
     render1("w1");
     for (const el of screen.getAllByRole("menuitemradio")) {
-      expect(hasClass(el, "min-h-control-2xl")).toBe(true);
+      expect(hasClass(el, "min-h-control-lg")).toBe(true);
     }
   });
 

@@ -22,20 +22,20 @@ export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 /**
  * 档名 = `--space-control-*` 的档名，默认密度下：
- * **xs 16 · sm 20 · md 24 · lg 28 · xl 32**。默认档是 `md`。
+ * **xs 24 · sm 28 · md 32 · lg 40 · xl 48**。默认档是 `md`。
  * 五个 icon 档是同高的正方形，用于只有图标没有文字的按钮。
  *
  * 想知道一个按钮多高，读档名即可，不用回来查表——这正是 2026-08-04 那次
  * 对齐要解决的事（此前 `sm` 指 control-md、`lg` 指 control-xl，整体错位
  * 一格，而 control-sm/control-lg 叫不出名字）。理由见 Button.tsx 的尺寸表。
  */
-/** The action size is the shared 48px authentication and recovery target. */
 export const BUTTON_SIZES = [
   "xs",
   "sm",
   "md",
   "lg",
   "xl",
+  /** @deprecated Use xl; action retains the 48px authentication target for migration. */
   "action",
   "icon-xs",
   "icon-sm",

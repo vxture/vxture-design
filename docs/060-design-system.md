@@ -1,6 +1,6 @@
 # Design System 内部工程规范
 
-适用版本：**DS 15.14.0**
+适用版本：**DS 16.0.0**
 更新：2026-11-10
 范围：本仓 DS 三包的维护者与守卫脚本
 
@@ -144,3 +144,7 @@ peerDependencies）。入口变化必须先按 `050-design-system-release.md` �
 - `docs/065-design-token-pipeline.md`
 - `docs/050-design-system-release.md`
 - `docs/040-design-system-package-convergence.md`
+
+## DS16控件人机尺寸更新（owner，2026-11-30）
+
+采用24/28/32/40/48px交互档位，对齐行业常用跨度；密度只调整留白/行高，Small/Default/Large字体偏好维持独立。新增badge只读注记轴16/20/24/28/32px。以三密度×三字号×五尺寸真实浏览器矩阵验证Button/Input/Select/Combobox/InputGroup/Segmented/Tabs的实际高度、同排对齐与文字容纳。此为破坏性主版本迁移；不得只改产品CSS，也不得仅靠class断言发布。

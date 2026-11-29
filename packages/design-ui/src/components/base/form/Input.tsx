@@ -14,23 +14,43 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { interactive, invalid } from "../../../styles/recipes";
+import {
+  controlHeight,
+  controlPadding,
+  controlMobileValue,
+  controlValue,
+  type ControlSize,
+  interactive,
+  invalid,
+} from "../../../styles/recipes";
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
+export interface InputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "size"
+> {
+  readonly size?: ControlSize;
+  readonly htmlSize?: number;
+}
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  function Input({ className, type, ...props }, ref) {
+  function Input({ className, type, size = "md", htmlSize, ...props }, ref) {
     return (
       <input
         ref={ref}
         type={type}
+        size={htmlSize}
+        data-size={size}
         data-slot="input"
         className={cn(
-          "flex h-control-md w-full min-w-0 rounded-md border border-control-border px-sm",
+          "flex w-full min-w-0 rounded-md border border-control-border",
           // 底色透明：输入框要贴着所在表面（卡片上是卡片色，页面上是页面色）。
           // 暗色下给一层浅填充，否则纯描边框在深底上几乎看不见。
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body text-foreground placeholder:text-muted-foreground",
+          controlHeight[size],
+          controlPadding[size],
+          controlValue[size],
+          controlMobileValue[size],
+          "max-md:leading-tight text-foreground placeholder:text-muted-foreground",
           "file:inline-flex file:border-0 file:bg-transparent file:text-label file:text-foreground",
           interactive,
           invalid,

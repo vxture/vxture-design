@@ -12,6 +12,8 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "../../../utils/cn";
 import {
   controlContent,
+  controlHeight,
+  type ControlSize,
   iconInset,
   inlineIconBase,
   interactive,
@@ -23,7 +25,9 @@ export interface TabsProps extends React.ComponentPropsWithoutRef<
 
 export interface TabsListProps extends React.ComponentPropsWithoutRef<
   typeof TabsPrimitive.List
-> {}
+> {
+  readonly size?: ControlSize;
+}
 
 export interface TabsTriggerProps extends React.ComponentPropsWithoutRef<
   typeof TabsPrimitive.Trigger
@@ -34,24 +38,31 @@ export interface TabsContentProps extends React.ComponentPropsWithoutRef<
 > {}
 
 const Tabs = TabsPrimitive.Root;
+const TabsSizeContext = React.createContext<ControlSize>("md");
 
 const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
-  function TabsList({ className, ...props }, ref) {
+  function TabsList({ className, size = "md", ...props }, ref) {
     return (
-      <TabsPrimitive.List
-        ref={ref}
-        className={cn(
-          "inline-flex h-control-lg items-center justify-center rounded-lg bg-accent p-2xs text-muted-foreground",
-          className,
-        )}
-        {...props}
-      />
+      <TabsSizeContext.Provider value={size}>
+        <TabsPrimitive.List
+          ref={ref}
+          data-size={size}
+          className={cn(
+            controlHeight[size],
+            controlContent[size],
+            "inline-flex items-center justify-center rounded-lg bg-accent p-(--border-width-thin) text-muted-foreground",
+            className,
+          )}
+          {...props}
+        />
+      </TabsSizeContext.Provider>
     );
   },
 );
 
 const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
   function TabsTrigger({ className, ...props }, ref) {
+    const size = React.useContext(TabsSizeContext);
     return (
       <TabsPrimitive.Trigger
         ref={ref}
@@ -59,7 +70,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
           cn(
             "relative inline-flex flex-1 items-center justify-center gap-xs whitespace-nowrap",
             "h-full rounded-md border border-transparent px-sm",
-            controlContent.lg,
+            controlContent[size],
             inlineIconBase,
             interactive,
             iconInset,

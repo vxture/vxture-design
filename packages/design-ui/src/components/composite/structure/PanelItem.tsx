@@ -32,9 +32,7 @@ function PanelItem({ lead, main, trail, className }: PanelItemProps) {
       )}
     >
       {lead ? (
-        <span className="flex w-control-md shrink-0 justify-center">
-          {lead}
-        </span>
+        <span className="flex w-icon-lg shrink-0 justify-center">{lead}</span>
       ) : null}
       <div className="min-w-0 flex-1">{main}</div>
       {trail ? <div className="shrink-0 text-right">{trail}</div> : null}

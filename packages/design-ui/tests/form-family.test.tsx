@@ -345,7 +345,7 @@ describe("InputOTP · 尺寸档经上下文下发", () => {
     const c = cls(screen.getByTestId("slot-0")).split(" ");
     expect(c).toContain("border");
     expect(c).toContain("rounded-xl");
-    expect(c).toContain("h-control-3xl");
+    expect(c).toContain("h-control-xl");
     expect(c).not.toContain("border-y");
     expect(c).not.toContain("first:rounded-l-md");
   });

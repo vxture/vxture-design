@@ -725,7 +725,7 @@ export function ShellLocaleSwitcher({
               disabled={disabled}
               aria-label={buttonLabel}
               className={cn(
-                "h-control-xl w-full min-w-0 justify-between gap-sm",
+                "h-control-md w-full min-w-0 justify-between gap-sm",
                 buttonClassName,
                 open && activeButtonClassName,
               )}

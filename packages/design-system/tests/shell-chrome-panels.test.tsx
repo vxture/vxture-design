@@ -234,17 +234,17 @@ describe("ShellPreferencePanel · 四行偏好", () => {
     const { container } = setup();
     expect(hasClass(container.firstElementChild, "gap-xs")).toBe(true);
     const select = screen.getByRole("button", { name: "Select language" });
-    expect(hasClass(select, "h-control-xl")).toBe(true);
+    expect(hasClass(select, "h-control-md")).toBe(true);
     expect(
       hasClass(
         select.parentElement?.parentElement?.parentElement ?? null,
-        "h-control-xl",
+        "h-control-md",
       ),
     ).toBe(true);
     for (const group of screen.getAllByRole("radiogroup")) {
-      expect(hasClass(group, "h-control-xl")).toBe(true);
+      expect(hasClass(group, "h-icon-xl")).toBe(true);
       expect(
-        hasClass(group.parentElement?.parentElement ?? null, "h-control-xl"),
+        hasClass(group.parentElement?.parentElement ?? null, "h-control-md"),
       ).toBe(true);
     }
   });

@@ -1,6 +1,6 @@
 # 02 视觉规格
 
-适用版本：**DS 15.14.0** ｜ 更新：2026-11-10
+适用版本：**DS 16.0.0** ｜ 更新：2026-11-10
 
 组件视觉规格取 shadcn vega，原语基座为 Radix；style 与基座正交，换基座不改变视觉。
 
@@ -49,15 +49,19 @@
 
 密度轴只调两样：**留白与行高**。单行控件高度是独立、稳定的尺寸轴，不随密度切换。
 
-**控件五档**：`xs/sm/md/lg/xl = 16/20/24/28/32px`。同名 size 在 Button、Input、Select、Toggle、SegmentedControl、Tabs 等单行控件中必须使用相同高度、字号与图标规格。`2xl=40px`、`3xl=48px` 只供特殊页面形态使用，不加入通用 Button API。
+**控件五档**：`xs/sm/md/lg/xl = 24/28/32/40/48px`。默认md用于工具栏；普通表单使用lg；首页与门禁主要操作使用xl。同排Button、Input、NativeSelect、SelectTrigger、Combobox、InputGroup、SegmentedControl、TabsList必须显式选择相同size。`action`保留为Button xl的兼容入口，不再是一套独立尺度。`control-2xl/3xl=56/64px`只用于特殊上下文。
 
-| 控件档 | 高度 | 文字角色      | 默认字号 | 图标 |
-| ------ | ---- | ------------- | -------- | ---- |
-| xs     | 16   | `label-micro` | 10px     | 12px |
-| sm     | 20   | `label-small` | 12px     | 12px |
-| md     | 24   | `label-small` | 12px     | 16px |
-| lg     | 28   | `label`       | 14px     | 16px |
-| xl     | 32   | `label`       | 14px     | 16px |
+| 控件档 | 高度 | 默认文字角色 | 图标 | 场景                 |
+| ------ | ---- | ------------ | ---- | -------------------- |
+| xs     | 24   | label-small  | 12   | 行内辅助操作         |
+| sm     | 28   | label-small  | 12   | 紧凑工具栏           |
+| md     | 32   | label        | 16   | 后台工具栏、筛选     |
+| lg     | 40   | label        | 16   | 常规表单、页面操作   |
+| xl     | 48   | body-large   | 20   | Hero、门禁、主要提交 |
+
+输入值使用body/body-small正文角色，字重normal。文字大小由Small/Default/Large偏好决定，不通过密度缩小；字号偏好与所有控件档位组合验证，不允许裁切。TextArea按rows和最小内容高度增长，不强制单行高度。触屏页面优先使用48px可点击目标；小图形Checkbox/Radio/Switch的命中区与可见尺寸独立，使用Field标签扩大命中区域。
+
+**Badge/StatusBadge是只读注记**，使用独立badge-xs/sm/md/lg/xl高度16/20/24/28/32px，不随交互控件放大。标题角标可用16px，其文字不替代正文。可交互标签使用Toggle，移除动作使用带可访问名称的IconButton；不得将16px只读徽标充当独立点击目标。
 
 留白与行高的密度档不能与相邻档取值相同；控件高度不属于密度反馈。
 
@@ -65,13 +69,13 @@
 
 **六族**：`display` / `heading` / `body` / `label` / `code` / `overline`。`display` 只用于营销与首屏；`heading` 是产品界面唯一的标题族，角色编号直接对应 h1 / h2 / h3。删除 `title` 族后，使用者不再需要在两套近义标题角色之间猜选。
 
-**角色按真实用途设置，不追求族间对称**：display 4 档、heading 3 档、body 2 档、label 3 档、code / overline 各 1 档，共 14 个角色。每个角色都有 Small / Default / Large 三个字号模式：
+**角色按真实用途设置，不追求族间对称**：display 4 档、heading 3 档、body 3 档、label 3 档、code / overline 各 1 档，共 15 个角色。每个角色都有 Small / Default / Large 三个字号模式：
 
 | 族       | 角色                                    | Small / Default / Large（px）             |
 | -------- | --------------------------------------- | ----------------------------------------- |
 | display  | `display-xs` / `sm` / `md` / `lg`       | 24/30/36 · 36/48/60 · 48/60/72 · 60/72/96 |
 | heading  | `heading-1` / `2` / `3`                 | 16/18/20 · 14/16/18 · 12/14/16            |
-| body     | `body` / `body-small`                   | 12/14/16 · 10/12/14                       |
+| body     | `body-large` / `body` / `body-small`    | 14/16/18 · 12/14/16 · 10/12/14            |
 | label    | `label` / `label-small` / `label-micro` | 12/14/16 · 10/12/14 · 10/10/12            |
 | code     | `code`                                  | 10/12/14                                  |
 | overline | `overline`                              | 9/10/12                                   |
@@ -132,6 +136,6 @@ DS 只定每档长什么样；放几个、放在哪属于信息结构，不在�
 
 ### 导航分组与条目
 
-`ShellSidebarNav` 条目使用 `min-h-control-2xl`（40px）、条目间距 `gap-xs`（8px）；分组标题使用 `h-control-xl`（32px）与 `text-label-small`（12px），独立于内容区按钮尺寸。
+`ShellSidebarNav` 条目使用 `min-h-sidebar-menu`（40px）、条目间距 `gap-xs`（8px）；分组标题使用 `h-sidebar-group`（32px）与 `text-label-small`（12px），独立于内容区按钮尺寸。
 
 分组名称为辅助层级，常态继承触发器的 `text-muted-foreground`，不覆盖为正文色。保留触发器 hover、焦点和展开状态的交互配方，品牌复合标题中的品牌段仍使用 `text-primary-text`。明暗主题由语义令牌自动适配，无需消费方自定义灰色或透明度。
