@@ -54,13 +54,13 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 
 ## 3. 排版角色
 
-六族十四个角色，每个角色包含 family / size / weight / line-height / letter-spacing 五项属性。字号三档如下：
+六族十五个角色，每个角色包含 family / size / weight / line-height / letter-spacing 五项属性。字号三档如下：
 
 | 族       | 角色                                    | Small / Default / Large（px）             |
 | -------- | --------------------------------------- | ----------------------------------------- |
 | display  | `xs` / `sm` / `md` / `lg`               | 24/30/36 · 36/48/60 · 48/60/72 · 60/72/96 |
 | heading  | `1` / `2` / `3`                         | 16/18/20 · 14/16/18 · 12/14/16            |
-| body     | `body` / `body-small`                   | 12/14/16 · 10/12/14                       |
+| body     | `body-large` / `body` / `body-small`    | 14/16/18 · 12/14/16 · 10/12/14            |
 | label    | `label` / `label-small` / `label-micro` | 12/14/16 · 10/12/14 · 10/10/12            |
 | code     | `code`                                  | 10/12/14                                  |
 | overline | `overline`                              | 9/10/12                                   |
@@ -75,9 +75,9 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | inset `space-*`           | `none` 0 / `2xs` 4 / `xs` 8 / `sm` 10 / `md` 16 / `lg` 24 / `xl` 32 / `2xl` 40 / `3xl` 48 / `4xl` 56 / `5xl` 64 / `6xl` 80 / `7xl` 128 |
 | row `space-row-*`         | `sm` 48 / `md` 56 / `lg` 64 / `xl` 80 / `2xl` 96 / `3xl` 112 / `4xl` 128                                                               |
-| control `space-control-*` | `xs` 16 / `sm` 20 / `md` 24 / `lg` 28 / `xl` 32 / `2xl` 40 / `3xl` 48                                                                  |
+| control `space-control-*` | `xs` 24 / `sm` 28 / `md` 32 / `lg` 40 / `xl` 48 / `2xl` 56 / `3xl` 64                                                                  |
 
-通用单行控件的内容映射为：`xs=label-micro/10px/icon-12`、`sm=label-small/12px/icon-12`、`md=label-small/12px/icon-16`、`lg/xl=label/14px/icon-16`。
+只读注记使用独立badge族：xs/sm/md/lg/xl=16/20/24/28/32px。通用单行交互控件的默认内容映射为：`xs/sm=label-small/12px/icon-12`、`md/lg=label/14px/icon-16`、`xl=body-large/16px/icon-20`；字号仍随Small/Default/Large偏好变化。
 
 密度三档（`.density-compact/default/comfortable`）只作用于 inset 与 row，按档位平移而非等比缩放；控件高度是独立尺寸轴：
 
@@ -85,7 +85,7 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 | ------- | ------------------------------------------ | ----------------------------------------------- |
 | inset   | 沿阶梯下挪两格，约减半（`md` 8 / `lg` 12） | 上挪一格（`md` 24 / `lg` 32；`2xs` 例外只到 6） |
 | row     | 低端 −16、高端 −32（`row-md` 40）          | +8 到 +16（`row-md` 64）                        |
-| control | 不变（`control-md` 恒为 24）               | 不变（`control-md` 恒为 24）                    |
+| control | 不变（`control-md` 恒为 32）               | 不变（`control-md` 恒为 32）                    |
 
 逐档取值见生成物 `spacing-semantic.css`，事实来源是 `scripts/design-tokens/semantic-policy.mjs` 的 `SPACING_SCALE`。
 
