@@ -1,6 +1,6 @@
 # 03 模式选用判据
 
-适用版本：**DS 15.14.0** ｜ 更新：2026-11-10
+适用版本：**DS 16.0.0** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -260,3 +260,17 @@ new integrations should use the paired source API for motion accessibility.
 PNG and GIF sources also ship under `@vxture/design-system/assets/agent/`.
 Keep the assistant accessible name on its parent control; avatar images are
 decorative by default. This generic identity is not a product logo.
+
+## DS16基础控件组合与迁移
+
+- 同行筛选：Input、SelectTrigger、Combobox和Button使用同一size=md。表单字段通过Field/FieldGroup/FieldLabel/FieldDescription/FieldError组合，输入及提交使用lg。主次操作同高，不用大小表达优先级。
+- 首页Hero/门禁：Button使用xl；action为xl兼容别名。禁止消费端用height/padding覆写档位。
+- NativeSelect和Input新增统一size轴；原生HTML数值size迁为htmlSize。InputGroup容器传size，子输入值继承排版；SelectTrigger和Combobox同档同高。
+- Textarea沿用rows/自动增长与正文排版，不强行压到单行高度。保留只读、禁用、错误和帮助文案；placeholder不是标签。
+- Badge/StatusBadge沿用16–32px独立注记尺寸；可选标签采用Toggle，危险移除走明确动作，不赋予只读标签伪交互。
+- Tabs表示导航内容，SegmentedControl表示互斥设置值；两者均提供五档外框高度，选中块在外框内部，不因嵌套padding增加总高。
+- 密度只管留白/行距；字号Small/Default/Large只管排版；控件高度是独立稳定尺寸。三轴不能重复调节同一变量。
+
+破坏性迁移：DS15的16/20/24/28/32px控件现在为24/28/32/40/48px；保留品牌、Header32px固定入口。Badge改用独立badge高度而数值不变。原先直接引用control-2xl/3xl获取40/48px的消费端改为control-lg/xl；旧变量变为56/64px。不要增加旧值alias掩盖迁移。发布采用tokens5/ui13/system16主版本。
+
+固定外壳入口继续使用32px图标框：不要把ShellIconButton映射到xl=48px。密度切换不得改变Header高度与G1-G9组间距。偏好面板字段/分段固定32px，使用sm标签排版避免三选项挤压。

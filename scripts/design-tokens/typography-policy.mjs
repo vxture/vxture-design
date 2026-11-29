@@ -111,6 +111,8 @@ export const TYPE_ROLES = [
 
   /* 正文与标签只保留默认 / 辅助两种用途，不为视觉对称制造 xl / lg / md / sm
      四级矩阵。需要强调的数字、OTP、品牌名直接使用原子字号。 */
+  // Large input values and prominent actions need a readable 14/16/18 scale.
+  ["body-large", "sans", "normal", "base"],
   ["body", "sans", "normal", "sm"],
   ["body-small", "sans", "normal", "xs"],
 

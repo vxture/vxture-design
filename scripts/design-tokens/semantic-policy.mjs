@@ -457,18 +457,24 @@ export const SPACING_SCALE = [
   ["row-4xl", 24, 32, 36],
   /* control */
   // 单行控件五档：所有组件按同名档共享高度、字号与图标规格。
-  // 2xl / 3xl 是特殊页面形态的尺寸 token，不进入通用 Button size API。
-  ["control-xs", 4, 4, 4],
-  ["control-sm", 5, 5, 5],
-  ["control-md", 6, 6, 6],
-  ["control-lg", 7, 7, 7],
-  ["control-xl", 8, 8, 8],
-  ["control-2xl", 10, 10, 10],
-  ["control-3xl", 12, 12, 12],
+  // Stable interaction sizes: 24/28/32/40/48. Density affects surrounding layout only.
+  ["control-xs", 6, 6, 6],
+  ["control-sm", 7, 7, 7],
+  ["control-md", 8, 8, 8],
+  ["control-lg", 10, 10, 10],
+  ["control-xl", 12, 12, 12],
+  ["control-2xl", 14, 14, 14],
+  ["control-3xl", 16, 16, 16],
+  // Read-only badges retain their compact visual scale independently of targets.
+  ["badge-xs", 4, 4, 4],
+  ["badge-sm", 5, 5, 5],
+  ["badge-md", 6, 6, 6],
+  ["badge-lg", 7, 7, 7],
+  ["badge-xl", 8, 8, 8],
 ];
 
 /** 高度族的前缀 → 注册后的工具类中缀（`--space-control-md` → `h-control-md`）。 */
-export const SPACING_KINDS = ["row", "control"];
+export const SPACING_KINDS = ["row", "control", "badge"];
 
 /**
  * ── 流体间距（视口自适应）──

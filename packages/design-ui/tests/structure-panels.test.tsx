@@ -531,7 +531,7 @@ describe("PanelItem · 前后两个槽各自可选", () => {
       <PanelItem lead={<span>1</span>} main={<span>主体</span>} />,
     );
     const first = container.firstElementChild?.firstElementChild as HTMLElement;
-    expect(first.className).toContain("w-control-md");
+    expect(first.className).toContain("w-icon-lg");
   });
 
   it("trail 右对齐、按内容收缩", () => {

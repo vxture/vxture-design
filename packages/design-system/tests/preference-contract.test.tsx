@@ -25,7 +25,7 @@ it("owns the five preference rows and uses the existing locale pattern", async (
   const groups = screen.getAllByRole("radiogroup");
   expect(groups).toHaveLength(4);
   for (const group of groups) {
-    expect(group.className).toContain("h-control-xl");
+    expect(group.className).toContain("h-icon-xl");
     expect(group.className).toContain("p-(--border-width-medium)");
     const selected = group.querySelector('[aria-checked="true"]')!;
     expect(selected.className).toContain("bg-primary-muted");

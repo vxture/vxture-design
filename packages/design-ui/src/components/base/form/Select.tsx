@@ -11,7 +11,16 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
-import { expandable, interactive, invalid } from "../../../styles/recipes";
+import {
+  controlIconSize,
+  controlHeight,
+  controlPadding,
+  controlValue,
+  type ControlSize,
+  expandable,
+  interactive,
+  invalid,
+} from "../../../styles/recipes";
 import { overlayMinWidthClass, type OverlayWidth } from "../../overlayWidth";
 
 export interface SelectProps extends React.ComponentPropsWithoutRef<
@@ -24,7 +33,9 @@ export interface SelectValueProps extends React.ComponentPropsWithoutRef<
 
 export interface SelectTriggerProps extends React.ComponentPropsWithoutRef<
   typeof SelectPrimitive.Trigger
-> {}
+> {
+  readonly size?: ControlSize;
+}
 
 export interface SelectContentProps extends React.ComponentPropsWithoutRef<
   typeof SelectPrimitive.Content
@@ -57,16 +68,20 @@ const Select = SelectPrimitive.Root;
 const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  function SelectTrigger({ className, children, ...props }, ref) {
+  function SelectTrigger({ className, children, size = "md", ...props }, ref) {
     return (
       <SelectPrimitive.Trigger
         ref={ref}
+        data-size={size}
         className={cn(
           // 高度与 Input 对齐到 control-md：同一 size 的单行控件必须完全等高。
-          "flex h-control-md w-full items-center justify-between gap-xs",
-          "rounded-md border border-control-border px-sm",
+          "flex w-full items-center justify-between gap-xs",
+          "rounded-md border border-control-border",
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body placeholder:text-muted-foreground",
+          controlHeight[size],
+          controlPadding[size],
+          controlValue[size],
+          "placeholder:text-muted-foreground",
           interactive,
           invalid,
           expandable,
@@ -78,7 +93,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
       >
         {children}
         <SelectPrimitive.Icon asChild>
-          <Icon name="chevron-down" size={16} />
+          <Icon name="chevron-down" size={controlIconSize[size]} />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
     );

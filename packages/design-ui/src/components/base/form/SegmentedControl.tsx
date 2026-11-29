@@ -15,10 +15,15 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { controlContent, interactive } from "../../../styles/recipes";
+import {
+  controlContent,
+  controlIconSize,
+  type ControlSize,
+  interactive,
+} from "../../../styles/recipes";
 import { Icon, type IconName } from "../../../icons";
 
-export type SegmentedControlSize = "sm" | "md";
+export type SegmentedControlSize = ControlSize;
 
 /**
  * 高度挂在**容器**上、分段 `h-full` 撑满，而不是给每个分段定高再靠容器内边距
@@ -28,6 +33,18 @@ export type SegmentedControlSize = "sm" | "md";
  * `h-control-*` 是多少，控件就是多少。
  */
 const BY_SIZE: Record<SegmentedControlSize, { root: string; item: string }> = {
+  xs: {
+    root: "h-control-xs",
+    item: `min-w-control-xs px-xs ${controlContent.xs}`,
+  },
+  lg: {
+    root: "h-control-lg",
+    item: `min-w-control-lg px-md ${controlContent.lg}`,
+  },
+  xl: {
+    root: "h-control-xl",
+    item: `min-w-control-xl px-lg ${controlContent.xl}`,
+  },
   sm: {
     root: "h-control-sm",
     item: `min-w-control-sm px-xs ${controlContent.sm}`,
@@ -136,7 +153,7 @@ function SegmentedControl<TValue extends string | number>({
         "flex items-stretch overflow-hidden rounded-lg border border-control-border bg-surface-3",
         fill ? "w-full" : "inline-flex",
         variant === "preference"
-          ? "h-control-xl gap-(--border-width-thin) p-(--border-width-medium)"
+          ? "h-icon-xl gap-(--border-width-thin) p-(--border-width-medium)"
           : BY_SIZE[size].root,
         className,
       )}
@@ -163,7 +180,7 @@ function SegmentedControl<TValue extends string | number>({
               fill && "flex-1",
               interactive,
               variant === "preference"
-                ? `min-w-0 px-xs ${controlContent.md}`
+                ? `min-w-0 px-xs ${controlContent.sm}`
                 : BY_SIZE[size].item,
               // 选中态是"浮起的面片"而不是实心品牌块（vxh-seg 收敛）：卡面底
               // + 主色文字 + 一线投影表达"托起"，品牌色只用在文字这一小面积。
@@ -177,7 +194,7 @@ function SegmentedControl<TValue extends string | number>({
             {item.icon ? (
               <Icon
                 name={item.icon}
-                size={size === "sm" ? "xs" : "sm"}
+                size={variant === "preference" ? 12 : controlIconSize[size]}
                 aria-hidden="true"
               />
             ) : null}

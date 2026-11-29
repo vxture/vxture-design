@@ -78,7 +78,8 @@ jobs:
 
   preview-build:
     name: preview-build
-    runs-on: ubuntu-latest
+    # Keep the browser OS compatible with the pinned Playwright release.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-node-pnpm
@@ -89,3 +90,23 @@ jobs:
 
       - name: Build preview surface
         run: pnpm build:preview
+
+      - name: Install browser for control acceptance
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check controls across density and text preferences
+        run: |
+          pnpm --filter @vxture/design-preview exec next start -p 3060 > /tmp/design-preview.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:3060/controls > /dev/null; then break; fi
+            sleep 1
+          done
+          pnpm test:controls
+
+      - name: Upload browser acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controls-acceptance
+          path: output/playwright/controls
+          if-no-files-found: warn

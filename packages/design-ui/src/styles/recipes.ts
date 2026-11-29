@@ -76,6 +76,54 @@ export const inlineIcon = `${inlineIconBase} [&_svg:not([class*='size-'])]:size-
  * `h-control-*` / `size-control-*` 类承担。
  */
 export const controlContent = {
+  xs: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
+  sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
+  md: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  lg: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  xl: "text-body-large [&_svg:not([class*='size-'])]:size-icon-md",
+} as const;
+
+/** Stable target dimensions; typography follows the user's text preference. */
+export type ControlSize = keyof typeof controlContent;
+export const controlIconSize = {
+  xs: 12,
+  sm: 12,
+  md: 16,
+  lg: 16,
+  xl: 20,
+} as const;
+export const controlHeight = {
+  xs: "h-control-xs",
+  sm: "h-control-sm",
+  md: "h-control-md",
+  lg: "h-control-lg",
+  xl: "h-control-xl",
+} as const;
+export const controlPadding = {
+  xs: "px-xs",
+  sm: "px-sm",
+  md: "px-sm",
+  lg: "px-md",
+  xl: "px-lg",
+} as const;
+/** Input value text uses the same scale, without button label weight. */
+export const controlValue = {
+  xs: "text-body-small font-normal",
+  sm: "text-body-small font-normal",
+  md: "text-body font-normal",
+  lg: "text-body font-normal",
+  xl: "text-body-large font-normal",
+} as const;
+/** Safari input focus requires at least 16px; preserve larger user text. */
+export const controlMobileValue = {
+  xs: "max-md:text-[max(var(--vx-text-base),var(--body-small-font-size))]",
+  sm: "max-md:text-[max(var(--vx-text-base),var(--body-small-font-size))]",
+  md: "max-md:text-[max(var(--vx-text-base),var(--body-font-size))]",
+  lg: "max-md:text-[max(var(--vx-text-base),var(--body-font-size))]",
+  xl: "max-md:text-[max(var(--vx-text-base),var(--body-large-font-size))]",
+} as const;
+/** Badges are visual annotations, not interaction targets. */
+export const badgeContent = {
   xs: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
   md: "text-label-small [&_svg:not([class*='size-'])]:size-icon-sm",

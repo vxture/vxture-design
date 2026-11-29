@@ -83,7 +83,7 @@ const buttonVariants = cva(
         link: "text-link underline-offset-4 hover:underline hover:text-link-hover",
       },
       /* 档名 = token 名，一一对应，没有第二套记法：
-       *   xs 16 · sm 20 · md 24 · lg 28 · xl 32   （= --space-control-*）
+       *   xs 24 · sm 28 · md 32 · lg 40 · xl 48   （= --space-control-*）
        * `md` 是默认档，与外壳（header / 面板 / 侧栏）同高。
        *
        * 这套对应是 2026-08-04 补的。此前档名与 token 名整体错位一格
@@ -97,13 +97,13 @@ const buttonVariants = cva(
        * 两者高度同为 32 却胖瘦不同，排在一行里能看出参差。这跟当初 32/36
        * 并存是同一类毛病，一并收掉。 */
       size: {
-        // 小档另行封顶圆角：`rounded-md` 在基数调大后会让 16–24px 的按钮发胖。
+        // 小档另行封顶圆角：`rounded-md` 在基数调大后会让 24–32px 的按钮发胖。
         xs: cn("h-control-xs px-xs", controlContent.xs, radiusClamp),
         sm: cn("h-control-sm px-sm", controlContent.sm, radiusClamp),
-        md: cn("h-control-md px-md", controlContent.md, radiusClamp),
-        lg: cn("h-control-lg px-lg", controlContent.lg),
+        md: cn("h-control-md px-sm", controlContent.md, radiusClamp),
+        lg: cn("h-control-lg px-md", controlContent.lg),
         xl: cn("h-control-xl px-lg", controlContent.xl),
-        action: "h-control-3xl rounded-action px-xl text-body",
+        action: cn("h-control-xl rounded-action px-lg", controlContent.xl),
         "icon-xs": cn("size-control-xs p-0", controlContent.xs, radiusClamp),
         "icon-sm": cn("size-control-sm p-0", controlContent.sm, radiusClamp),
         "icon-md": cn("size-control-md p-0", controlContent.md, radiusClamp),
@@ -216,7 +216,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       ref={ref}
       data-slot="button"
       data-variant={variant ?? "default"}
-      data-size={size ?? "default"}
+      data-size={size ?? "md"}
       type={asChild ? undefined : (type ?? "button")}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}

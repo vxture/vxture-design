@@ -27,7 +27,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  * 字号组，其余 `text-*` 仍按颜色处理。
  */
 const isTypeRole = (value: string) =>
-  /^(display-(xs|sm|md|lg)|heading-[123]|body(-small)?|label(-(small|micro))?|code|overline)$/.test(
+  /^(display-(xs|sm|md|lg)|heading-[123]|body(-(small|large))?|label(-(small|micro))?|code|overline)$/.test(
     value,
   );
 
@@ -76,7 +76,7 @@ const borderWidthGroups = Object.fromEntries(
  * 传什么都不动。判据：凡 T2 有 `--spacing-<族>-<档>` 的族，这里都要认。
  */
 const isSpacingStep = (value: string) =>
-  /^(2xs|xs|sm|md|lg|[2-6]?xl|(row|control|icon|media|header|sidebar)-[a-z0-9-]+)$/.test(
+  /^(2xs|xs|sm|md|lg|[2-6]?xl|(row|control|badge|icon|media|header|sidebar)-[a-z0-9-]+)$/.test(
     value,
   );
 

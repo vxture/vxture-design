@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 16.0.0 - 2026-11-30
+
+Breaking: consume design-tokens 5.0.0 and design-ui 13.0.0. Preserve shell icon targets and preference controls at 32px, independent of larger form controls. Document density, typography and target size as independent axes; add browser acceptance for all density/text/viewport combinations. See docs/03-patterns-guide.md for migration and scenario sizes.
+
 ## 15.14.0 - 2026-11-28
 
 - Add horizontal target tracks, stacked support tracks, donut distribution and value matrices to category charts.

@@ -289,10 +289,14 @@ function assertSpacingMonotonic() {
     /* inset / row 严格递增：两档相等就是密度切换没变化（#59）。control 是稳定的
        组件尺寸轴，刻意不随密度变化；none 三档都是 0。 */
     for (let i = 1; i < mults.length; i++) {
-      if (step !== "none" && kind !== "control" && mults[i] <= mults[i - 1]) {
+      if (
+        step !== "none" &&
+        !["control", "badge"].includes(kind) &&
+        mults[i] <= mults[i - 1]
+      ) {
         errors.push(`间距 ${step}：密度三档须严格递增（${mults.join(" / ")}）`);
       }
-      if (kind === "control" && mults[i] !== mults[0]) {
+      if (["control", "badge"].includes(kind) && mults[i] !== mults[0]) {
         errors.push(`控件 ${step}：尺寸不得随密度变化（${mults.join(" / ")}）`);
       }
     }

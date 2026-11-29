@@ -5,7 +5,7 @@
  * @category Components - Form
  *
  * 结构承上游四件：InputOTP / Group / Slot / Separator。取值差异：
- * - 槽位尺寸绑稳定控件刻度（md 档 control-md、lg 档 control-3xl）；上游的
+ * - 槽位尺寸绑稳定控件刻度（md 档 control-md、lg 档 control-xl）；上游的
  *   size-9 裸数值不属于统一尺寸轴。
  * - 假光标用 `animate-pulse`：上游的 caret-blink 是自定义 keyframes，
  *   DS 不为单个组件开全局 keyframes（060 判据），脉动表达"此处待输入"已够。
@@ -13,7 +13,7 @@
  *
  * 两根独立的轴：
  * - **尺寸** `size`：`md`（默认，control-md 见方，表单行里与其他控件同高）/
- *   `lg`（control-3xl 见方，「整屏只干这一件事」的验证弹窗用）。
+ *   `lg`（control-xl 见方，「整屏只干这一件事」的验证弹窗用）。
  * - **形态** `variant`：`joined`（连体——相邻格共用边框，首尾收圆角）/
  *   `separate`（独立方格——每格四边框、自带圆角，格间 gap-xs）。不传时按尺寸取
  *   缺省：md 连体、lg 独立（两档加入时的原样）。
@@ -168,7 +168,7 @@ export function InputOTPSlot({
         "border-control-border text-foreground shadow-raised",
         "outline-none transition-all duration-fast ease-standard",
         size === "lg"
-          ? "h-control-3xl w-control-3xl text-lg"
+          ? "h-control-xl w-control-xl text-lg"
           : "h-control-md w-control-md text-body",
         variant === "separate"
           ? // 独立方格：四边自带框、自带圆角，不参与 first/last 的连体收边。

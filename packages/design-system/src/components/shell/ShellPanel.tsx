@@ -54,7 +54,7 @@ const ROW_INSET = "px-sm";
 const ROW_LEAD_WIDTH = "w-icon-sm";
 const ROW_GAP = "gap-md";
 /** 行高统一档：与默认 `Button size="md"` 同值。 */
-const ROW_HEIGHT = "h-control-xl";
+const ROW_HEIGHT = "h-control-md";
 /** 行内图标一律走弱化色，与文字拉开层级——各行自己染色是不一致的来源。 */
 const ROW_ICON_TONE = "text-muted-foreground";
 /**
@@ -953,7 +953,7 @@ export function ShellScopePanel({
                          * 忽高忽低。min-h 而非 h：大字号 + 紧凑密度下双行放不
                          * 进时让它撑开，而不是截掉一行字。
                          */
-                        "h-auto min-h-control-2xl w-full justify-start gap-xs px-sm py-2xs text-left",
+                        "h-auto min-h-control-lg w-full justify-start gap-xs px-sm py-2xs text-left",
                         /*
                          * 只有当前所在项突出显示，其余一律浅灰底（owner
                          * 2026-09-25）——不分是不是当前租户下的。

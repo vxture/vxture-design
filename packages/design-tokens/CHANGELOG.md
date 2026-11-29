@@ -1,5 +1,9 @@
 # @vxture/design-tokens — 更新日志
 
+## 5.0.0 - 2026-11-30
+
+Breaking: control xs/sm/md/lg/xl heights become 24/28/32/40/48px; extended 2xl/3xl become 56/64px. Heights stay stable across density modes. Add independent badge 16/20/24/28/32px tokens and body-large typography following all three font preferences.
+
 发布走 `publish-design-system.yml`（GitHub Packages `npm.pkg.github.com`）。版本规则见
 `docs/050-design-system-release.md` §2。
 

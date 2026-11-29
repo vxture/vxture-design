@@ -49,13 +49,20 @@
   --space-row-4xl: calc(var(--vx-spacing) * 32);
 
   /* control */
-  --space-control-xs: calc(var(--vx-spacing) * 4);
-  --space-control-sm: calc(var(--vx-spacing) * 5);
-  --space-control-md: calc(var(--vx-spacing) * 6);
-  --space-control-lg: calc(var(--vx-spacing) * 7);
-  --space-control-xl: calc(var(--vx-spacing) * 8);
-  --space-control-2xl: calc(var(--vx-spacing) * 10);
-  --space-control-3xl: calc(var(--vx-spacing) * 12);
+  --space-control-xs: calc(var(--vx-spacing) * 6);
+  --space-control-sm: calc(var(--vx-spacing) * 7);
+  --space-control-md: calc(var(--vx-spacing) * 8);
+  --space-control-lg: calc(var(--vx-spacing) * 10);
+  --space-control-xl: calc(var(--vx-spacing) * 12);
+  --space-control-2xl: calc(var(--vx-spacing) * 14);
+  --space-control-3xl: calc(var(--vx-spacing) * 16);
+
+  /* badge */
+  --space-badge-xs: calc(var(--vx-spacing) * 4);
+  --space-badge-sm: calc(var(--vx-spacing) * 5);
+  --space-badge-md: calc(var(--vx-spacing) * 6);
+  --space-badge-lg: calc(var(--vx-spacing) * 7);
+  --space-badge-xl: calc(var(--vx-spacing) * 8);
 
   /* fluid */
   --space-page-inset: clamp(var(--space-lg), 3.2vw, var(--space-3xl));  /* 内容区四周留白：窄屏贴到 lg，宽屏放开到 3xl */
@@ -87,13 +94,20 @@
   --space-row-4xl: calc(var(--vx-spacing) * 24);
 
   /* control */
-  --space-control-xs: calc(var(--vx-spacing) * 4);
-  --space-control-sm: calc(var(--vx-spacing) * 5);
-  --space-control-md: calc(var(--vx-spacing) * 6);
-  --space-control-lg: calc(var(--vx-spacing) * 7);
-  --space-control-xl: calc(var(--vx-spacing) * 8);
-  --space-control-2xl: calc(var(--vx-spacing) * 10);
-  --space-control-3xl: calc(var(--vx-spacing) * 12);
+  --space-control-xs: calc(var(--vx-spacing) * 6);
+  --space-control-sm: calc(var(--vx-spacing) * 7);
+  --space-control-md: calc(var(--vx-spacing) * 8);
+  --space-control-lg: calc(var(--vx-spacing) * 10);
+  --space-control-xl: calc(var(--vx-spacing) * 12);
+  --space-control-2xl: calc(var(--vx-spacing) * 14);
+  --space-control-3xl: calc(var(--vx-spacing) * 16);
+
+  /* badge */
+  --space-badge-xs: calc(var(--vx-spacing) * 4);
+  --space-badge-sm: calc(var(--vx-spacing) * 5);
+  --space-badge-md: calc(var(--vx-spacing) * 6);
+  --space-badge-lg: calc(var(--vx-spacing) * 7);
+  --space-badge-xl: calc(var(--vx-spacing) * 8);
 
   /* fluid */
   --space-page-inset: clamp(var(--space-lg), 3.2vw, var(--space-3xl));  /* 内容区四周留白：窄屏贴到 lg，宽屏放开到 3xl */
@@ -125,13 +139,20 @@
   --space-row-4xl: calc(var(--vx-spacing) * 36);
 
   /* control */
-  --space-control-xs: calc(var(--vx-spacing) * 4);
-  --space-control-sm: calc(var(--vx-spacing) * 5);
-  --space-control-md: calc(var(--vx-spacing) * 6);
-  --space-control-lg: calc(var(--vx-spacing) * 7);
-  --space-control-xl: calc(var(--vx-spacing) * 8);
-  --space-control-2xl: calc(var(--vx-spacing) * 10);
-  --space-control-3xl: calc(var(--vx-spacing) * 12);
+  --space-control-xs: calc(var(--vx-spacing) * 6);
+  --space-control-sm: calc(var(--vx-spacing) * 7);
+  --space-control-md: calc(var(--vx-spacing) * 8);
+  --space-control-lg: calc(var(--vx-spacing) * 10);
+  --space-control-xl: calc(var(--vx-spacing) * 12);
+  --space-control-2xl: calc(var(--vx-spacing) * 14);
+  --space-control-3xl: calc(var(--vx-spacing) * 16);
+
+  /* badge */
+  --space-badge-xs: calc(var(--vx-spacing) * 4);
+  --space-badge-sm: calc(var(--vx-spacing) * 5);
+  --space-badge-md: calc(var(--vx-spacing) * 6);
+  --space-badge-lg: calc(var(--vx-spacing) * 7);
+  --space-badge-xl: calc(var(--vx-spacing) * 8);
 
   /* fluid */
   --space-page-inset: clamp(var(--space-lg), 3.2vw, var(--space-3xl));  /* 内容区四周留白：窄屏贴到 lg，宽屏放开到 3xl */

@@ -20,7 +20,7 @@ describe("key action buttons", () => {
       </>,
     );
     const action = screen.getByRole("button", { name: "Continue" });
-    expect(action).toHaveClass("h-control-3xl", "rounded-action");
+    expect(action).toHaveClass("h-control-xl", "rounded-action");
     expect(action).not.toHaveClass("rounded-full", "rounded-md");
     expect(screen.getByRole("button", { name: "Ordinary" })).toHaveClass(
       "h-control-md",
@@ -44,7 +44,7 @@ describe("key action buttons", () => {
     );
     expect(screen.getByRole("link")).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link")).toHaveClass(
-      "h-control-3xl",
+      "h-control-xl",
       "rounded-action",
     );
   });

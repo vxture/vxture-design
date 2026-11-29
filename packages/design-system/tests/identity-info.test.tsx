@@ -24,7 +24,7 @@ describe("TenantInfo", () => {
     const root = container.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline-flex", "h-control-md", "gap-xs"]),
+      expect.arrayContaining(["inline-flex", "h-badge-md", "gap-xs"]),
     );
     expect(screen.getByText("Acme")).toBeInTheDocument();
   });
@@ -35,7 +35,7 @@ describe("TenantInfo", () => {
     const mark = root.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline-flex", "min-h-control-sm", "gap-2xs"]),
+      expect.arrayContaining(["inline-flex", "min-h-badge-sm", "gap-2xs"]),
     );
     expect(classes(mark)).toContain("size-icon-sm");
   });
@@ -60,7 +60,7 @@ describe("UserInfo", () => {
     const mark = root.firstElementChild as HTMLElement;
 
     expect(root).toBeInTheDocument();
-    expect(classes(root)).toEqual(expect.arrayContaining(["min-h-control-sm"]));
+    expect(classes(root)).toEqual(expect.arrayContaining(["min-h-badge-sm"]));
     expect(classes(mark)).toContain("size-icon-sm");
     expect(screen.queryByText("18000000000")).not.toBeInTheDocument();
   });

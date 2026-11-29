@@ -15,6 +15,7 @@
  */
 
 import * as React from "react";
+import { controlIconSize, type ControlSize } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { Button } from "../../base/form/Button";
@@ -46,6 +47,7 @@ export interface ComboboxProps {
   readonly searchPlaceholder?: string;
   readonly emptyText?: React.ReactNode;
   readonly disabled?: boolean;
+  readonly size?: ControlSize;
   readonly className?: string;
 }
 
@@ -57,6 +59,7 @@ export function Combobox({
   searchPlaceholder = "Search…",
   emptyText = "No matches",
   disabled = false,
+  size = "md",
   className,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
@@ -67,6 +70,7 @@ export function Combobox({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
+          size={size}
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
@@ -77,7 +81,11 @@ export function Combobox({
           ) : (
             <span className="text-muted-foreground">{placeholder}</span>
           )}
-          <Icon name="chevron-down" size={16} className="opacity-muted" />
+          <Icon
+            name="chevron-down"
+            size={controlIconSize[size]}
+            className="opacity-muted"
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent
