@@ -44,8 +44,8 @@ L0–L5 组件归属与 T1–T4 token 分层的对外定义见包内 `docs/01-us
 - 组件视觉规格取 shadcn vega，原语基座保持 Radix。实测三个基座（radix / base / aria）的 vega 类名逐字相同——style 与基座正交，换基座不改变任何视觉。
 - 危险动作淡底取自 vega，但不照抄它的 `bg-destructive/10`——alpha 不自适应暗色，vega 必须补写 `dark:` 变体，而我们有十档 destructive 阶，实色结果确定。**采纳的是上游的判断，不是它缺 muted 阶时的将就手段。**
 - `destructive-strong` 上游没有，是因为它不发确认对话框图案，从未遇到这个问题。
-- 控件高度是稳定尺寸轴：`xs/sm/md/lg/xl = 16/20/24/28/32px`，不随密度变化；密度只调留白与行距。`2xl/3xl = 40/48px` 只服务特殊页面形态。
-- `SPACING_SCALE` 三列就是 compact / default / comfortable。inset / row 按列严格递增；control 三列必须相等，生成器分别断言这两条约束。
+- 控件高度是稳定尺寸轴：`xs/sm/md/lg/xl = 24/28/32/40/48px`，不随密度变化；密度只调留白与行距。`2xl/3xl = 56/64px` 只服务特殊页面形态。
+- `SPACING_SCALE` 三列就是 compact / default / comfortable。inset / row 按列严格递增；control 与 badge 三列必须相等，生成器分别断言这两条约束。
 - 透明模式的视觉权威 = admin 内容区语法。
 
 ### 1.2.2 配方层

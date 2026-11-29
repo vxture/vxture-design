@@ -194,7 +194,7 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 
 ### Shell panel rows and account medals (15.0.1)
 
-Single-line panel actions, control rows and medal rows use control-xl (32px).
+Single-line panel actions, control rows and medal rows use control-md (32px).
 Preferences and action sections use gap-xs (8px). Medal bases are icon-lg
 (24px), with icon-sm (16px) glyphs; unearned slots remain visible in neutral
 colors. Rows carrying descriptions keep their natural two-line height.
