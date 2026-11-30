@@ -10,7 +10,7 @@ import { toggleVariants } from "../src/components/base/form/Toggle";
 const SIZES = [
   ["xs", "text-label-small", "size-icon-xs"],
   ["sm", "text-label-small", "size-icon-xs"],
-  ["md", "text-label", "size-icon-sm"],
+  ["default", "text-label", "size-icon-sm"],
   ["lg", "text-label", "size-icon-sm"],
   ["xl", "text-body-large", "size-icon-md"],
 ] as const;
@@ -22,7 +22,9 @@ describe("单行控件 size 契约", () => {
       const classes = [buttonVariants({ size }), toggleVariants({ size })];
 
       for (const className of classes) {
-        expect(className).toContain(`h-control-${size}`);
+        expect(className).toContain(
+          `h-control-${size === "default" ? "md" : size}`,
+        );
         expect(className).toContain(text);
         expect(className).toContain(icon);
       }
@@ -34,7 +36,7 @@ describe("单行控件 size 契约", () => {
       size,
       `icon-${size}` as ButtonSize,
     ]);
-    expect(new Set(BUTTON_SIZES)).toEqual(new Set([...expected, "action"]));
+    expect(new Set(BUTTON_SIZES)).toEqual(new Set(expected));
     expect(BUTTON_SIZES).not.toContain("2xl" as ButtonSize);
     expect(BUTTON_SIZES).not.toContain("3xl" as ButtonSize);
   });
@@ -44,7 +46,9 @@ describe("单行控件 size 契约", () => {
 it.each(["xs", "sm", "md", "lg", "xl"] as const)(
   "badge %s stays independent",
   (size) => {
-    expect(badgeVariants({ size })).toContain(`h-badge-${size}`);
+    expect(badgeVariants({ size })).toContain(
+      `h-badge-${({ xs: "xs", sm: "xs", md: "md", lg: "md", xl: "xl" } as const)[size]}`,
+    );
     expect(badgeVariants({ size })).not.toContain(`h-control-${size}`);
   },
 );

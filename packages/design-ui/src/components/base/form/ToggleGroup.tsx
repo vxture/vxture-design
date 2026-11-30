@@ -34,7 +34,7 @@ const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants>
 >({
   variant: "default",
-  size: "md",
+  size: "default",
 });
 
 const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(

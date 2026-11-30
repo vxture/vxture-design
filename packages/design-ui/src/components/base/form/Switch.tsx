@@ -27,12 +27,13 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
   function Switch({ className, ...props }, ref) {
     return (
       <SwitchPrimitive.Root
+        data-slot="switch"
         ref={ref}
         className={cn(
           "peer group relative inline-flex h-icon-md w-icon-xl shrink-0 items-center",
           "rounded-full border border-transparent shadow-raised",
-          // 同 Checkbox：外扩命中区，不占布局。
-          "after:absolute after:-inset-x-lg after:-inset-y-sm",
+          // Stable hit extension, independent of density; no adjacent-row overlap.
+          "after:absolute after:-inset-1",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

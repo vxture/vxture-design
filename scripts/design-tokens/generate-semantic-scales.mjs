@@ -30,6 +30,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { shiftStep } from "./preference-policy.mjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -154,12 +155,13 @@ function shiftFor(role, modeIndex) {
 
 function stepFor(role, shift) {
   const base = role[3];
-  const i = TEXT_LADDER.indexOf(base);
+  const steps = role[4]?.steps ?? TEXT_LADDER;
+  const i = steps.indexOf(base);
   if (i < 0) {
     errors.push(`${role[0]}：默认档 ${base} 不在字号阶梯上`);
     return base;
   }
-  return TEXT_LADDER[Math.min(TEXT_LADDER.length - 1, Math.max(0, i + shift))];
+  return shiftStep(steps, base, shift);
 }
 
 /**

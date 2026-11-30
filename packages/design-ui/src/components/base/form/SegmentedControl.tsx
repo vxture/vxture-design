@@ -49,6 +49,10 @@ const BY_SIZE: Record<SegmentedControlSize, { root: string; item: string }> = {
     root: "h-control-sm",
     item: `min-w-control-sm px-xs ${controlContent.sm}`,
   },
+  default: {
+    root: "h-control-md",
+    item: `min-w-control-md px-sm ${controlContent.default}`,
+  },
   md: {
     root: "h-control-md",
     item: `min-w-control-md px-sm ${controlContent.md}`,
@@ -87,7 +91,7 @@ function SegmentedControl<TValue extends string | number>({
   items,
   value,
   onChange,
-  size = "md",
+  size = "default",
   variant = "default",
   fill = false,
   ariaLabel,
@@ -134,6 +138,9 @@ function SegmentedControl<TValue extends string | number>({
   return (
     <div
       role="radiogroup"
+      data-slot="segmented-control"
+      data-size={size}
+      data-variant={variant}
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
       className={cn(
         // 形态是"槽 + 滑块"：外层是一条中性灰的**凹槽**（bg-muted + 一条淡

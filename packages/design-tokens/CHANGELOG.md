@@ -1,5 +1,13 @@
 # @vxture/design-tokens — 更新日志
 
+## 6.0.0 — 2026-11-30
+
+- Foundation default sizing: canonical `sm/default/lg`, with `xs/xl` only where supported; preference shifts clamp to each family's actual supported steps.
+- Breaking: body/heading preference boundaries, explicit Badge sm/lg mapping, Textarea supported sizes and minimums, and implicit Icon size change.
+- Migrate Button/Input/Select and compound controls md to default; icon-md to icon-default. Legacy aliases remain accepted. Badge sm20 becomes default20; md24 becomes lg24. Review old lg28 by purpose. Textarea xs/xl must choose sm/default/lg (64/80/96 minimum). Icon omission now16; explicit md stays20.
+- InputGroup, Combobox, SegmentedControl, Tabs and Toggle use default32 with independent text and density; preference segments remain a dedicated32px recipe. Fixed graphical hit regions and arrow clearances are covered by browser and negative checks.
+- See docs/080-foundation-controls-optimization.md and package usage/migration specifications for validation and Figma source records.
+
 ## 5.0.0 - 2026-11-30
 
 Breaking: control xs/sm/md/lg/xl heights become 24/28/32/40/48px; extended 2xl/3xl become 56/64px. Heights stay stable across density modes. Add independent badge 16/20/24/28/32px tokens and body-large typography following all three font preferences.

@@ -1,6 +1,6 @@
 # 02 视觉规格
 
-适用版本：**DS 16.0.0** ｜ 更新：2026-11-10
+适用版本：**DS 17.0.0** ｜ 更新：2026-11-10
 
 组件视觉规格取 shadcn vega，原语基座为 Radix；style 与基座正交，换基座不改变视觉。
 
@@ -49,19 +49,19 @@
 
 密度轴只调两样：**留白与行高**。单行控件高度是独立、稳定的尺寸轴，不随密度切换。
 
-**控件五档**：`xs/sm/md/lg/xl = 24/28/32/40/48px`。默认md用于工具栏；普通表单使用lg；首页与门禁主要操作使用xl。同排Button、Input、NativeSelect、SelectTrigger、Combobox、InputGroup、SegmentedControl、TabsList必须显式选择相同size。`action`保留为Button xl的兼容入口，不再是一套独立尺度。`control-2xl/3xl=56/64px`只用于特殊上下文。
+**控件五档**：`xs/sm/default/lg/xl = 24/28/32/40/48px`。默认default（md为兼容入口）用于常规工具栏与表单；需要更大操作目标的表单显式使用lg；首页与门禁重点操作按场景使用xl。同排Button、Input、NativeSelect、SelectTrigger、Combobox、InputGroup、SegmentedControl、TabsList必须显式选择相同size。`action`保留为Button xl的兼容入口，不再是一套独立尺度。`control-2xl/3xl=56/64px`只用于特殊上下文。
 
-| 控件档 | 高度 | 默认文字角色 | 图标 | 场景                 |
-| ------ | ---- | ------------ | ---- | -------------------- |
-| xs     | 24   | label-small  | 12   | 行内辅助操作         |
-| sm     | 28   | label-small  | 12   | 紧凑工具栏           |
-| md     | 32   | label        | 16   | 后台工具栏、筛选     |
-| lg     | 40   | label        | 16   | 常规表单、页面操作   |
-| xl     | 48   | body-large   | 20   | Hero、门禁、主要提交 |
+| 控件档  | 高度 | 默认文字角色 | 图标 | 场景                 |
+| ------- | ---- | ------------ | ---- | -------------------- |
+| xs      | 24   | label-small  | 12   | 行内辅助操作         |
+| sm      | 28   | label-small  | 12   | 紧凑工具栏           |
+| default | 32   | label        | 16   | 后台工具栏、筛选     |
+| lg      | 40   | label        | 16   | 常规表单、页面操作   |
+| xl      | 48   | body-large   | 20   | Hero、门禁、主要提交 |
 
 输入值使用body/body-small正文角色，字重normal。文字大小由Small/Default/Large偏好决定，不通过密度缩小；字号偏好与所有控件档位组合验证，不允许裁切。TextArea按rows和最小内容高度增长，不强制单行高度。触屏页面优先使用48px可点击目标；小图形Checkbox/Radio/Switch的命中区与可见尺寸独立，使用Field标签扩大命中区域。
 
-**Badge/StatusBadge是只读注记**，使用独立badge-xs/sm/md/lg/xl高度16/20/24/28/32px，不随交互控件放大。标题角标可用16px，其文字不替代正文。可交互标签使用Toggle，移除动作使用带可访问名称的IconButton；不得将16px只读徽标充当独立点击目标。
+**Badge/StatusBadge是只读注记**，公开常规size为sm/default/lg=16/20/24px；内部badge刻度保持不变，旧xs16/md24/xl32兼容入口保留，不随交互控件放大。单行注记使用leading-none，避免中文正文行高撑出16px小档；标题角标可用16px，其文字不替代正文。可交互标签使用Toggle，移除动作使用带可访问名称的IconButton；不得将16px只读徽标充当独立点击目标。
 
 留白与行高的密度档不能与相邻档取值相同；控件高度不属于密度反馈。
 
@@ -74,15 +74,17 @@
 | 族       | 角色                                    | Small / Default / Large（px）             |
 | -------- | --------------------------------------- | ----------------------------------------- |
 | display  | `display-xs` / `sm` / `md` / `lg`       | 24/30/36 · 36/48/60 · 48/60/72 · 60/72/96 |
-| heading  | `heading-1` / `2` / `3`                 | 16/18/20 · 14/16/18 · 12/14/16            |
-| body     | `body-large` / `body` / `body-small`    | 14/16/18 · 12/14/16 · 10/12/14            |
-| label    | `label` / `label-small` / `label-micro` | 12/14/16 · 10/12/14 · 10/10/12            |
+| heading  | `heading-1` / `2` / `3`                 | 16/18/18 · 14/16/18 · 14/14/16            |
+| body     | `body-large` / `body` / `body-small`    | 14/16/16 · 12/14/16 · 12/12/14            |
+| label    | `label` / `label-small` / `label-micro` | 12/14/16 · 12/12/14 · 10/10/12            |
 | code     | `code`                                  | 10/12/14                                  |
 | overline | `overline`                              | 9/10/12                                   |
 
 `3xs=9px` 只进入眉标等不承担独立语义的短信息；`2xs=10px` 进入 `label-micro`，仅供 16px 高的极小控件。正文与结构标题不低于 12px。数值、OTP、品牌名等特殊强调直接使用原子字号，不为它们增加正文或标签角色。
 
 ## 6. 图标与媒体尺寸
+
+Icon省略size使用default16px，显式md仍20px，不重命名内部图标令牌。
 
 **图标六档**：12 / 16 / 20 / 24 / 32 / 48（`xs`…`2xl`）。48 以上不是图标是图形，用媒体档。`Icon` 组件的 `size` 与本刻度逐档同值。
 
@@ -139,3 +141,9 @@ DS 只定每档长什么样；放几个、放在哪属于信息结构，不在�
 `ShellSidebarNav` 条目使用 `min-h-sidebar-menu`（40px）、条目间距 `gap-xs`（8px）；分组标题使用 `h-sidebar-group`（32px）与 `text-label-small`（12px），独立于内容区按钮尺寸。
 
 分组名称为辅助层级，常态继承触发器的 `text-muted-foreground`，不覆盖为正文色。保留触发器 hover、焦点和展开状态的交互配方，品牌复合标题中的品牌段仍使用 `text-primary-text`。明暗主题由语义令牌自动适配，无需消费方自定义灰色或透明度。
+
+## 下一版基础组件偏好边界
+
+本节为F00-F04开发规格，尚未正式发布，迁移见仓内080计划。三档/五档以组件或文字族实际支持列表为准，偏好向相邻规格移动，只在真实边界保底。不把三档限制全局套到其他族。密度依自身空间映射，文字偏好不自动改变组件size和普通控件目标高度。
+
+Textarea公开sm/default/lg的最小高度64/80/96px，md兼容default；内容和rows可以继续增高。Field/Label/Description/Error保留原组合与aria关联要求。小图形目标使用固定外扩4px，并搭配可点击Label；不再使用会随密度放大的外扩间距。横排Field最小32px，不能用小图形代替触屏主要操作目标。

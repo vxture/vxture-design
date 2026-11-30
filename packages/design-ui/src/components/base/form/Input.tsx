@@ -33,7 +33,10 @@ export interface InputProps extends Omit<
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  function Input({ className, type, size = "md", htmlSize, ...props }, ref) {
+  function Input(
+    { className, type, size = "default", htmlSize, ...props },
+    ref,
+  ) {
     return (
       <input
         ref={ref}

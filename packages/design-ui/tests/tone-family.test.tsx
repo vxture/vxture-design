@@ -167,7 +167,7 @@ describe("Badge · 尺寸", () => {
     render(<Badge>default</Badge>);
     const c = cls("default");
     expect(c).toEqual(expect.arrayContaining(["h-badge-sm", "px-xs"]));
-    expect(c).not.toContain("leading-none");
+    expect(c).toContain("leading-none");
   });
 
   it("xs：control-xs 高度、px-2xs", () => {
@@ -185,7 +185,7 @@ describe("Badge · 尺寸", () => {
       </StatusBadge>,
     );
     const badge = screen.getByText("Pro").closest("span.inline-flex")!;
-    expect(badge.className.split(" ")).toContain("h-badge-sm");
+    expect(badge.className.split(" ")).toContain("h-badge-xs");
   });
 
   it.each([

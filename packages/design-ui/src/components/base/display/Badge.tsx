@@ -11,7 +11,7 @@
  * - 尺度走 T2（h-badge-* / px-* / text-label-*），只读标签独立刻度；
  *   上游的裸数值 px-2.5 / py-0.5 / text-xs 不跟随，故不用。
  * - **缺省是 `outline` 而非 `default`**（2026-08-05 owner 定，理由见下）。
- * - `size` 使用单行控件统一五档；缺省为 `sm=20px`，适合常规标签。
+ * - `size` 使用独立注记三档；缺省为 `default=20px`，适合常规标签。
  *
  * ## 缺省是描边
  *
@@ -29,10 +29,10 @@
  * 与 `StatusBadge` 的分工也因此清楚了：Badge 是中性标签，StatusBadge 才带语气
  * 底色——后者本就建在 `outline` 之上再叠 `toneSurfaceClasses`，两件现在同源。
  *
- * ## 五档尺寸
+ * ## 常规三档与兼容尺寸
  *
- * `xs/sm/md/lg/xl = 16/20/24/28/32px`，与交互控件尺寸轴独立。标题旁的
- * 短角标用 `xs`；常规徽章缺省用 `sm`。
+ * `sm/default/lg = 16/20/24px`，与交互控件尺寸轴独立。标题旁的
+ * 短角标用 `sm`（旧xs兼容）；常规徽章缺省用 `default`。
  *
  * 原实现用对象式 cn 手写变体，且挂了一个已随遗留样式层退役的 .vx-badge。
  */
@@ -79,16 +79,19 @@ const badgeVariants = cva(
       },
       size: {
         xs: cn("h-badge-xs px-2xs", badgeContent.xs),
-        sm: cn("h-badge-sm px-xs", badgeContent.sm),
+        sm: cn("h-badge-xs px-2xs", badgeContent.sm),
+        default: cn("h-badge-sm px-xs", badgeContent.default),
         md: cn("h-badge-md px-sm", badgeContent.md),
-        lg: cn("h-badge-lg px-md", badgeContent.lg),
+        lg: cn("h-badge-md px-sm", badgeContent.md),
         xl: cn("h-badge-xl px-lg", badgeContent.xl),
       },
     },
+    // Apply after the text-size variant so class merging preserves the single-line leading.
+    compoundVariants: [{ className: "leading-none" }],
     defaultVariants: {
       // 不是 `default`——见文件头"缺省是描边"。
       variant: "outline",
-      size: "sm",
+      size: "default",
     },
   },
 );
@@ -107,9 +110,11 @@ export const BADGE_VARIANTS = [
 export type BadgeVariant = (typeof BADGE_VARIANTS)[number];
 
 /** 尺寸的运行时数组，同 `BADGE_VARIANTS`。 */
-export const BADGE_SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
+/** sm/default/lg are the canonical annotation sizes; xs/md/xl are legacy aliases. */
+export const BADGE_SIZES = ["sm", "default", "lg"] as const;
 
-export type BadgeSize = (typeof BADGE_SIZES)[number];
+/** Legacy aliases are accepted but excluded from canonical three-size previews. */
+export type BadgeSize = (typeof BADGE_SIZES)[number] | "xs" | "md" | "xl";
 
 /** cva 的变体键必须与数组一致——两处各写一份必然漂移，此处编译期对账。 */
 type Equal<A, B> =
@@ -137,13 +142,15 @@ export interface BadgeProps
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { className, variant, size, asChild = false, ...props },
+  { className, variant, size = "default", asChild = false, ...props },
   ref,
 ) {
   const Comp = asChild ? Slot : "span";
   return (
     <Comp
       ref={ref}
+      data-slot="badge"
+      data-size={size}
       className={cn(badgeVariants({ variant, size }), className)}
       {...props}
     />

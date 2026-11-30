@@ -68,7 +68,10 @@ const Select = SelectPrimitive.Root;
 const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  function SelectTrigger({ className, children, size = "md", ...props }, ref) {
+  function SelectTrigger(
+    { className, children, size = "default", ...props },
+    ref,
+  ) {
     return (
       <SelectPrimitive.Trigger
         ref={ref}

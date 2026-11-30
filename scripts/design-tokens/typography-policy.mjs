@@ -103,21 +103,21 @@ export const TYPE_ROLES = [
 
   /* display 已承担营销与首屏大字，heading 只负责产品界面的 h1 / h2 / h3。
      默认 18 / 16 / 14，避免标题压过页面内容；每个角色仍沿原子阶梯提供
-     Small / Default / Large 三个字号偏好。删除 title 家族，避免使用者在两套
+     Small / Default / Large 三个字号偏好，在heading族14/16/18边界保底。删除 title 家族，避免使用者在两套
      近义标题角色之间猜选。 */
-  ["heading-1", "brand", "semibold", "lg"],
-  ["heading-2", "brand", "semibold", "base"],
-  ["heading-3", "brand", "semibold", "sm"],
+  ["heading-1", "brand", "semibold", "lg", { steps: ["sm", "base", "lg"] }],
+  ["heading-2", "brand", "semibold", "base", { steps: ["sm", "base", "lg"] }],
+  ["heading-3", "brand", "semibold", "sm", { steps: ["sm", "base", "lg"] }],
 
   /* 正文与标签只保留默认 / 辅助两种用途，不为视觉对称制造 xl / lg / md / sm
      四级矩阵。需要强调的数字、OTP、品牌名直接使用原子字号。 */
-  // Large input values and prominent actions need a readable 14/16/18 scale.
-  ["body-large", "sans", "normal", "base"],
-  ["body", "sans", "normal", "sm"],
-  ["body-small", "sans", "normal", "xs"],
+  // Family-owned boundaries: body/labels 12/14/16, headings 14/16/18.
+  ["body-large", "sans", "normal", "base", { steps: ["xs", "sm", "base"] }],
+  ["body", "sans", "normal", "sm", { steps: ["xs", "sm", "base"] }],
+  ["body-small", "sans", "normal", "xs", { steps: ["xs", "sm", "base"] }],
 
-  ["label", "sans", "medium", "sm"],
-  ["label-small", "sans", "medium", "xs"],
+  ["label", "sans", "medium", "sm", { steps: ["xs", "sm", "base"] }],
+  ["label-small", "sans", "medium", "xs", { steps: ["xs", "sm", "base"] }],
   ["label-micro", "sans", "medium", "2xs", { noShrink: true }],
 
   /* 目前只有键位、短代码和技术标识的真实用例；代码编辑器出现后再按需加档。 */

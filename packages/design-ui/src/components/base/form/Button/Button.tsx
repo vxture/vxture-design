@@ -100,12 +100,18 @@ const buttonVariants = cva(
         // 小档另行封顶圆角：`rounded-md` 在基数调大后会让 24–32px 的按钮发胖。
         xs: cn("h-control-xs px-xs", controlContent.xs, radiusClamp),
         sm: cn("h-control-sm px-sm", controlContent.sm, radiusClamp),
+        default: cn("h-control-md px-sm", controlContent.default, radiusClamp),
         md: cn("h-control-md px-sm", controlContent.md, radiusClamp),
         lg: cn("h-control-lg px-md", controlContent.lg),
         xl: cn("h-control-xl px-lg", controlContent.xl),
         action: cn("h-control-xl rounded-action px-lg", controlContent.xl),
         "icon-xs": cn("size-control-xs p-0", controlContent.xs, radiusClamp),
         "icon-sm": cn("size-control-sm p-0", controlContent.sm, radiusClamp),
+        "icon-default": cn(
+          "size-control-md p-0",
+          controlContent.default,
+          radiusClamp,
+        ),
         "icon-md": cn("size-control-md p-0", controlContent.md, radiusClamp),
         "icon-lg": cn("size-control-lg p-0", controlContent.lg),
         "icon-xl": cn("size-control-xl p-0", controlContent.xl),
@@ -116,11 +122,13 @@ const buttonVariants = cva(
         size: [
           "xs",
           "sm",
+          "default",
           "md",
           "lg",
           "xl",
           "icon-xs",
           "icon-sm",
+          "icon-default",
           "icon-md",
           "icon-lg",
           "icon-xl",
@@ -130,7 +138,7 @@ const buttonVariants = cva(
     ],
     defaultVariants: {
       variant: "default",
-      size: "md",
+      size: "default",
     },
   },
 );
@@ -216,7 +224,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       ref={ref}
       data-slot="button"
       data-variant={variant ?? "default"}
-      data-size={size ?? "md"}
+      data-size={size ?? "default"}
       type={asChild ? undefined : (type ?? "button")}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
