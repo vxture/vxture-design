@@ -24,7 +24,7 @@ export async function sourceDigest() {
   ])
     await walk(resolve(root, folder));
   const hash = createHash("sha256");
-  for (const file of files.sort()) {
+  for (const file of files.sort((a, b) => a.localeCompare(b))) {
     hash.update(relative(root, file).replaceAll("\\", "/"));
     hash.update("\0");
     hash.update(await readFile(file));

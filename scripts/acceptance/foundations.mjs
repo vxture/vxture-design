@@ -1,26 +1,16 @@
 /** F00-F04 real-browser behavior, geometry and negative controls. */
 import assert from "node:assert/strict";
-import { sourceDigest } from "./foundation-source.mjs";
-import { mkdir, writeFile } from "node:fs/promises";
+import {
+  createAcceptanceRun,
+  createAcceptancePage,
+} from "./browser-harness.mjs";
+
 import { resolve } from "node:path";
-import { chromium } from "playwright";
 
 const base = process.argv[2] || "http://localhost:3060/controls";
 assert.ok(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 const out = resolve("output/playwright/foundations");
-await mkdir(out, { recursive: true });
-const fingerprint = await sourceDigest();
-await writeFile(
-  resolve(out, "report.json"),
-  JSON.stringify({
-    status: "running",
-    sourceDigest: fingerprint,
-    generatedAt: new Date().toISOString(),
-  }) + "\n",
-);
-const browser = await chromium.launch({
-  channel: process.env.DS_BROWSER_CHANNEL || undefined,
-});
+const { fingerprint, browser, saveReport } = await createAcceptanceRun(out);
 const report = {
   status: "running",
   sourceDigest: fingerprint,
@@ -29,11 +19,7 @@ const report = {
   cases: [],
   negatives: [],
 };
-const save = () =>
-  writeFile(
-    resolve(out, "report.json"),
-    JSON.stringify(report, null, 2) + "\n",
-  );
+const save = () => saveReport(report);
 const dimensions = async (locator) =>
   locator.evaluateAll((elements) =>
     elements.map((e) => {
@@ -76,19 +62,11 @@ function validateChoices(choices) {
 await save();
 try {
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({
-      viewport: { width, height: 1100 },
-      reducedMotion: "reduce",
-    });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.setDefaultNavigationTimeout(120000);
-    await page.goto(base);
-    await page.locator("[data-foundation-extras]").waitFor();
-    await page.waitForFunction(
-      () =>
-        document.documentElement.classList.contains("density-default") &&
-        document.documentElement.classList.contains("vx-font-default"),
+    const { page, errors } = await createAcceptancePage(
+      browser,
+      base,
+      width,
+      "[data-foundation-extras]",
     );
     await page.addStyleTag({
       content:

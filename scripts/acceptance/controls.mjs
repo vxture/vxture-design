@@ -1,9 +1,12 @@
 /** Real-browser control contract. Run after building packages and starting preview. */
 import assert from "node:assert/strict";
-import { sourceDigest } from "./foundation-source.mjs";
-import { mkdir, writeFile } from "node:fs/promises";
+import {
+  createAcceptanceRun,
+  createAcceptancePage,
+} from "./browser-harness.mjs";
+
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+
 const base = process.argv[2] || "http://localhost:3060/controls";
 const u = new URL(base);
 assert.ok(
@@ -11,19 +14,7 @@ assert.ok(
   "Acceptance uses a local preview only",
 );
 const out = resolve("output/playwright/controls");
-await mkdir(out, { recursive: true });
-const fingerprint = await sourceDigest();
-await writeFile(
-  resolve(out, "report.json"),
-  JSON.stringify({
-    status: "running",
-    sourceDigest: fingerprint,
-    generatedAt: new Date().toISOString(),
-  }) + "\n",
-);
-const browser = await chromium.launch({
-  channel: process.env.DS_BROWSER_CHANNEL || undefined,
-});
+const { fingerprint, browser, saveReport } = await createAcceptanceRun(out);
 const report = {
   status: "running",
   sourceDigest: fingerprint,
@@ -33,27 +24,15 @@ const report = {
 };
 const checkHeight = (actual, expected, label) =>
   assert.equal(actual, expected, label);
-const save = () =>
-  writeFile(
-    resolve(out, "report.json"),
-    JSON.stringify(report, null, 2) + "\n",
-  );
+const save = () => saveReport(report);
 await save();
 try {
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({
-      viewport: { width, height: 1100 },
-      reducedMotion: "reduce",
-    });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.setDefaultNavigationTimeout(120000);
-    await page.goto(base);
-    await page.locator('[data-control-row="xl"]').waitFor();
-    await page.waitForFunction(
-      () =>
-        document.documentElement.classList.contains("vx-font-default") &&
-        document.documentElement.classList.contains("density-default"),
+    const { page, errors } = await createAcceptancePage(
+      browser,
+      base,
+      width,
+      '[data-control-row="xl"]',
     );
     await page.addStyleTag({
       content:
