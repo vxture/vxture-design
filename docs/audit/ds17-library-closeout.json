@@ -1,0 +1,407 @@
+{
+  "date": "2026-11-30",
+  "fileKey": "Fxrb8llzofI9MuNqQvTSEJ",
+  "systemVersion": "17.0.0",
+  "publicationStatus": "published-and-verified",
+  "changedAssets": 342,
+  "invalidAssetsBefore": 13,
+  "invalidAssetsAfter": 0,
+  "legacyPropertyCleanup": [
+    {
+      "id": "190:598",
+      "name": ".Legacy / UserInfo_Header",
+      "removed": [
+        {
+          "key": "certStatus#416:1",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "个人认证"
+          }
+        },
+        {
+          "key": "email#416:56",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "abcdefg@gmail.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:429",
+      "name": ".Legacy / TenantInfo_Title",
+      "removed": [
+        {
+          "key": "tenantType#416:3",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "个人租户"
+          }
+        },
+        {
+          "key": "tenantId#416:57",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "T-2222888885"
+          }
+        }
+      ]
+    },
+    {
+      "id": "190:599",
+      "name": ".Legacy / User_SwitchUser",
+      "removed": [
+        {
+          "key": "label#416:8",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "切换用户"
+          }
+        },
+        {
+          "key": "icon#416:9",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:883",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "23f7fb78368aa33e9078780fdae708242bb8aff4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:619",
+      "name": ".Legacy / Tenant_Switch",
+      "removed": [
+        {
+          "key": "label#416:30",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "切换组织"
+          }
+        },
+        {
+          "key": "helper#416:31",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "切换租户、工作空间"
+          }
+        },
+        {
+          "key": "icon#416:32",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:949",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "219524e5f080b681fa228c49c973c5d14a521f85"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "190:596",
+      "name": ".Legacy / User_Information",
+      "removed": [
+        {
+          "key": "label#416:33",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "个人信息"
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:620",
+      "name": ".Legacy / Tenant_Information",
+      "removed": [
+        {
+          "key": "label#416:34",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "租户信息"
+          }
+        },
+        {
+          "key": "icon#416:35",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:982",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "af6cb281dd7e625f8eeffa2fb865ea90ad1fc551"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "190:594",
+      "name": ".Legacy / User_QuitAccount",
+      "removed": [
+        {
+          "key": "label#416:43",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "退出账户"
+          }
+        },
+        {
+          "key": "icon#416:44",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:1048",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "604b10b4dfa808a83aa6b2d697bf330661a7b75d"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "190:601",
+      "name": ".Legacy / User_FontSize",
+      "removed": [
+        {
+          "key": "icon#416:42",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:1015",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "2bfd45789266fec8eecc57f32f056580fa253d72"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:443",
+      "name": ".Legacy / Tenant_Balance",
+      "removed": [
+        {
+          "key": "label#416:10",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "账户余额"
+          }
+        },
+        {
+          "key": "helper#416:11",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "说明信息"
+          }
+        },
+        {
+          "key": "unit#416:12",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "RMB"
+          }
+        },
+        {
+          "key": "value#416:13",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "200.00"
+          }
+        },
+        {
+          "key": "icon#416:14",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:817",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "5e40c4f5a7dd3d4f0fe85802a049d463399ea884"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:698",
+      "name": ".Legacy / Tenant_Storage",
+      "removed": [
+        {
+          "key": "label#416:15",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "存储配额"
+          }
+        },
+        {
+          "key": "helper#416:16",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "说明信息"
+          }
+        },
+        {
+          "key": "used#416:17",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "300MB used (30%)"
+          }
+        },
+        {
+          "key": "total#416:18",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "Total 1 GB"
+          }
+        },
+        {
+          "key": "icon#416:19",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:916",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "b2964c3487acaaaa2053edf7b410c94c163839f7"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:618",
+      "name": ".Legacy / Tenant_Invoice",
+      "removed": [
+        {
+          "key": "label#416:20",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "费用账单"
+          }
+        },
+        {
+          "key": "helper#416:21",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "说明信息"
+          }
+        },
+        {
+          "key": "unit#416:22",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "RMB"
+          }
+        },
+        {
+          "key": "value#416:23",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "100.00"
+          }
+        },
+        {
+          "key": "icon#416:24",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:850",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "919dc4b37c221e775889422dda5a97036d24dd4a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "194:711",
+      "name": ".Legacy / Tenant_AiCredits",
+      "removed": [
+        {
+          "key": "label#416:25",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "AI Credits"
+          }
+        },
+        {
+          "key": "helper#416:26",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "说明信息"
+          }
+        },
+        {
+          "key": "used#416:27",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "300 used (30%)"
+          }
+        },
+        {
+          "key": "total#416:28",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "Total 2000"
+          }
+        },
+        {
+          "key": "icon#416:29",
+          "definition": {
+            "type": "INSTANCE_SWAP",
+            "defaultValue": "408:850",
+            "preferredValues": [
+              {
+                "type": "COMPONENT_SET",
+                "key": "919dc4b37c221e775889422dda5a97036d24dd4a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "190:600",
+      "name": ".Legacy / User_Honor",
+      "removed": [
+        {
+          "key": "label#416:4",
+          "definition": {
+            "type": "TEXT",
+            "defaultValue": "荣誉"
+          }
+        }
+      ]
+    }
+  ],
+  "publicationPasses": [
+    {
+      "selectedChanges": 342,
+      "observedProgressTotal": 2287
+    },
+    {
+      "selectedChanges": 24,
+      "observedProgressTotal": 261
+    }
+  ],
+  "pendingChangesAfterSecondPass": 0,
+  "verification": "Reloaded Figma; library says No changes; Publish disabled; no invalid assets."
+}
