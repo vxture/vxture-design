@@ -15,24 +15,29 @@ import {
   controlPadding,
   controlMobileValue,
   controlValue,
-  type ControlSize,
   interactive,
   invalid,
 } from "../../../styles/recipes";
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  readonly size?: ControlSize;
+  readonly size?: "sm" | "default" | "lg" | "md";
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  function Textarea({ className, size = "md", ...props }, ref) {
+  function Textarea({ className, size = "default", ...props }, ref) {
     return (
       <textarea
         ref={ref}
         data-slot="textarea"
         data-size={size}
         className={cn(
-          "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-control-border py-xs",
+          "flex field-sizing-content min-w-0 w-full rounded-md border border-control-border py-xs",
+          {
+            sm: "min-h-16",
+            default: "min-h-20",
+            lg: "min-h-24",
+            md: "min-h-20",
+          }[size],
           "bg-transparent shadow-raised dark:bg-input/30",
           controlPadding[size],
           controlValue[size],

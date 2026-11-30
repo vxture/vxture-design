@@ -88,6 +88,15 @@ const WB = String.fromCodePoint(92) + "b";
 /** 每个用例：一处变异 + 它必须惊动的那条守卫。 */
 const CASES = [
   {
+    guard: "scripts/design-tokens/preference-policy.test.mjs",
+    name: "五档偏好被错误锁在全局三档边界",
+    file: "scripts/design-tokens/preference-policy.mjs",
+    mutate: (s) =>
+      s.includes("steps.length - 1")
+        ? s.replace("steps.length - 1", "2")
+        : null,
+  },
+  {
     guard: "scripts/guardrails/check-control-chars.mjs",
     name: "词边界退化成退格符",
     file: "scripts/guardrails/check-design-system.mjs",

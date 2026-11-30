@@ -42,12 +42,13 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
   function RadioGroupItem({ className, ...props }, ref) {
     return (
       <RadioGroupPrimitive.Item
+        data-slot="radio"
         ref={ref}
         className={cn(
           "peer relative aspect-square size-icon-sm shrink-0",
           "rounded-full border border-control-border bg-transparent text-primary shadow-raised dark:bg-input/30",
-          // 同 Checkbox：命中区外扩，不占布局。
-          "after:absolute after:-inset-x-lg after:-inset-y-sm",
+          // Stable hit extension, independent of density; no adjacent-row overlap.
+          "after:absolute after:-inset-1",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",
@@ -58,7 +59,7 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
         {...props}
       >
         <RadioGroupPrimitive.Indicator className="relative flex size-full items-center justify-center">
-          <span className="size-xs rounded-full bg-primary" />
+          <span className="size-2 rounded-full bg-primary" />
         </RadioGroupPrimitive.Indicator>
       </RadioGroupPrimitive.Item>
     );

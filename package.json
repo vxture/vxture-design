@@ -29,8 +29,11 @@
     "lint:server-entry:strict": "node scripts/guardrails/check-server-entry-safety.mjs --require-artifacts",
     "lint:packed-consumability": "node scripts/guardrails/check-packed-consumability.mjs",
     "lint:reexports": "node packages/design-system/scripts/generate-reexports.mjs --check",
-    "guardrails": "pnpm lint:design-tokens && pnpm lint:design && pnpm lint:design-classes && pnpm lint:design-exports && pnpm lint:design-preview && pnpm lint:design-i18n && pnpm lint:control-chars && pnpm lint:doc-shape && pnpm lint:doc-version && pnpm lint:server-entry && pnpm lint:packed-consumability && pnpm lint:reexports",
+    "guardrails": "pnpm test:preferences && pnpm lint:design-tokens && pnpm lint:design && pnpm lint:design-classes && pnpm lint:design-exports && pnpm lint:design-preview && pnpm lint:design-i18n && pnpm lint:control-chars && pnpm lint:doc-shape && pnpm lint:doc-version && pnpm lint:server-entry && pnpm lint:packed-consumability && pnpm lint:reexports",
     "test": "pnpm --recursive --if-present test",
+    "test:preferences": "node --test scripts/design-tokens/preference-policy.test.mjs",
+    "test:foundations:evidence": "node scripts/acceptance/check-foundation-evidence.mjs",
+    "test:foundations": "node scripts/acceptance/foundations.mjs",
     "test:controls": "node scripts/acceptance/controls.mjs"
   },
   "devDependencies": {

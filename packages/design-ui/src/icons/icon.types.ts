@@ -46,7 +46,7 @@ export type IconWeight =
  *
  * 也接受 number 直接传像素值，用于特殊场景
  */
-export type IconSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+export type IconSize = "xs" | "sm" | "default" | "md" | "lg" | "xl" | "2xl";
 
 // ============================================================================
 // 组件 Props

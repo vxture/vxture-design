@@ -52,7 +52,7 @@ const ORIENTATION_CLASS: Record<FieldOrientation, string> = {
   vertical: "flex flex-col gap-xs",
   /** 开关行、复选行：控件与标签同行。**控件必须是窄的**（Switch / Checkbox）——
       `w-full` 的输入框会把中文标签在 flex 里压到 min-content，一字宽竖排。 */
-  horizontal: "flex flex-row items-center gap-sm",
+  horizontal: "flex min-h-control-md flex-row items-center gap-sm",
   /**
    * 标签左、控件右的**网格**行：轨道宽由 token 定，不由内容定，所以标签不会塌。
    *

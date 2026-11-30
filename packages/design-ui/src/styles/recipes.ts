@@ -78,16 +78,20 @@ export const inlineIcon = `${inlineIconBase} [&_svg:not([class*='size-'])]:size-
 export const controlContent = {
   xs: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
-  md: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  default: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
   lg: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
-  xl: "text-body-large [&_svg:not([class*='size-'])]:size-icon-md",
+  md: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  xl: "text-body-large font-medium [&_svg:not([class*='size-'])]:size-icon-md",
 } as const;
 
 /** Stable target dimensions; typography follows the user's text preference. */
 export type ControlSize = keyof typeof controlContent;
+/** Public sizes for new code; md remains a compatibility alias for default. */
+export const CONTROL_SIZES = ["xs", "sm", "default", "lg", "xl"] as const;
 export const controlIconSize = {
   xs: 12,
   sm: 12,
+  default: 16,
   md: 16,
   lg: 16,
   xl: 20,
@@ -95,6 +99,7 @@ export const controlIconSize = {
 export const controlHeight = {
   xs: "h-control-xs",
   sm: "h-control-sm",
+  default: "h-control-md",
   md: "h-control-md",
   lg: "h-control-lg",
   xl: "h-control-xl",
@@ -102,6 +107,7 @@ export const controlHeight = {
 export const controlPadding = {
   xs: "px-xs",
   sm: "px-sm",
+  default: "px-sm",
   md: "px-sm",
   lg: "px-md",
   xl: "px-lg",
@@ -110,6 +116,7 @@ export const controlPadding = {
 export const controlValue = {
   xs: "text-body-small font-normal",
   sm: "text-body-small font-normal",
+  default: "text-body font-normal",
   md: "text-body font-normal",
   lg: "text-body font-normal",
   xl: "text-body-large font-normal",
@@ -118,14 +125,16 @@ export const controlValue = {
 export const controlMobileValue = {
   xs: "max-md:text-[max(var(--vx-text-base),var(--body-small-font-size))]",
   sm: "max-md:text-[max(var(--vx-text-base),var(--body-small-font-size))]",
+  default: "max-md:text-[max(var(--vx-text-base),var(--body-font-size))]",
   md: "max-md:text-[max(var(--vx-text-base),var(--body-font-size))]",
   lg: "max-md:text-[max(var(--vx-text-base),var(--body-font-size))]",
   xl: "max-md:text-[max(var(--vx-text-base),var(--body-large-font-size))]",
 } as const;
 /** Badges are visual annotations, not interaction targets. */
 export const badgeContent = {
+  default: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
   xs: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
-  sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
+  sm: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   md: "text-label-small [&_svg:not([class*='size-'])]:size-icon-sm",
   lg: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
   xl: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",

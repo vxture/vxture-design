@@ -43,6 +43,7 @@ export interface StatusBadgeProps extends Omit<BadgeProps, "variant"> {
 
 /** 与 controlContent 的五档图标规格一致；缺省 Badge 尺寸是 sm。 */
 const iconSizeByBadgeSize: Record<BadgeSize, "xs" | "sm"> = {
+  default: "xs",
   xs: "xs",
   sm: "xs",
   md: "sm",
@@ -80,7 +81,7 @@ const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
         ) : iconName ? (
           <Icon
             name={iconName}
-            size={iconSizeByBadgeSize[size ?? "sm"]}
+            size={iconSizeByBadgeSize[size ?? "default"]}
             aria-hidden="true"
           />
         ) : null}

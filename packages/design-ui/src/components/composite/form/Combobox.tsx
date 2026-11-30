@@ -59,7 +59,7 @@ export function Combobox({
   searchPlaceholder = "Search…",
   emptyText = "No matches",
   disabled = false,
-  size = "md",
+  size = "default",
   className,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);

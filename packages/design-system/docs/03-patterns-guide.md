@@ -1,6 +1,6 @@
 # 03 模式选用判据
 
-适用版本：**DS 16.0.0** ｜ 更新：2026-11-10
+适用版本：**DS 17.0.0** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -263,7 +263,7 @@ decorative by default. This generic identity is not a product logo.
 
 ## DS16基础控件组合与迁移
 
-- 同行筛选：Input、SelectTrigger、Combobox和Button使用同一size=md。表单字段通过Field/FieldGroup/FieldLabel/FieldDescription/FieldError组合，输入及提交使用lg。主次操作同高，不用大小表达优先级。
+- 同行筛选：Input、SelectTrigger、Combobox和Button使用同一size=default（md保留兼容）。表单字段通过Field/FieldGroup/FieldLabel/FieldDescription/FieldError组合，常规输入及提交省略size使用default；需要更大目标时显式选择lg/xl。主次操作同高，不用大小表达优先级。
 - 首页Hero/门禁：Button使用xl；action为xl兼容别名。禁止消费端用height/padding覆写档位。
 - NativeSelect和Input新增统一size轴；原生HTML数值size迁为htmlSize。InputGroup容器传size，子输入值继承排版；SelectTrigger和Combobox同档同高。
 - Textarea沿用rows/自动增长与正文排版，不强行压到单行高度。保留只读、禁用、错误和帮助文案；placeholder不是标签。
@@ -274,3 +274,9 @@ decorative by default. This generic identity is not a product logo.
 破坏性迁移：DS15的16/20/24/28/32px控件现在为24/28/32/40/48px；保留品牌、Header32px固定入口。Badge改用独立badge高度而数值不变。原先直接引用control-2xl/3xl获取40/48px的消费端改为control-lg/xl；旧变量变为56/64px。不要增加旧值alias掩盖迁移。发布采用tokens5/ui13/system16主版本。
 
 固定外壳入口继续使用32px图标框：不要把ShellIconButton映射到xl=48px。密度切换不得改变Header高度与G1-G9组间距。偏好面板字段/分段固定32px，使用sm标签排版避免三选项挤压。
+
+### 下一版基础组件迁移（F00-F04，尚未发布）
+
+新Button/Input/NativeSelect/SelectTrigger使用default，省略即常规档；md/icon-md暂保留兼容，不能全局替换布局gap、Header高度和文字角色里的md。Textarea选sm/default/lg；旧md迁default，旧xs/xl按多行用途重选。Badge旧显式sm20迁default20，旧md24迁lg24；旧lg28没有新三档等价项，按信息层级重选，不自动缩放。Badge default20与普通Button default32属于不同组件族。
+
+同组主次按钮同高同文字角色，用variant表达主次。文字/空间偏好沿各族真实支持规格移动，到真实边界才保底；不会自动把default按钮切成sm或lg。移动输入文字保留至少16px。F05组合控件重设计及F06消费者/Figma同步另外推进。

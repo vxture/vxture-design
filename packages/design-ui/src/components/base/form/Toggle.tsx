@@ -40,6 +40,8 @@ export type ToggleVariant = (typeof TOGGLE_VARIANTS)[number];
 export const TOGGLE_SIZES = [
   "xs",
   "sm",
+  "default",
+  "icon-default",
   "md",
   "lg",
   "xl",
@@ -74,11 +76,17 @@ const toggleVariants = cva(
         // 小档同 Button：另行封顶圆角，基数调大时不发胖。
         xs: cn("h-control-xs px-xs", controlContent.xs, radiusClamp),
         sm: cn("h-control-sm px-sm", controlContent.sm, radiusClamp),
+        default: cn("h-control-md px-sm", controlContent.default),
         md: cn("h-control-md px-sm", controlContent.md, radiusClamp),
         lg: cn("h-control-lg px-md", controlContent.lg),
         xl: cn("h-control-xl px-lg", controlContent.xl),
         "icon-xs": cn("size-control-xs p-0", controlContent.xs, radiusClamp),
         "icon-sm": cn("size-control-sm p-0", controlContent.sm, radiusClamp),
+        "icon-default": cn(
+          "size-control-md p-0",
+          controlContent.default,
+          radiusClamp,
+        ),
         "icon-md": cn("size-control-md p-0", controlContent.md, radiusClamp),
         "icon-lg": cn("size-control-lg p-0", controlContent.lg),
         "icon-xl": cn("size-control-xl p-0", controlContent.xl),
@@ -86,7 +94,7 @@ const toggleVariants = cva(
     },
     defaultVariants: {
       variant: "default",
-      size: "md",
+      size: "default",
     },
   },
 );
@@ -114,12 +122,14 @@ export interface ToggleProps
     VariantProps<typeof toggleVariants> {}
 
 const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
-  { className, variant, size, ...props },
+  { className, variant, size = "default", ...props },
   ref,
 ) {
   return (
     <TogglePrimitive.Root
       ref={ref}
+      data-slot="toggle"
+      data-size={size}
       className={cn(toggleVariants({ variant, size }), className)}
       {...props}
     />

@@ -1,5 +1,6 @@
 /** Real-browser control contract. Run after building packages and starting preview. */
 import assert from "node:assert/strict";
+import { sourceDigest } from "./foundation-source.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
@@ -11,10 +12,25 @@ assert.ok(
 );
 const out = resolve("output/playwright/controls");
 await mkdir(out, { recursive: true });
+const fingerprint = await sourceDigest();
+await writeFile(
+  resolve(out, "report.json"),
+  JSON.stringify({
+    status: "running",
+    sourceDigest: fingerprint,
+    generatedAt: new Date().toISOString(),
+  }) + "\n",
+);
 const browser = await chromium.launch({
   channel: process.env.DS_BROWSER_CHANNEL || undefined,
 });
-const report = { status: "running", browser: browser.version(), cases: [] };
+const report = {
+  status: "running",
+  sourceDigest: fingerprint,
+  generatedAt: new Date().toISOString(),
+  browser: browser.version(),
+  cases: [],
+};
 const checkHeight = (actual, expected, label) =>
   assert.equal(actual, expected, label);
 const save = () =>
@@ -31,6 +47,7 @@ try {
     });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    page.setDefaultNavigationTimeout(120000);
     await page.goto(base);
     await page.locator('[data-control-row="xl"]').waitFor();
     await page.waitForFunction(
@@ -96,8 +113,8 @@ try {
               };
             }),
           );
-        const heights = { xs: 24, sm: 28, md: 32, lg: 40, xl: 48 },
-          badge = { xs: 16, sm: 20, md: 24, lg: 28, xl: 32 };
+        const heights = { xs: 24, sm: 28, default: 32, lg: 40, xl: 48 },
+          badge = { xs: 16, sm: 16, default: 20, lg: 24, xl: 32 };
         for (const row of measured) {
           assert.ok(row.targets.length >= 7);
           for (const t of row.targets) {
@@ -121,7 +138,7 @@ try {
           "Horizontal overflow",
         );
         const mdButton = measured
-          .find((r) => r.size === "md")
+          .find((r) => r.size === "default")
           .targets.find((t) => t.slot === "button");
         assert.equal(
           mdButton.fontSize,
@@ -140,11 +157,11 @@ try {
           "Density must actually change layout spacing",
         );
         const values = {
-          xs: [10, 12, 14],
-          sm: [10, 12, 14],
-          md: [12, 14, 16],
+          xs: [12, 12, 14],
+          sm: [12, 12, 14],
+          default: [12, 14, 16],
           lg: [12, 14, 16],
-          xl: [14, 16, 18],
+          xl: [14, 16, 16],
         };
         const fontIndex = ["small", "default", "large"].indexOf(font);
         for (const row of measured)
@@ -190,7 +207,7 @@ try {
       .click();
     // Prove the geometry assertion rejects a known broken rendered size.
     const target = page
-      .locator('[data-control-row="md"] [data-slot="button"]')
+      .locator('[data-control-row="default"] [data-slot="button"]')
       .first();
     await target.evaluate((e) => (e.style.height = "1px"));
     const brokenHeight = await target.evaluate(

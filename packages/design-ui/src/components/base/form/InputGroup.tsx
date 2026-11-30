@@ -28,11 +28,11 @@ export const INPUT_GROUP_ALIGNS = ["start", "end"] as const;
 
 export type InputGroupAlign = (typeof INPUT_GROUP_ALIGNS)[number];
 
-const InputGroupSizeContext = React.createContext<ControlSize>("md");
+const InputGroupSizeContext = React.createContext<ControlSize>("default");
 
 export function InputGroup({
   className,
-  size = "md",
+  size = "default",
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { readonly size?: ControlSize }) {
   return (
@@ -66,6 +66,7 @@ export function InputGroup({
 const ADDON_PADDING = {
   xs: { start: "pl-xs", end: "pr-xs" },
   sm: { start: "pl-sm", end: "pr-sm" },
+  default: { start: "pl-sm", end: "pr-sm" },
   md: { start: "pl-sm", end: "pr-sm" },
   lg: { start: "pl-md", end: "pr-md" },
   xl: { start: "pl-lg", end: "pr-lg" },

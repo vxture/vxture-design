@@ -102,11 +102,15 @@ jobs:
             sleep 1
           done
           pnpm test:controls
+          pnpm test:foundations
+          pnpm test:foundations:evidence
 
       - name: Upload browser acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: controls-acceptance
-          path: output/playwright/controls
+          path: |
+            output/playwright/controls
+            output/playwright/foundations
           if-no-files-found: warn

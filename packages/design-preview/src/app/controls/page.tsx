@@ -24,14 +24,17 @@ import {
   Field,
   FieldLabel,
   FieldDescription,
+  FieldError,
+  Icon,
   Textarea,
   Checkbox,
   RadioGroup,
   RadioGroupItem,
   Switch,
   Toggle,
+  TabsContent,
 } from "@vxture/design-system";
-const sizes = ["xs", "sm", "md", "lg", "xl"] as const;
+const sizes = ["xs", "sm", "default", "lg", "xl"] as const;
 export default function Controls() {
   const [value, setValue] = useState("one");
   return (
@@ -112,7 +115,107 @@ export default function Controls() {
           </StatusBadge>
         </section>
       ))}
-      <section className="grid gap-md">
+      <section data-compound-extras className="grid min-w-0 grid-cols-1 gap-md">
+        <InputGroup>
+          <InputGroupAddon>@</InputGroupAddon>
+          <InputGroupInput aria-label="Default group" />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupInput aria-label="Invalid group" aria-invalid />
+        </InputGroup>
+        <InputGroup>
+          <InputGroupInput aria-label="Disabled group" disabled />
+        </InputGroup>
+        <Combobox
+          value={value}
+          onValueChange={setValue}
+          searchPlaceholder="Find compound choice"
+          items={[
+            { value: "one", label: "One" },
+            { value: "blocked", label: "Blocked", disabled: true },
+            { value: "two", label: "Two" },
+          ]}
+        />
+        <SegmentedControl
+          value={value}
+          onChange={setValue}
+          ariaLabel="Default compound mode"
+          items={[
+            { value: "one", label: "One" },
+            { value: "blocked", label: "Blocked", disabled: true },
+            { value: "two", label: "Two" },
+          ]}
+        />
+        <SegmentedControl
+          variant="preference"
+          value={value}
+          onChange={setValue}
+          ariaLabel="Preference mode"
+          items={[
+            { value: "one", label: "One" },
+            { value: "two", label: "Two" },
+          ]}
+        />
+        <Tabs defaultValue="one">
+          <TabsList aria-label="Compound pages">
+            <TabsTrigger value="one">One</TabsTrigger>
+            <TabsTrigger value="blocked" disabled>
+              Blocked
+            </TabsTrigger>
+            <TabsTrigger value="two">Two</TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">First panel</TabsContent>
+          <TabsContent value="two">Second panel</TabsContent>
+        </Tabs>
+        <Toggle aria-label="Default filter">Filter</Toggle>
+        <Toggle size="icon-default" aria-label="Icon filter">
+          <Icon name="filter" />
+        </Toggle>
+      </section>
+      <section
+        data-foundation-extras
+        className="grid min-w-0 grid-cols-1 gap-md"
+      >
+        <div data-annotation-row className="flex flex-wrap items-center gap-md">
+          <Badge size="sm">Small</Badge>
+          <Badge>Default</Badge>
+          <Badge size="lg">Large</Badge>
+          <StatusBadge tone="success">Ready</StatusBadge>
+          <Icon name="check" />
+          <Icon name="check" size="md" />
+        </div>
+        {(["sm", "default", "lg"] as const).map((size) => (
+          <Field key={size}>
+            <FieldLabel htmlFor={`multiline-${size}`}>
+              {size} multiline
+            </FieldLabel>
+            <Textarea id={`multiline-${size}`} size={size} rows={1} />
+          </Field>
+        ))}
+        <Field data-invalid="true">
+          <FieldLabel htmlFor="invalid-name" required>
+            Name
+          </FieldLabel>
+          <Input
+            id="invalid-name"
+            aria-invalid
+            aria-describedby="name-description name-error"
+          />
+          <FieldDescription id="name-description">
+            Use a readable display name.
+          </FieldDescription>
+          <FieldError id="name-error">A name is required.</FieldError>
+        </Field>
+        <Field orientation="horizontal">
+          <Checkbox id="disabled-consent" disabled />
+          <FieldLabel htmlFor="disabled-consent">
+            Unavailable consent
+          </FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <Checkbox id="partial-consent" checked="indeterminate" />
+          <FieldLabel htmlFor="partial-consent">Partial consent</FieldLabel>
+        </Field>
         <Field>
           <FieldLabel htmlFor="description">Description</FieldLabel>
           <Textarea id="description" rows={3} />
@@ -128,6 +231,10 @@ export default function Controls() {
           <Field orientation="horizontal">
             <RadioGroupItem value="one" id="plan-one" />
             <FieldLabel htmlFor="plan-one">One</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <RadioGroupItem value="two" id="plan-two" />
+            <FieldLabel htmlFor="plan-two">Two</FieldLabel>
           </Field>
         </RadioGroup>
         <Field orientation="horizontal">

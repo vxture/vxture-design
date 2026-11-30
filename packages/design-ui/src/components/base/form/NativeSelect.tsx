@@ -47,12 +47,24 @@ export const NativeSelect = React.forwardRef<
   HTMLSelectElement,
   NativeSelectProps
 >(function NativeSelect(
-  { className, wrapperClassName, children, size = "md", htmlSize, ...props },
+  {
+    className,
+    wrapperClassName,
+    children,
+    size = "default",
+    htmlSize,
+    ...props
+  },
   ref,
 ) {
   return (
     <span
       data-slot="native-select-wrapper"
+      style={
+        {
+          "--native-select-icon": `${controlIconSize[size]}px`,
+        } as React.CSSProperties
+      }
       className={cn(
         "relative inline-flex w-full items-center",
         wrapperClassName,
@@ -64,11 +76,7 @@ export const NativeSelect = React.forwardRef<
         data-size={size}
         size={htmlSize}
         className={cn(
-          // 右内距只需让开箭头,不该多占:箭头锚在右缘 right-sm(10px)、宽 16px,占 10–26px;
-          // pr-xl(32px)把文字裁到距右缘 32px,与箭头留 6px 净空,足够。
-          // 曾短暂加到 pr-2xl(40px)想治 arche /admins 的「箭头压字」,方向错了:那其实是字号偏大
-          // 默认 body 把值撑长、在 basis-media-xl(96px)窄框里溢出——已由 FilterBar 压字号根治。
-          // pr-2xl 反倒白吃 8px 文字宽,把刚好放得下的值又挤出界(owner 2026-09-02 实测)。回 pr-xl。
+          // Reserve the actual arrow width plus density-aware inset and clearance.
           "flex w-full min-w-0 appearance-none rounded-md border border-control-border",
           "bg-transparent shadow-raised dark:bg-input/30",
           "scheme-light dark:scheme-dark [&_option]:bg-popover [&_option]:text-foreground [&_optgroup]:bg-popover [&_optgroup]:text-foreground",
@@ -77,7 +85,7 @@ export const NativeSelect = React.forwardRef<
           controlValue[size],
           controlMobileValue[size],
           "max-md:leading-tight",
-          "pr-xl text-foreground",
+          "pr-[calc(var(--space-sm)+var(--native-select-icon)+var(--space-2xs))] text-foreground",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

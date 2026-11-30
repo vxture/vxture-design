@@ -21,8 +21,8 @@ export const BUTTON_VARIANTS = [
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 /**
- * 档名 = `--space-control-*` 的档名，默认密度下：
- * **xs 24 · sm 28 · md 32 · lg 40 · xl 48**。默认档是 `md`。
+ * 公开default映射内部control-md，其余档名沿用对应control令牌：
+ * **xs 24 · sm 28 · default 32 · lg 40 · xl 48**。默认档是 `default`，md为兼容入口。
  * 五个 icon 档是同高的正方形，用于只有图标没有文字的按钮。
  *
  * 想知道一个按钮多高，读档名即可，不用回来查表——这正是 2026-08-04 那次
@@ -32,16 +32,16 @@ export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 export const BUTTON_SIZES = [
   "xs",
   "sm",
-  "md",
+  "default",
   "lg",
   "xl",
-  /** @deprecated Use xl; action retains the 48px authentication target for migration. */
-  "action",
   "icon-xs",
   "icon-sm",
-  "icon-md",
+  "icon-default",
   "icon-lg",
   "icon-xl",
 ] as const;
 
-export type ButtonSize = (typeof BUTTON_SIZES)[number];
+/** Legacy aliases remain accepted but are excluded from new-code enumeration. */
+export type ButtonSize =
+  (typeof BUTTON_SIZES)[number] | "md" | "icon-md" | "action";

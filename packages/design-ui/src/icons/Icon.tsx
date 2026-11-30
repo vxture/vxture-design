@@ -23,6 +23,7 @@ import type { IconProps, IconSize } from "./icon.types";
  */
 /** 与 T2 的 `--spacing-icon-*` 逐档同值，两处改一处必须改另一处。 */
 const sizeMap: Record<IconSize, number> = {
+  default: 16,
   xs: 12,
   sm: 16,
   md: 20,
@@ -40,6 +41,7 @@ const sizeMap: Record<IconSize, number> = {
  * width/height 属性拗不过后来居上的 CSS 规则。
  */
 const sizeClassMap: Record<IconSize, string> = {
+  default: "size-icon-sm",
   xs: "size-icon-xs",
   sm: "size-icon-sm",
   md: "size-icon-md",
@@ -75,7 +77,7 @@ const Placeholder = ({
  * 支持尺寸、粗细、颜色等自定义配置
  *
  * @param name - 图标名称（必填）
- * @param size - 图标尺寸，默认 'md'
+ * @param size - 图标尺寸，默认 'default' (16px)
  * @param weight - 图标粗细，默认 'regular'
  * @param className - 自定义 CSS 类名
  * @param fallback - 降级图标名称
@@ -89,7 +91,7 @@ const Placeholder = ({
  */
 export const Icon = ({
   name,
-  size = "md",
+  size = "default",
   weight = "regular",
   className = "",
   fallback,

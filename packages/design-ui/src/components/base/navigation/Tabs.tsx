@@ -13,6 +13,7 @@ import { cn } from "../../../utils/cn";
 import {
   controlContent,
   controlHeight,
+  controlPadding,
   type ControlSize,
   iconInset,
   inlineIconBase,
@@ -38,14 +39,15 @@ export interface TabsContentProps extends React.ComponentPropsWithoutRef<
 > {}
 
 const Tabs = TabsPrimitive.Root;
-const TabsSizeContext = React.createContext<ControlSize>("md");
+const TabsSizeContext = React.createContext<ControlSize>("default");
 
 const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
-  function TabsList({ className, size = "md", ...props }, ref) {
+  function TabsList({ className, size = "default", ...props }, ref) {
     return (
       <TabsSizeContext.Provider value={size}>
         <TabsPrimitive.List
           ref={ref}
+          data-slot="tabs-list"
           data-size={size}
           className={cn(
             controlHeight[size],
@@ -69,7 +71,8 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
         className={cn(
           cn(
             "relative inline-flex flex-1 items-center justify-center gap-xs whitespace-nowrap",
-            "h-full rounded-md border border-transparent px-sm",
+            "h-full rounded-md border border-transparent",
+            controlPadding[size],
             controlContent[size],
             inlineIconBase,
             interactive,
