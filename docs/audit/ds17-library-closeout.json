@@ -2,7 +2,7 @@
   "date": "2026-11-30",
   "fileKey": "Fxrb8llzofI9MuNqQvTSEJ",
   "systemVersion": "17.0.0",
-  "publicationStatus": "verification-pending",
+  "publicationStatus": "published-and-verified",
   "changedAssets": 342,
   "invalidAssetsBefore": 13,
   "invalidAssetsAfter": 0,
@@ -402,5 +402,6 @@
       "observedProgressTotal": 261
     }
   ],
-  "pendingChangesAfterSecondPass": 24
+  "pendingChangesAfterSecondPass": 0,
+  "verification": "Reloaded Figma; library says No changes; Publish disabled; no invalid assets."
 }

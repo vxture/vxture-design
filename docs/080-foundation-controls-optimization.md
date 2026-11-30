@@ -2,7 +2,7 @@
 
 适用版本：**DS 17.0.0**（当前已发布基线）
 
-日期：2026-11-30。状态：F00-F06代码实现、验收与正式包发布完成；当前消费基线system17.0.0 / ui14.0.0 / tokens6.0.0。Figma主组件已同步；团队库发布检查仍有13个Legacy组件属性错误，修复与发布核验中。
+日期：2026-11-30。状态：F00-F06代码实现、验收与正式包发布完成；当前消费基线system17.0.0 / ui14.0.0 / tokens6.0.0。Figma主组件与团队库均已同步发布；13个Legacy组件的悬空属性已清理，刷新后No changes且Publish禁用，核验记录见docs/audit/ds17-library-closeout.json。
 
 权威：平台仓 `docs/10-standards/060-design-system.md` 的“基础组件下一版优化原则”；本文负责实施规划，不建立第二套标准。主要上游参照：[shadcn Vega](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/styles/style-vega.css)及Radix原语。实施时记录具体上游commit，不能把变化中的main当固定规格。
 
@@ -114,7 +114,7 @@ owner已批准继续F05-F06。F05覆盖InputGroup、Combobox、SegmentedControl�
 
 F06目标包tokens6.0.0 / ui14.0.0 / system17.0.0；保留md兼容入口。Figma在既有主组件上更新，原组件ID与实例关联保留；输入/选择/组合控件补齐尺寸变体，徽标独立尺寸绑定。正式发布前完成同提交PR/CI及dry-run；消费者精确安装后执行设计契约与证据检查。迁移契约依据是本次owner明确批准的default命名和真实边界规则，不能以降低断言接受升级。
 
-F06设计同步：已更新既有Figma主组件及变量，保留ID与实例关联，补齐default尺寸、独立Badge/Textarea刻度、组合控件及偏好专用变体。已复核按钮、徽标、输入组、选择、组合框、分段与Tabs截图并修复库画布重叠/裁切。详见docs/audit/ds17-figma-state.json和ds17-figma-qa.json。文件同步不代表团队库已发布。
+F06设计同步：已更新既有Figma主组件及变量，保留ID与实例关联，补齐default尺寸、独立Badge/Textarea刻度、组合控件及偏好专用变体。已复核按钮、徽标、输入组、选择、组合框、分段与Tabs截图并修复库画布重叠/裁切。详见docs/audit/ds17-figma-state.json和ds17-figma-qa.json。本次团队库发布已完成，最终核验见第10节。
 
 ## 9. F06发布记录
 
@@ -122,6 +122,12 @@ F06设计同步：已更新既有Figma主组件及变量，保留ID与实例关�
 - 发布提交：`ad02fb5ea65b5f3a7d3fb8d109ba13dc45e2b7b7`。
 - [Dry run](https://github.com/vxture/vxture-design/actions/runs/46361681556)及[正式发布](https://github.com/vxture/vxture-design/actions/runs/46361904865)同提交成功。
 - Registry已核验tokens6.0.0、ui14.0.0、system17.0.0可读取；vxtpl精确安装17.0.0。
-- vxtpl迁移与最终证据记录：`D:/MyWebSite/vxtureagents/vx-agent-vxtpl/docs/30-design/57-ds17-foundation-migration.md`。Figma文件同步完成；团队库发布未执行，不作已发布声明。
+- vxtpl迁移与最终证据记录：`D:/MyWebSite/vxtureagents/vx-agent-vxtpl/docs/30-design/57-ds17-foundation-migration.md`。Figma文件同步完成；团队库已完成发布及刷新后零待发布变更核验，见第10节。
 
 vxtpl消费者完成：类型检查、291项应用测试、43项结构/检查器样本、10项DS复用回归和13个浏览器场景通过；check:design:evidence通过，源码摘要24156d3e8b3b79b257ef309a6b6156a519aab428b18497a7782e220c30842750。
+
+## 10. DS17收口核验（2026-11-30）
+
+F00-F06代码包已发布；Figma团队库发布已完成。发布前检查发现13个Legacy组件存在未引用属性，已仅清理悬空属性，保留ID、绑定属性与视觉图层；原定义和变更范围保存在docs/audit/ds17-library-closeout.json。342项变更及后续24项依赖组件发布后，重新加载文件，Manage libraries显示No changes，Publish禁用，未发现无效资源。
+
+文档旧DS16和未发布状态已修正；本地生成验收产物及PR草稿统一忽略，不提交运行文件。格式、文档形制/版本检查、DS foundation证据时效及vxtpl消费者证据通过。此收口不改变三包源码与版本，不重新发布同版本，也不把产品Header的临时试看样式纳入DS。
