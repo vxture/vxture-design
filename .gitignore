@@ -232,3 +232,6 @@ deploy/dev/data/
 
 # Browser acceptance reports and screenshots
 /output/playwright/
+
+# Regenerable local acceptance artifacts and PR body drafts
+/output/
