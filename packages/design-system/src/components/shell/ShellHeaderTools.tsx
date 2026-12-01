@@ -120,6 +120,7 @@ export interface ShellHeaderToolsProps {
   className?: string | undefined;
 }
 
+/** @deprecated Application ordering belongs to App Framework; compose the exported controls instead. */
 export function ShellHeaderTools({
   label,
   theme,
@@ -279,3 +280,10 @@ function NotificationsTool({
     </>
   );
 }
+
+export {
+  ThemeTool as ShellThemeTool,
+  LocaleTool as ShellLocaleTool,
+  FullscreenTool as ShellFullscreenTool,
+  NotificationsTool as ShellNotificationsTool,
+};

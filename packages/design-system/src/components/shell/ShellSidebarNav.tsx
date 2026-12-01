@@ -147,6 +147,8 @@ export interface ShellNavItem {
 export type BrandPosition = "prefix" | "suffix" | "none";
 
 export interface ShellNavSection {
+  /** Stable group identity; title remains the legacy fallback. */
+  id?: string;
   title: string;
   items: ShellNavItem[];
   /** 缺省 `"prefix"`——不传时行为与加这个字段之前完全一致。 */
@@ -186,6 +188,8 @@ export interface ShellSidebarNavProps {
   isActive: (href: string) => boolean;
   /** 状态持久化 key 前缀——调用方各自传自己的命名空间，组件不假设产品名。 */
   storageKeyPrefix: string;
+  readonly closedGroupIds?: readonly string[];
+  readonly onClosedGroupIdsChange?: (ids: readonly string[]) => void;
   /** 渲染导航项的链接元素。默认原生 <a>（整页导航）；产品侧有路由库时传入
    *  自己的 Link（opera 传 next/link，console 传 next-intl 的 locale 感知
    *  Link），组件因此不依赖任何路由实现。 */
@@ -563,6 +567,8 @@ export function ShellSidebarNav({
   onToggleCollapsed,
   isActive,
   storageKeyPrefix,
+  closedGroupIds,
+  onClosedGroupIdsChange,
   linkComponent = "a",
   footer,
   subLabelReveal = "always",
@@ -571,35 +577,43 @@ export function ShellSidebarNav({
   const text = { ...DEFAULT_LABELS, ...labels };
   const groupsStorageKey = `${storageKeyPrefix}-groups-closed`;
 
-  const [closedGroups, setClosedGroups] = useState<Set<string>>(
-    () => new Set(),
-  );
-
+  const [savedGroups, setSavedGroups] = useState<{
+    key: string;
+    value: Set<string>;
+  }>({ key: groupsStorageKey, value: new Set() });
+  const controlled = closedGroupIds !== undefined;
+  const closedGroups = controlled
+    ? new Set(closedGroupIds)
+    : savedGroups.key === groupsStorageKey
+      ? savedGroups.value
+      : new Set<string>();
   useEffect(() => {
-    // 只在挂载后读一次：localStorage 在 SSR 不存在，首帧必须与服务端一致
-    // （全部展开），水合完成后再补上持久化状态。故意不依赖 groupsStorageKey。
-    setClosedGroups(readClosedGroups(groupsStorageKey));
-  }, []);
-
-  const toggleGroup = (title: string) =>
-    setClosedGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(title)) next.delete(title);
-      else next.add(title);
-      writeClosedGroups(groupsStorageKey, next);
-      return next;
+    if (controlled) return;
+    setSavedGroups({
+      key: groupsStorageKey,
+      value: readClosedGroups(groupsStorageKey),
     });
-
-  const allClosed = sections.length > 0 && closedGroups.size >= sections.length;
+  }, [controlled, groupsStorageKey]);
+  const commitGroups = (next: Set<string>) => {
+    onClosedGroupIdsChange?.([...next]);
+    if (controlled) return;
+    setSavedGroups({ key: groupsStorageKey, value: next });
+    writeClosedGroups(groupsStorageKey, next);
+  };
+  const groupId = (section: ShellNavSection) => section.id ?? section.title;
+  const toggleGroup = (identity: string) => {
+    const next = new Set(closedGroups);
+    if (next.has(identity)) next.delete(identity);
+    else next.add(identity);
+    commitGroups(next);
+  };
+  const allClosed =
+    sections.length > 0 &&
+    sections.every((section) => closedGroups.has(groupId(section)));
   const toggleAllGroups = () =>
-    setClosedGroups((prev) => {
-      const next =
-        prev.size >= sections.length
-          ? new Set<string>()
-          : new Set(sections.map((section) => section.title));
-      writeClosedGroups(groupsStorageKey, next);
-      return next;
-    });
+    commitGroups(
+      allClosed ? new Set<string>() : new Set(sections.map(groupId)),
+    );
 
   return (
     /* Provider 由**用得着它的组件自己带**，不指望每个消费方记得在外壳上包一层。
@@ -667,10 +681,10 @@ export function ShellSidebarNav({
         >
           <nav className="flex flex-col">
             {sections.map((section, sectionIndex) => {
-              const open = !closedGroups.has(section.title);
+              const open = !closedGroups.has(groupId(section));
               return (
                 <div
-                  key={section.title}
+                  key={groupId(section)}
                   className={cn(
                     "flex flex-col gap-sidebar p-sidebar-inner",
                     /* 首组不画：顶上没有要分隔的东西，画了只是一条贴着容器边的线。 */
@@ -684,9 +698,11 @@ export function ShellSidebarNav({
                     brandPosition={section.brandPosition ?? "prefix"}
                     open={open}
                     collapsed={collapsed}
-                    onToggle={() => toggleGroup(section.title)}
+                    onToggle={() => toggleGroup(groupId(section))}
                   />
                   <div
+                    inert={!open}
+                    aria-hidden={!open}
                     className={cn(
                       "grid transition-[grid-template-rows] duration-base ease-standard motion-reduce:transition-none",
                       open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",

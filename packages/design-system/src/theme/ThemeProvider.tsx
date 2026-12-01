@@ -39,7 +39,7 @@ import {
 /**
  * Theme Context Value
  */
-type ThemeContextValue = {
+export type ThemeContextValue = {
   /** 当前实际渲染主题 */
   theme: "light" | "dark";
   /** 用户选择的主题模式 */
@@ -75,6 +75,56 @@ export type ThemeProviderProps = {
 // ─── Context ───────────────────────────────────────────────────────────────────
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+
+/** Host-controlled visual modes. No storage, cookies, readiness or platform effects. */
+export function ControlledThemeProvider({
+  children,
+  value,
+}: {
+  readonly children: ReactNode;
+  readonly value: ThemeContextValue;
+}) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.className;
+    const previousSize = root.dataset.vxFontSize;
+    root.classList.toggle("dark", value.theme === "dark");
+    root.classList.remove(
+      "density-compact",
+      "density-default",
+      "density-comfortable",
+      "vx-font-small",
+      "vx-font-default",
+      "vx-font-large",
+    );
+    root.classList.add(`density-${value.density}`, `vx-font-${value.fontSize}`);
+    root.dataset.vxFontSize = value.fontSize;
+    return () => {
+      // Restore only the visual modes owned by this root provider.
+      const current = root.className
+        .split(/\s+/)
+        .filter(
+          (name) =>
+            !/^(?:dark|density-(?:compact|default|comfortable)|vx-font-(?:small|default|large))$/.test(
+              name,
+            ),
+        );
+      const owned = previous
+        .split(/\s+/)
+        .filter((name) =>
+          /^(?:dark|density-(?:compact|default|comfortable)|vx-font-(?:small|default|large))$/.test(
+            name,
+          ),
+        );
+      root.className = [...current, ...owned].join(" ");
+      if (previousSize === undefined) delete root.dataset.vxFontSize;
+      else root.dataset.vxFontSize = previousSize;
+    };
+  }, [value.theme, value.density, value.fontSize]);
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
+}
 
 // ─── DensityProvider ──────────────────────────────────────────────────────────
 

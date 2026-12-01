@@ -267,6 +267,9 @@ import {
   ShellProductTitle,
   ShellScopeButton,
   ShellSearchBox,
+  ShellSearchField,
+  ShellSearchResults,
+  ShellScrollFeedback,
   ShellToolbox,
   ShellToolboxButton,
   ShellToolboxLink,
@@ -2782,6 +2785,16 @@ export const ENTRIES: readonly Entry[] = [
     render: () => <PageHeadersDemo />,
   },
   {
+    name: "ShellControlled",
+    covers: ["ShellSearchField", "ShellSearchResults", "ShellScrollFeedback"],
+    layer: "pattern",
+    group: "外壳与登录",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Controlled search and viewport feedback. Host owns query transport, scope and scroll detection.",
+    render: () => <ControlledShellDemo />,
+  },
+  {
     name: "ShellSearchBox",
     layer: "pattern",
     group: "外壳与登录",
@@ -5165,6 +5178,40 @@ function ShellSidebarNavDemo() {
           ]}
         />
       </ShellSidebarFrame>
+    </div>
+  );
+}
+
+function ControlledShellDemo() {
+  const [query, setQuery] = React.useState("");
+  const [selected, setSelected] = React.useState("");
+  return (
+    <div className="flex w-full flex-col gap-md">
+      <ShellSearchField
+        value={query}
+        label="Find"
+        closeLabel="Close"
+        onChange={setQuery}
+        onClose={() => setQuery("")}
+        onSubmit={() => setSelected(query)}
+      />
+      <ShellSearchResults
+        title="Results"
+        items={query ? [{ id: "result", label: query }] : []}
+        onSelect={() => setSelected(query)}
+      />
+      <p className="text-body-small">{selected || "No selection"}</p>
+      <ShellScrollFeedback
+        visible={false}
+        atEnd={false}
+        endLabel="End"
+        scrollLabel="Down"
+        onScroll={() => {}}
+      />
+      <p className="text-body-small">
+        Viewport feedback is exercised in the controlled-shell browser fixture;
+        hidden here to avoid overlaying the preview page.
+      </p>
     </div>
   );
 }
