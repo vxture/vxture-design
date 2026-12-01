@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "fileKey": "Fxrb8llzofI9MuNqQvTSEJ",
+  "sessionId": "77f22071-922a-45c9-a076-4ac3cc4b41ac",
+  "scope": "AF03 native controlled visual compositions and ownership; browser owns interaction/responsive acceptance",
+  "assets": [
+    {
+      "id": "1913:8769",
+      "name": "ShellPreferencePanel",
+      "key": "642c52ff19c8fe53171e1c8fbb4905bd5f6eff29",
+      "type": "COMPONENT",
+      "description": "Controlled DS preference view: language, appearance, density and font-size controls use stable default/md 32px. Host supplies values, supported locales and callbacks; App owns persistence, cookie domain and synchronization. Content width is explicitly controlled when supplied.",
+      "width": 320,
+      "height": 184,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:234"
+        }
+      },
+      "instances": [
+        {
+          "id": "1913:8770",
+          "name": "Title",
+          "width": 320,
+          "height": 16
+        },
+        {
+          "id": "1913:8772",
+          "name": "Locale",
+          "width": 320,
+          "height": 32
+        },
+        {
+          "id": "I1913:8772;1889:8632",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "I1913:8772;1889:8634",
+          "name": "control",
+          "width": 268,
+          "height": 32
+        },
+        {
+          "id": "I1913:8772;1889:8634;1408:3561",
+          "name": "CaretDown",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "1913:8782",
+          "name": "Theme",
+          "width": 320,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "id": "3446:12324",
+      "name": "WorkspaceHeaderGroup",
+      "key": "bf849f32c3a47378dcbd8381657fb15eaf228c79",
+      "type": "COMPONENT",
+      "description": "App recipe specimen, not a DS application policy. Brand, scope, tool order, routes and availability belong to App Framework/product. Compose public DS primitives; current G1-G9 modes are specified in Vxture Framework. Retained key for existing instances; not a new consumer entry.",
+      "width": 1000,
+      "height": 48,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:235"
+        },
+        "paddingLeft": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:235"
+        },
+        "paddingTop": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        },
+        "paddingRight": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:235"
+        },
+        "paddingBottom": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:253:2"
+          }
+        ],
+        "strokes": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:253:19"
+          }
+        ]
+      },
+      "instances": [
+        {
+          "id": "2987:24",
+          "name": "Brand",
+          "width": 112,
+          "height": 24
+        },
+        {
+          "id": "I2987:24;2124:8628",
+          "name": "Logo",
+          "width": 24,
+          "height": 24
+        },
+        {
+          "id": "2987:51",
+          "name": "Current scope",
+          "width": 192,
+          "height": 32
+        },
+        {
+          "id": "I2987:51;1892:8656",
+          "name": "caret",
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": "2987:57",
+          "name": "Locale",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "I2987:57;1905:8740",
+          "name": "Trigger",
+          "width": 32,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "id": "2806:24",
+      "name": "TenantResourceGroup",
+      "key": "4743e27619600198968de698f675a693fb0c8f5f",
+      "type": "COMPONENT",
+      "description": "App resource recipe specimen: AI credits/storage are example product metrics, not fixed DS resource policy. Reuse ShellPanelMeterRow for data-driven resources.",
+      "width": 288,
+      "height": 152,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        }
+      },
+      "instances": [
+        {
+          "id": "2806:25",
+          "name": "AI Credits",
+          "width": 288,
+          "height": 72
+        },
+        {
+          "id": "I2806:25;2797:44",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "I2806:25;2797:52",
+          "name": "meter",
+          "width": 128,
+          "height": 8
+        },
+        {
+          "id": "2807:24",
+          "name": "Storage",
+          "width": 288,
+          "height": 72
+        },
+        {
+          "id": "I2807:24;2797:44",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "I2807:24;2797:52",
+          "name": "meter",
+          "width": 128,
+          "height": 8
+        }
+      ]
+    },
+    {
+      "id": "2810:24",
+      "name": "TenantBillingGroup",
+      "key": "71d58ac74b96fb036402306f9d68f19830a44ba1",
+      "type": "COMPONENT",
+      "description": "App billing recipe specimen: balances/monthly bill are sample product data. DS owns ShellPanelRow presentation; App/product owns metric catalog, destinations and authorization.",
+      "width": 288,
+      "height": 110,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        }
+      },
+      "instances": [
+        {
+          "id": "2810:25",
+          "name": "账户余额",
+          "width": 288,
+          "height": 51
+        },
+        {
+          "id": "I2810:25;2809:12852",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "2810:40",
+          "name": "本月账单",
+          "width": 288,
+          "height": 51
+        },
+        {
+          "id": "I2810:40;2809:12852",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "id": "2811:24",
+      "name": "TenantActionGroup",
+      "key": "384ce8372b3ff5426d48293f04216418f9b1998a",
+      "type": "COMPONENT",
+      "description": "App account recipe specimen: tenant information/switching actions are host-supplied. DS owns row presentation, never session switching or permissions.",
+      "width": 288,
+      "height": 110,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        }
+      },
+      "instances": [
+        {
+          "id": "2811:25",
+          "name": "租户信息",
+          "width": 288,
+          "height": 51
+        },
+        {
+          "id": "I2811:25;2808:12816",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "I2811:25;2808:12823",
+          "name": "trailing",
+          "width": 12,
+          "height": 12
+        },
+        {
+          "id": "2811:40",
+          "name": "切换租户",
+          "width": 288,
+          "height": 51
+        },
+        {
+          "id": "I2811:40;2808:12816",
+          "name": "icon",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": "I2811:40;2808:12823",
+          "name": "trailing",
+          "width": 12,
+          "height": 12
+        }
+      ]
+    },
+    {
+      "id": "3640:3107",
+      "name": "ShellSearchField",
+      "key": "09ae9aed54e06f30b33a3fdda53f735b47944d99",
+      "type": "COMPONENT",
+      "description": "Controlled DS search field: native default Input plus 32px close button. Value/change/close/submit are host callbacks; Enter ignores IME composition. No transport, result filtering, scope or global shortcut. Focus/invalid/disabled visuals come from the Input component, not duplicated field variants.",
+      "width": 320,
+      "height": 32,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        }
+      },
+      "instances": [
+        {
+          "id": "3640:3108",
+          "name": "Input",
+          "width": 280,
+          "height": 32
+        },
+        {
+          "id": "3640:3110",
+          "name": "ShellIconButton",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "I3640:3110;1900:8719",
+          "name": "X",
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "id": "3642:3111",
+      "name": "ShellSearchResults",
+      "key": "591226a5a29fc0681cf90512da07e71825cdf6ba",
+      "type": "COMPONENT",
+      "description": "Controlled DS result presentation using native section-title and panel-row instances. Host supplies title, item IDs/labels and selection callback. No filtering, requests, navigation or scope. Loading/empty/error copy belongs to host-provided title and data.",
+      "width": 320,
+      "height": 80,
+      "boundVariables": {
+        "itemSpacing": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:1090:233"
+        }
+      },
+      "instances": [
+        {
+          "id": "3642:3112",
+          "name": "ShellPanelSectionTitle",
+          "width": 320,
+          "height": 16
+        },
+        {
+          "id": "3642:3114",
+          "name": "ShellPanelRow",
+          "width": 320,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "id": "3643:3129",
+      "name": "ShellScrollFeedback",
+      "key": "fd842e157b782dc1c6c6a79084899ea609b7911f",
+      "type": "COMPONENT_SET",
+      "description": "Host-controlled viewport feedback: no scroll detection or document-position inference. state=scroll shows native DS button; state=end uses body-small text with real short line elements, never hyphen characters. Hidden when visible=false. Fixed 8px plus device safe area from browser bottom; host supplies end and scroll labels. In print the host should omit feedback.",
+      "width": 313,
+      "height": 32,
+      "boundVariables": {},
+      "instances": [
+        {
+          "id": "3643:3121",
+          "name": "ShellIconButton",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "id": "I3643:3121;1900:8719",
+          "name": "CaretDown",
+          "width": 16,
+          "height": 16
+        }
+      ]
+    }
+  ]
+}

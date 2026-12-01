@@ -89,6 +89,8 @@ export interface ShellIconButtonProps {
 }
 
 export interface ShellBrandProps {
+  /** Public truncation contract; consumers must not target private brand nodes. */
+  truncate?: boolean;
   href?: string | undefined;
   logoSrc?: string | undefined;
   logoAlt?: string | undefined;
@@ -468,6 +470,7 @@ export function LocaleSelectPanel({
 }
 
 export function ShellBrand({
+  truncate = false,
   href = "/",
   logoSrc,
   logoAlt = "",
@@ -482,7 +485,7 @@ export function ShellBrand({
     <a
       href={href}
       // §7 品牌标识组合类：仍在册的 DS 基线（brand.css），非遗留类。
-      className={cn("vx-brand-lockup", className)}
+      className={cn("vx-brand-lockup", truncate && "min-w-0", className)}
       aria-label={typeof label === "string" ? label : undefined}
     >
       {logoSrc ? (
@@ -494,7 +497,7 @@ export function ShellBrand({
           // 防抖动，实际尺寸由 CSS 决定；两处不同步会在图片加载前跳一下。
           width={24}
           height={24}
-          className={cn("vx-brand-mark", logoClassName)}
+          className={cn("vx-brand-mark shrink-0", logoClassName)}
           draggable={false}
         />
       ) : null}
@@ -502,7 +505,15 @@ export function ShellBrand({
           字距五项一起来），只为了收字号却把 .vx-brand-name 的字重 700 压成了
           600，且工具类层压 components 层，压得静默。字号已归到 brand.css 的
           品牌基线里。 */}
-      <span className={cn("vx-brand-name", labelClassName)}>{label}</span>
+      <span
+        className={cn(
+          "vx-brand-name",
+          truncate && "min-w-0 flex-1 truncate",
+          labelClassName,
+        )}
+      >
+        {label}
+      </span>
       {/* §7 品牌锁定式的第二段，样式见 brand.css 的 .vx-brand-local-name：
           浅底 + 淡描边的贴片。**不再画分隔符**——贴片自己的边框已经把它和字标
           分开了，中间再来个"·"是同一件事说两遍。 */}
@@ -562,6 +573,8 @@ export interface ShellIconGroupProps {
   label: string;
   children: ReactNode;
   className?: string | undefined;
+  /** Stable action-group gap, independent of density. */
+  spacing?: "default" | "actions";
 }
 
 /**
@@ -580,6 +593,7 @@ export function ShellIconGroup({
   label,
   children,
   className,
+  spacing = "default",
 }: ShellIconGroupProps) {
   return (
     <div
@@ -587,6 +601,7 @@ export function ShellIconGroup({
       aria-label={label}
       className={cn(
         "inline-flex shrink-0 items-center gap-(--vx-spacing) rounded-lg transition-colors duration-fast hover:bg-accent focus-within:bg-accent",
+        spacing === "actions" && "gap-1",
         className,
       )}
     >
@@ -1198,6 +1213,9 @@ export interface ShellDockProps {
   mode?: ShellDockMode | undefined;
   className?: string | undefined;
   children: ReactNode;
+  /** Explicit visual geometry for controlled hosts. No overlay or modal behavior. */
+  presentation?: "surface";
+  width?: "narrow" | "wide" | "fill";
 }
 
 /**
@@ -1213,14 +1231,23 @@ export function ShellDock({
   mode = "narrow",
   className,
   children,
+  presentation,
+  width = "narrow",
 }: ShellDockProps) {
   return (
     <aside
       className={cn(
         "flex min-h-0 shrink-0 flex-col border-l border-border bg-card shadow-overlay",
-        mode === "narrow" && "w-[26.25rem]",
-        mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
-        mode === "full" &&
+        presentation === "surface" &&
+          (width === "narrow"
+            ? "w-panel-sm"
+            : width === "wide"
+              ? "w-panel-lg"
+              : "min-w-0 flex-1"),
+        !presentation && mode === "narrow" && "w-[26.25rem]",
+        !presentation && mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
+        !presentation &&
+          mode === "full" &&
           "fixed inset-0 z-modal w-auto border-l-0 shadow-none",
         className,
       )}

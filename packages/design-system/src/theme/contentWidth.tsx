@@ -42,6 +42,7 @@ export function ContentWidthProvider({
 }) {
   const [saved, setSaved] = useState(defaultValue);
   useEffect(() => {
+    if (value !== undefined) return;
     const update = () => {
       try {
         const next = localStorage.getItem(storageKey);
@@ -65,7 +66,7 @@ export function ContentWidthProvider({
       window.removeEventListener("storage", storage);
       window.removeEventListener(changed, local);
     };
-  }, [storageKey, defaultValue]);
+  }, [storageKey, defaultValue, value]);
   const resolved = { ...CONTENT_WIDTH_LIMITS } as Record<ContentWidth, number>;
   for (const key of Object.keys(resolved) as ContentWidth[]) {
     const next = limits?.[key];

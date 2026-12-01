@@ -9,3 +9,4 @@ export * from "./ShellSidebarNav";
 export * from "./ShellToolbox";
 export * from "./IdentityInfo";
 export * from "./AgentAvatar";
+export * from "./ShellControlled";

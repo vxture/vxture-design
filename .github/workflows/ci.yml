@@ -94,6 +94,9 @@ jobs:
       - name: Install browser for control acceptance
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Controlled shell across density, typography and viewport
+        run: pnpm exec node scripts/acceptance/controlled-shell.mjs
+
       - name: Check controls across density and text preferences
         run: |
           pnpm --filter @vxture/design-preview exec next start -p 3060 > /tmp/design-preview.log 2>&1 &
@@ -113,4 +116,5 @@ jobs:
           path: |
             output/playwright/controls
             output/playwright/foundations
+            output/af03
           if-no-files-found: warn
