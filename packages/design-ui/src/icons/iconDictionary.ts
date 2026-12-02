@@ -177,6 +177,7 @@ export const ICON_GROUPS = [
     label: "Business & billing",
     icons: [
       "credit-card",
+      "handshake",
       "receipt",
       "wallet",
       "coins",

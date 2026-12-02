@@ -169,6 +169,7 @@ import {
   // 商业与账务
   // ==========================================================================
   CreditCardIcon,
+  HandshakeIcon,
   ReceiptIcon,
   WalletIcon,
   CoinsIcon,
@@ -446,6 +447,7 @@ export const iconRegistry: Record<IconName, PhosphorIcon> = {
   // 商业与账务
   // ==========================================================================
   "credit-card": CreditCardIcon,
+  handshake: HandshakeIcon,
   receipt: ReceiptIcon,
   wallet: WalletIcon,
   coins: CoinsIcon,
