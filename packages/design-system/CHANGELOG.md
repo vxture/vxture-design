@@ -1,5 +1,10 @@
 # @vxture/design-system — 更新日志
 
+## 17.1.0 — 2026-12-02
+
+- Forward design-ui 14.1.0 with the new `handshake` icon and compatible `IconName` extension for commercial cooperation and opportunity references.
+- Keep design-tokens 6.0.0. Existing defaults, styles and application calls remain unchanged.
+
 ## 17.0.0 — 2026-11-30
 
 - Foundation default sizing: canonical `sm/default/lg`, with `xs/xl` only where supported; preference shifts clamp to each family's actual supported steps.
