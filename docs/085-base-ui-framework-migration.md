@@ -22,9 +22,9 @@
 | BM03 浮层与导航     | 本地验收通过 | Dialog/AlertDialog/Sheet、菜单、Popover/Tooltip、Tabs/Accordion/Collapsible的定位/键盘/嵌套与焦点恢复 |
 | BM04 组合与API      | 本地验收通过 | 官方Base Combobox/Empty/Pagination结构、表格/过滤/确认/表单/身份/偏好等组合全部迁移，去重复实现       |
 | BM05 Framework职责  | 本地验收通过 | 平台提案同步、App页面和固定面板/工具配方迁移、App/AI消费更新，DS不反向依赖Framework，无共用授权       |
-| BM06 全量验收与预览 | 进行中       | 两仓构建/类型/lint/guard/test、真实打包消费者、偏好/窗口/嵌套交互浏览器检查与3060预览；未验逐项记录   |
+| BM06 全量验收与预览 | 工程验收通过 | 两仓构建/类型/lint/guard/test、真实打包消费者、偏好/窗口/嵌套交互浏览器检查与3060预览；未验逐项记录   |
 
-当前剩余1个执行子批次（BM06）；BM01–05已完成主体实现和本地专项验收，最终PR/CI仍待统一收口。此为本次DS全局工程子批次，不重写Framework既有AF03/AF06/PF08/PF09的发布/产品/真实环境未闭项。
+本轮BM01–06工程验收完成，剩余执行子批次0；代码待人工review及正式major发布。此为本次DS全局工程子批次，不重写Framework既有AF03/AF06/PF08/PF09的发布/产品/真实环境未闭项。
 
 ## 执行纪律
 
@@ -60,3 +60,13 @@ DS b1f052a 的远端CI 47664683347中quality-gate与preview-build通过；Sonar�
 Sonar续修拆分MetricListCard头部/读数/底部和分段选中配方；移除非交互包装元素的click监听，由整卡拒绝操作区及Portal事件。新增Portal与底部操作回归，本地指标卡15测试通过；Label显式关联htmlFor/children，OTP文案消除隐式相邻空白。类型首次暴露exactOptionalPropertyTypes的内部拆分参数不匹配，已修正并重验。
 
 资源限制：本机非分页内核池约23.6GB，可用内存一度不足0.6GB，已停止3060预览及两次未正常完成的全量UI测试；这些尝试不计通过。后续以单worker专项与同SHA远端全量CI为准，结束恢复3060，不另占端口。
+
+### BM06 工程退出证据
+
+最终运行代码32515543713e5fe357833ce0ec97b332d36881f9，CI 47667850834的quality-gate、preview-build与Sonar全部通过。远端全量UI43文件/711测试、DS17文件/363测试、构建/类型/lint/格式/全部guardrails/13项变异/server入口检查均通过。浏览器报告下载核验：controls18、foundations36（另2反例）、受控Shell27、组合布局54，已查看指标卡、基础控件和外壳截图。组合验收原ListPageTemplate断言随职责迁移改验DS DataTable的64px功能列；页面配方在Framework的真实tarball消费者独立验证。
+
+Framework 6d3495d对应CI47667935487通过：258源测试、14 React测试、七个真实tarball与Next生产消费；下载后逐一核验SHA256，不用CI绿灯代替包内容校验。Vitest/coverage-v8升至4.1.12修复两中危公告，两仓锁文件由官方registry元数据校验并通过frozen检查，Framework当前audit零已知漏洞。gitleaks扫描八处历史Figma fileKey/component key命中均为设计对象标识，不是凭证；未添加全局排除。
+
+本机Next编译受持续增长的内核非分页池阻断，已停止，不计成功。改用CI归档的production preview-runtime恢复原3060，384MB堆上限；/type、/atom、/pattern、/controls和首页HTTP200且静态资源200。未在内存不足时再启动本机Chromium；最终多窗口视觉/行为证据来自同提交CI浏览器，早期本地专项证据仍保留。预览运行代码与上述SHA一致；后续纯文档提交不会冒充新的运行构建。
+
+BM工程验收完成不代表已发布。PR165、Framework PR20及平台归属PR771待独立人工review，不自动合并/发布；Framework仍用未发布候选pin而非更改正式DS依赖。AF03/AF06/PF08/PF09四主批次中的真实平台、产品采用、Figma同步与发布保护/审批义务继续开放。文档前述“进行中/待验”为各阶段历史，以上同提交证据为当前工程结论。
