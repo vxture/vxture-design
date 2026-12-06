@@ -92,6 +92,32 @@ export interface SegmentedControlProps<TValue extends string | number> {
   readonly className?: string;
 }
 
+function selectedClasses(
+  active: boolean,
+  appearance: "rounded" | "joined",
+  count = false,
+) {
+  if (!active)
+    return count
+      ? "bg-surface-2 text-muted-foreground"
+      : "text-muted-foreground hover:bg-accent hover:text-foreground";
+  if (count)
+    return appearance === "joined"
+      ? "bg-primary-muted-strong text-primary-muted-foreground"
+      : "bg-primary-foreground/15 text-primary-foreground";
+  return appearance === "joined"
+    ? "bg-primary-muted-active text-primary-muted-foreground dark:text-foreground"
+    : "bg-primary text-primary-foreground shadow-xs";
+}
+
+function segmentIconSize(
+  variant: "default" | "preference",
+  size: SegmentedControlSize,
+) {
+  if (variant === "preference" || size === "sm") return "sm";
+  return size === "xs" ? "xs" : "md";
+}
+
 function SegmentedControl<TValue extends string | number>({
   items,
   value,
@@ -150,23 +176,13 @@ function SegmentedControl<TValue extends string | number>({
                 ? `min-w-0 px-xs ${controlContent.sm}`
                 : BY_SIZE[size].item,
               iconOnly && "aspect-square w-auto min-w-0 flex-none p-0",
-              active
-                ? appearance === "joined"
-                  ? "bg-primary-muted-active text-primary-muted-foreground dark:text-foreground"
-                  : "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              selectedClasses(active, appearance),
             )}
           >
             {item.icon ? (
               <Icon
                 name={item.icon}
-                size={
-                  variant === "preference" || size === "sm"
-                    ? "sm"
-                    : size === "xs"
-                      ? "xs"
-                      : "md"
-                }
+                size={segmentIconSize(variant, size)}
                 weight={active ? "bold" : "regular"}
                 aria-hidden="true"
               />
@@ -177,11 +193,7 @@ function SegmentedControl<TValue extends string | number>({
                 className={cn(
                   "rounded-full px-2xs text-label-small tabular-nums",
                   // Badge keeps the selected foreground contrast without a second accent fill.
-                  active
-                    ? appearance === "joined"
-                      ? "bg-primary-muted-strong text-primary-muted-foreground"
-                      : "bg-primary-foreground/15 text-primary-foreground"
-                    : "bg-surface-2 text-muted-foreground",
+                  selectedClasses(active, appearance, true),
                 )}
               >
                 {item.count}

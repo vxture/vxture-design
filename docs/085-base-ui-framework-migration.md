@@ -52,3 +52,11 @@
 ### 仍需完成
 
 最终类型/lint/guard/build、Framework候选React测试与tarball消费者、Next生产/浏览器多模式验证、现行文档和导出快照同步、两个仓库reviewable提交/PR与同SHA CI。旧AF01/AF03历史来源保持，不把旧pin更新成新实现的验收证据。BM06仍执行中，只有最终验收证据闭合才标整体完成；发布与其他产品采用另算。
+
+### 最终检查续验
+
+DS b1f052a 的远端CI 47664683347中quality-gate与preview-build通过；Sonar阻断尚待修复后的同SHA复验。Framework 31d6d04的CI 47664835581候选集成通过（含258源测试、14 React测试与实际tarball Next构建），不借此声称旧live/产品套件已通过。
+
+Sonar续修拆分MetricListCard头部/读数/底部和分段选中配方；移除非交互包装元素的click监听，由整卡拒绝操作区及Portal事件。新增Portal与底部操作回归，本地指标卡15测试通过；Label显式关联htmlFor/children，OTP文案消除隐式相邻空白。类型首次暴露exactOptionalPropertyTypes的内部拆分参数不匹配，已修正并重验。
+
+资源限制：本机非分页内核池约23.6GB，可用内存一度不足0.6GB，已停止3060预览及两次未正常完成的全量UI测试；这些尝试不计通过。后续以单worker专项与同SHA远端全量CI为准，结束恢复3060，不另占端口。

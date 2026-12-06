@@ -80,6 +80,118 @@ const TONE_ACCENT: Record<StatusBadgeTone, string> = {
   neutral: "border-t-border",
 };
 
+function MetricListCardHeader({
+  title,
+  description,
+  icon,
+  actions,
+}: {
+  readonly title: React.ReactNode;
+  readonly description: React.ReactNode;
+  readonly icon: IconName | undefined;
+  readonly actions: React.ReactNode;
+}) {
+  return (
+    <header className="col-span-full grid grid-cols-subgrid min-w-0 items-start">
+      {icon ? (
+        <Icon
+          name={icon}
+          size="lg"
+          fallback="placeholder"
+          className="col-start-1 row-start-1 shrink-0 text-muted-foreground"
+        />
+      ) : null}
+      <div
+        className={cn(
+          "row-start-1 flex min-w-0 flex-col gap-2xs",
+          icon ? "col-start-2" : "col-start-1",
+        )}
+      >
+        <span className="truncate text-title-default text-foreground">
+          {title}
+        </span>
+        {description ? (
+          <span className="truncate text-body-small text-muted-foreground">
+            {description}
+          </span>
+        ) : null}
+      </div>
+      {/* 操作区不冒泡到整卡点击——点"更多"是要开菜单，不是进详情。 */}
+      {actions ? (
+        <div
+          className={cn(
+            "row-start-1 justify-self-end shrink-0",
+            icon ? "col-start-3" : "col-start-2",
+          )}
+          data-card-actions=""
+        >
+          {actions}
+        </div>
+      ) : null}
+    </header>
+  );
+}
+
+function MetricListCardDetails({
+  icon,
+  metrics,
+  footer,
+  footerActions,
+}: {
+  readonly icon: IconName | undefined;
+  readonly metrics: readonly MetricListCardMetric[] | undefined;
+  readonly footer: React.ReactNode;
+  readonly footerActions: React.ReactNode;
+}) {
+  return (
+    <>
+      {metrics && metrics.length > 0 ? (
+        <div
+          className={cn(
+            "col-end-[-1] grid gap-sm",
+            icon ? "col-start-2" : "col-start-1",
+          )}
+          // 等宽列数跟着读数个数走：写死 3 列时给 2 个读数会留一个空格子，
+          // 看起来像少渲染了一项。
+          style={{
+            gridTemplateColumns: `repeat(${metrics.length}, minmax(0, 1fr))`,
+          }}
+        >
+          {metrics.map((m) => (
+            <span key={m.key} className="flex min-w-0 flex-col gap-0">
+              <b className="truncate text-title-default text-foreground tabular-nums">
+                {m.value}
+              </b>
+              <small className="truncate text-body-small text-muted-foreground">
+                {m.label}
+              </small>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {footer || footerActions ? (
+        <footer
+          className={cn(
+            "col-end-[-1] flex min-w-0 flex-wrap items-center justify-between gap-sm text-body-small text-muted-foreground",
+            icon ? "col-start-2" : "col-start-1",
+          )}
+        >
+          <span className="min-w-0">{footer}</span>
+          {footerActions ? (
+            <span
+              className="inline-flex shrink-0 items-center gap-2xs"
+              data-card-actions=""
+            >
+              {footerActions}
+            </span>
+          ) : null}
+        </footer>
+      ) : null}
+    </>
+  );
+}
+
 const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
   function MetricListCard(
     {
@@ -121,7 +233,15 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
           ? {
               role: "button",
               tabIndex: 0,
-              onClick,
+              onClick: (event: React.MouseEvent<HTMLElement>) => {
+                if (
+                  event.target instanceof Element &&
+                  (!event.currentTarget.contains(event.target) ||
+                    event.target.closest("[data-card-actions]"))
+                )
+                  return;
+                onClick?.();
+              },
               // 整卡可点必须键盘可达——Enter 与 Space 都要响应，只接 Enter 的
               // 「按钮」在读屏用户那里是半个按钮。
               onKeyDown: (event: React.KeyboardEvent) => {
@@ -139,43 +259,12 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
             }
           : {})}
       >
-        <header className="col-span-full grid grid-cols-subgrid min-w-0 items-start">
-          {icon ? (
-            <Icon
-              name={icon}
-              size="lg"
-              fallback="placeholder"
-              className="col-start-1 row-start-1 shrink-0 text-muted-foreground"
-            />
-          ) : null}
-          <div
-            className={cn(
-              "row-start-1 flex min-w-0 flex-col gap-2xs",
-              icon ? "col-start-2" : "col-start-1",
-            )}
-          >
-            <span className="truncate text-title-default text-foreground">
-              {title}
-            </span>
-            {description ? (
-              <span className="truncate text-body-small text-muted-foreground">
-                {description}
-              </span>
-            ) : null}
-          </div>
-          {/* 操作区不冒泡到整卡点击——点"更多"是要开菜单，不是进详情。 */}
-          {actions ? (
-            <div
-              className={cn(
-                "row-start-1 justify-self-end shrink-0",
-                icon ? "col-start-3" : "col-start-2",
-              )}
-              onClick={(event) => event.stopPropagation()}
-            >
-              {actions}
-            </div>
-          ) : null}
-        </header>
+        <MetricListCardHeader
+          title={title}
+          description={description}
+          icon={icon}
+          actions={actions}
+        />
 
         {badges ? (
           <div
@@ -199,49 +288,12 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
           </div>
         ) : null}
 
-        {metrics && metrics.length > 0 ? (
-          <div
-            className={cn(
-              "col-end-[-1] grid gap-sm",
-              icon ? "col-start-2" : "col-start-1",
-            )}
-            // 等宽列数跟着读数个数走：写死 3 列时给 2 个读数会留一个空格子，
-            // 看起来像少渲染了一项。
-            style={{
-              gridTemplateColumns: `repeat(${metrics.length}, minmax(0, 1fr))`,
-            }}
-          >
-            {metrics.map((m) => (
-              <span key={m.key} className="flex min-w-0 flex-col gap-0">
-                <b className="truncate text-title-default text-foreground tabular-nums">
-                  {m.value}
-                </b>
-                <small className="truncate text-body-small text-muted-foreground">
-                  {m.label}
-                </small>
-              </span>
-            ))}
-          </div>
-        ) : null}
-
-        {footer || footerActions ? (
-          <footer
-            className={cn(
-              "col-end-[-1] flex min-w-0 flex-wrap items-center justify-between gap-sm text-body-small text-muted-foreground",
-              icon ? "col-start-2" : "col-start-1",
-            )}
-          >
-            <span className="min-w-0">{footer}</span>
-            {footerActions ? (
-              <span
-                className="inline-flex shrink-0 items-center gap-2xs"
-                onClick={(event) => event.stopPropagation()}
-              >
-                {footerActions}
-              </span>
-            ) : null}
-          </footer>
-        ) : null}
+        <MetricListCardDetails
+          icon={icon}
+          metrics={metrics}
+          footer={footer}
+          footerActions={footerActions}
+        />
       </article>
     );
   },

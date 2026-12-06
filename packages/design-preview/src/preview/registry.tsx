@@ -3042,7 +3042,7 @@ const OTP_DIALOGS = [
     description: "请输入发送到您手机或邮箱的 6 位验证码",
     footer: (
       <>
-        没有收到验证码？
+        <span>没有收到验证码？</span>
         <a href="#resend" className="text-label-lg text-primary-text">
           重新发送
         </a>

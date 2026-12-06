@@ -41,7 +41,7 @@ L0–L5 组件归属与 T1–T4 token 分层的对外定义见包内 `docs/01-us
 
 规格本体见包内 `docs/02-visual-spec.md`。上游取舍留档：
 
-- 组件视觉规格取 shadcn vega，原语基座保持 Radix。实测三个基座（radix / base / aria）的 vega 类名逐字相同——style 与基座正交，换基座不改变任何视觉。
+- 组件视觉规格取 shadcn vega；当前未发布 major 候选的交互基座统一 Base UI 1.9.0，取代已发布版的 Radix。迁移契约与专业依赖例外见085；视觉继续映射DS token，不能将源码原样复用与token适配混为一谈。
 - 危险动作淡底取自 vega，但不照抄它的 `bg-destructive/10`——alpha 不自适应暗色，vega 必须补写 `dark:` 变体，而我们有十档 destructive 阶，实色结果确定。**采纳的是上游的判断，不是它缺 muted 阶时的将就手段。**
 - `destructive-strong` 上游没有，是因为它不发确认对话框图案，从未遇到这个问题。
 - 控件高度是稳定尺寸轴：`xs/sm/md/lg/xl = 24/28/32/40/48px`，不随密度变化；密度只调留白与行距。`2xl/3xl = 56/64px` 只服务特殊页面形态。
@@ -52,18 +52,18 @@ L0–L5 组件归属与 T1–T4 token 分层的对外定义见包内 `docs/01-us
 
 T2 装得下"值"，装不下"规则"。跨组件恒定的类名片段抽到 `design-ui/src/styles/recipes.ts`，所有 cva 引用：
 
-| 配方                       | 管什么                                                                        |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `interactive`              | 焦点环 + 禁用态 + 过渡                                                        |
-| `pressable`                | `active:not-aria-[haspopup]:translate-y-px`（菜单触发器排除，否则面板跟着抖） |
-| `expandable`               | 触发器在面板展开期间保持高亮                                                  |
-| `invalid`                  | `aria-invalid` 驱动的失败态                                                   |
-| `inlineIcon` / `iconInset` | 内联图标的尺寸与单侧内边距收紧                                                |
-| `radiusClamp`              | 小控件圆角封顶                                                                |
-| `panel` / `overlayMotion`  | 叠层面板外观与进出场（必须 `data-[state=*]`，`data-open:` 永远匹配不上）      |
-| `hairline`                 | 发丝线：实线开区块 / 虚线分行分字段                                           |
-| `veil`                     | 透明模式叠层三档（58 / 68 / 72%）                                             |
-| `revealOnHover`            | 次要操作随父容器 hover / focus-within 渐显                                    |
+| 配方                       | 管什么                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `interactive`              | 焦点环 + 禁用态 + 过渡                                                                 |
+| `pressable`                | `active:not-aria-[haspopup]:translate-y-px`（菜单触发器排除，否则面板跟着抖）          |
+| `expandable`               | 触发器在面板展开期间保持高亮                                                           |
+| `invalid`                  | `aria-invalid` 驱动的失败态                                                            |
+| `inlineIcon` / `iconInset` | 内联图标的尺寸与单侧内边距收紧                                                         |
+| `radiusClamp`              | 小控件圆角封顶                                                                         |
+| `panel` / `overlayMotion`  | 叠层面板外观与进出场（Base UI的 `data-open` / `data-closed`；不能沿用Radix状态选择器） |
+| `hairline`                 | 发丝线：实线开区块 / 虚线分行分字段                                                    |
+| `veil`                     | 透明模式叠层三档（58 / 68 / 72%）                                                      |
+| `revealOnHover`            | 次要操作随父容器 hover / focus-within 渐显                                             |
 
 **只放跨组件恒定的片段**。只有一个组件用到的写在它自己的 cva 里。由 `lint:design-classes` 双向守：清单外的组件手写这些片段报错（挡新增漂移），清单内的组件已经不写了也报错（挡豁免清单腐烂）。
 

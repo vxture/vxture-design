@@ -14,10 +14,11 @@ import { cn } from "../../../utils/cn";
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {}
 
 export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
-  function Label({ className, ...props }, ref) {
+  function Label({ className, htmlFor, children, ...props }, ref) {
     return (
       <label
         ref={ref}
+        htmlFor={htmlFor}
         className={cn(
           // flex + gap 是为了标签内联图标（必填星号、说明图标）能对齐基线，
           // 不加的话调用方会各自用 span 包一层，对齐方式就散了。
@@ -29,7 +30,9 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+      </label>
     );
   },
 );
