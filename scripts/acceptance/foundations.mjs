@@ -280,11 +280,12 @@ try {
     const radio = plan.getByRole("radio", { name: "One", exact: true });
     await radio.focus();
     await page.keyboard.down("ArrowDown");
-    await page.waitForFunction(
-      () =>
-        document.querySelector("#plan-two")?.getAttribute("aria-checked") ===
-        "true",
-    );
+    await plan
+      .getByRole("radio", { name: "Two", exact: true })
+      .evaluate((e) => {
+        if (e.getAttribute("aria-checked") !== "true")
+          throw new Error("Arrow key must select Two");
+      });
     assert.equal(
       await plan
         .getByRole("radio", { name: "Two", exact: true })
