@@ -133,3 +133,23 @@ jobs:
             packages/design-preview/.next/server
             packages/design-preview/.next/static
           if-no-files-found: error
+
+  # Temporary read-only lock generation while local kernel memory is exhausted.
+  # Existing frozen-lockfile gates still run and may fail until the lock is committed.
+  security-lock-refresh:
+    if: github.head_ref == 'codex/ds-typography-families'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - run: pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
