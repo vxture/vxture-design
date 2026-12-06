@@ -258,10 +258,10 @@ try {
     });
     await consent.uncheck();
     await page.getByText("Consent", { exact: true }).click();
-    assert.equal(await consent.getAttribute("data-state"), "checked");
+    assert.equal(await consent.getAttribute("aria-checked"), "true");
     await consent.focus();
     await page.keyboard.press("Space");
-    assert.equal(await consent.getAttribute("data-state"), "unchecked");
+    assert.equal(await consent.getAttribute("aria-checked"), "false");
     const disabled = page.getByRole("checkbox", {
       name: "Unavailable consent",
     });
@@ -269,7 +269,7 @@ try {
     await page
       .getByText("Unavailable consent", { exact: true })
       .click({ force: true });
-    assert.equal(await disabled.getAttribute("data-state"), "unchecked");
+    assert.equal(await disabled.getAttribute("aria-checked"), "false");
     assert.equal(
       await page
         .getByRole("checkbox", { name: "Partial consent" })

@@ -140,7 +140,7 @@ try {
           sm: [12, 12, 14],
           default: [12, 14, 16],
           lg: [12, 14, 16],
-          xl: [14, 16, 16],
+          xl: [14, 16, 18],
         };
         const fontIndex = ["small", "default", "large"].indexOf(font);
         for (const row of measured)
