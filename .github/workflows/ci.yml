@@ -107,6 +107,7 @@ jobs:
           pnpm test:controls
           pnpm test:foundations
           pnpm test:foundations:evidence
+          pnpm test:compositions
 
       - name: Upload browser acceptance evidence
         if: always()
@@ -116,5 +117,19 @@ jobs:
           path: |
             output/playwright/controls
             output/playwright/foundations
+            output/playwright/compositions
             output/af03
           if-no-files-found: warn
+
+      # Reuse the verified production portal on memory-constrained developer machines.
+      - name: Upload production preview runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-runtime
+          include-hidden-files: true
+          path: |
+            packages/design-preview/.next/BUILD_ID
+            packages/design-preview/.next/*.json
+            packages/design-preview/.next/server
+            packages/design-preview/.next/static
+          if-no-files-found: error

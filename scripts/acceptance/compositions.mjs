@@ -77,8 +77,8 @@ try {
                   return [...groups.values()];
                 },
               ),
-              templateEdges: [
-                ...document.querySelectorAll("#c-ListPageTemplate tbody tr"),
+              tableEdges: [
+                ...document.querySelectorAll("#c-DataTable tbody tr"),
               ].map((row) => ({
                 first: rect(row.firstElementChild).width,
                 last: rect(row.lastElementChild).width,
@@ -91,7 +91,7 @@ try {
                 .filter((row) => row.children.length > 1)
                 .map((row) => ({
                   width: rect(row).width,
-                  gap: parseFloat(getComputedStyle(row).columnGap),
+                  gap: Number.parseFloat(getComputedStyle(row).columnGap),
                   value: rect(row.children[0]),
                   trend: rect(row.children[1]),
                 })),
@@ -130,7 +130,7 @@ try {
                   last: rect(slots.at(-1)),
                   button: rect(card.querySelector("[data-slot=button]")),
                   digits: slots.map((e) => ({
-                    font: parseFloat(
+                    font: Number.parseFloat(
                       getComputedStyle(e.firstElementChild).fontSize,
                     ),
                     height: rect(e).height,
@@ -224,15 +224,15 @@ try {
             );
           }
           assert.ok(
-            measurements.templateEdges.length > 0,
-            "List template has functional columns",
+            measurements.tableEdges.length > 0,
+            "DataTable has functional columns",
           );
           assert.ok(
-            measurements.templateEdges.every(
+            measurements.tableEdges.every(
               (e) =>
                 Math.abs(e.first - 64) < 0.1 && Math.abs(e.last - 64) < 0.1,
             ),
-            "List template leading/trailing columns stay 64px",
+            "DataTable leading/trailing columns stay 64px",
           );
           for (const pair of measurements.metricPairs)
             if (
