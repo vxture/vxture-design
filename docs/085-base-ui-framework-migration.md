@@ -22,9 +22,9 @@
 | BM03 浮层与导航     | 本地验收通过 | Dialog/AlertDialog/Sheet、菜单、Popover/Tooltip、Tabs/Accordion/Collapsible的定位/键盘/嵌套与焦点恢复 |
 | BM04 组合与API      | 本地验收通过 | 官方Base Combobox/Empty/Pagination结构、表格/过滤/确认/表单/身份/偏好等组合全部迁移，去重复实现       |
 | BM05 Framework职责  | 本地验收通过 | 平台提案同步、App页面和固定面板/工具配方迁移、App/AI消费更新，DS不反向依赖Framework，无共用授权       |
-| BM06 全量验收与预览 | 安全续修中   | 两仓构建/类型/lint/guard/test、真实打包消费者、偏好/窗口/嵌套交互浏览器检查与3060预览；未验逐项记录   |
+| BM06 全量验收与预览 | 本机预览阻断 | 两仓构建/类型/lint/guard/test、真实打包消费者、偏好/窗口/嵌套交互浏览器检查与3060预览；未验逐项记录   |
 
-本轮BM01–05验收通过，BM06追加整仓依赖安全续修，剩余工程子批次1；代码仍待人工review及正式major发布。此为本次DS全局工程子批次，不重写Framework既有AF03/AF06/PF08/PF09的发布/产品/真实环境未闭项。
+本轮BM01–05验收通过，BM06远端工程及安全续修通过、仅本机预览恢复阻断，剩余子批次1；代码仍待人工review及正式major发布。此为本次DS全局工程子批次，不重写Framework既有AF03/AF06/PF08/PF09的发布/产品/真实环境未闭项。
 
 ## 执行纪律
 
@@ -76,3 +76,9 @@ BM工程验收完成不代表已发布。PR165、Framework PR20及平台归属PR
 Framework audit零已知漏洞不代表DS整仓。扩大DS pnpm audit后发现旧preview/工具依赖58条公告（4critical/22high/27moderate/5low），包括Next15.5.23 Windows RCE，已立即停止3060。BM06重新开放1项安全续修，修复前不宣称整仓安全完成。Next升15.5.29，针对已知公告锁定修补版；glob/minimatch工具链存在跨major约束覆盖，必须通过完整CI/负例并在review中明确，不能只看audit零。
 
 本机非分页池持续增长至约25GB以上，停止本机解析/编译。在无写权限、无发布权限的临时CI任务生成锁文件；原frozen质量门禁仍执行，预期初次锁不一致会失败，不绕过。下载锁后移除此临时任务，再跑正常完整门禁并恢复同端口localhost预览。
+
+### 安全续修验收与最终本机阻断
+
+c37507b3f9ebbb4c040831f40674845cf469b33f的CI47669523780（quality-gate、preview-build、Sonar）通过；Framework10d93dd的CI47669646306候选通过。DS整仓707依赖audit零已知漏洞，新增CI audit low门禁；Next15.5.29及专业工具补丁锁定，minimatch11.0.10修补最后一条低危。临时锁生成任务已删除，正常frozen门禁全量执行；生成阶段的锁不一致失败及Sonar对临时非锁定步骤的拒绝不计通过。工具glob/minimatch的跨major覆盖须在review中关注，构建/守卫/组件/生产浏览器均已验证。最终同SHA报告和修补预览产物已下载，controls18/foundations36/Shell27/组合54均通过。
+
+本机实际Next仍15.5.23，不能拿新CI静态产物搭配旧服务冒称安全预览。已停止3060，待Windows内存恢复后按新锁安装（ignore-scripts/frozen）、替换为output/base-ui-migration/preview-47669523780生产产物、绑定127.0.0.1:3060复验HTTP/浏览器。非分页池约25.7GB、可用内存一度不足0.1GB，当前不启动额外服务或浏览器。pending记录为output/base-ui-migration/preview-runtime-pending.json。BM06仅此1项阻断，不能宣称整批完成或预览已更新；需用户重启Windows释放内核内存后继续。未自动重启系统、修改驱动或终止无关应用。独立人审、正式发布及原4主批次义务保持。
