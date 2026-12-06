@@ -8,9 +8,11 @@
 - Remove MetricCard/MetricGrid from the server-safe subset because they compose an interactive Base Button; use the client entry.
 - This supersedes earlier unreleased minor proposals. UI/system require major release review; no package has been published from this worktree.
 
-## Unreleased — minor candidate
+## 17.1.0 — 2026-12-02
 
-- Add ShellResourcePanel/ShellResourceMenu as a shared standalone/triggered resource-summary anatomy; optional host summary/actions; add user scope identity and switch callback. Proposed next version17.1.0; not published.
+- Forward design-ui 14.1.0 with the new `handshake` icon and compatible `IconName` extension for commercial cooperation and opportunity references.
+- Keep design-tokens 6.0.0. Existing defaults, styles and application calls remain unchanged.
+
 
 ## 17.0.0 — 2026-11-30
 

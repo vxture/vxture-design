@@ -1,10 +1,11 @@
 # 基础组件优化与分批确认计划
 
-适用版本：**DS 17.0.0**（当前已发布基线）
+适用版本：**DS 17.1.0**（基础组件 17.0.0 交付记录）
 
 2026-12-06：本文件中的兼容 minor/保留旧职责描述为原候选历史。现已授权全量 Base UI 与 Framework 迁移，当前破坏性 API 和唯一归属以 [085](085-base-ui-framework-migration.md) 为准，需 major 评审。
 
-日期：2026-11-30。状态：F00-F06代码实现、验收与正式包发布完成；当前消费基线system17.0.0 / ui14.0.0 / tokens6.0.0。Figma主组件与团队库均已同步发布；13个Legacy组件的悬空属性已清理，刷新后No changes且Publish禁用，核验记录见docs/audit/ds17-library-closeout.json。
+日期：2026-11-30。状态：F00-F06代码实现、验收与正式包发布完成；该交付批次的消费基线system17.0.0 / ui14.0.0 / tokens6.0.0。Figma主组件与团队库均已同步发布；13个Legacy组件的悬空属性已清理，刷新后No changes且Publish禁用，核验记录见docs/audit/ds17-library-closeout.json。
+
 
 权威：平台仓 `docs/10-standards/060-design-system.md` 的“基础组件下一版优化原则”；本文负责实施规划，不建立第二套标准。主要上游参照：[shadcn Vega](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/styles/style-vega.css)及Radix原语。实施时记录具体上游commit，不能把变化中的main当固定规格。
 

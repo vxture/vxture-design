@@ -1,6 +1,6 @@
 # AF03 controlled shell interfaces
 
-适用版本：**DS 17.0.0**。范围：尚未发布的兼容接口候选；正式发版前需更新版本。
+适用版本：**DS 17.1.0**。范围：尚未发布的兼容接口候选；正式发版前需更新版本。
 
 2026-12-06：本文件中的兼容 minor/保留旧职责描述为原候选历史。现已授权全量 Base UI 与 Framework 迁移，当前破坏性 API 和唯一归属以 [085](085-base-ui-framework-migration.md) 为准，需 major 评审。
 

@@ -8,9 +8,11 @@
 - Remove MetricCard/MetricGrid from the server-safe subset because they compose an interactive Base Button; use the client entry.
 - This supersedes earlier unreleased minor proposals. UI/system require major release review; no package has been published from this worktree.
 
-## Unreleased — minor candidate
+## 14.1.0 — 2026-12-02
 
-- Add compatible icon/detail composition APIs and shared menu recipes; refine table selection, content-measured numeric widths and inline metric trends. Proposed next version14.1.0; not published.
+- Add `handshake` to the Business & billing icon dictionary and runtime registry, using the existing Phosphor dependency.
+- Extend `IconName` compatibly. Existing icon defaults, sizes, weights, styles and tokens are unchanged.
+
 
 ## 14.0.0 — 2026-11-30
 
