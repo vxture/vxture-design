@@ -34,7 +34,8 @@
     "test:preferences": "node --test scripts/design-tokens/preference-policy.test.mjs",
     "test:foundations:evidence": "node scripts/acceptance/check-foundation-evidence.mjs",
     "test:foundations": "node scripts/acceptance/foundations.mjs",
-    "test:controls": "node scripts/acceptance/controls.mjs"
+    "test:controls": "node scripts/acceptance/controls.mjs",
+    "test:compositions": "node scripts/acceptance/compositions.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2",
