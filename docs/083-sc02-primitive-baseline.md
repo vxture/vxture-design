@@ -1,6 +1,6 @@
 # SC02 primitive baseline
 
-适用版本：**DS 17.0.0**（本地未发布候选）
+适用版本：**DS 17.1.0**（本地未发布候选）
 
 Date: 2026-12-02. Local candidate; not published.
 

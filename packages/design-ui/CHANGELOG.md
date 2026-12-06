@@ -13,7 +13,6 @@
 - Add `handshake` to the Business & billing icon dictionary and runtime registry, using the existing Phosphor dependency.
 - Extend `IconName` compatibly. Existing icon defaults, sizes, weights, styles and tokens are unchanged.
 
-
 ## 14.0.0 — 2026-11-30
 
 - Foundation default sizing: canonical `sm/default/lg`, with `xs/xl` only where supported; preference shifts clamp to each family's actual supported steps.

@@ -1,6 +1,6 @@
 # Composite components: typography, layout and ownership audit
 
-适用版本：**DS 17.0.0**（本地未发布候选）
+适用版本：**DS 17.1.0**（本地未发布候选）
 
 Date: 2026-12-02. Candidate source changes, not a package release.
 
