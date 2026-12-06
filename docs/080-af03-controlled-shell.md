@@ -2,6 +2,8 @@
 
 适用版本：**DS 17.0.0**。范围：尚未发布的兼容接口候选；正式发版前需更新版本。
 
+2026-12-06：本文件中的兼容 minor/保留旧职责描述为原候选历史。现已授权全量 Base UI 与 Framework 迁移，当前破坏性 API 和唯一归属以 [085](085-base-ui-framework-migration.md) 为准，需 major 评审。
+
 This is a compatible DS candidate, not a published release. The source branch adds public APIs; a later reviewed release-preparation PR should assign a minor version (17.1). Tokens6/UI14 are unchanged. Existing exports, legacy ThemeProvider and ShellHeaderTools stay available during migration.
 
 ## Ownership

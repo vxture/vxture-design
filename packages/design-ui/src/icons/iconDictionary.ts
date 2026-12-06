@@ -85,7 +85,7 @@ export const ICON_GROUPS = [
       "archive",
       "prohibit", // 禁用/封禁
       "pause",
-      "dots-three", // 水平省略号（更多操作）
+      "dots-three", // 水平省略号（内容省略）；更多操作统一 more-vertical
       "drag", // 拖拽手柄
       "printer",
       "power",
@@ -263,6 +263,7 @@ export const ICON_GROUPS = [
       "maximize", // 原生全屏展开（ArrowsOutSimple）
       "minimize", // 原生全屏收起（ArrowsInSimple）
       "list", // 列表视图
+      "list-bullets", // Bulleted list view, distinct from the menu icon
       "rows", // 密度切换
       "device-mobile",
       "desktop",

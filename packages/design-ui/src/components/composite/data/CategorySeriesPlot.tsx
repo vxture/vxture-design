@@ -360,17 +360,19 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
             </button>
           ))}
           {point ? (
-            <TooltipProvider delayDuration={0}>
+            <TooltipProvider delay={0}>
               <Tooltip open>
-                <TooltipTrigger asChild>
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute top-0 size-px"
-                    style={{
-                      left: `${((data.indexOf(point) + 0.5) / data.length) * 100}%`,
-                    }}
-                  />
-                </TooltipTrigger>
+                <TooltipTrigger
+                  render={
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute top-0 size-px"
+                      style={{
+                        left: `${((data.indexOf(point) + 0.5) / data.length) * 100}%`,
+                      }}
+                    />
+                  }
+                />
                 <TooltipContent
                   variant="surface"
                   side="top"

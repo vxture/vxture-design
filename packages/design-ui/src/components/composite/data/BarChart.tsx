@@ -358,18 +358,21 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
 
             {/* A single anchor follows the active category without adding tab stops. */}
             {active && !atPeak ? (
-              <TooltipProvider delayDuration={0}>
+              <TooltipProvider delay={0}>
                 <Tooltip key={active.key} open>
-                  <TooltipTrigger asChild>
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        insetInlineStart: `${((activeIndex + 0.5) / length) * 100}%`,
-                      }}
-                      className="pointer-events-none absolute top-0 size-px"
-                    />
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          insetInlineStart: `${((activeIndex + 0.5) / length) * 100}%`,
+                        }}
+                        className="pointer-events-none absolute top-0 size-px"
+                      />
+                    }
+                  />
                   <TooltipContent
+                    role="tooltip"
                     side="top"
                     variant="surface"
                     className="pointer-events-none"

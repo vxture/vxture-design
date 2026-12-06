@@ -35,24 +35,32 @@ export interface FactListProps {
 
 function FactList({ facts, className }: FactListProps) {
   return (
-    <dl className={cn("flex flex-col gap-2xs whitespace-nowrap", className)}>
+    <dl
+      className={cn(
+        "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-sm gap-y-xs",
+        className,
+      )}
+    >
       {facts.map((fact, index) => {
         const tone = fact.tone ?? "neutral";
         return (
-          <div
-            key={index}
-            className={cn("flex items-center gap-xs", FACT_TONE[tone])}
-          >
-            {/* 带语气时键与值同色：语气标的是这条事实整体，只染值会读成两件事。 */}
+          <div key={index} className="contents">
+            {/* Labels stay neutral; semantic tone highlights only the value. */}
             <dt
               className={cn(
-                "text-body-small",
-                tone === "neutral" && "text-muted-foreground",
+                "text-label-default font-normal text-muted-foreground",
               )}
             >
               {fact.label}
             </dt>
-            <dd className="text-body-small">{fact.value}</dd>
+            <dd
+              className={cn(
+                "min-w-0 break-words text-title-default",
+                tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
+              )}
+            >
+              {fact.value}
+            </dd>
           </div>
         );
       })}

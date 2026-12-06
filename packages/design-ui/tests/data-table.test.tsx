@@ -98,7 +98,7 @@ describe("DataTable · 选择态受控", () => {
       />,
     );
     const header = screen.getAllByRole("checkbox")[0];
-    expect(header).toHaveAttribute("data-state", "indeterminate");
+    expect(header).toHaveAttribute("aria-checked", "mixed");
   });
 
   it("全选后表头是勾选态", () => {
@@ -111,8 +111,8 @@ describe("DataTable · 选择态受控", () => {
       />,
     );
     expect(screen.getAllByRole("checkbox")[0]).toHaveAttribute(
-      "data-state",
-      "checked",
+      "aria-checked",
+      "true",
     );
   });
 

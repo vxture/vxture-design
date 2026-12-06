@@ -29,8 +29,12 @@ describe("DetailList · 名与值必须是一对", () => {
         </DetailList>
       </>,
     );
-    expect(screen.getByText("Compact")).toHaveClass("sm:w-media-md");
-    expect(screen.getByText("Default")).toHaveClass("sm:w-media-3xl");
+    expect(screen.getByText("Compact").closest("dt")).toHaveClass(
+      "sm:w-media-md",
+    );
+    expect(screen.getByText("Default").closest("dt")).toHaveClass(
+      "sm:w-media-3xl",
+    );
     expect(container.querySelector("dl")).not.toHaveAttribute("labelWidth");
   });
 
@@ -144,8 +148,8 @@ describe("LabeledValue · 主角是数字", () => {
     const label = screen.getByText("本月用量");
     const value = screen.getByText("1,284");
     expect(label.closest("[class*='text-label']")).not.toBeNull();
-    expect(value.className).toContain("text-lg");
-    expect(value.className).toContain("font-bold");
+    expect(value.className).toContain("text-title-lg");
+    expect(value.className).not.toContain("text-lg");
     expect(container.querySelector("h1,h2,h3,h4")).toBeNull();
   });
 

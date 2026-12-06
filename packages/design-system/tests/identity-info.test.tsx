@@ -8,7 +8,7 @@ import {
 } from "../src/components/shell/IdentityInfo";
 
 const classes = (element: Element) =>
-  (element as HTMLElement).className.split(" ").filter(Boolean);
+  (element.getAttribute("class") ?? "").split(" ").filter(Boolean);
 
 describe("TenantInfo", () => {
   it("simple renders the name and tenant id as a two-line identity", () => {
@@ -19,12 +19,12 @@ describe("TenantInfo", () => {
     expect(classes(screen.getByText("T-001"))).toContain("text-label-micro");
   });
 
-  it("oneline defaults to the Figma 24px shape", () => {
+  it("oneline inherits body typography without a badge box", () => {
     const { container } = render(<TenantInfoOneline name="Acme" />);
     const root = container.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline-flex", "h-badge-md", "gap-xs"]),
+      expect.arrayContaining(["inline", "whitespace-nowrap"]),
     );
     expect(screen.getByText("Acme")).toBeInTheDocument();
   });
@@ -35,19 +35,26 @@ describe("TenantInfo", () => {
     const mark = root.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline-flex", "min-h-badge-sm", "gap-2xs"]),
+      expect.arrayContaining(["inline", "whitespace-nowrap"]),
     );
-    expect(classes(mark)).toContain("size-icon-sm");
+    expect(classes(mark)).toContain("w-[1lh]");
   });
 });
 
 describe("UserInfo", () => {
+  it("supports generic supporting text and gives it precedence over legacy phone", () => {
+    render(
+      <UserInfoSimple name="Ada" secondary="Designer" phone="18000000000" />,
+    );
+    expect(screen.getByText("Designer")).toBeInTheDocument();
+    expect(screen.queryByText("18000000000")).not.toBeInTheDocument();
+  });
   it("simple renders the name, phone, and default avatar", () => {
     render(<UserInfoSimple name="Ada" phone="18000000000" />);
 
     expect(screen.getByText("Ada")).toBeInTheDocument();
     expect(screen.getByText("18000000000")).toBeInTheDocument();
-    expect(document.querySelector(".size-icon-lg")).toBeInTheDocument();
+    expect(document.querySelector(".size-media-xs")).toBeInTheDocument();
   });
 
   it("oneline sm is suitable for inline body content", () => {
@@ -56,12 +63,14 @@ describe("UserInfo", () => {
         Owner: <UserInfoOneline name="Ada" size="sm" />
       </p>,
     );
-    const root = container.querySelector("span.inline-flex") as HTMLElement;
+    const root = container.querySelector(
+      "[data-slot=user-info-inline]",
+    ) as HTMLElement;
     const mark = root.firstElementChild as HTMLElement;
 
     expect(root).toBeInTheDocument();
-    expect(classes(root)).toEqual(expect.arrayContaining(["min-h-badge-sm"]));
-    expect(classes(mark)).toContain("size-icon-sm");
+    expect(classes(root)).toEqual(expect.arrayContaining(["inline"]));
+    expect(classes(mark)).toContain("w-[1lh]");
     expect(screen.queryByText("18000000000")).not.toBeInTheDocument();
   });
 
@@ -75,6 +84,30 @@ describe("UserInfo", () => {
       />,
     );
 
-    expect(document.querySelector(".size-icon-sm")).toBeInTheDocument();
+    expect(
+      document.querySelector("[data-slot=user-info-inline] > span"),
+    ).toBeInTheDocument();
   });
+});
+
+it("inline identities expose host detail links while keeping plain identities noninteractive", () => {
+  render(
+    <>
+      <TenantInfoOneline name="Organization" href="/organizations/current" />
+      <UserInfoOneline name="Person" href="/people/current" />
+      <UserInfoOneline name="Plain person" />
+    </>,
+  );
+  expect(screen.getByRole("link", { name: "Organization" })).toHaveAttribute(
+    "href",
+    "/organizations/current",
+  );
+  expect(screen.getByRole("link", { name: "Person" })).toHaveAttribute(
+    "href",
+    "/people/current",
+  );
+  expect(
+    screen.queryByRole("link", { name: "Plain person" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole("link")).toHaveLength(2);
 });

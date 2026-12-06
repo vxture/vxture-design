@@ -9,7 +9,7 @@
  * 结构照 shadcn 官方 Command（基于 cmdk），取值换成 T2 语义类。过滤、键盘
  * 巡航、选中态全由 cmdk 承担，本件只管皮。
  *
- * ⚠ cmdk 的状态属性与 Radix 不同：条目发的是 `data-selected="true"` /
+ * ⚠ cmdk 的状态属性与 Base UI 不同：条目发的是 `data-selected="true"` /
  *   `data-disabled="true"`（带值，不是 data-state）——选择器必须写
  *   `data-[selected=true]`，写 `data-[state=selected]` 编译得出但永远匹配不上。
  *
@@ -34,13 +34,14 @@ export interface CommandProps extends React.ComponentPropsWithoutRef<
   typeof CommandPrimitive
 > {}
 
-export interface CommandDialogProps extends DialogProps {
+export interface CommandDialogProps extends Omit<DialogProps, "children"> {
+  children?: React.ReactNode;
   /** 无障碍标题：面板本身没有可见标题，读屏用户需要它知道弹出的是什么。 */
   readonly title?: string;
   readonly description?: string;
   /**
    * 透传给内层 `Command` 的 props（`shouldFilter` / `loop` / `filter` …）。
-   * 单开一个字段而不是散在顶层：顶层 props 整份进 Radix `Dialog`，cmdk 的
+   * 单开一个字段而不是散在顶层：顶层 props 整份进 Base UI `Dialog`，cmdk 的
    * 参数混在里面会被当成未知 DOM 属性透到元素上，React 会告警且行为失效。
    */
   readonly commandProps?: Omit<CommandProps, "children">;

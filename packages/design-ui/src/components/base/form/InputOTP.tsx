@@ -42,6 +42,7 @@ export type InputOTPVariant = "joined" | "separate";
 interface InputOTPLook {
   readonly size: InputOTPSize;
   readonly variant: InputOTPVariant;
+  readonly fill: boolean;
 }
 
 /*
@@ -52,6 +53,7 @@ interface InputOTPLook {
 const InputOTPLookContext = React.createContext<InputOTPLook>({
   size: "md",
   variant: "joined",
+  fill: false,
 });
 
 /*
@@ -73,6 +75,7 @@ export function InputOTP({
   containerClassName,
   size = "md",
   variant: variantProp,
+  fill = false,
   ...props
 }: DistributiveOmit<React.ComponentProps<typeof OTPInput>, "size"> & {
   readonly containerClassName?: string;
@@ -86,9 +89,14 @@ export function InputOTP({
   readonly size?: InputOTPSize;
   /** 形态，见文件头注释。不传时 md 连体、lg 独立。 */
   readonly variant?: InputOTPVariant;
+  /** Fit square slots into available inline space; never exceed the declared control size. */
+  readonly fill?: boolean;
 }) {
   const variant = variantProp ?? (size === "lg" ? "separate" : "joined");
-  const look = React.useMemo(() => ({ size, variant }), [size, variant]);
+  const look = React.useMemo(
+    () => ({ size, variant, fill }),
+    [size, variant, fill],
+  );
   return (
     /*
      * Provider 包在 OTPInput **外面**，children 仍由 props 透传，不在这里拦。
@@ -100,8 +108,10 @@ export function InputOTP({
         data-slot="input-otp"
         data-size={size}
         data-variant={variant}
+        data-fill={fill}
         containerClassName={cn(
-          "flex items-center gap-xs has-[:disabled]:opacity-disabled",
+          "flex min-w-0 items-center gap-xs has-[:disabled]:opacity-disabled",
+          fill && "w-full justify-center",
           containerClassName,
         )}
         className={cn("disabled:cursor-not-allowed", className)}
@@ -115,7 +125,7 @@ export function InputOTPGroup({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  const { size, variant } = React.useContext(InputOTPLookContext);
+  const { size, variant, fill } = React.useContext(InputOTPLookContext);
   return (
     <div
       data-slot="input-otp-group"
@@ -123,7 +133,8 @@ export function InputOTPGroup({
       data-variant={variant}
       /* 连体靠格子相邻拼成一条，组内不能留缝；独立方格组内同样要留白。 */
       className={cn(
-        "flex items-center",
+        "flex min-w-0 items-center",
+        fill && "flex-1 justify-center",
         variant === "separate" && "gap-xs",
         className,
       )}
@@ -155,7 +166,7 @@ export function InputOTPSlot({
    * 与本仓查过的 6 处死正则同一类（2026-08-26 由用例查到）。
    */
   const slot = inputOTPContext?.slots?.[index];
-  const { size, variant } = React.useContext(InputOTPLookContext);
+  const { size, variant, fill } = React.useContext(InputOTPLookContext);
 
   return (
     <div
@@ -168,8 +179,13 @@ export function InputOTPSlot({
         "border-control-border text-foreground shadow-raised",
         "outline-none transition-all duration-fast ease-standard",
         size === "lg"
-          ? "h-control-xl w-control-xl text-lg"
+          ? "h-control-xl w-control-xl text-display-xs"
           : "h-control-md w-control-md text-body",
+        fill && "aspect-square h-auto w-0 min-w-0 flex-1",
+        fill &&
+          (size === "lg"
+            ? "max-w-control-xl max-h-control-xl"
+            : "max-w-control-md max-h-control-md"),
         variant === "separate"
           ? // 独立方格：四边自带框、自带圆角，不参与 first/last 的连体收边。
             ["border", size === "lg" ? "rounded-xl" : "rounded-md"]
@@ -186,17 +202,28 @@ export function InputOTPSlot({
         className,
       )}
       {...props}
+      // Slot-relative typography needs an inline-size query container.
+      style={{ ...props.style, containerType: "inline-size" }}
     >
-      {slot?.char}
-      {slot?.hasFakeCaret ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
-        >
-          {/* One font-relative line keeps the caret aligned with enlarged digits. */}
-          <div className="h-lh w-px animate-pulse bg-foreground leading-none" />
-        </div>
-      ) : null}
+      <span
+        className="flex size-full items-center justify-center"
+        style={
+          size === "lg"
+            ? { fontSize: "min(var(--text-display-xs), 70cqw)", lineHeight: 1 }
+            : undefined
+        }
+      >
+        {slot?.char}
+        {slot?.hasFakeCaret ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            {/* One font-relative line keeps the caret aligned with enlarged digits. */}
+            <div className="h-lh w-px animate-pulse bg-foreground leading-none" />
+          </div>
+        ) : null}
+      </span>
     </div>
   );
 }
@@ -215,8 +242,8 @@ export function InputOTPSeparator({
       role="separator"
       data-slot="input-otp-separator"
       className={cn(
-        "px-2xs text-muted-foreground",
-        size === "lg" ? "text-lg" : "text-body",
+        "shrink-0 px-2xs text-muted-foreground",
+        size === "lg" ? "text-heading-default" : "text-body",
         className,
       )}
       {...props}

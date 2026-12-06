@@ -101,14 +101,13 @@ function FileTrigger({
           条件展开出来的「可选且可能是 undefined」与目标的「可选但一旦给出就必须
           有值」对不上。给默认值同时也让本件的外观有个确定起点。 */}
       <Button
-        asChild
         variant={variant ?? "outline"}
         size={size ?? "md"}
         disabled={disabled ?? false}
         className={cn(disabled ? undefined : "cursor-pointer", className)}
-      >
-        <label htmlFor={inputId}>{children}</label>
-      </Button>
+        nativeButton={false}
+        render={<label htmlFor={inputId}>{children}</label>}
+      />
     </>
   );
 }

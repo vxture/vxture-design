@@ -8,7 +8,8 @@
  * oneline 语法。它们只表达身份的排版，不携带选择、导航或业务状态。
  */
 
-import type { ReactNode } from "react";
+import type { ElementType, ReactNode } from "react";
+import { interactive } from "@vxture/design-ui/styles";
 import {
   Avatar,
   AvatarFallback,
@@ -23,34 +24,47 @@ type IdentityInfoBaseProps = {
   className?: string | undefined;
 };
 
+type InlineIdentityLinkProps = {
+  /** Detail destination belongs to the host; omission renders ordinary inline text. */
+  href?: string;
+  linkComponent?: ElementType;
+};
+
+const inlineIdentity = "inline whitespace-nowrap";
+const inlineIdentityLink = `${interactive} px-xs rounded-sm text-primary-text no-underline hover:bg-accent hover:text-primary-text focus-visible:bg-accent`;
+
 export interface TenantInfoSimpleProps extends IdentityInfoBaseProps {
   name: ReactNode;
   tenantId?: ReactNode | undefined;
   icon?: IconName | undefined;
 }
 
-export interface TenantInfoOnelineProps extends IdentityInfoBaseProps {
+export interface TenantInfoOnelineProps
+  extends IdentityInfoBaseProps, InlineIdentityLinkProps {
   name: ReactNode;
   icon?: IconName | undefined;
-  /** md 保留 Figma 的 24px 形态；sm 与 20px 正文行高对齐。 */
+  /** Compatibility size values; inline identities always inherit surrounding typography. */
   size?: "sm" | "md" | undefined;
 }
 
 export interface UserInfoSimpleProps extends IdentityInfoBaseProps {
   name: ReactNode;
+  secondary?: ReactNode | undefined;
+  /** @deprecated Use secondary for role, job title, phone or other supporting text. */
   phone?: ReactNode | undefined;
   avatarSrc?: string | null | undefined;
   avatarAlt?: string | undefined;
   avatarFallback?: ReactNode | undefined;
 }
 
-export interface UserInfoOnelineProps extends IdentityInfoBaseProps {
+export interface UserInfoOnelineProps
+  extends IdentityInfoBaseProps, InlineIdentityLinkProps {
   name: ReactNode;
   avatarSrc?: string | null | undefined;
   avatarAlt?: string | undefined;
   avatarFallback?: ReactNode | undefined;
-  /** md 保留 Figma 的 24px 形态；sm 与 20px 正文行高对齐。 */
-  size?: "sm" | "md" | undefined;
+  /** All variants inherit the surrounding text line height; md is a compatibility alias. */
+  size?: "sm" | "default" | "md" | undefined;
 }
 
 const onelineSize = {
@@ -64,6 +78,20 @@ const onelineSize = {
   },
 } as const;
 
+/** Reserve inline width only; the line-height-sized mark must not alter the text strut. */
+function InlineIdentityMark({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block h-0 w-[1lh]" aria-hidden="true">
+      <span
+        className="absolute left-0 h-[1lh] w-[1lh]"
+        style={{ bottom: "calc((1em - 1lh) / 2 - 0.125em)" }}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
 function IdentityCopy({
   name,
   secondary,
@@ -75,7 +103,7 @@ function IdentityCopy({
 }>) {
   return (
     <span className={cn("flex min-w-0 flex-col gap-0", className)}>
-      <span className="truncate text-label">{name}</span>
+      <span className="truncate text-label-lg">{name}</span>
       {secondary !== undefined && secondary !== null ? (
         <span className="truncate text-label-micro font-normal text-muted-foreground">
           {secondary}
@@ -111,12 +139,34 @@ function UserMark({
   src?: string | null | undefined;
   alt?: string | undefined;
   fallback?: ReactNode | undefined;
-  size: "sm" | "md";
+  size: "sm" | "md" | "inline" | "compact";
 }>) {
+  if (size === "inline") {
+    return (
+      <Avatar
+        key={src ?? "__inline__"}
+        className="block size-full text-muted-foreground"
+      >
+        {src ? <AvatarImage src={src} alt="" /> : null}
+        <AvatarFallback delay={0} aria-hidden="true" className="bg-transparent">
+          {fallback == null ? (
+            <Icon name="user" className="size-full" />
+          ) : (
+            <span className="flex size-full items-center justify-center leading-none">
+              {fallback}
+            </span>
+          )}
+        </AvatarFallback>
+      </Avatar>
+    );
+  }
   if (fallback === undefined || fallback === null) {
     return (
       <UserAvatar
-        className={cn("shrink-0", onelineSize[size].identity)}
+        className={cn(
+          "shrink-0",
+          size === "compact" ? "size-media-xs" : onelineSize[size].identity,
+        )}
         {...(src !== undefined ? { src } : {})}
         {...(alt !== undefined ? { alt } : {})}
       />
@@ -126,11 +176,14 @@ function UserMark({
   return (
     <Avatar
       key={src ?? "__default__"}
-      className={cn("shrink-0", onelineSize[size].identity)}
+      className={cn(
+        "shrink-0",
+        size === "compact" ? "size-media-xs" : onelineSize[size].identity,
+      )}
     >
       {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
-      <AvatarFallback delayMs={0} aria-label={alt ?? "User avatar"}>
-        {fallback}
+      <AvatarFallback delay={0} aria-label={alt ?? "User avatar"}>
+        <span className="text-[0.7em]">{fallback}</span>
       </AvatarFallback>
     </Avatar>
   );
@@ -157,57 +210,44 @@ export function TenantInfoOneline({
   icon = "buildings",
   size = "md",
   className,
+  href,
+  linkComponent,
 }: Readonly<TenantInfoOnelineProps>) {
+  const Root = href ? (linkComponent ?? "a") : "span";
   return (
-    <span
-      className={cn(
-        "inline-flex max-w-full min-w-0 items-center",
-        onelineSize[size].root,
-        className,
-      )}
+    <Root
+      {...(href ? { href } : {})}
+      data-slot="tenant-info-inline"
+      data-size={size}
+      className={cn(inlineIdentity, href && inlineIdentityLink, className)}
     >
-      <TenantMark icon={icon} size={size} />
-      <span className="min-w-0 truncate text-label">{name}</span>
-    </span>
+      <InlineIdentityMark>
+        <Icon
+          name={icon}
+          className="size-full text-muted-foreground"
+          aria-hidden="true"
+        />
+      </InlineIdentityMark>{" "}
+      <span>{name}</span>
+    </Root>
   );
 }
 
-/** 两行用户摘要：24px 头像 + 名称 + 10px 电话/副身份信息。 */
+/** Compact identity: 32px avatar, name and optional supporting text; no panel chrome. */
 export function UserInfoSimple({
   name,
   phone,
+  secondary,
   avatarSrc,
   avatarAlt,
   avatarFallback,
   className,
 }: Readonly<UserInfoSimpleProps>) {
   return (
-    <span className={cn("flex min-w-0 items-center gap-xs px-xs", className)}>
-      <UserMark
-        src={avatarSrc}
-        alt={avatarAlt ?? (typeof name === "string" ? name : undefined)}
-        fallback={avatarFallback}
-        size="md"
-      />
-      <IdentityCopy name={name} secondary={phone} />
-    </span>
-  );
-}
-
-/** 单行用户摘要；sm 档默认与正文 20px 行高对齐，放大字体时随文字增长。 */
-export function UserInfoOneline({
-  name,
-  avatarSrc,
-  avatarAlt,
-  avatarFallback,
-  size = "md",
-  className,
-}: Readonly<UserInfoOnelineProps>) {
-  return (
     <span
+      data-slot="user-info-compact"
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center",
-        onelineSize[size].root,
+        "inline-flex max-w-full min-w-0 items-center gap-xs",
         className,
       )}
     >
@@ -215,9 +255,48 @@ export function UserInfoOneline({
         src={avatarSrc}
         alt={avatarAlt ?? (typeof name === "string" ? name : undefined)}
         fallback={avatarFallback}
-        size={size}
+        size="compact"
       />
-      <span className="min-w-0 truncate text-label">{name}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-title-default">{name}</span>
+        {(secondary ?? phone) != null ? (
+          <span className="truncate text-body-sm text-muted-foreground">
+            {secondary ?? phone}
+          </span>
+        ) : null}
+      </span>
     </span>
+  );
+}
+
+/** Inline identity inherits the host typography; avatar and row both equal one line height. */
+export function UserInfoOneline({
+  name,
+  avatarSrc,
+  avatarAlt,
+  avatarFallback,
+  size = "default",
+  className,
+  href,
+  linkComponent,
+}: Readonly<UserInfoOnelineProps>) {
+  const Root = href ? (linkComponent ?? "a") : "span";
+  return (
+    <Root
+      {...(href ? { href } : {})}
+      data-slot="user-info-inline"
+      data-size={size}
+      className={cn(inlineIdentity, href && inlineIdentityLink, className)}
+    >
+      <InlineIdentityMark>
+        <UserMark
+          src={avatarSrc}
+          alt={avatarAlt ?? (typeof name === "string" ? name : undefined)}
+          fallback={avatarFallback}
+          size="inline"
+        />
+      </InlineIdentityMark>{" "}
+      <span>{name}</span>
+    </Root>
   );
 }

@@ -109,10 +109,10 @@ describe("ShellLauncher · 分区切换器", () => {
   it("初始不开，点了才开", async () => {
     const user = userEvent.setup();
     render(<ShellLauncher items={ITEMS} onSelect={() => {}} />);
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Sections" }));
-    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    expect(await screen.findByRole("radiogroup")).toBeInTheDocument();
   });
 
   it("打开时触发按钮是按下态", async () => {
@@ -122,28 +122,29 @@ describe("ShellLauncher · 分区切换器", () => {
     expect(btn).not.toHaveAttribute("aria-pressed");
 
     await user.click(btn);
-    await screen.findByRole("menu");
+    await screen.findByRole("radiogroup");
     expect(btn).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("每一项是 menuitemradio，当前那个 checked", async () => {
+  it("每一项是 radio，当前那个 checked", async () => {
     const user = userEvent.setup();
     render(<ShellLauncher items={ITEMS} onSelect={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Sections" }));
-    await screen.findByRole("menu");
+    await screen.findByRole("radiogroup");
 
-    const items = screen.getAllByRole("menuitemradio");
+    const items = screen.getAllByRole("radio");
     expect(items).toHaveLength(2);
-    expect(screen.getByRole("menuitemradio", { name: /设置/ })).toHaveAttribute(
+    expect(screen.getByRole("radio", { name: /设置/ })).toHaveAttribute(
       "aria-checked",
       "true",
     );
     /* 非当前那项**不能是 true**——只断当前项的话，恒真的写法照样通过。
        断的是「不是 true」而不是「等于 false」：item.active 没给时是 undefined，
        React 不渲染值为 undefined 的属性，那一项身上根本没有这个属性。 */
-    expect(
-      screen.getByRole("menuitemradio", { name: /列表/ }),
-    ).not.toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /列表/ })).not.toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   /** **选中一项要把面板收掉**——不收的话它盖着刚切过去的那一屏。 */
@@ -152,12 +153,12 @@ describe("ShellLauncher · 分区切换器", () => {
     const onSelect = vi.fn();
     render(<ShellLauncher items={ITEMS} onSelect={onSelect} />);
     await user.click(screen.getByRole("button", { name: "Sections" }));
-    await screen.findByRole("menu");
+    await screen.findByRole("radiogroup");
 
-    await user.click(screen.getByRole("menuitemradio", { name: /列表/ }));
+    await user.click(screen.getByRole("radio", { name: /列表/ }));
     expect(onSelect).toHaveBeenCalledWith("b");
     await waitFor(() =>
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument(),
+      expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument(),
     );
   });
 
@@ -165,12 +166,12 @@ describe("ShellLauncher · 分区切换器", () => {
     const user = userEvent.setup();
     render(<ShellLauncher items={ITEMS} onSelect={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Sections" }));
-    await screen.findByRole("menu");
+    await screen.findByRole("radiogroup");
 
     expect(screen.getByText("全部条目")).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitemradio", { name: /设置/ }).textContent,
-    ).toBe("设置");
+    expect(screen.getByRole("radio", { name: /设置/ }).textContent).toBe(
+      "设置",
+    );
   });
 
   it("两处文案都可换", async () => {

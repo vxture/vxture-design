@@ -28,6 +28,7 @@ import {
   LEVEL_SLOT_ORDER,
   LEVELS,
   STANDALONE_COLORS,
+  STROKE_COLORS,
 } from "./color-policy.mjs";
 
 // ROOT 由脚本自身位置派生，不跟 process.cwd() 跑。与 check-mode-blocks.mjs
@@ -155,7 +156,15 @@ function buildMode(mode) {
     `var(${t1Ref(null, row[idx], `${mode} ${row[0]}`)})`,
     groupOf(row[0]),
   ]);
-  return [...rows, ...intentRows(mode), ...levelRows(mode)];
+  const strokes = STROKE_COLORS.map(([name, light, dark]) => {
+    const [neutral, tint, percent] = mode === "light" ? light : dark;
+    return [
+      name,
+      `color-mix(in srgb, var(${t1Ref(null, neutral, `${mode} ${name}`)}) ${percent}%, var(${t1Ref(null, tint, `${mode} ${name}`)}))`,
+      "stroke",
+    ];
+  });
+  return [...rows, ...strokes, ...intentRows(mode), ...levelRows(mode)];
 }
 
 function render(rows, indent = "  ") {

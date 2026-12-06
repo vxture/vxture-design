@@ -169,7 +169,7 @@ export function ShellHeaderDomain({
     <span
       data-slot="header-domain"
       className={cn(
-        "min-w-0 truncate whitespace-nowrap text-label text-content-tertiary",
+        "min-w-0 truncate whitespace-nowrap text-label-lg text-content-tertiary",
         className,
       )}
     >

@@ -1,5 +1,9 @@
 # @vxture/design-tokens — 更新日志
 
+## Unreleased — minor candidate
+
+- Add table-inset16px as a stable functional-column inset; density must not enlarge fixed64px columns. Proposed next version6.1.0; not published.
+
 ## 6.0.0 — 2026-11-30
 
 - Foundation default sizing: canonical `sm/default/lg`, with `xs/xl` only where supported; preference shifts clamp to each family's actual supported steps.

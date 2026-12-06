@@ -126,7 +126,7 @@ const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(
             />
           ) : null}
           {count !== undefined ? (
-            <span className="whitespace-nowrap text-label text-muted-foreground">
+            <span className="whitespace-nowrap text-label-lg text-muted-foreground">
               {count}
             </span>
           ) : null}

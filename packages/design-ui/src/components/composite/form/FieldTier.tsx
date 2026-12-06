@@ -64,8 +64,8 @@ export function FieldTier({
   const [open, setOpen] = React.useState(defaultOpen ?? tier !== "advanced");
 
   const header = (
-    <div className="flex flex-col gap-2xs text-left">
-      <span className="flex items-center gap-2xs text-label text-foreground">
+    <div className="flex min-w-0 flex-col gap-2xs text-left">
+      <span className="flex items-center gap-2xs text-title-default text-foreground">
         {collapsible ? (
           <Icon
             name={open ? "chevron-down" : "chevron-right"}
@@ -82,7 +82,7 @@ export function FieldTier({
   );
 
   return (
-    <section className={cn("flex flex-col gap-md", className)}>
+    <section className={cn("flex w-full min-w-0 flex-col gap-md", className)}>
       {collapsible ? (
         /* `type="button"`：这一件基本只出现在 `<form>` 里，不写死类型的话点一下
            就是提交——一个展开动作把表单交了出去。 */

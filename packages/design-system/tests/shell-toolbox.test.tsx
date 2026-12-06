@@ -232,9 +232,9 @@ describe("ShellToolbox · 自己组合", () => {
     render(
       <ShellToolbox label="工具">
         <Popover>
-          <PopoverTrigger asChild>
-            <ShellToolboxButton icon="globe" label="语言" />
-          </PopoverTrigger>
+          <PopoverTrigger
+            render={<ShellToolboxButton icon="globe" label="语言" />}
+          />
           <PopoverContent>语言面板</PopoverContent>
         </Popover>
       </ShellToolbox>,

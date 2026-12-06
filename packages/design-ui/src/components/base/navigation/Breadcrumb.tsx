@@ -8,7 +8,8 @@
  */
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import type { useRender } from "@base-ui/react/use-render";
+import { renderPresentation } from "../../../utils/render-presentation";
 import { cn } from "../../../utils/cn";
 import { interactive } from "../../../styles/recipes";
 import { Icon } from "../../../icons";
@@ -20,7 +21,7 @@ export interface BreadcrumbListProps extends React.OlHTMLAttributes<HTMLOListEle
 export interface BreadcrumbItemProps extends React.LiHTMLAttributes<HTMLLIElement> {}
 
 export interface BreadcrumbLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  readonly asChild?: boolean;
+  readonly render?: useRender.RenderProp;
 }
 
 export interface BreadcrumbPageProps extends React.HTMLAttributes<HTMLSpanElement> {}
@@ -63,19 +64,20 @@ const BreadcrumbItem = React.forwardRef<HTMLLIElement, BreadcrumbItemProps>(
 );
 
 const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
-  function BreadcrumbLink({ asChild, className, ...props }, ref) {
-    const Comp = asChild ? Slot : "a";
-    return (
-      <Comp
-        ref={ref}
-        className={cn(
+  function BreadcrumbLink({ render, className, ...props }, ref) {
+    return renderPresentation(
+      "a",
+      render,
+      {
+        className: cn(
           "rounded-sm transition-colors duration-fast ease-standard",
           "hover:text-foreground",
           interactive,
           className,
-        )}
-        {...props}
-      />
+        ),
+        ...props,
+      },
+      ref,
     );
   },
 );

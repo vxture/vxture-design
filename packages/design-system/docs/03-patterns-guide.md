@@ -66,16 +66,9 @@ grep -rn "confirmExempt" portals/   # 已声明豁免的红色动作，逐条带
 ——**那让文档对一个洞诚实，并没有把洞补上**，且第二条 grep 是纯人工纪律、没有
 任何强制力，正是这套契约一开始要消灭的东西。6.0 把它补上了。
 
-**为什么红按钮分成两件。** base 的 `Button` 只承担类型义务（写明为什么不设防），
-拦截由 composite 的 `DestructiveButton` 承担——不是设计洁癖，是 `Button` 在
-server-safe 子集里（`MetricCard` 引它），让它引 `ConfirmDestructive` 会把 Radix
-AlertDialog 的 `createContext` 拖进 `/server` 入口、在 react-server 下直接崩
-（2026-08-25 由 `check-server-entry-safety` 实测抓到）。**能弹模态的 base 原语
-就不是 base 原语。**
+**为什么红按钮分成两件。** Button 使用 Base UI，只承担按钮行为与危险操作类型义务；DestructiveButton/ConfirmDestructive 负责确认、前置条件与异步提交。Button 不反向依赖确认配方。MetricCard/MetricGrid 含交互按钮，已从 server-safe 子集移出；RSC 必须使用纯展示出口。
 
-`DestructiveButton` 不开 `variant`（按定义就是入口档）也不开 `asChild`（渲染
-「按钮 + 对话框」两个节点，塞不进 `Slot` 的单子元素约束）。`AlertDialogTrigger
-asChild` 这类场合用 `Button` + `confirmExempt`。
+DestructiveButton 输出按钮与对话框，不提供单节点 render 替换。手动组合时使用 `AlertDialogTrigger render={<Button ... />}`，并明确 confirmExempt 理由。
 
 ## 3.1 破坏性确认：ConfirmDestructive
 
@@ -137,12 +130,12 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 
 顶栏按**页面视角**分四种（owner 2026-09-25，09-26 重排高度与操作组合；Figma Header_website / Header_console_tenant / Header_console_workforce / Header_product）。不做成四个组件：都是 `ShellHeader` 的三个槽位里拼零件，区别只在放哪些零件。示例见 preview「外壳与登录 → PageHeader」。
 
-| 视角             | `ShellHeader` 参数                                        | 左侧（leading）                                                                                                                                                                                                                             | 右侧（trailing）                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 官网           | `layout="centered"` `surface="transparent"` `height="xl"` | `ShellHeaderMark` + `ShellHeaderTitle`（站名）；产品页再加 `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型）                                                                                                                 | 未登录：`ShellHeaderTools`（只给主题 / 语言 / 全屏）+ 注册 / 登录（`Button size="sm"`）；产品页把注册 / 登录换成「官网」；已登录：`ShellHeaderTools`（六件）+ `ShellUserMenu` |
-| 2 租户用户工作台 | 全宽 `surface="background"`，高度用缺省 `md`（48px）      | `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderTitle`（平台名 vxture.ai）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户，不带图标）                                                                                               | `ShellSearchBox` + `ShellAgentButton` + `ShellHeaderTools`（六件）+ `ShellUserMenu`                                                                                           |
-| 3 平台管理工作台 | 同 2                                                      | 同 2，标题同为平台名，但**必须带管理员徽标**（`ShellHeaderTitle badge`，实底 `Badge`，上标位）；分隔线后是 `ShellHeaderDomain`（当前域），不放租户选择                                                                                      | 同 2                                                                                                                                                                          |
-| 4 单产品视角     | 同 2                                                      | `ShellIconButton icon="sidebar"` + `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型 / 上标等级，等级用 `StatusBadge size="sm"`）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户） | 同 2                                                                                                                                                                          |
+| 视角             | `ShellHeader` 参数                                        | 左侧（leading）                                                                                                                                                                                                                             | 右侧（trailing）                                                                                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 官网           | `layout="centered"` `surface="transparent"` `height="xl"` | `ShellHeaderMark` + `ShellHeaderTitle`（站名）；产品页再加 `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型）                                                                                                                 | 未登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（只给主题 / 语言 / 全屏）+ 注册 / 登录（`Button size="sm"`）；产品页把注册 / 登录换成「官网」；已登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu` |
+| 2 租户用户工作台 | 全宽 `surface="background"`，高度用缺省 `md`（48px）      | `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderTitle`（平台名 vxture.ai）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户，不带图标）                                                                                               | `ShellSearchBox` + `ShellAgentButton` + Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu`                                                                                                                                                           |
+| 3 平台管理工作台 | 同 2                                                      | 同 2，标题同为平台名，但**必须带管理员徽标**（`ShellHeaderTitle badge`，实底 `Badge`，上标位）；分隔线后是 `ShellHeaderDomain`（当前域），不放租户选择                                                                                      | 同 2                                                                                                                                                                                                                                                                                                          |
+| 4 单产品视角     | 同 2                                                      | `ShellIconButton icon="sidebar"` + `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型 / 上标等级，等级用 `StatusBadge size="sm"`）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户） | 同 2                                                                                                                                                                                                                                                                                                          |
 
 判据：
 
@@ -150,7 +143,7 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 - **间距**：左 / 中 / 右三组之间、组内零件之间一律 8px（`ShellHeader` 自带 `gap-xs`），不要在零件外再包一层间距。
 - **官网不带任何工作属性**：没有九宫格、租户、域名、搜索、智能体。内容居中封顶，与正文同列。
 - **工具箱常态透明**：`ShellToolbox` 平时无底，悬停或键盘焦点落进组内时才整组亮底、指针所在的工具再亮一层；不要给它补底色。
-- **工具箱用 `ShellHeaderTools`，顺序与交互固定**（owner 2026-09-26）：① 主题（点击切换）② 语言（弹出面板选择）③ 全屏（直接切换）④ 帮助（新标签页，定位到**当前页面**的帮助主题）⑤ 消息（侧边抽屉）⑥ 配置（跳转后台配置）。门户只决定给哪几件：访客给前三件，登录后给全部六件。不要用 `ShellToolbox` 自己排顺序——六个门户各排一遍迟早不一样。
+- **工具箱用 Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`），顺序与交互固定**（owner 2026-09-26）：① 主题（点击切换）② 语言（弹出面板选择）③ 全屏（直接切换）④ 帮助（新标签页，定位到**当前页面**的帮助主题）⑤ 消息（侧边抽屉）⑥ 配置（跳转后台配置）。门户只决定给哪几件：访客给前三件，登录后给全部六件。不要用 `ShellToolbox` 自己排顺序——六个门户各排一遍迟早不一样。
 - **两种管理工作台靠徽标与分隔线后的内容区分视角**（标题都是平台名）：租户工作台是「租户用户管理自己」，分隔线后是当前租户（可切换）；平台管理工作台是「平台员工管理平台或全部租户」，标题同为平台名，靠管理员徽标区分，分隔线后是当前管理域。两者同屏出现在截图里要一眼分得开。
 - **徽标与等级读作上标**：`ShellHeaderTitle` 的 `badge`、`ShellProductTitle` 的 `tier` 都放在顶端对齐的版位里（徽标 24px、等级 32px），比标题略高——它们是标题的注脚，不是并列的第二个名字。
 - **单产品视角的主角是产品**：平台标识退为一个小标，产品标题组居中心位置；侧栏开关在最左；分隔线后是当前租户。
@@ -188,7 +181,7 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 | 板块标题谁出                  | 只由 SectionHeader 一处产出（FilterBar 无 title）                                                                                                     |
 | 无选中时也显示的动作          | 属于 FilterBar，不属于 BulkActionBar（count 为 0 时它不存在）                                                                                         |
 | 语气（tone）                  | 一律引共用六档 neutral/brand/info/success/warning/danger，只表达严重度不表达业务状态；neutral 默认无图标，其余五档图标随语气（toneIcons），不各处自配 |
-| 需要系统选择器 / 表单原生提交 | NativeSelect；否则 Radix Select                                                                                                                       |
+| 需要系统选择器 / 表单原生提交 | NativeSelect；否则 Base UI Select                                                                                                                     |
 | 同形状的分段选择（数字/图标） | SegmentedControl，不再各做一件                                                                                                                        |
 | 场景 vs 形状                  | 组件按形状命名复用（SplitViewLayout 不叫 SettingsSplitPage）——同一形状处处成立，绑死场景就要重写                                                      |
 
@@ -280,3 +273,19 @@ decorative by default. This generic identity is not a product logo.
 新Button/Input/NativeSelect/SelectTrigger使用default，省略即常规档；md/icon-md暂保留兼容，不能全局替换布局gap、Header高度和文字角色里的md。Textarea选sm/default/lg；旧md迁default，旧xs/xl按多行用途重选。Badge旧显式sm20迁default20，旧md24迁lg24；旧lg28没有新三档等价项，按信息层级重选，不自动缩放。Badge default20与普通Button default32属于不同组件族。
 
 同组主次按钮同高同文字角色，用variant表达主次。文字/空间偏好沿各族真实支持规格移动，到真实边界才保底；不会自动把default按钮切成sm或lg。移动输入文字保留至少16px。F05组合控件重设计及F06消费者/Figma同步另外推进。
+
+### 菜单分组、图标与标题操作区
+
+DropdownMenu与ContextMenu仅触发方式不同，面板共同使用panel.base、panel.popover及overlayMotion。普通操作菜单默认不渲染组名；DropdownMenuGroup/ContextMenuGroup仍保留语义分组，组间使用Separator。需要区分多个不同类别时才显式添加Label（如文件操作/视图设置）；不要给每个菜单重复添加泛化的“操作”标题。菜单组名不是页面标题，也不受“一页一个h1”约束。可访问名称可通过aria-label提供，不需要因此增加可见标题。
+
+操作项优先传入有语义的DS Icon，图标使用icon-sm，文字间距使用md（默认16px）。勾选/单选条目保留同宽的状态指示槽，不重复叠加装饰图标。混合图标的ActionMenu自动预留同宽槽位；纯文字菜单不强加空白图标。inset依据行内边距+图标宽度+文字间距计算，不能再使用不相等的旧固定缩进。快捷键位于尾侧，子菜单尾侧保留chevron-right；普通动作没有子菜单时不添加误导箭头。
+
+SectionHeader/ViewHeader有描述时右侧操作区对齐整组内容底部，无描述时垂直居中；窄屏操作区换行。常驻更多操作复用ActionMenu（32px目标、more-vertical竖三点图标），与外放操作同组。具体动作及权限由调用方提供，DS不虚构默认业务动作。详情字段可使用DetailRow.icon，EditableRow透传同一图标契约；图标为装饰，对读屏隐藏，字段名/值仍保持dt/dd语义。没有语义合适的图标可以省略，不使用占位图标凑缩进。
+
+电话与当前租户身份的辅助行采用同一前导结构：电话图标在号码前，租户Logo在简称前；切换动作位于租户行尾。全局更多操作入口使用more-vertical竖三点，dots-three仅保留内容省略用途（如Breadcrumb折叠），不全局替换内容省略符。
+
+行内身份支持host提供href（可选linkComponent用于路由适配），以原生链接承载详情跳转。没有href时保持普通span。名称继承正文排版；链接使用primary-text，hover/focus以accent淡底反馈，不加下划线、不增加padding改变文本节奏。人物缺图时使用占满1em的user线性图标、透明底，与组织线性图标同尺寸；真实图片仍用1em圆形头像。不要在1em框内再套60%剪影，导致人物标识仅约8px。两个紧凑双行身份组件继续保持原有头像尺寸。
+
+行内身份新规格：组织/个人标识按继承的行高(1lh)满铺，绝对定位于占宽槽内，不参与行框高度计算；名称继续继承正文基线。详情链接整体包含标识与名称，统一px-xs左右留白，不增加垂直padding。切换租户/工作空间必须复用ShellScopePanel+ShellPanelContent的320px锚定弹层；禁止另套宽版Dialog。user.scope.switchControl允许调用方提供标准弹层入口；onSwitch兼容旧回调。浮层以Base UI可用高度限制并内部滚动，不把入口挤出视口。
+
+租户/用户切换统一使用唯一公共组件ShellScopePanel：trigger省略时原位展示，传入触发器时由组件内部使用标准ShellPanelContent承载同一个面板体。禁止在应用或门户另建ScopePickerPopover/宽版Dialog。类型标记、选项副行、分组和选中样式由相同数据契约驱动；预览所有入口与标准展示共用PREVIEW_SCOPE_GROUPS，不复制数据生成另一套效果。

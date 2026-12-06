@@ -31,7 +31,7 @@
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../base/form/Button";
-import { Icon } from "../../../icons";
+import { Icon, type IconName } from "../../../icons";
 import { DetailRow } from "./DetailList";
 
 export interface EditableRowLabels {
@@ -44,6 +44,7 @@ export interface EditableRowLabels {
 export interface EditableRowProps {
   /** 字段名。与 DetailRow 一样收为 string。 */
   readonly label: string;
+  readonly icon?: IconName;
   /** 展示态内容。为 null / undefined / 空串时画 `emptyText`。 */
   readonly value: React.ReactNode;
   /** 空值占位，默认 "—"。 */
@@ -80,6 +81,7 @@ function isEmpty(value: React.ReactNode): boolean {
 
 export function EditableRow({
   label,
+  icon,
   value,
   emptyText = "—",
   editing,
@@ -116,6 +118,7 @@ export function EditableRow({
   return (
     <DetailRow
       label={label}
+      {...(icon !== undefined ? { icon } : {})}
       actions={actions}
       data-editing={editing ? "true" : undefined}
       {...(className !== undefined ? { className } : {})}

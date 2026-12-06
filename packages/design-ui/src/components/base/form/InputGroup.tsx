@@ -13,6 +13,8 @@
  */
 
 import * as React from "react";
+import { Button, type ButtonProps } from "./Button";
+import { Textarea } from "./Textarea";
 import {
   controlContent,
   controlHeight,
@@ -24,7 +26,12 @@ import {
 import { cn } from "../../../utils/cn";
 
 /** 附属区位置档的**运行时数组**，类型由它推导。 */
-export const INPUT_GROUP_ALIGNS = ["start", "end"] as const;
+export const INPUT_GROUP_ALIGNS = [
+  "inline-start",
+  "inline-end",
+  "block-start",
+  "block-end",
+] as const;
 
 export type InputGroupAlign = (typeof INPUT_GROUP_ALIGNS)[number];
 
@@ -42,10 +49,10 @@ export function InputGroup({
         data-slot="input-group"
         data-size={size}
         className={cn(
-          "relative flex w-full min-w-0 items-center",
+          "relative flex w-full min-w-0 items-center has-[[data-align=block-start]]:h-auto has-[[data-align=block-start]]:flex-wrap has-[[data-align=block-end]]:h-auto has-[[data-align=block-end]]:flex-wrap",
           controlHeight[size],
           controlValue[size],
-          "rounded-md border border-control-border bg-transparent shadow-raised dark:bg-input/30",
+          "rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis bg-transparent shadow-raised dark:bg-input/30",
           "transition-all duration-fast ease-standard",
           // interactive / invalid 配方挂在 :focus-visible / aria-invalid 本体上，
           // 组的框身在容器：用 has-[] 把内部控件的状态上浮成同一套视觉。
@@ -78,7 +85,7 @@ export interface InputGroupAddonProps extends React.HTMLAttributes<HTMLDivElemen
 
 /** 前后缀区：图标、单位、内嵌小按钮。文字与图标统一取弱化色，不与输入内容抢重量。 */
 export function InputGroupAddon({
-  align = "start",
+  align = "inline-start",
   className,
   ...props
 }: InputGroupAddonProps) {
@@ -92,7 +99,10 @@ export function InputGroupAddon({
         controlContent[size],
         "text-inherit text-muted-foreground",
         "[&_svg]:pointer-events-none",
-        ADDON_PADDING[size][align],
+        align === "inline-start" && ADDON_PADDING[size].start,
+        align === "inline-end" && ADDON_PADDING[size].end,
+        align === "block-start" && "order-first w-full px-sm pt-xs",
+        align === "block-end" && "order-last w-full px-sm pb-xs",
         className,
       )}
       {...props}
@@ -124,3 +134,52 @@ export const InputGroupInput = React.forwardRef<
 });
 
 InputGroupInput.displayName = "InputGroupInput";
+
+/** Official InputGroup action slot, using the single shared Button implementation. */
+export const InputGroupButton: React.ForwardRefExoticComponent<
+  React.PropsWithoutRef<ButtonProps> & React.RefAttributes<HTMLButtonElement>
+> = React.forwardRef<HTMLButtonElement, ButtonProps>(function InputGroupButton(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <Button
+      ref={ref}
+      variant="ghost"
+      size="xs"
+      data-slot="input-group-button"
+      {...props}
+      className={cn("shrink-0", className)}
+    />
+  );
+});
+export function InputGroupText({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-xs text-body-small text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+export const InputGroupTextarea = React.forwardRef<
+  HTMLTextAreaElement,
+  React.ComponentPropsWithoutRef<typeof Textarea>
+>(function InputGroupTextarea({ className, ...props }, ref) {
+  return (
+    <Textarea
+      ref={ref}
+      data-slot="input-group-control"
+      className={cn(
+        "min-h-media-lg flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+});

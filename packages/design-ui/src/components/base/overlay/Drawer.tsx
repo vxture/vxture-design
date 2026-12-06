@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Drawer.tsx - 侧滑抽屉（shadcn Sheet 结构 + Radix Dialog）。
+ * Drawer.tsx - 侧滑抽屉（shadcn Sheet 结构 + Base UI Dialog）。
  * @package @vxture/design-ui
  * @layer Presentation
  * @category Components - Overlay
@@ -17,12 +17,12 @@
  * 2. side 只开左右两侧。上下侧滑在工作台里没有出现过，等有实据再加。
  *
  * 原实现是手写的 div + scrim button，自己 addEventListener 处理 Esc、自己改
- * document.body.style.overflow，且无焦点陷阱。换到 Radix Dialog 后这些全部由
+ * document.body.style.overflow，且无焦点陷阱。换到 Base UI Dialog 后这些全部由
  * primitive 承担：Portal、焦点陷阱与归还、滚动锁、aria-modal、Esc 与点击遮罩关闭。
  */
 
 import * as React from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../../../utils/cn";
 import { interactive } from "../../../styles/recipes";
 import { Icon } from "../../../icons";
@@ -59,9 +59,9 @@ export interface DrawerProps {
   /** 关闭钮的可访问名。默认「关闭」。仅在给了 `title` 时出现。 */
   readonly closeLabel?: string;
   /**
-   * 无 `title` 时给 Radix 的隐藏兜底标题。默认「抽屉」。
+   * 无 `title` 时给 Base UI 的隐藏兜底标题。默认「抽屉」。
    *
-   * Radix 要求 Content 内必须有可访问名，这一条读屏能听见——所以它是文案不是
+   * Base UI 要求 Content 内必须有可访问名，这一条读屏能听见——所以它是文案不是
    * 占位符，双语产品得能改。
    */
   readonly fallbackTitle?: string;
@@ -71,8 +71,8 @@ export interface DrawerProps {
 
 const SIDE_CLASS = {
   right:
-    "inset-y-0 right-0 border-l data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
-  left: "inset-y-0 left-0 border-r data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+    "inset-y-0 right-0 border-l data-open:slide-in-from-right data-closed:slide-out-to-right",
+  left: "inset-y-0 left-0 border-r data-open:slide-in-from-left data-closed:slide-out-to-left",
 } as const;
 
 export function Drawer({
@@ -109,15 +109,15 @@ export function Drawer({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
+        <DialogPrimitive.Backdrop
           className={cn(
             "fixed inset-0 z-drawer bg-scrim",
             "supports-backdrop-filter:backdrop-blur-xs",
-            "data-[state=open]:animate-in data-[state=open]:fade-in",
-            "data-[state=closed]:animate-out data-[state=closed]:fade-out",
+            "data-open:animate-in data-open:fade-in",
+            "data-closed:animate-out data-closed:fade-out",
           )}
         />
-        <DialogPrimitive.Content
+        <DialogPrimitive.Popup
           style={widthValue ? { width: widthValue } : undefined}
           className={cn(
             // 抽屉贴着视口边缘，只有朝内的一侧需要边——故留 border 不改 ring，
@@ -125,7 +125,7 @@ export function Drawer({
             "fixed z-drawer flex h-full w-full flex-col border-border bg-popover text-foreground shadow-dialog",
             // 抽屉是浮层面板不是页面正文：content 族的 1024 会让它占掉大半屏。
             "max-w-panel-lg outline-none",
-            "duration-base ease-standard data-[state=open]:animate-in data-[state=closed]:animate-out",
+            "duration-base ease-standard data-open:animate-in data-closed:animate-out",
             SIDE_CLASS[side],
             /* 挡位必须排在 w-full **之后**：cn 把 --container-* 登记进了宽度组，
                于是 w-panel-md 与 w-full 同组冲突、后写的赢。排在前面时挡位被
@@ -135,11 +135,11 @@ export function Drawer({
             className,
           )}
         >
-          {/* Radix 要求 Content 内必须有可访问名。无标题时给一个隐藏的兜底。 */}
+          {/* Base UI 要求 Content 内必须有可访问名。无标题时给一个隐藏的兜底。 */}
           {title ? (
             <div className="flex items-start justify-between gap-md border-b border-border p-lg">
               <div className="flex flex-col gap-2xs">
-                <DialogPrimitive.Title className="font-brand text-heading-2">
+                <DialogPrimitive.Title className="font-sans text-title-lg">
                   {title}
                 </DialogPrimitive.Title>
                 {description ? (
@@ -172,7 +172,7 @@ export function Drawer({
               {footer}
             </div>
           ) : null}
-        </DialogPrimitive.Content>
+        </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );

@@ -12,24 +12,25 @@
  */
 
 import * as React from "react";
-import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
+import type { DSBaseProps } from "../../../utils/base-ui";
 
-export type CollapsibleProps = React.ComponentPropsWithoutRef<
-  typeof CollapsiblePrimitive.Root
+export type CollapsibleProps = DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Root>
 >;
 
-export interface CollapsibleTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof CollapsiblePrimitive.CollapsibleTrigger
+export interface CollapsibleTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Trigger>
 > {}
 
-export interface CollapsibleContentProps extends React.ComponentPropsWithoutRef<
-  typeof CollapsiblePrimitive.CollapsibleContent
+export interface CollapsibleContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Panel>
 > {}
 
 const Collapsible = CollapsiblePrimitive.Root;
 
-const CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger;
+const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
 
-const CollapsibleContent = CollapsiblePrimitive.CollapsibleContent;
+const CollapsibleContent = CollapsiblePrimitive.Panel;
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

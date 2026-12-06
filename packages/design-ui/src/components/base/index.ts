@@ -30,6 +30,7 @@ export * from "./overlay/Command";
 export * from "./overlay/ContextMenu";
 export * from "./overlay/Dialog";
 export * from "./display/EmptyState";
+export * from "./display/Empty";
 export * from "./overlay/Drawer";
 export * from "./overlay/DropdownMenu";
 export * from "./form/Field";

@@ -12,21 +12,30 @@
  */
 
 import * as React from "react";
-import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
+import { PreviewCard as HoverCardPrimitive } from "@base-ui/react/preview-card";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { overlayMotion, panel } from "../../../styles/recipes";
 
-export interface HoverCardProps extends React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Root
+export interface HoverCardProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Root>
+> {
+  side?: HoverCardPrimitive.Positioner.Props["side"];
+  sideOffset?: HoverCardPrimitive.Positioner.Props["sideOffset"];
+  align?: HoverCardPrimitive.Positioner.Props["align"];
+}
+
+export interface HoverCardTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Trigger>
 > {}
 
-export interface HoverCardTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Trigger
-> {}
-
-export interface HoverCardContentProps extends React.ComponentPropsWithoutRef<
-  typeof HoverCardPrimitive.Content
-> {}
+export interface HoverCardContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof HoverCardPrimitive.Popup>
+> {
+  side?: HoverCardPrimitive.Positioner.Props["side"];
+  sideOffset?: HoverCardPrimitive.Positioner.Props["sideOffset"];
+  align?: HoverCardPrimitive.Positioner.Props["align"];
+}
 
 const HoverCard = HoverCardPrimitive.Root;
 
@@ -36,30 +45,35 @@ const HoverCardContent = React.forwardRef<
   HTMLDivElement,
   HoverCardContentProps
 >(function HoverCardContent(
-  { className, align = "center", sideOffset = 4, ...props },
+  { className, side = "bottom", align = "center", sideOffset = 4, ...props },
   ref,
 ) {
   return (
     <HoverCardPrimitive.Portal>
-      <HoverCardPrimitive.Content
-        ref={ref}
+      <HoverCardPrimitive.Positioner
+        side={side}
         align={align}
         sideOffset={sideOffset}
-        className={cn(
-          // w-64 是这一枚浮层的默认宽度，属组件尺寸而非刻度——按 design-system/docs/01-usage.md §3，
-          // 组件尺寸归组件自身，不进 T2。
-          "z-popover w-64 p-lg outline-none",
-          panel.base,
-          panel.popover,
-          overlayMotion,
-          className,
-        )}
-        {...props}
-      />
+        className="isolate z-popover"
+      >
+        <HoverCardPrimitive.Popup
+          ref={ref}
+          className={cn(
+            // w-64 是这一枚浮层的默认宽度，属组件尺寸而非刻度——按 design-system/docs/01-usage.md §3，
+            // 组件尺寸归组件自身，不进 T2。
+            "z-popover w-64 p-lg outline-none",
+            panel.base,
+            panel.popover,
+            overlayMotion,
+            className,
+          )}
+          {...props}
+        />
+      </HoverCardPrimitive.Positioner>
     </HoverCardPrimitive.Portal>
   );
 });
 
-HoverCardContent.displayName = HoverCardPrimitive.Content.displayName;
+HoverCardContent.displayName = "HoverCardContent";
 
 export { HoverCard, HoverCardTrigger, HoverCardContent };

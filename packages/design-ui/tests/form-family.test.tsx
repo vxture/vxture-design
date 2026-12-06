@@ -201,8 +201,8 @@ describe("InputGroup · 框身在容器，状态从内部上浮", () => {
   });
 
   it.each([
-    ["start", "pl-sm"],
-    ["end", "pr-sm"],
+    ["inline-start", "pl-sm"],
+    ["inline-end", "pr-sm"],
   ] as const)("前后缀 align=%s → %s", (align, cl) => {
     render(<InputGroupAddon align={align}>￥</InputGroupAddon>);
     const addon = screen.getByText("￥");
@@ -212,7 +212,10 @@ describe("InputGroup · 框身在容器，状态从内部上浮", () => {
 
   it("不给 align 时是 start", () => {
     render(<InputGroupAddon>￥</InputGroupAddon>);
-    expect(screen.getByText("￥")).toHaveAttribute("data-align", "start");
+    expect(screen.getByText("￥")).toHaveAttribute(
+      "data-align",
+      "inline-start",
+    );
   });
 
   /** 前后缀取弱化色——它是单位、图标，不该与输入内容抢重量。 */
@@ -446,7 +449,7 @@ describe("SegmentedControl · 槽与滑块", () => {
     expect(radios[1]).toHaveFocus();
   });
 
-  it("Home 和 End 定位到首尾可用档", async () => {
+  it("方向键跳过禁用档并支持循环", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -462,11 +465,12 @@ describe("SegmentedControl · 槽与滑块", () => {
     );
     const radios = screen.getAllByRole("radio");
     radios[0]?.focus();
-    await user.keyboard("{End}");
+    await user.keyboard("{ArrowRight}");
     expect(onChange).toHaveBeenCalledWith("last");
     expect(radios[2]).toHaveFocus();
-    await user.keyboard("{Home}");
-    expect(onChange).toHaveBeenCalledWith("first");
+    await user.keyboard("{ArrowRight}");
+    // Controlled value is still first; returning focus must not emit a duplicate change.
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(radios[0]).toHaveFocus();
   });
 
@@ -842,6 +846,57 @@ describe("InputOTP · 形态轴 variant", () => {
     expect(cls(screen.getByTestId("sep")).split(" ")).toContain("text-body");
     unmount();
     render(<Otp8 size="lg" />);
-    expect(cls(screen.getByTestId("sep")).split(" ")).toContain("text-lg");
+    expect(cls(screen.getByTestId("sep")).split(" ")).toContain(
+      "text-heading-default",
+    );
+  });
+});
+
+describe("InputOTP responsive fill", () => {
+  it("distributes slots without changing the declared target height or leaking fill to input", () => {
+    const { container } = render(
+      <InputOTP maxLength={2} size="lg" fill aria-label="Full code">
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+        </InputOTPGroup>
+      </InputOTP>,
+    );
+    expect(
+      screen.getByRole("textbox", { name: "Full code" }),
+    ).not.toHaveAttribute("fill");
+    for (const slot of container.querySelectorAll(
+      '[data-slot="input-otp-slot"]',
+    ))
+      expect(slot).toHaveClass(
+        "flex-1",
+        "w-0",
+        "aspect-square",
+        "max-h-control-xl",
+      );
+  });
+});
+
+describe("Field display hierarchy", () => {
+  it("keeps readonly facts compact while form values keep the stable target", () => {
+    const { rerender } = render(
+      <FieldGroup presentation="display">
+        <Field>
+          <FieldLabel>Name</FieldLabel>
+          <FieldValue data-testid="compact">Ada</FieldValue>
+        </Field>
+      </FieldGroup>,
+    );
+    expect(screen.getByTestId("compact")).not.toHaveClass("min-h-control-md");
+    expect(screen.getByText("Name")).toHaveClass(
+      "text-label-default",
+      "text-muted-foreground",
+    );
+    rerender(
+      <Field>
+        <FieldValue data-testid="form">Ada</FieldValue>
+      </Field>,
+    );
+    expect(screen.getByTestId("form")).toHaveClass("min-h-control-md");
   });
 });

@@ -25,12 +25,13 @@ it("owns the five preference rows and uses the existing locale pattern", async (
   const groups = screen.getAllByRole("radiogroup");
   expect(groups).toHaveLength(4);
   for (const group of groups) {
-    expect(group.className).toContain("h-icon-xl");
+    expect(group.className).toContain("h-control-md");
     expect(group.className).toContain("p-(--border-width-medium)");
     const selected = group.querySelector('[aria-checked="true"]')!;
-    expect(selected.className).toContain("bg-primary-muted");
+    expect(selected.className).toContain("bg-primary ");
+    expect(selected.className).toContain("text-primary-foreground");
     expect(selected.className).toContain("text-label-small");
-    expect(selected.className).not.toContain("h-full");
+    expect(selected.className).toContain("h-full");
   }
   await userEvent.click(
     within(screen.getByRole("radiogroup", { name: "Content width" })).getByRole(
@@ -42,9 +43,7 @@ it("owns the five preference rows and uses the existing locale pattern", async (
   await userEvent.click(
     screen.getByRole("button", { name: "Select language" }),
   );
-  await userEvent.click(
-    await screen.findByRole("menuitemradio", { name: /French/ }),
-  );
+  await userEvent.click(await screen.findByRole("radio", { name: /French/ }));
   expect(locale).toHaveBeenCalledWith("fr");
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });

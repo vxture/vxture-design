@@ -7,8 +7,7 @@
  * 它是**底座**，不管里面放什么：数字、图标、徽章图都由调用方给（owner 2026-08-06）。
  * 等级到内容的映射是业务判断——"第几名配哪张徽章"、"哪一档套餐叫什么"，DS 不知道。
  *
- * 全站唯一刻意不扁平的件：渐变 + 外发光 + 内高光。等级本就是要被一眼挑出来的记号，
- * 与周围扁平的状态标、指标读数拉开层次；反过来说，除了它以外的地方不该出现这套材质。
+ * 使用扁平语义底色与前景色，不再叠渐变、外发光或内高光。
  *
  * 语气不进这件：等级色是单色相的五档明度（见 color-policy 的 LEVEL_RAMP），
  * 与六个意图族正交——一个"五级"不是一种成功或警告。
@@ -30,7 +29,7 @@ const LEVEL_VARS: Record<Level, { fill: string; deep: string; fg: string }> = {
 
 const BY_SIZE = {
   sm: "size-badge-sm text-label-small",
-  md: "size-badge-lg text-label",
+  md: "size-badge-lg text-label-lg",
 } as const;
 
 export interface LevelMarkerProps {
@@ -58,17 +57,8 @@ function LevelMarker({
         ? { role: "img", "aria-label": ariaLabel }
         : { "aria-hidden": true })}
       style={{
-        // 起点带一点透明、终点实心：立体感来自渐变与透明度，不靠把色阶取深
-        // （owner 2026-08-06：色阶淡一些、差距不用太大）。
-        background: `linear-gradient(160deg, color-mix(in srgb, var(${vars.fill}) 82%, transparent), var(${vars.deep}))`,
+        backgroundColor: `var(${vars.fill})`,
         color: `var(${vars.fg})`,
-        boxShadow: [
-          // 发光复用 brand 的 glow 两档——等级族本就是同色相，无需另开 token。
-          "0 0 0 1px var(--gradient-glow-to)",
-          "0 1px 4px -1px var(--gradient-glow-from)",
-          // 内高光：上缘一道白，让圆面看起来是凸的而非贴纸。
-          "inset 0 1px 0 0 color-mix(in srgb, var(--vx-color-white) 38%, transparent)",
-        ].join(", "),
       }}
       className={cn(
         "inline-grid shrink-0 place-items-center rounded-full font-bold tabular-nums",

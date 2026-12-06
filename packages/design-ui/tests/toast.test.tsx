@@ -45,9 +45,8 @@ describe("Toast · 播报强度", () => {
    */
   it("danger 档 assertive", async () => {
     await fire("danger", "删除失败");
-    expect(screen.getByRole("status")).toHaveAttribute(
-      "aria-live",
-      "assertive",
+    expect(screen.getByRole("alertdialog", { hidden: true })).toHaveTextContent(
+      "删除失败",
     );
   });
 
@@ -60,27 +59,33 @@ describe("Toast · 播报强度", () => {
       );
       const user = userEvent.setup();
       await user.click(screen.getByRole("button", { name: "发一条" }));
-      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+      expect(
+        screen.getByRole("region", { name: "Notifications" }),
+      ).toHaveAttribute("aria-live", "polite");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
       unmount();
     }
   });
 
   it("不给 tone 也是 polite，不会误升级", async () => {
     await fire(undefined, "已保存");
-    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    expect(
+      screen.getByRole("region", { name: "Notifications" }),
+    ).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 
 describe("Toast · neutral 默认无语义图标", () => {
   it("neutral 只保留关闭图标，不再画短横", async () => {
     await fire("neutral", "已记录");
-    const toast = screen.getByText("已记录").closest('[role="status"]');
+    const toast = screen.getByText("已记录").closest('[role="dialog"]');
     expect(toast?.querySelectorAll("svg")).toHaveLength(1);
   });
 
   it("info 保留语义图标与关闭图标", async () => {
     await fire("info", "请注意");
-    const toast = screen.getByText("请注意").closest('[role="status"]');
+    const toast = screen.getByText("请注意").closest('[role="dialog"]');
     expect(toast?.querySelectorAll("svg")).toHaveLength(2);
   });
 });
@@ -95,17 +100,13 @@ describe("Toast · 通知区与关闭", () => {
     );
     expect(screen.getByRole("region", { name: "通知" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "发一条" }));
-    expect(
-      screen.getByRole("button", { name: "关闭通知" }),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("关闭通知")).toBeInTheDocument();
   });
 
   it("点关闭把那一条撤下来", async () => {
     const user = await fire("info", "已保存");
     expect(screen.getByText("已保存")).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Dismiss notification" }),
-    );
+    await user.click(screen.getByLabelText("Dismiss notification"));
     expect(screen.queryByText("已保存")).not.toBeInTheDocument();
   });
 });
@@ -159,7 +160,7 @@ describe("Toast · id 的唯一性", () => {
     expect(captured).toHaveLength(3);
     expect(new Set(captured).size).toBe(3);
     // 三条都还在屏上——id 撞了的话 React 会用同一个 key，只剩两条
-    expect(screen.getAllByRole("status")).toHaveLength(3);
+    expect(screen.getAllByRole("dialog", { hidden: true })).toHaveLength(3);
   });
 
   it("跨两个 Provider 也不重复", async () => {

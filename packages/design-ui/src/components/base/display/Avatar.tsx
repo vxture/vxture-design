@@ -8,19 +8,20 @@
  */
 
 import * as React from "react";
-import * as AvatarPrimitive from "@radix-ui/react-avatar";
+import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 
-export interface AvatarProps extends React.ComponentPropsWithoutRef<
-  typeof AvatarPrimitive.Root
+export interface AvatarProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>
 > {}
 
-export interface AvatarImageProps extends React.ComponentPropsWithoutRef<
-  typeof AvatarPrimitive.Image
+export interface AvatarImageProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
 > {}
 
-export interface AvatarFallbackProps extends React.ComponentPropsWithoutRef<
-  typeof AvatarPrimitive.Fallback
+export interface AvatarFallbackProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
 > {}
 
 const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
@@ -108,7 +109,7 @@ export interface UserAvatarProps extends AvatarProps {
 const UserAvatar = React.forwardRef<HTMLSpanElement, UserAvatarProps>(
   function UserAvatar({ src, alt, className, ...props }, ref) {
     return (
-      // key on src forces a remount when the avatar changes/clears — Radix Avatar
+      // key on src forces a remount when the avatar changes/clears — Base UI Avatar
       // otherwise keeps a stale "loaded" status after the image unmounts, which
       // would suppress the fallback silhouette when src goes from a URL to null.
       <Avatar
@@ -118,7 +119,7 @@ const UserAvatar = React.forwardRef<HTMLSpanElement, UserAvatarProps>(
         {...props}
       >
         {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
-        <AvatarFallback delayMs={0} aria-label={alt ?? "User avatar"}>
+        <AvatarFallback delay={0} aria-label={alt ?? "User avatar"}>
           <AvatarSilhouette />
         </AvatarFallback>
       </Avatar>
@@ -126,9 +127,9 @@ const UserAvatar = React.forwardRef<HTMLSpanElement, UserAvatarProps>(
   },
 );
 
-Avatar.displayName = AvatarPrimitive.Root.displayName;
-AvatarImage.displayName = AvatarPrimitive.Image.displayName;
-AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
+Avatar.displayName = "Avatar";
+AvatarImage.displayName = "AvatarImage";
+AvatarFallback.displayName = "AvatarFallback";
 AvatarSilhouette.displayName = "AvatarSilhouette";
 UserAvatar.displayName = "UserAvatar";
 

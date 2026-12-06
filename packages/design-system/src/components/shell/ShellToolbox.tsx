@@ -21,7 +21,7 @@
  *    回调 `onClick`）、显隐（`hidden`）、状态（`active` / `disabled` / `badge`）。
  *    工具列表来自配置或接口时用这个，产品侧不必逐个写 JSX。
  * 2. **自己组合**：children 里放 `ShellToolboxButton`。它转发 ref 并透传 props，
- *    可以直接放进 `PopoverTrigger asChild`——主题、语言、通知这类要开弹层的工具
+ *    可以直接放进 `PopoverTrigger render`——主题、语言、通知这类要开弹层的工具
  *    这样接。本件**不绑定弹层**：弹不弹、弹什么由调用方组合（零件式组合）。
  *
  * 显隐：`hidden` 的项不渲染、不占位；一项都不可见时整只胶囊不渲染——留一条空的
@@ -98,8 +98,8 @@ export interface ShellToolboxButtonProps extends React.ButtonHTMLAttributes<HTML
 }
 
 /**
- * 工具箱里的一个按钮。转发 ref、透传其余 props——放进 Radix 的
- * `PopoverTrigger asChild` / `TooltipTrigger asChild` 才打得开。
+ * 工具箱里的一个按钮。转发 ref、透传其余 props——放进 Base UI 的
+ * `PopoverTrigger render` / `TooltipTrigger render` 才打得开。
  */
 export const ShellToolboxButton = React.forwardRef<
   HTMLButtonElement,

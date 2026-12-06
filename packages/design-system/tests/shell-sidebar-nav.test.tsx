@@ -39,7 +39,6 @@ const base = {
   collapsed: false,
   onToggleCollapsed: () => {},
   isActive: (href: string) => href === "/a",
-  storageKeyPrefix: "vx-test",
 };
 
 const renderNav = (
@@ -51,8 +50,6 @@ const hasClass = (el: Element | null, token: string) =>
     .split(" ")
     .filter(Boolean)
     .includes(token);
-
-const STORAGE_KEY = "vx-test-groups-closed";
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -84,7 +81,7 @@ describe("收起态", () => {
     const described = [
       ...screen.getAllByRole("link"),
       ...screen.getAllByRole("button"),
-    ].filter((el) => el.hasAttribute("data-state"));
+    ].filter((el) => el.hasAttribute("data-base-ui-tooltip-trigger"));
     // 3 个导航项 + 2 个分组标题；侧栏开合按钮不挂
     expect(described).toHaveLength(5);
   });
@@ -94,7 +91,7 @@ describe("收起态", () => {
     const described = [
       ...screen.getAllByRole("link"),
       ...screen.getAllByRole("button"),
-    ].filter((el) => el.hasAttribute("data-state"));
+    ].filter((el) => el.hasAttribute("data-base-ui-tooltip-trigger"));
     expect(described).toHaveLength(0);
   });
 
@@ -299,58 +296,14 @@ describe("分组开合", () => {
     expect(grid()).toHaveAttribute("inert");
   });
 
-  /** 开合状态存进 localStorage，key 带调用方给的前缀——两个产品不串状态。 */
-  it("收起的组写进带前缀的 key", async () => {
-    const user = userEvent.setup();
+  it("never reads or writes application storage", async () => {
+    const user = userEvent.setup(),
+      get = vi.spyOn(Storage.prototype, "getItem"),
+      set = vi.spyOn(Storage.prototype, "setItem");
     renderNav();
     await user.click(groupBtn("概览"));
-    expect(
-      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]"),
-    ).toEqual(["概览"]);
-  });
-
-  it("前缀由调用方给，不同前缀各写各的", async () => {
-    const user = userEvent.setup();
-    renderNav({ storageKeyPrefix: "other" });
-    await user.click(groupBtn("概览"));
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
-    expect(window.localStorage.getItem("other-groups-closed")).not.toBeNull();
-  });
-
-  it("挂载时读回上次的收合状态", () => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(["概览"]));
-    renderNav();
-    expect(groupBtn("概览")).toHaveAttribute("aria-expanded", "false");
-  });
-
-  /**
-   * **存坏了不能崩。** localStorage 里的东西可能被别的版本、别的标签页、
-   * 甚至用户自己改过；一条读不回来的记录只该退回缺省，不该让整个侧栏白屏。
-   */
-  it.each([
-    ["不是 JSON", "{{{"],
-    ["是 JSON 但不是数组", '{"概览":true}'],
-    ["是 null", "null"],
-  ])("存的东西 %s 时退回全部展开", (_name, raw) => {
-    window.localStorage.setItem(STORAGE_KEY, raw);
-    expect(() => renderNav()).not.toThrow();
-    expect(groupBtn("概览")).toHaveAttribute("aria-expanded", "true");
-  });
-
-  /**
-   * **存成一个字符串时不能按字符拆。**
-   *
-   * `new Set("甲")` 得到的是 `{"甲"}`——一个恰好叫「甲」的分组就这么被收起来了。
-   * 上面那三条坏数据都会在 `JSON.parse` 或 `new Set` 上抛、被 catch 兜住，
-   * 只有「合法 JSON、可迭代、但不是数组」这一种能走到 `Array.isArray` 那道闸
-   * 面前。少了它，这条闸就是摆设。
-   */
-  it("存的是字符串时不按字符拆成组名", () => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify("甲"));
-    renderNav({
-      sections: [{ title: "甲", items: [] }],
-    });
-    expect(groupBtn("甲")).toHaveAttribute("aria-expanded", "true");
+    expect(get).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
   });
 
   /**
@@ -372,12 +325,17 @@ describe("全部收合按钮", () => {
     renderNav();
     await user.click(screen.getByRole("button", { name: /Collapse all/i }));
     expect(
-      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]").sort(),
+      [...screen.getAllByRole("button")]
+        .filter((el) => el.getAttribute("aria-expanded") === "false")
+        .map((el) => el.getAttribute("aria-label") ?? el.textContent)
+        .sort(),
     ).toEqual(["概览", "管理 · 某某"].sort());
 
     await user.click(screen.getByRole("button", { name: /Expand all/i }));
     expect(
-      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]"),
+      screen
+        .getAllByRole("button")
+        .filter((el) => el.getAttribute("aria-expanded") === "false"),
     ).toEqual([]);
   });
 

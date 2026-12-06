@@ -84,7 +84,7 @@ function Calendar({
       className={cn("p-md", className)}
       classNames={{
         months: "relative flex flex-col gap-md sm:flex-row",
-        month: "flex w-full flex-col gap-sm",
+        month: "flex w-full flex-col gap-xs",
         // 导航钮绝对定位到两个角，月份标题因此可以稳居中。
         nav: "absolute inset-x-0 top-0 flex w-full items-center justify-between",
         button_previous: cn(
@@ -96,12 +96,12 @@ function Calendar({
           "text-muted-foreground",
         ),
         month_caption: "flex h-control-md items-center justify-center",
-        caption_label: "text-label",
+        caption_label: "text-label-lg",
         month_grid: "w-full border-collapse",
         weekdays: "flex",
         weekday:
           "w-control-lg text-label-small font-normal text-muted-foreground",
-        week: "mt-xs flex w-full",
+        week: "flex w-full",
         day: "relative p-0 text-center",
         outside: "text-muted-foreground",
         disabled: "text-muted-foreground opacity-disabled",

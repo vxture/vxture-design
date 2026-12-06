@@ -58,6 +58,7 @@ export interface MetricListCardProps {
   /** 等宽读数。2–4 个之间；超过 4 个一行读不过来，该换成详情页。 */
   readonly metrics?: readonly MetricListCardMetric[];
   readonly footer?: React.ReactNode;
+  readonly footerActions?: React.ReactNode;
   /**
    * 顶缘色条的语气。**只染顶缘，不染底**：一屏十几张卡，染底会让整页变成色块，
    * 而顶缘一条既能分辨归属又不与卡内读数抢注意力。与 MetricCard 同一判断。
@@ -90,6 +91,7 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
       note,
       metrics,
       footer,
+      footerActions,
       tone,
       onClick,
       className,
@@ -104,7 +106,10 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
         // 底纹与其余卡片同一份配方，见 recipes 的 cardVeil。
         style={{ ...cardVeil("soft"), ...style }}
         className={cn(
-          "flex min-w-0 flex-col gap-sm rounded-lg p-md",
+          "grid min-w-0 gap-x-sm gap-y-sm rounded-lg p-md",
+          icon
+            ? "grid-cols-[auto_minmax(0,1fr)_auto]"
+            : "grid-cols-[minmax(0,1fr)_auto]",
           "border border-border",
           // 顶缘加粗承载语气色；未给 tone 时与其余三边同宽，看不出差别。
           tone ? cn("border-t-2", TONE_ACCENT[tone]) : null,
@@ -134,17 +139,24 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
             }
           : {})}
       >
-        <header className="flex min-w-0 items-start gap-sm">
+        <header className="col-span-full grid grid-cols-subgrid min-w-0 items-start">
           {icon ? (
             <Icon
               name={icon}
               size="lg"
               fallback="placeholder"
-              className="shrink-0 text-muted-foreground"
+              className="col-start-1 row-start-1 shrink-0 text-muted-foreground"
             />
           ) : null}
-          <div className="flex min-w-0 flex-1 flex-col gap-2xs">
-            <span className="truncate text-label text-foreground">{title}</span>
+          <div
+            className={cn(
+              "row-start-1 flex min-w-0 flex-col gap-2xs",
+              icon ? "col-start-2" : "col-start-1",
+            )}
+          >
+            <span className="truncate text-title-default text-foreground">
+              {title}
+            </span>
             {description ? (
               <span className="truncate text-body-small text-muted-foreground">
                 {description}
@@ -154,7 +166,10 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
           {/* 操作区不冒泡到整卡点击——点"更多"是要开菜单，不是进详情。 */}
           {actions ? (
             <div
-              className="shrink-0"
+              className={cn(
+                "row-start-1 justify-self-end shrink-0",
+                icon ? "col-start-3" : "col-start-2",
+              )}
               onClick={(event) => event.stopPropagation()}
             >
               {actions}
@@ -163,18 +178,33 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
         </header>
 
         {badges ? (
-          <div className="flex flex-wrap items-center gap-2xs">{badges}</div>
+          <div
+            className={cn(
+              "col-end-[-1] flex flex-wrap items-center gap-2xs",
+              icon ? "col-start-2" : "col-start-1",
+            )}
+          >
+            {badges}
+          </div>
         ) : null}
 
         {note ? (
-          <div className="min-w-0 text-body-small text-muted-foreground">
+          <div
+            className={cn(
+              "col-end-[-1] min-w-0 text-body-small text-muted-foreground",
+              icon ? "col-start-2" : "col-start-1",
+            )}
+          >
             {note}
           </div>
         ) : null}
 
         {metrics && metrics.length > 0 ? (
           <div
-            className="grid gap-sm"
+            className={cn(
+              "col-end-[-1] grid gap-sm",
+              icon ? "col-start-2" : "col-start-1",
+            )}
             // 等宽列数跟着读数个数走：写死 3 列时给 2 个读数会留一个空格子，
             // 看起来像少渲染了一项。
             style={{
@@ -183,7 +213,7 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
           >
             {metrics.map((m) => (
               <span key={m.key} className="flex min-w-0 flex-col gap-0">
-                <b className="truncate text-sm font-semibold text-foreground tabular-nums">
+                <b className="truncate text-title-default text-foreground tabular-nums">
                   {m.value}
                 </b>
                 <small className="truncate text-body-small text-muted-foreground">
@@ -194,9 +224,22 @@ const MetricListCard = React.forwardRef<HTMLElement, MetricListCardProps>(
           </div>
         ) : null}
 
-        {footer ? (
-          <footer className="flex min-w-0 items-center justify-between gap-sm text-body-small text-muted-foreground">
-            {footer}
+        {footer || footerActions ? (
+          <footer
+            className={cn(
+              "col-end-[-1] flex min-w-0 flex-wrap items-center justify-between gap-sm text-body-small text-muted-foreground",
+              icon ? "col-start-2" : "col-start-1",
+            )}
+          >
+            <span className="min-w-0">{footer}</span>
+            {footerActions ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-2xs"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {footerActions}
+              </span>
+            ) : null}
           </footer>
         ) : null}
       </article>

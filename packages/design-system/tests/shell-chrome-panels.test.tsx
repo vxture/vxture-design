@@ -96,9 +96,7 @@ describe("ShellLocaleSwitcher · 选完就关", () => {
   it("选一项既回传也关闭", async () => {
     const { user, onLocaleChange } = setup();
     await user.click(screen.getByRole("button", { name: "Select language" }));
-    await user.click(
-      await screen.findByRole("menuitemradio", { name: /English/ }),
-    );
+    await user.click(await screen.findByRole("radio", { name: /English/ }));
     expect(onLocaleChange).toHaveBeenCalledWith("en-US");
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -122,8 +120,8 @@ describe("ShellLocaleSwitcher · 选完就关", () => {
     expect(trigger).toHaveTextContent("CN");
     expect(trigger).not.toHaveTextContent("Chinese");
     await user.click(trigger);
-    expect(screen.getByRole("menuitemradio", { checked: true })).toHaveFocus();
-    await user.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByRole("radio", { checked: true })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
     expect(onLocaleChange).toHaveBeenCalledWith("en-US");
     await waitFor(() => expect(trigger).toHaveFocus());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -135,15 +133,13 @@ describe("ShellLocaleSwitcher · 选完就关", () => {
       const { user } = setup({ variant: "field", currentLocale });
       const trigger = screen.getByRole("button", { name: "Select language" });
       await user.click(trigger);
-      const selected = screen.getByRole("menuitemradio", { checked: true });
+      const selected = screen.getByRole("radio", { checked: true });
       const option = LOCALES.find((item) => item.locale === currentLocale)!;
       for (const value of [option.flag, option.nativeName].filter(Boolean)) {
         expect(trigger).toHaveTextContent(value!);
         expect(selected).toHaveTextContent(value!);
       }
-      expect(screen.getByRole("dialog")).toHaveClass(
-        "w-(--radix-popover-trigger-width)",
-      );
+      expect(screen.getByRole("dialog")).toHaveClass("w-(--anchor-width)");
       expect(screen.getByRole("dialog")).not.toHaveClass("min-w-media-2xl");
     },
   );
@@ -152,9 +148,7 @@ describe("ShellLocaleSwitcher · 选完就关", () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "Select language" }));
     expect(screen.getByRole("dialog")).toHaveClass("w-auto", "min-w-media-2xl");
-    expect(screen.getByRole("dialog")).not.toHaveClass(
-      "w-(--radix-popover-trigger-width)",
-    );
+    expect(screen.getByRole("dialog")).not.toHaveClass("w-(--anchor-width)");
   });
 
   it("字段入口支持禁用，并以代码回退未知语言", async () => {
@@ -180,7 +174,7 @@ describe("ShellLocaleSwitcher · 选完就关", () => {
     );
     await user.click(screen.getByRole("button", { name: "Select language" }));
     const panel = await screen.findByRole("dialog");
-    expect(within(panel).queryAllByRole("menuitemradio")).toHaveLength(0);
+    expect(within(panel).queryAllByRole("radio")).toHaveLength(0);
   });
 
   it("三个 className 各挂各的位置", async () => {
@@ -242,7 +236,7 @@ describe("ShellPreferencePanel · 四行偏好", () => {
       ),
     ).toBe(true);
     for (const group of screen.getAllByRole("radiogroup")) {
-      expect(hasClass(group, "h-icon-xl")).toBe(true);
+      expect(hasClass(group, "h-control-md")).toBe(true);
       expect(
         hasClass(group.parentElement?.parentElement ?? null, "h-control-md"),
       ).toBe(true);
@@ -268,7 +262,7 @@ describe("ShellPreferencePanel · 四行偏好", () => {
   it("语言下拉的显示名逐级回落到语言代码", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "Select language" }));
-    const options = screen.getAllByRole("menuitemradio");
+    const options = within(screen.getByRole("dialog")).getAllByRole("radio");
     expect(options.map((o) => o.textContent)).toEqual([
       "CN简体中文Chinese",
       "USEnglish",
@@ -279,7 +273,7 @@ describe("ShellPreferencePanel · 四行偏好", () => {
   it("换语言回传选中的代码", async () => {
     const { user, onLocaleChange } = setup();
     await user.click(screen.getByRole("button", { name: "Select language" }));
-    await user.click(screen.getByRole("menuitemradio", { name: "English" }));
+    await user.click(screen.getByRole("radio", { name: "English" }));
     expect(onLocaleChange).toHaveBeenCalledWith("en-US");
   });
 
@@ -840,4 +834,27 @@ describe("ShellUserPanel · 平铺", () => {
     await user.click(screen.getByRole("button", { name: /退出登录/ }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+});
+
+it("scope identity replaces the tertiary line and exposes a separate switch action", async () => {
+  const user = userEvent.setup(),
+    onSwitch = vi.fn();
+  render(
+    <ShellUserPanel
+      user={{
+        displayName: "Person",
+        phone: { callingCode: "+86", number: "18022228888" },
+        meta: "private@example.com",
+        scope: {
+          label: "Current organization",
+          switchLabel: "Switch scope",
+          onSwitch,
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText("Current organization")).toBeInTheDocument();
+  expect(screen.queryByText("private@example.com")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Switch scope" }));
+  expect(onSwitch).toHaveBeenCalledOnce();
 });

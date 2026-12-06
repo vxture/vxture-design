@@ -56,7 +56,7 @@ function LabeledValue({
         {labelSuffix ? <span className="shrink-0">{labelSuffix}</span> : null}
       </span>
       <span className="flex min-w-0 items-baseline gap-xs">
-        <span className={cn("truncate text-lg font-bold", VALUE_TONE[tone])}>
+        <span className={cn("truncate text-title-lg", VALUE_TONE[tone])}>
           {value}
         </span>
         {valueTag ? (

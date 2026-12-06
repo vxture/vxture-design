@@ -1,5 +1,17 @@
 # @vxture/design-ui — 更新日志
 
+## Unreleased — Base UI major candidate
+
+- Replace direct Radix primitives with Base UI 1.9.0; migrate render/nativeButton, event details, focus lifecycle and state attributes. DS token styling stays authoritative.
+- Adopt compositional Combobox/Empty/Pagination; retain data recipes as SearchSelect/EmptyState/DataPagination. InputGroup uses four official align names and shared action/text/textarea slots.
+- Move five page templates and fixed HeaderTools recipe to app-framework. Theme/content-width/sidebar persistence and SSR bootstrap belong to Framework; DS no longer writes preference cookies or marks the application ready.
+- Remove MetricCard/MetricGrid from the server-safe subset because they compose an interactive Base Button; use the client entry.
+- This supersedes earlier unreleased minor proposals. UI/system require major release review; no package has been published from this worktree.
+
+## Unreleased — minor candidate
+
+- Add compatible icon/detail composition APIs and shared menu recipes; refine table selection, content-measured numeric widths and inline metric trends. Proposed next version14.1.0; not published.
+
 ## 14.0.0 — 2026-11-30
 
 - Foundation default sizing: canonical `sm/default/lg`, with `xs/xl` only where supported; preference shifts clamp to each family's actual supported steps.

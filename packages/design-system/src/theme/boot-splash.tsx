@@ -31,14 +31,3 @@ export function BootSplash() {
     </div>
   );
 }
-
-/**
- * 应用挂载后调用一次，让占位让位。
- *
- * 挂在 html 而不是 body：`data-app-ready` 与主题启动脚本写的 `.dark` 同处一个
- * 元素，"首帧就该定下来的东西"集中在一处，不用两边找。
- */
-export function markAppReady(): void {
-  if (typeof document === "undefined") return;
-  document.documentElement.setAttribute("data-app-ready", "");
-}

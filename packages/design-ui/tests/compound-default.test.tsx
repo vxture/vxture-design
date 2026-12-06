@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import {
   InputGroup,
@@ -11,7 +12,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../src/components/base/navigation/Tabs";
-import { Combobox } from "../src/components/composite/form/Combobox";
+import { SearchSelect } from "../src/components/composite/form/SearchSelect";
 import { Toggle } from "../src/components/base/form/Toggle";
 
 describe("compound default size", () => {
@@ -33,7 +34,7 @@ describe("compound default size", () => {
             <TabsTrigger value="a">Section</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Combobox items={[]} />
+        <SearchSelect items={[]} />
         <Toggle>Filter</Toggle>
       </>,
     );
@@ -48,7 +49,8 @@ describe("compound default size", () => {
       expect(element).toHaveClass("h-control-md");
     }
   });
-  it("preference recipe remains fixed32 and compact text regardless of ordinary size", () => {
+  it("preference recipe remains fixed32 and compact text regardless of ordinary size", async () => {
+    const user = userEvent.setup();
     const change = vi.fn();
     render(
       <SegmentedControl
@@ -63,13 +65,12 @@ describe("compound default size", () => {
         onChange={change}
       />,
     );
-    expect(screen.getByRole("radiogroup")).toHaveClass("h-icon-xl");
+    expect(screen.getByRole("radiogroup")).toHaveClass("h-control-md");
     expect(screen.getByRole("radio", { name: "First" })).toHaveClass(
       "text-label-small",
     );
-    fireEvent.keyDown(screen.getByRole("radio", { name: "First" }), {
-      key: "ArrowRight",
-    });
+    await user.click(screen.getByRole("radio", { name: "First" }));
+    await user.keyboard("{ArrowRight}");
     expect(change).toHaveBeenCalledWith("c");
   });
   it("Tabs content inherits each declared size while md remains compatible", () => {
@@ -88,7 +89,7 @@ describe("compound default size", () => {
         </TabsList>
       </Tabs>,
     );
-    expect(screen.getByRole("tab")).toHaveClass("px-sm", "text-label");
+    expect(screen.getByRole("tab")).toHaveClass("px-sm", "text-label-lg");
     expect(screen.getByRole("tablist")).toHaveClass("h-control-md");
   });
 });

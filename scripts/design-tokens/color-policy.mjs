@@ -170,15 +170,8 @@ export const STANDALONE_COLORS = [
   ["link-hover", "brand-700", "brand-300"],
   ["content-on-inverse", "neutral-50", "neutral-900"],
   /* stroke */
-  ["border", "neutral-200", "neutral-600"],
-  ["input", "neutral-400", "neutral-500"],
-  // Interactive control boundaries must remain identifiable in both themes.
-  // Keep `input` as the intentionally softer legacy / surface stroke; use this
-  // semantic token for controls whose boundary is the primary affordance.
-  ["control-border", "neutral-600", "neutral-400"],
-  ["stroke-emphasis", "neutral-600", "neutral-400"],
+  // Neutral stroke roles are defined in STROKE_COLORS below.
   ["ring", "brand-600", "brand-400"],
-  ["stroke-disabled", "neutral-200", "neutral-800"],
   /* chart */
   ["chart-other", "neutral-400", "neutral-500"],
   ["chart-grid", "neutral-200", "neutral-800"],
@@ -218,4 +211,42 @@ export const STANDALONE_COLORS = [
   ["gradient-card-to", "brand-50", "brand-950"],
   ["gradient-glow-from", "brand-600-alpha-22", "brand-600-alpha-22"],
   ["gradient-glow-to", "brand-600-alpha-08", "brand-600-alpha-08"],
+];
+
+/** Stroke roles blend existing T1 neutrals with a restrained brand hue.
+ * Ratios are visual policy, not product overrides. All modes derive from T1.
+ * Subtle/outline edges are decorative; control-border remains identifiable.
+ */
+export const STROKE_COLORS = [
+  [
+    "stroke-subtle",
+    ["neutral-200", "brand-100", 90],
+    ["neutral-800", "brand-900", 90],
+  ],
+  [
+    "border",
+    ["neutral-200", "brand-200", 85],
+    ["neutral-700", "brand-800", 85],
+  ],
+  [
+    "stroke-outline",
+    ["neutral-300", "brand-300", 85],
+    ["neutral-600", "brand-600", 85],
+  ],
+  ["input", ["neutral-400", "brand-400", 90], ["neutral-500", "brand-500", 90]],
+  [
+    "control-border",
+    ["neutral-500", "brand-500", 90],
+    ["neutral-400", "brand-400", 90],
+  ],
+  [
+    "stroke-emphasis",
+    ["neutral-600", "brand-600", 85],
+    ["neutral-300", "brand-300", 85],
+  ],
+  [
+    "stroke-disabled",
+    ["neutral-200", "brand-100", 95],
+    ["neutral-800", "brand-900", 95],
+  ],
 ];

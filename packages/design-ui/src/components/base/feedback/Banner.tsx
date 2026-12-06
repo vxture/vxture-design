@@ -61,7 +61,7 @@ function Banner({
         />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-2xs">
-        <span className="text-label">{title}</span>
+        <span className="text-label-lg">{title}</span>
         {description ? (
           <span className="text-body-small opacity-muted">{description}</span>
         ) : null}

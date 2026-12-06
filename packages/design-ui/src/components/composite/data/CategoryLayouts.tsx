@@ -109,25 +109,27 @@ export function CategoryLayouts({
   function point(d: BarChartDatum, content: React.ReactNode, extra?: string) {
     return (
       <Tooltip key={d.key}>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={`${d.label}: ${series.map((s) => `${s.label} ${value(s, d.key) === null ? "\u2014" : fmt(value(s, d.key)!)}`).join("; ")}`}
-            aria-pressed={onSelectKey ? selected === d.key : undefined}
-            className={cn(
-              "min-w-0 rounded-sm text-body-small text-start",
-              interactive,
-              selected && selected !== d.key && "opacity-muted",
-              extra,
-            )}
-            onClick={(e) => {
-              e.stopPropagation();
-              select(d.key);
-            }}
-          >
-            {content}
-          </button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label={`${d.label}: ${series.map((s) => `${s.label} ${value(s, d.key) === null ? "\u2014" : fmt(value(s, d.key)!)}`).join("; ")}`}
+              aria-pressed={onSelectKey ? selected === d.key : undefined}
+              className={cn(
+                "min-w-0 rounded-sm text-body-small text-start",
+                interactive,
+                selected && selected !== d.key && "opacity-muted",
+                extra,
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+                select(d.key);
+              }}
+            >
+              {content}
+            </button>
+          }
+        />
         <TooltipContent variant="surface">{tip(d)}</TooltipContent>
       </Tooltip>
     );

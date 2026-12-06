@@ -27,7 +27,7 @@ import { extendTailwindMerge } from "tailwind-merge";
  * 字号组，其余 `text-*` 仍按颜色处理。
  */
 const isTypeRole = (value: string) =>
-  /^(display-(xs|sm|md|lg)|heading-[123]|body(-(small|large))?|label(-(small|micro))?|code|overline)$/.test(
+  /^(display(-(xs|sm|default|md|lg|xl))?|heading(-([123]|sm|default|lg|xl))?|title(-(sm|default|lg))?|body(-(sm|default|lg|small|large))?|label(-(sm|default|lg|small|micro))?|code(-(sm|default|lg))?|overline)$/.test(
     value,
   );
 

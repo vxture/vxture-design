@@ -21,6 +21,9 @@ import { collectFiles, isTsx } from "./lib/collect-files.mjs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { checkPreviewProvenance } from "./check-preview-provenance.mjs";
+
+checkPreviewProvenance();
 
 // ROOT 由脚本自身位置派生，不跟 process.cwd() 跑。与 check-mode-blocks.mjs
 // 同一惯用法：守卫认的是仓库里的固定位置，不该受调用目录影响。

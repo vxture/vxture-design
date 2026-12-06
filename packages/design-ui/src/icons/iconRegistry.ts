@@ -251,6 +251,7 @@ import {
   CornersOutIcon, // corners-out：伪全屏展开
   CornersInIcon, // corners-in：伪全屏收起
   ListIcon,
+  ListBulletsIcon,
   RowsIcon,
   SignOutIcon,
   DeviceMobileIcon,
@@ -532,6 +533,7 @@ export const iconRegistry: Record<IconName, PhosphorIcon> = {
   "corners-out": CornersOutIcon,
   "corners-in": CornersInIcon,
   list: ListIcon,
+  "list-bullets": ListBulletsIcon,
   rows: RowsIcon,
   "sign-out": SignOutIcon,
   "device-mobile": DeviceMobileIcon,

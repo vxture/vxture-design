@@ -18,11 +18,12 @@ function Probe() {
   );
 }
 beforeEach(() => localStorage.clear());
-it("restores saved defaults and synchronizes independent same-origin providers", () => {
-  localStorage.setItem("vx-content-width", "narrow");
-  const view = render(
+it("session-local providers stay independent and do not read storage", () => {
+  const get = vi.spyOn(Storage.prototype, "getItem"),
+    set = vi.spyOn(Storage.prototype, "setItem");
+  render(
     <>
-      <ContentWidthProvider>
+      <ContentWidthProvider defaultValue="narrow">
         <Probe />
       </ContentWidthProvider>
       <ContentWidthProvider>
@@ -30,23 +31,11 @@ it("restores saved defaults and synchronizes independent same-origin providers",
       </ContentWidthProvider>
     </>,
   );
-  expect(screen.getAllByText("narrow")).toHaveLength(2);
-  expect(view.container.querySelector("[data-content-width]")).toHaveStyle({
-    maxWidth: "1200px",
-  });
   act(() => screen.getAllByText("Wide choice")[0]!.click());
-  expect(screen.getAllByText("wide")).toHaveLength(2);
-  expect(localStorage.getItem("vx-content-width")).toBe("wide");
-  act(() => {
-    localStorage.setItem("vx-content-width", "default");
-    window.dispatchEvent(
-      new StorageEvent("storage", {
-        key: "vx-content-width",
-        newValue: "default",
-      }),
-    );
-  });
-  expect(screen.getAllByText("default")).toHaveLength(2);
+  expect(screen.getByText("wide")).toBeInTheDocument();
+  expect(screen.getByText("default")).toBeInTheDocument();
+  expect(get).not.toHaveBeenCalled();
+  expect(set).not.toHaveBeenCalled();
 });
 it("controlled product value and limits outrank saved state", () => {
   const change = vi.fn();
@@ -54,7 +43,6 @@ it("controlled product value and limits outrank saved state", () => {
   const view = render(
     <ContentWidthProvider
       value="narrow"
-      storageKey="custom"
       limits={{ narrow: 1100 }}
       onValueChange={change}
     >

@@ -6,7 +6,7 @@
  * @author AI-Generated
  * @date 2026-12-01
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import {
   ControlledThemeProvider,
@@ -57,7 +57,6 @@ const navProps = {
   collapsed: false,
   onToggleCollapsed: vi.fn(),
   isActive: () => false,
-  storageKeyPrefix: "a",
 };
 
 describe("host-controlled shell", () => {
@@ -140,18 +139,6 @@ describe("host-controlled shell", () => {
         (args) => args[0] === "storage" || args[0] === "vx:content-width",
       ),
     ).toBe(false);
-  });
-  it("sidebar switches storage namespaces on the same instance and preserves SSR initial expansion", async () => {
-    localStorage.setItem("a-groups-closed", JSON.stringify(["stable-id"]));
-    const view = render(<ShellSidebarNav {...navProps} />);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Group" })).toHaveAttribute(
-        "aria-expanded",
-        "false",
-      ),
-    );
-    view.rerender(<ShellSidebarNav {...navProps} storageKeyPrefix="b" />);
-    await waitFor(() => expect(screen.getByText("Page")).toBeVisible());
   });
   it("sidebar controlled IDs survive title changes and do not touch storage", () => {
     const get = vi.spyOn(Storage.prototype, "getItem"),

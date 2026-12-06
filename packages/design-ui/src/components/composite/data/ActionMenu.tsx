@@ -121,7 +121,7 @@ function ActionMenu({
   disabled = false,
 }: ActionMenuProps) {
   /**
-   * 关闭时残留焦点环的修法：Radix 关菜单会把焦点还给触发器（无障碍要求，
+   * 关闭时残留焦点环的修法：Base UI 关菜单会把焦点还给触发器（无障碍要求，
    * 不能删）——但鼠标点击触发器把它关掉时，浏览器仍会判它为"需要显示焦点环"
    * 的一次 focus，环就一直挂在按钮外面，直到用户点别处失焦（2026-08-03
    * owner 实测抓到：鼠标点开、鼠标点别处关掉不会这样，只有点同一个按钮
@@ -169,10 +169,10 @@ function ActionMenu({
   /** 当前正在确认哪一项（null = 没有确认框开着）。 */
   const [confirmingId, setConfirmingId] = React.useState<string | null>(null);
   /**
-   * 「这次关菜单是为了让路给确认框」。菜单关闭时 Radix 会把焦点还给触发器，
+   * 「这次关菜单是为了让路给确认框」。菜单关闭时 Base UI 会把焦点还给触发器，
    * 而确认框正在同一拍里抢焦点——不挡住这次找回，焦点会先落回那个「⋮」按钮，
    * 键盘用户开出确认框却发现焦点不在框里。有确认框要开时跳过找回，交给
-   * AlertDialog 自己的焦点陷阱；确认框关掉后 Radix 的 Dialog 会把焦点还回来。
+   * AlertDialog 自己的焦点陷阱；确认框关掉后 Base UI 的 Dialog 会把焦点还回来。
    */
   const openingConfirmRef = React.useRef(false);
 
@@ -190,7 +190,7 @@ function ActionMenu({
 
   /*
    * `modal={false}`：菜单项打开 Dialog 是本件最常见的用法（编辑 / 删除 /
-   * 抽屉），而 Radix 的模态菜单和模态 Dialog 各自往 `<body>` 上挂
+   * 抽屉），而 Base UI 的模态菜单和模态 Dialog 各自往 `<body>` 上挂
    * `pointer-events: none`，菜单的解锁与对话框的加锁在同一拍里竞争——
    * 对话框关闭后锁会**残留**，整页从此点不动，只能刷新（2026-08-24 在
    * opera 模型服务页用真实鼠标事件复现：菜单→编辑→取消 后 body 一直是
@@ -203,34 +203,35 @@ function ActionMenu({
   return (
     <>
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-md"
-            aria-label={label}
-            disabled={disabled}
-            onPointerDown={() => {
-              lastInputRef.current = "pointer";
-            }}
-            onKeyDown={() => {
-              lastInputRef.current = "keyboard";
-            }}
-          >
-            <Icon name="more-vertical" size={16} aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-default"
+              aria-label={label}
+              disabled={disabled}
+              onPointerDown={() => {
+                lastInputRef.current = "pointer";
+              }}
+              onKeyDown={() => {
+                lastInputRef.current = "keyboard";
+              }}
+            >
+              <Icon name="more-vertical" size="md" aria-hidden="true" />
+            </Button>
+          }
+        />
         <DropdownMenuContent
           align={align}
           onKeyDown={() => {
             lastInputRef.current = "keyboard";
           }}
-          onCloseAutoFocus={(event) => {
+          finalFocus={() => {
             if (openingConfirmRef.current) {
               openingConfirmRef.current = false;
-              event.preventDefault();
-              return;
+              return false;
             }
-            if (lastInputRef.current === "pointer") event.preventDefault();
+            return lastInputRef.current !== "pointer";
           }}
         >
           {items.map((item, index) => (
@@ -246,17 +247,16 @@ function ActionMenu({
                   : {})}
                 {...(item.confirm !== undefined
                   ? {
-                      onSelect: () => {
+                      onClick: () => {
                         openingConfirmRef.current = true;
                         setConfirmingId(item.id);
                       },
                     }
                   : item.onSelect !== undefined
-                    ? { onSelect: item.onSelect }
+                    ? { onClick: item.onSelect }
                     : {})}
                 {...(item.hint !== undefined ? { title: item.hint } : {})}
                 className={cn(
-                  "gap-xs",
                   // 悬停时给一层淡底而不是把整条变实心红——菜单里危险项常和常规项
                   // 挨着，实心底会让整个菜单看起来在报警。与 Button / Badge 同一判断。
                   item.danger &&
@@ -269,7 +269,7 @@ function ActionMenu({
                 {reserveIconSlot ? (
                   <span
                     aria-hidden="true"
-                    className="flex size-4 shrink-0 items-center justify-center"
+                    className="flex size-icon-sm shrink-0 items-center justify-center"
                   >
                     {item.icon ? <Icon name={item.icon} size={16} /> : null}
                   </span>

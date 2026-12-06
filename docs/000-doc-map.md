@@ -35,6 +35,9 @@
 | `065-design-token-pipeline.md`             | token 从策略源到 CSS 的生成链路、T1/T2 边界                            |
 | `070-audit-playbook.md`                    | 怎么做一轮审计：六条不要相信、顺序、分类判据、**写行为测试的十条判据** |
 | `080-foundation-controls-optimization.md`  | 基础组件default尺寸与偏好优化：分批范围、确认单、迁移与验收            |
+| `081-composite-typography-audit.md`        | 组合组件边界、标题重构、布局修正与浏览器验收                           |
+| `082-shadcn-composition-convergence.md`    | 原子组件与组合组件整体优化批次、基线与验收                             |
+| `083-sc02-primitive-baseline.md`           | 上游原语对照、保留差异与回归证据                                       |
 
 ### 2.2 `packages/design-system/docs/` —— 用与做的规范
 

@@ -1,66 +1,54 @@
-/**
- * Slider.tsx - 滑杆。
- * @package @vxture/design-ui
- *
- * @copyright Vxture Team
- * @layer Presentation
- * @category Components - Form
- *
- * 结构照 shadcn 官方 Slider，取值换成 T2 语义类。轨道语法对齐 TokenCounter /
- * Progress（`bg-accent` 轨道 + `rounded-4xl`），拇指尺寸取图标刻度——同 Switch
- * 的判断：定尺图形控件不跟密度缩小。禁用态压暗挂在 Root 的 `data-disabled` 上，
- * 拇指的焦点环与禁用指针拦截由 `interactive` 配方提供。
- */
+"use client";
 
-import * as React from "react";
-import * as SliderPrimitive from "@radix-ui/react-slider";
+import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { interactive } from "../../../styles/recipes";
 
-export interface SliderProps extends React.ComponentPropsWithoutRef<
-  typeof SliderPrimitive.Root
-> {}
+export type SliderProps<Value extends number | readonly number[] = number[]> =
+  DSBaseProps<SliderPrimitive.Root.Props<Value>>;
 
-const Slider = React.forwardRef<HTMLSpanElement, SliderProps>(function Slider(
-  { className, ...props },
-  ref,
-) {
+/** Base UI owns thumb geometry, range constraints, keyboard and form state. */
+export function Slider<Value extends number | readonly number[] = number[]>({
+  className,
+  value,
+  defaultValue,
+  min = 0,
+  max = 100,
+  ...props
+}: SliderProps<Value>) {
+  const values = Array.isArray(value)
+    ? value
+    : Array.isArray(defaultValue)
+      ? defaultValue
+      : [min];
   return (
     <SliderPrimitive.Root
-      ref={ref}
+      value={value}
+      defaultValue={defaultValue}
+      min={min}
+      max={max}
       className={cn(
-        "relative flex w-full touch-none select-none items-center",
-        "data-disabled:pointer-events-none data-disabled:opacity-disabled",
-        "data-[orientation=vertical]:h-media-md data-[orientation=vertical]:w-auto",
-        "data-[orientation=vertical]:flex-col",
+        "w-full data-vertical:h-media-md data-vertical:w-auto",
         className,
       )}
       {...props}
     >
-      <SliderPrimitive.Track
-        className={cn(
-          "relative h-2xs w-full grow overflow-hidden rounded-4xl bg-accent",
-          "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2xs",
-        )}
-      >
-        <SliderPrimitive.Range
-          className={cn(
-            "absolute h-full bg-primary",
-            "data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-full",
-          )}
-        />
-      </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb
-        className={cn(
-          "block size-icon-sm shrink-0 rounded-full",
-          "border border-primary bg-background shadow-raised",
-          interactive,
-        )}
-      />
+      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-disabled data-vertical:h-full data-vertical:w-auto data-vertical:flex-col">
+        <SliderPrimitive.Track className="relative h-2xs w-full grow overflow-hidden rounded-4xl bg-accent data-vertical:h-full data-vertical:w-2xs">
+          <SliderPrimitive.Indicator className="bg-primary data-horizontal:h-full data-vertical:w-full" />
+        </SliderPrimitive.Track>
+        {values.map((_, index) => (
+          <SliderPrimitive.Thumb
+            key={index}
+            index={index}
+            className={cn(
+              "block size-icon-sm shrink-0 rounded-full border border-primary bg-background shadow-raised",
+              interactive,
+            )}
+          />
+        ))}
+      </SliderPrimitive.Control>
     </SliderPrimitive.Root>
   );
-});
-
-Slider.displayName = SliderPrimitive.Root.displayName;
-
-export { Slider };
+}

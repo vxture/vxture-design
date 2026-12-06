@@ -80,9 +80,9 @@ describe("MetricGrid · 组名与列数", () => {
   it.each([
     [2, "lg:grid-cols-2"],
     [3, "lg:grid-cols-3"],
-    [4, "lg:grid-cols-4"],
-    [5, "lg:grid-cols-5"],
-    [6, "lg:grid-cols-6"],
+    [4, "xl:grid-cols-4"],
+    [5, "2xl:grid-cols-5"],
+    [6, "2xl:grid-cols-6"],
   ] as const)("columns=%i 挂 %s", (columns, cls) => {
     const { container } = render(
       <MetricGrid items={ITEMS} columns={columns} />,
@@ -96,7 +96,7 @@ describe("MetricGrid · 组名与列数", () => {
   it("不给 columns 时是 4 列", () => {
     const { container } = render(<MetricGrid items={ITEMS} />);
     expect((container.firstElementChild as HTMLElement).className).toContain(
-      "lg:grid-cols-4",
+      "xl:grid-cols-4",
     );
   });
 

@@ -45,11 +45,14 @@
   --content-on-inverse: var(--vx-color-neutral-50);
 
   /* stroke */
-  --border: var(--vx-color-neutral-200);
-  --input: var(--vx-color-neutral-400);
-  --stroke-emphasis: var(--vx-color-neutral-600);
   --ring: var(--vx-color-brand-600);
-  --stroke-disabled: var(--vx-color-neutral-200);
+  --stroke-subtle: color-mix(in srgb, var(--vx-color-neutral-200) 90%, var(--vx-color-brand-100));
+  --border: color-mix(in srgb, var(--vx-color-neutral-200) 85%, var(--vx-color-brand-200));
+  --stroke-outline: color-mix(in srgb, var(--vx-color-neutral-300) 85%, var(--vx-color-brand-300));
+  --input: color-mix(in srgb, var(--vx-color-neutral-400) 90%, var(--vx-color-brand-400));
+  --control-border: color-mix(in srgb, var(--vx-color-neutral-500) 90%, var(--vx-color-brand-500));
+  --stroke-emphasis: color-mix(in srgb, var(--vx-color-neutral-600) 85%, var(--vx-color-brand-600));
+  --stroke-disabled: color-mix(in srgb, var(--vx-color-neutral-200) 95%, var(--vx-color-brand-100));
 
   /* intent */
   --primary: var(--vx-color-brand-600);
@@ -156,7 +159,6 @@
   --primary-muted-strong: var(--vx-color-brand-100);
   --primary-border-soft: var(--vx-color-brand-200);
   --muted: var(--vx-color-neutral-200);
-  --control-border: var(--vx-color-neutral-600);
   --gradient-brand-from: var(--vx-color-brand-600);
   --gradient-brand-to: var(--vx-color-brand-800);
   --gradient-ai-from: var(--vx-color-purple-600);
@@ -195,11 +197,14 @@
   --content-on-inverse: var(--vx-color-neutral-900);
 
   /* stroke */
-  --border: var(--vx-color-neutral-600);
-  --input: var(--vx-color-neutral-500);
-  --stroke-emphasis: var(--vx-color-neutral-400);
   --ring: var(--vx-color-brand-400);
-  --stroke-disabled: var(--vx-color-neutral-800);
+  --stroke-subtle: color-mix(in srgb, var(--vx-color-neutral-800) 90%, var(--vx-color-brand-900));
+  --border: color-mix(in srgb, var(--vx-color-neutral-700) 85%, var(--vx-color-brand-800));
+  --stroke-outline: color-mix(in srgb, var(--vx-color-neutral-600) 85%, var(--vx-color-brand-600));
+  --input: color-mix(in srgb, var(--vx-color-neutral-500) 90%, var(--vx-color-brand-500));
+  --control-border: color-mix(in srgb, var(--vx-color-neutral-400) 90%, var(--vx-color-brand-400));
+  --stroke-emphasis: color-mix(in srgb, var(--vx-color-neutral-300) 85%, var(--vx-color-brand-300));
+  --stroke-disabled: color-mix(in srgb, var(--vx-color-neutral-800) 95%, var(--vx-color-brand-900));
 
   /* intent */
   --primary: var(--vx-color-brand-600);
@@ -306,7 +311,6 @@
   --primary-muted-strong: var(--vx-color-brand-900);
   --primary-border-soft: var(--vx-color-brand-800);
   --muted: var(--vx-color-neutral-800);
-  --control-border: var(--vx-color-neutral-400);
   --gradient-brand-from: var(--vx-color-brand-500);
   --gradient-brand-to: var(--vx-color-brand-800);
   --gradient-ai-from: var(--vx-color-purple-500);

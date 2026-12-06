@@ -70,4 +70,12 @@
 
   /* table-col */
   --spacing-table-col-fixed: calc(var(--vx-spacing) * 16);
+  --spacing-table-col-actions: calc(var(--vx-spacing) * 32);
+  --spacing-table-col-xs: calc(var(--vx-spacing) * 30);
+  --spacing-table-col-sm: calc(var(--vx-spacing) * 35);
+  --spacing-table-col-md: calc(var(--vx-spacing) * 40);
+  --spacing-table-col-lg: calc(var(--vx-spacing) * 50);
+
+  /* table */
+  --spacing-table-inset: calc(var(--vx-spacing) * 4);
 }

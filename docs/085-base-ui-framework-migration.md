@@ -1,0 +1,54 @@
+# Base UI 全量迁移与 Framework 收敛
+
+适用版本：**DS 17.0.0**（已安装基线；本文包含未发布 major 候选）。
+
+日期：2026-12-06。状态：执行中，未发布。用户明确授权全量迁移、破坏性API重构、Framework职责迁移与扁平默认；不再等待各子批次确认。授权不包含自动合并、代替人工review或本地发包。
+
+## 固定目标
+
+- DS交互底座统一 `@base-ui/react`，实际候选版本1.9.0。shadcn Base实现作为可追溯结构参照，视觉映射现有DS token，不混入第二套字体/尺寸系统。
+- 删除DS对Radix的直接依赖与直接引用，不用重导出Radix作为“Base适配”。React/DOM基础及专业库按实际必要性保留；cmdk等传递依赖单独统计，不能把“零直接Radix”冒充“整个依赖树零Radix”。
+- 每个公共组件只有一个正式实现。已有asChild、data-state、选中/值事件、弹层定位、焦点及门户消费需逐项迁移；临时桥接仅存在于未完成的工作分支，不作为完成状态。
+- Base无对应的日历/OTP/分栏等按专业库能力审查，不因追求统一而手写基础引擎。
+- Framework拥有页面/账号资源配方、应用状态、路由与持久化策略；DS保留通用表面/行/身份/选择视觉。平台凭证、授权与客户/工作人员平面隔离不变。
+- 所有公开删除/改名/不兼容props按050做major候选评审；正式版本由发布准备阶段决定。本轮不冒充已发布18或改变其他产品安装。
+
+## 六个执行子批次
+
+| 批次                | 状态         | 退出要求                                                                                              |
+| ------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| BM01 基线与影响清单 | 本地验收通过 | 官方源码提交、精确底座版本、24个直接Radix包、所有源引用/公开API/Framework消费清单与唯一owner          |
+| BM02 基础交互       | 本地验收通过 | Button/Slot、表单、单选/分段/评分、Avatar/Progress/滚动等迁移，原生表单与受控行为测试                 |
+| BM03 浮层与导航     | 本地验收通过 | Dialog/AlertDialog/Sheet、菜单、Popover/Tooltip、Tabs/Accordion/Collapsible的定位/键盘/嵌套与焦点恢复 |
+| BM04 组合与API      | 本地验收通过 | 官方Base Combobox/Empty/Pagination结构、表格/过滤/确认/表单/身份/偏好等组合全部迁移，去重复实现       |
+| BM05 Framework职责  | 本地验收通过 | 平台提案同步、App页面和固定面板/工具配方迁移、App/AI消费更新，DS不反向依赖Framework，无共用授权       |
+| BM06 全量验收与预览 | 进行中       | 两仓构建/类型/lint/guard/test、真实打包消费者、偏好/窗口/嵌套交互浏览器检查与3060预览；未验逐项记录   |
+
+当前剩余1个执行子批次（BM06）；BM01–05已完成主体实现和本地专项验收，最终PR/CI仍待统一收口。此为本次DS全局工程子批次，不重写Framework既有AF03/AF06/PF08/PF09的发布/产品/真实环境未闭项。
+
+## 执行纪律
+
+当前DS大批未提交修改必须保留，不reset/clean。Framework工作分支 `codex/ds-framework-convergence` 叠加其已有AF06实现，历史审计/源码pin与授权边界不改写。串行构建/测试，单测试worker；预览始终3060，验证时停止预览以控制内存，结束后恢复。通过源码检查、测试、构建和浏览器的状态分别记账，不用构建绿灯掩盖标签或交互缺口。
+
+## 迁移记录（本地工作树，尚未评审发布）
+
+- Base UI 1.9.0 已替换 24 个直接 Radix 包。shadcn 对照提交仍为 e4734c7c1a09272e5fad0713cee2b35979eedad4，已补下载 Combobox 官方源码；首次 PowerShell TLS EOF 失败保留，curl HTTP/1.1 成功。
+- 基础控件/浮层/导航/Toast/选择组合已迁移；render/nativeButton、checked+indeterminate、数组式多选、initialFocus/finalFocus 和 Base 事件详情取代旧约定。无 Radix 兼容桥。Badge/Breadcrumb 的纯展示 render 使用 Base mergeProps 与原生克隆，服务端不加载交互上下文。
+- UI 42 文件/709 测试通过（ui-full-tests-4.txt）。DS 外壳改动前454通过，移出持久化后17文件/363通过（system-tests-4.txt）；旧策略测试存于忽略目录供审计，不把数量减少冒充覆盖增加。App 新策略测试在 Framework 中单独执行。
+- DS /server 不再导出含 Base Button 的 MetricCard/MetricGrid。此为 major API 变更；两者仍由客户端主入口提供。两包 react-server 入口检查已通过，最终构建后重验。
+- 五个页面模板和固定 HeaderTools 已移入 Framework，DS 删除实现和预览；仅保留通用标识/面板/行/选择零件。新 Combobox、Empty、Pagination、ShellHeaderParts 已有真实预览；100条目覆盖106文件（1项理由豁免），标签区分来源与引擎。
+- DS 主题只保留受控/会话内视觉模式，不写 storage/cookie、不设置应用ready；content width/sidebar亦不持久化。删除跨子域字号cookie、固定法务路由/版权年份。Framework新增 AppPreferencesProvider/createPreferenceBootstrap/AppSidebarNav，产品注入命名空间、storage和ready回调。
+- 公开破坏面还包括：Combobox组合式API，数据配方改名SearchSelect；Pagination组合式API，旧数据配方改名DataPagination；InputGroup align统一inline-start/inline-end/block-start/block-end，补齐Button/Text/Textarea槽位。主题bootstrap与markAppReady移出DS。正式发版需UI/system major，tokens按实际token差异另判；当前manifest版本仍旧版，不表示本地已发布。
+
+### 专业依赖例外（不能称整棵依赖树零 Radix）
+
+| 依赖                   | 保留理由                                                                  | 约束                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| cmdk                   | shadcn Command 的专业搜索/分组/过滤/命令键盘引擎，Base 无对应命令面板契约 | CommandDialog只组合DS Base Dialog，不调用cmdk.Dialog；cmdk内部传递Radix依赖明确保留，不作为第二套公开实现 |
+| react-day-picker       | 日历与日期范围专业行为、国际化                                            | DatePicker仅组合该日历和DS Base Popover                                                                   |
+| input-otp              | shadcn OTP 专业输入、粘贴、移动端填充行为                                 | 不并行实现Base OTP；token化槽位和光标                                                                     |
+| react-resizable-panels | 专业分栏拖拽/键盘/约束                                                    | 不手写分栏引擎                                                                                            |
+
+### 仍需完成
+
+最终类型/lint/guard/build、Framework候选React测试与tarball消费者、Next生产/浏览器多模式验证、现行文档和导出快照同步、两个仓库reviewable提交/PR与同SHA CI。旧AF01/AF03历史来源保持，不把旧pin更新成新实现的验收证据。BM06仍执行中，只有最终验收证据闭合才标整体完成；发布与其他产品采用另算。

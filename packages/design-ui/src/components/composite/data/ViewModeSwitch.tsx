@@ -1,38 +1,15 @@
 /**
- * ViewModeSwitch.tsx - 列表 / 卡片 视图切换。
+ * ViewModeSwitch - Compatibility facade for the shared SegmentedControl.
+ * Owns only the two view choices, labels and disabled explanation.
+ * Geometry, selection, focus and keyboard behavior belong to SegmentedControl.
  * @package @vxture/design-ui
  * @layer Presentation
  * @category Components - Pattern
- *
- * 只有两个目的地、图标固定、语义固定的开关。做成一件而不是让每个列表页自己
- * 摆一组 ToggleGroup，是因为"自己摆"要同时摆对四件事：图标选哪两个、用不用
- * 正方档、组的无障碍名、以及**空值处理**——Radix 的单选组允许取消选中，会回
- * 空串，而视图必须始终有一个。少写最后那一句，用户点两下当前项就会把列表切
- * 成"没有视图"。
- *
- * A joined icon control: the group owns the outline and outer corners.
- * Consumers only provide the selected view and localized labels.
- *
- * 图标必须走 `icon-*` 正方档：只装图标的开关用带横向内距的档会被压成
- * "宽 28 高 20"的扁片（2026-08-04 实测）。
- *
- * 零业务语义：它不知道列表里装的是租户还是订单，只知道"两种排布"。
  */
 
-import { Icon } from "../../../icons";
-import { cn } from "../../../utils/cn";
-import { ToggleGroup, ToggleGroupItem } from "../../base/form/ToggleGroup";
+import { SegmentedControl } from "../../base/form/SegmentedControl";
 
 export type ViewModeSwitchValue = "list" | "cards";
-
-/* DS owns joined geometry and selection styling for every consumer. */
-const ITEM = [
-  "rounded-none first:rounded-s-md last:rounded-e-md text-muted-foreground",
-  "hover:text-foreground",
-  "data-[state=on]:bg-primary-muted",
-  "data-[state=on]:text-primary-text",
-  "data-[state=on]:hover:bg-primary-muted",
-].join(" ");
 
 export interface ViewModeSwitchProps {
   readonly value: ViewModeSwitchValue;
@@ -50,6 +27,7 @@ export interface ViewModeSwitchProps {
    */
   readonly cardsDisabledReason?: string;
   readonly className?: string;
+  readonly appearance?: "rounded" | "joined";
 }
 
 export function ViewModeSwitch({
@@ -59,46 +37,36 @@ export function ViewModeSwitch({
   labels,
   cardsDisabledReason,
   className,
+  appearance = "joined",
 }: ViewModeSwitchProps) {
   return (
-    <ToggleGroup
-      type="single"
-      size="icon-xl"
-      aria-label={ariaLabel}
-      value={value}
-      // Radix 的单选组允许"取消选中"，会回空串；视图必须始终有一个，空值
-      // 直接忽略而不是把 value 设成 undefined。
-      onValueChange={(next) => {
-        if (next === "list" || next === "cards") onChange(next);
-      }}
-      data-slot="view-mode-switch"
-      className={cn(
-        "inline-flex shrink-0 h-control-md gap-0 rounded-md bg-transparent inset-ring inset-ring-border/35",
-        className,
-      )}
-    >
-      <ToggleGroupItem
-        value="list"
-        aria-label={labels?.list ?? "List view"}
-        title={labels?.list ?? "List view"}
-        className={ITEM}
-      >
-        <Icon name="list" size="md" />
-      </ToggleGroupItem>
-      <ToggleGroupItem
-        value="cards"
-        aria-label={labels?.cards ?? "Card view"}
-        title={cardsDisabledReason ?? labels?.cards ?? "Card view"}
-        className={ITEM}
-        {...(cardsDisabledReason
-          ? {
-              disabled: true,
-              "aria-description": cardsDisabledReason,
-            }
-          : {})}
-      >
-        <Icon name="squares-four" size="md" />
-      </ToggleGroupItem>
-    </ToggleGroup>
+    <span data-slot="view-mode-switch" className="inline-flex">
+      <SegmentedControl<ViewModeSwitchValue>
+        value={value}
+        onChange={(next) => {
+          if (next !== value) onChange(next);
+        }}
+        appearance={appearance}
+        ariaLabel={ariaLabel}
+        {...(className !== undefined ? { className } : {})}
+        items={[
+          {
+            value: "list",
+            icon: "list-bullets",
+            ariaLabel: labels?.list ?? "List view",
+            title: labels?.list ?? "List view",
+          },
+          {
+            value: "cards",
+            icon: "squares-four",
+            ariaLabel: labels?.cards ?? "Card view",
+            title: cardsDisabledReason ?? labels?.cards ?? "Card view",
+            ...(cardsDisabledReason
+              ? { disabled: true, description: cardsDisabledReason }
+              : {}),
+          },
+        ]}
+      />
+    </span>
   );
 }

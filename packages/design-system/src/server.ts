@@ -19,10 +19,3 @@ export * from "@vxture/design-ui/server";
 // 渲染时 Button 是 undefined。类型系统主动为错误写法背书，是最贵的一类缺陷。
 // 客户端组件有哪些，是主入口的类型该说的事，不是 /server 的。
 // 由 check-packed-consumability.mjs 的类型/运行时同面检查守住。
-
-// SSR 主题启动脚本是纯字符串、天然 server-safe，而它唯一的消费场景恰是
-// server 布局的 <head>（首帧前同步主题）。此前只从客户端 barrel 导出，
-// server 组件拿不到；从本入口导出后，消费方在
-// server layout 里 `import { themeBootstrapScript } from
-// "@vxture/design-system/server"` 即可。
-export { themeBootstrapScript } from "./theme/script";

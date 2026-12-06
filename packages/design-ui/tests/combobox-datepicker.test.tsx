@@ -1,5 +1,5 @@
 /**
- * Combobox 与 DatePicker 的行为回归。
+ * SearchSelect 与 DatePicker 的行为回归。
  *
  * 两个件都是「上游只给组合示例、DS 落成成品」的那一类，所以它们的价值全在
  * **受控语义**上——而受控语义是最容易在重构时被悄悄改掉的东西。
@@ -8,7 +8,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Combobox } from "../src/components/composite/form/Combobox";
+import { SearchSelect } from "../src/components/composite/form/SearchSelect";
 import { DatePicker } from "../src/components/composite/form/DatePicker";
 
 const items = [
@@ -17,14 +17,14 @@ const items = [
   { value: "c", label: "已停用通道", disabled: true },
 ];
 
-describe("Combobox · 受控与回显", () => {
+describe("SearchSelect · 受控与回显", () => {
   it("不给 value 出 placeholder；给了 value 回显对应 label", () => {
     const { rerender } = render(
-      <Combobox items={items} placeholder="请选择" />,
+      <SearchSelect items={items} placeholder="请选择" />,
     );
     expect(screen.getByRole("combobox")).toHaveTextContent("请选择");
 
-    rerender(<Combobox items={items} value="b" placeholder="请选择" />);
+    rerender(<SearchSelect items={items} value="b" placeholder="请选择" />);
     expect(screen.getByRole("combobox")).toHaveTextContent("备用通道");
   });
 
@@ -32,7 +32,7 @@ describe("Combobox · 受控与回显", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
-      <Combobox
+      <SearchSelect
         items={items}
         onValueChange={onValueChange}
         placeholder="请选择"
@@ -50,7 +50,7 @@ describe("Combobox · 受控与回显", () => {
   it("disabled 的条目点不动", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Combobox items={items} onValueChange={onValueChange} />);
+    render(<SearchSelect items={items} onValueChange={onValueChange} />);
 
     await user.click(screen.getByRole("combobox"));
     const disabled = await screen.findByRole("option", { name: "已停用通道" });
@@ -61,10 +61,10 @@ describe("Combobox · 受控与回显", () => {
 
   it("搜索把不匹配的筛掉；一条都不剩时出 emptyText", async () => {
     const user = userEvent.setup();
-    render(<Combobox items={items} emptyText="没有匹配项" />);
+    render(<SearchSelect items={items} emptyText="没有匹配项" />);
 
     await user.click(screen.getByRole("combobox"));
-    await user.type(screen.getByPlaceholderText("Search…"), "备用");
+    await user.type(await screen.findByPlaceholderText("Search…"), "备用");
     expect(
       screen.getByRole("option", { name: "备用通道" }),
     ).toBeInTheDocument();
@@ -108,5 +108,21 @@ describe("DatePicker · 可清空是契约", () => {
       <DatePicker value={new Date(2026, 7, 20)} placeholder="选择日期" />,
     );
     expect(screen.getByRole("button")).not.toHaveTextContent("选择日期");
+  });
+});
+
+describe("choice trigger width", () => {
+  it("DatePicker uses content width by default and supports full form width without leaking fill", () => {
+    const { rerender } = render(<DatePicker placeholder="Date" />);
+    expect(screen.getByRole("button")).toHaveClass("w-fit");
+    rerender(<DatePicker fill size="lg" placeholder="Date" />);
+    expect(screen.getByRole("button")).toHaveClass("w-full", "h-control-lg");
+    expect(screen.getByRole("button")).not.toHaveAttribute("fill");
+  });
+  it("SearchSelect supports natural and form width with truncation", () => {
+    const { rerender } = render(<SearchSelect items={[]} />);
+    expect(screen.getByRole("combobox")).toHaveClass("w-fit", "min-w-0");
+    rerender(<SearchSelect items={[]} fill />);
+    expect(screen.getByRole("combobox")).toHaveClass("w-full");
   });
 });

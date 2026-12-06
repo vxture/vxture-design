@@ -28,8 +28,8 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
    * 数字；第 1 级（h1）归 ViewHeader（owner 2026-09-26）。
    */
   it.each([
-    [2, "h2", "text-heading-2"],
-    [3, "h3", "text-heading-3"],
+    [2, "h2", "text-heading-lg"],
+    [3, "h3", "text-heading-default"],
   ] as const)("level=%i → <%s> + %s", (level, tag, type) => {
     const { container } = render(<SectionHeader level={level} title="标题" />);
     const el = container.querySelector(tag) as HTMLElement;
@@ -133,7 +133,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
    * 一行对齐（owner 2026-09-26）：图标 | 标题 | 动作在第一行、垂直居中，动作靠右；
    * 描述是第二行、只在标题列下。
    */
-  it("图标、标题、动作同一行垂直居中，动作靠右", () => {
+  it("桌面动作与标题同行；窄屏动作换行，保持靠右", () => {
     const { container } = render(
       <SectionHeader
         icon="settings"
@@ -153,7 +153,12 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
     expect(icon.className).toContain("row-start-1");
     expect(heading.parentElement!.className).toContain("row-start-1");
     expect(action.className.split(" ")).toEqual(
-      expect.arrayContaining(["row-start-1", "col-start-3", "justify-end"]),
+      expect.arrayContaining([
+        "row-start-3",
+        "sm:row-start-1",
+        "col-start-3",
+        "justify-end",
+      ]),
     );
   });
 
@@ -427,12 +432,12 @@ describe("ViewHeader · 页面级标题", () => {
     ).toBeInTheDocument();
   });
 
-  /** 产品界面标题只用 heading；font-brand 单独挂，避免落回正文体。 */
+  /** 产品界面标题只用 heading；font-sans 单独挂，避免落回正文体。 */
   it("标题用 heading-1 + 品牌体，不用已删除的 title 族", () => {
     render(<ViewHeader title="租户详情" />);
     const cls = screen.getByRole("heading", { level: 1 }).className.split(" ");
     expect(cls).toEqual(
-      expect.arrayContaining(["text-heading-1", "font-brand"]),
+      expect.arrayContaining(["text-heading-xl", "font-sans"]),
     );
     expect(cls.some((c) => c.startsWith("text-title-"))).toBe(false);
   });

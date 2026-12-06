@@ -15,18 +15,20 @@
  */
 
 import * as React from "react";
-import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
+import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "../../../utils/cn";
 import { toggleVariants } from "./Toggle";
 
-export type ToggleGroupProps = React.ComponentPropsWithoutRef<
-  typeof ToggleGroupPrimitive.Root
+export type ToggleGroupProps = DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive>
 > &
   VariantProps<typeof toggleVariants>;
 
-export type ToggleGroupItemProps = React.ComponentPropsWithoutRef<
-  typeof ToggleGroupPrimitive.Item
+export type ToggleGroupItemProps = DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof TogglePrimitive>
 > &
   VariantProps<typeof toggleVariants>;
 
@@ -40,7 +42,7 @@ const ToggleGroupContext = React.createContext<
 const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
   function ToggleGroup({ className, variant, size, children, ...props }, ref) {
     return (
-      <ToggleGroupPrimitive.Root
+      <ToggleGroupPrimitive
         ref={ref}
         className={cn("flex items-center justify-center gap-2xs", className)}
         {...props}
@@ -48,7 +50,7 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
         <ToggleGroupContext.Provider value={{ variant, size }}>
           {children}
         </ToggleGroupContext.Provider>
-      </ToggleGroupPrimitive.Root>
+      </ToggleGroupPrimitive>
     );
   },
 );
@@ -62,7 +64,7 @@ const ToggleGroupItem = React.forwardRef<
 ) {
   const context = React.useContext(ToggleGroupContext);
   return (
-    <ToggleGroupPrimitive.Item
+    <TogglePrimitive
       ref={ref}
       className={cn(
         toggleVariants({
@@ -74,11 +76,11 @@ const ToggleGroupItem = React.forwardRef<
       {...props}
     >
       {children}
-    </ToggleGroupPrimitive.Item>
+    </TogglePrimitive>
   );
 });
 
-ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
-ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;
+ToggleGroup.displayName = "ToggleGroup";
+ToggleGroupItem.displayName = "ToggleGroupItem";
 
 export { ToggleGroup, ToggleGroupItem };

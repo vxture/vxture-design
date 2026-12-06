@@ -19,6 +19,12 @@ import {
   ICON_GROUPS,
   iconDictionary,
   Input,
+  Button,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
   type IconName,
 } from "@vxture/design-system";
 
@@ -475,6 +481,7 @@ export function SemanticColors() {
 
   return (
     <div className="flex w-full flex-col gap-3xl">
+      <StrokeSpecimens />
       <p className="text-body-small text-muted-foreground">
         共 {semantic.length} 个语义角色，{all.length} 组，运行时从{" "}
         <code>:root</code>{" "}
@@ -483,7 +490,7 @@ export function SemanticColors() {
       {all.map((g) => (
         <div key={g.label} className="flex flex-col gap-xl">
           <div className="flex items-baseline gap-sm border-b border-border pb-xs">
-            <span className="text-label text-foreground">{g.label}</span>
+            <span className="text-label-lg text-foreground">{g.label}</span>
             <span className="text-body-small text-muted-foreground">
               {g.note}
             </span>
@@ -497,6 +504,83 @@ export function SemanticColors() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Roles, rather than independent per-component color overrides. */
+function StrokeSpecimens() {
+  const roles = [
+    {
+      name: "stroke-subtle",
+      label: "弱分隔 · 行与字段",
+      edge: "border-stroke-subtle border-dashed",
+    },
+    { name: "border", label: "标准容器 · 卡片与面板", edge: "border-border" },
+    {
+      name: "stroke-outline",
+      label: "轻轮廓 · 操作与选择组",
+      edge: "border-stroke-outline",
+    },
+    {
+      name: "control-border",
+      label: "控件边界 · 输入与选择",
+      edge: "border-control-border",
+    },
+    {
+      name: "stroke-emphasis",
+      label: "强调轮廓 · hover",
+      edge: "border-stroke-emphasis",
+    },
+    { name: "ring", label: "焦点 · 品牌蓝", edge: "border-ring" },
+  ];
+  return (
+    <section id="stroke-specimens" className="flex flex-col gap-lg">
+      <h2 className="text-heading-lg">描边层级</h2>
+      <p className="text-body text-muted-foreground">
+        低饱和蓝灰；强弱按用途区分。实线界定容器，虚线分隔条目，品牌蓝用于焦点，状态边框保留各自语义。
+      </p>
+      <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
+        {roles.map((role) => (
+          <div
+            key={role.name}
+            className={`flex flex-col gap-sm rounded-md border bg-card p-md ${role.edge}`}
+          >
+            <span className="text-title-default">{role.label}</span>
+            <code className="text-code">{role.name}</code>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-md">
+        <Button variant="outline">导出</Button>
+        <Button variant="outline">次要操作</Button>
+        <Input
+          aria-label="描边输入示例"
+          placeholder="输入与按钮采用不同强度"
+          className="max-w-panel-sm"
+        />
+        <Select>
+          <SelectTrigger className="w-fit" aria-label="描边选择示例">
+            <SelectValue placeholder="选择项目" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="one">项目一</SelectItem>
+            <SelectItem value="two">项目二</SelectItem>
+          </SelectContent>
+        </Select>
+        <Input
+          aria-label="描边禁用示例"
+          disabled
+          placeholder="禁用"
+          className="max-w-overlay-xs"
+        />
+        <Input
+          aria-label="描边错误示例"
+          aria-invalid="true"
+          placeholder="错误状态独立"
+          className="max-w-overlay-xs"
+        />
+      </div>
+    </section>
   );
 }
 
@@ -514,7 +598,7 @@ function FamilyPanel({
   return (
     <div className="flex flex-col gap-md">
       <div className="flex items-baseline gap-sm">
-        <span className="text-label text-foreground">
+        <span className="text-label-lg text-foreground">
           {FAMILY_LABEL[family] ?? family}
         </span>
         <code className="text-body-small text-muted-foreground">{family}</code>
@@ -767,7 +851,7 @@ export function PrimitiveRamps() {
       {all.map((g) => (
         <div key={g.label} className="flex flex-col gap-lg">
           <div className="flex items-baseline gap-sm border-b border-border pb-xs">
-            <span className="text-label text-foreground">{g.label}</span>
+            <span className="text-label-lg text-foreground">{g.label}</span>
             <span className="text-body-small text-muted-foreground">
               {g.note}
             </span>
@@ -778,7 +862,9 @@ export function PrimitiveRamps() {
           {g.items.map((ramp) => (
             <div key={ramp.name} className="flex flex-col gap-sm">
               <div className="flex items-baseline gap-sm">
-                <span className="text-label text-foreground">{ramp.name}</span>
+                <span className="text-label-lg text-foreground">
+                  {ramp.name}
+                </span>
                 <span className="text-body-small text-muted-foreground">
                   {ramp.steps.length} 阶
                 </span>
@@ -823,7 +909,7 @@ export function PrimitiveRamps() {
           {g.singles.length > 0 ? (
             <div className="flex flex-col gap-sm">
               <div className="flex items-baseline gap-sm">
-                <span className="text-label text-foreground">基础色</span>
+                <span className="text-label-lg text-foreground">基础色</span>
                 <span className="text-body-small text-muted-foreground">
                   无色阶，纯黑纯白本身就是一档
                 </span>
@@ -906,7 +992,7 @@ export function IconGallery() {
         groups.map((g) => (
           <div key={g.label} className="flex flex-col gap-md">
             <div className="flex items-baseline gap-sm border-b border-border pb-xs">
-              <span className="text-label text-foreground">{g.label}</span>
+              <span className="text-label-lg text-foreground">{g.label}</span>
               <span className="text-body-small text-muted-foreground">
                 {g.icons.length}
               </span>
@@ -963,13 +1049,18 @@ function readTypeRoles(): TypeRole[] {
       weight: cs.getPropertyValue(`--${role}-font-weight`).trim(),
     });
   }
-  return roles;
+  return roles.filter((r) =>
+    /^(display-(xs|sm|default|lg|xl)|heading-(sm|default|lg|xl)|(title|body|label|code)-(sm|default|lg))$/.test(
+      r.role,
+    ),
+  );
 }
 
 /** 族的排列顺序。没列到的排在其后，不会因为漏改这份数组而消失。 */
 const ROLE_FAMILIES = [
   "display",
   "heading",
+  "title",
   "body",
   "label",
   "code",
@@ -977,7 +1068,7 @@ const ROLE_FAMILIES = [
 ];
 
 /** 族内按大小降序。一份清单覆盖 heading-1..3 与 display-lg..xs。 */
-const ROLE_STEPS = ["1", "2", "3", "lg", "md", "sm", "xs", "small"];
+const ROLE_STEPS = ["xl", "lg", "default", "sm", "xs"];
 
 function roleRank(role: string): number {
   const i = ROLE_FAMILIES.findIndex((f) => role.startsWith(f));
@@ -1003,15 +1094,26 @@ export function useTypeRoles(): TypeRole[] {
     });
     return () => observer.disconnect();
   }, []);
-  return roles;
+  return roles.filter((r) =>
+    /^(display-(xs|sm|default|lg|xl)|heading-(sm|default|lg|xl)|(title|body|label|code)-(sm|default|lg))$/.test(
+      r.role,
+    ),
+  );
 }
 
 /** 族的中文名与用途。没列到的族直接用族名，不会因为漏改这份表而没有标题。 */
 const FAMILY_NOTE: Record<string, readonly [string, string]> = {
   display: ["展示", "营销、首屏与大号展示文字"],
-  heading: ["标题", "产品界面的 h1 / h2 / h3"],
-  body: ["正文", "常规正文与辅助说明"],
-  label: ["标签", "控件文字与紧凑标签"],
+  heading: ["结构标题", "页面与内容层级；四档 16 / 18 / 20 / 24"],
+  title: [
+    "小标题与重点",
+    "与 Heading、Body 同用 sans 字族；与 Body 同字号、同行高，字重 600",
+  ],
+  body: [
+    "正文",
+    "与 Heading、Title 同用 sans 字族；常规正文与辅助说明，字重 400",
+  ],
+  label: ["标识", "default 12；常规控件使用 label-lg 14"],
   code: ["代码", "等宽的键位、短代码与技术标识"],
   overline: ["眉标", "小字全大写，压在标题上方"],
 };
@@ -1080,7 +1182,7 @@ export function TypographyScale() {
         return (
           <div key={family} className="flex min-w-0 flex-col gap-md">
             <div className="flex min-w-0 flex-wrap items-baseline gap-sm border-b border-border pb-xs">
-              <span className="text-label text-foreground">{label}</span>
+              <span className="text-label-lg text-foreground">{label}</span>
               <code className="text-body-small text-muted-foreground">
                 {family}
               </code>

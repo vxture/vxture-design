@@ -6,8 +6,7 @@
  *
  * 与业务无关：不读任何业务配置，导航结构（sections）、域名称都由调用方（产品层）
  * 以 props 传入；本文件只拥有 ShellNavItem / ShellNavSection 的形状契约，不认识
- * 任何具体菜单数据——菜单内容永远由产品侧组装。状态持久化的 localStorage key
- * 前缀（storageKeyPrefix）也是必填 prop，不在组件里内置任何产品名——这是跨产品
+ * 任何具体菜单数据——菜单内容永远由产品侧组装。持久化由 Framework 按产品命名空间适配，本组件仅接收受控分组 ID——这是跨产品
  * 复用的前提，多个消费方各自传自己的命名空间，不会读写同一个 key 串状态。
  *
  * 与 `ShellSidebarFrame`（design-ui）配对：**Frame 拥有宽度/显隐状态机**
@@ -72,7 +71,7 @@
  * 块内部（title/footer 常驻不滚动）；滚动条视觉隐藏但滚动行为保留。
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import * as React from "react";
 import {
   Button,
@@ -186,8 +185,6 @@ export interface ShellSidebarNavProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   isActive: (href: string) => boolean;
-  /** 状态持久化 key 前缀——调用方各自传自己的命名空间，组件不假设产品名。 */
-  storageKeyPrefix: string;
   readonly closedGroupIds?: readonly string[];
   readonly onClosedGroupIdsChange?: (ids: readonly string[]) => void;
   /** 渲染导航项的链接元素。默认原生 <a>（整页导航）；产品侧有路由库时传入
@@ -244,24 +241,6 @@ const DEFAULT_LABELS: ShellSidebarNavLabels = {
   expandAllGroups: "Expand all groups",
   collapseAllGroups: "Collapse all groups",
 };
-
-function readClosedGroups(storageKey: string): Set<string> {
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function writeClosedGroups(storageKey: string, closed: Set<string>) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify([...closed]));
-  } catch {
-    /* ignore */
-  }
-}
 
 /** Main rails inherit frame geometry; small rails are reserved for trailing controls. */
 function NavRail({
@@ -337,7 +316,7 @@ function NavItemRow({
         "flex min-h-sidebar-menu items-center gap-sidebar rounded-md",
         /* 有外链图标时右侧留位，否则长标签会钻到图标底下。 */
         item.external && !collapsed ? "pr-2xl" : undefined,
-        "text-label transition-colors duration-fast ease-standard",
+        "text-label-lg transition-colors duration-fast ease-standard",
         active
           ? "bg-surface-selected text-primary-text"
           : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -431,7 +410,7 @@ function NavItemRow({
   if (!collapsed) return withExternal ?? link;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipTrigger render={link} />
       <TooltipContent side="right">{item.label}</TooltipContent>
     </Tooltip>
   );
@@ -554,7 +533,7 @@ function NavGroupHeader({
   if (!collapsed) return trigger;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+      <TooltipTrigger render={trigger} />
       <TooltipContent side="right">{title}</TooltipContent>
     </Tooltip>
   );
@@ -566,7 +545,6 @@ export function ShellSidebarNav({
   collapsed,
   onToggleCollapsed,
   isActive,
-  storageKeyPrefix,
   closedGroupIds,
   onClosedGroupIdsChange,
   linkComponent = "a",
@@ -575,30 +553,12 @@ export function ShellSidebarNav({
   labels,
 }: ShellSidebarNavProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const groupsStorageKey = `${storageKeyPrefix}-groups-closed`;
-
-  const [savedGroups, setSavedGroups] = useState<{
-    key: string;
-    value: Set<string>;
-  }>({ key: groupsStorageKey, value: new Set() });
-  const controlled = closedGroupIds !== undefined;
-  const closedGroups = controlled
-    ? new Set(closedGroupIds)
-    : savedGroups.key === groupsStorageKey
-      ? savedGroups.value
-      : new Set<string>();
-  useEffect(() => {
-    if (controlled) return;
-    setSavedGroups({
-      key: groupsStorageKey,
-      value: readClosedGroups(groupsStorageKey),
-    });
-  }, [controlled, groupsStorageKey]);
+  const [savedGroups, setSavedGroups] = useState<Set<string>>(() => new Set());
+  const closedGroups =
+    closedGroupIds === undefined ? savedGroups : new Set(closedGroupIds);
   const commitGroups = (next: Set<string>) => {
     onClosedGroupIdsChange?.([...next]);
-    if (controlled) return;
-    setSavedGroups({ key: groupsStorageKey, value: next });
-    writeClosedGroups(groupsStorageKey, next);
+    if (closedGroupIds === undefined) setSavedGroups(next);
   };
   const groupId = (section: ShellNavSection) => section.id ?? section.title;
   const toggleGroup = (identity: string) => {
@@ -617,12 +577,12 @@ export function ShellSidebarNav({
 
   return (
     /* Provider 由**用得着它的组件自己带**，不指望每个消费方记得在外壳上包一层。
-     * 收起态下每个导航项与分组标题都要挂 Tooltip，而 Radix 的 Tooltip.Root
+     * 收起态下每个导航项与分组标题都要挂 Tooltip，而 Base UI 的 Tooltip.Root
      * 没有 Provider 会直接抛错——于是这个组件在展开态一切正常、用户点一下
      * "收起导航"整页崩溃，是个只在特定交互下才现形的雷（2026-08-04 console
      * 实测踩到：console 全仓没有第二处 Tooltip 用法，外壳自然没包 Provider）。
-     * Radix 的 Provider 可嵌套，已经在外层包过的消费方（opera）不受影响。 */
-    <TooltipProvider delayDuration={300}>
+     * Base UI 的 Provider 可嵌套，已经在外层包过的消费方（opera）不受影响。 */
+    <TooltipProvider delay={300}>
       <div
         data-slot="shell-sidebar-nav"
         className="flex h-full flex-col p-sidebar-outer"
@@ -642,7 +602,7 @@ export function ShellSidebarNav({
             </NavRail>
             {!collapsed &&
               (domainName ? (
-                <NavLabel className="text-label font-medium text-foreground">
+                <NavLabel className="text-label-lg font-medium text-foreground">
                   {domainName}
                 </NavLabel>
               ) : (

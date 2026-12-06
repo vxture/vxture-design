@@ -27,11 +27,10 @@
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
-import { buttonVariants } from "../../base/form/Button";
+import { Button, buttonVariants } from "../../base/form/Button";
 import { Banner } from "../../base/feedback/Banner";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -154,7 +153,7 @@ function ConfirmDestructive({
 
   const handleConfirm = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      /* Radix 的 Action 默认是关闭触发器。异步落锤要等结果才能决定关不关，
+      /* Base UI 的 Action 默认是关闭触发器。异步落锤要等结果才能决定关不关，
          所以拦掉它的默认关闭，开合完全由本件的 open 受控。 */
       event.preventDefault();
       if (blocked || running.current) return;
@@ -182,11 +181,14 @@ function ConfirmDestructive({
   return (
     <AlertDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
         /* 处理中不许关：落锤已经发出去了，这时候关掉对话框等于让用户以为
            自己取消了。Esc 与遮罩在 AlertDialog 上本来就不关，这里挡的是
            取消钮与程序化关闭。 */
-        if (pending) return;
+        if (running.current) {
+          details.cancel();
+          return;
+        }
         onOpenChange(next);
       }}
     >
@@ -235,7 +237,8 @@ function ConfirmDestructive({
           <AlertDialogCancel disabled={pending}>
             {cancelLabel}
           </AlertDialogCancel>
-          <AlertDialogAction
+          <Button
+            variant="destructive-strong"
             className={buttonVariants({ variant: "destructive-strong" })}
             disabled={blocked || pending}
             /* 禁用态说清楚为什么——一个灰着的确认钮不给理由，用户只会反复点它。 */
@@ -243,7 +246,7 @@ function ConfirmDestructive({
             onClick={handleConfirm}
           >
             {pending ? pendingLabel : verb}
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
