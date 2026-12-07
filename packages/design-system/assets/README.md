@@ -14,8 +14,7 @@
 - `examples/product-logo.png` — **示例**产品标识（512×512），给 `ShellProductTitle`
   等「单产品视角」的演示用（owner 2026-09-25）。**不是任何产品的正式标识**：各产品
   换成自己的图，不要在生产里引用这一张。
-- `icons/levels/01–05.svg` — 通用五档等级图，配 DS 的 `LevelMarker`（第几名/哪一档
-  配哪张图是业务判断，由调用方决定）。
+- `icons/levels/01–05.svg` — 历史五档等级图资产；DS 不再提供固定五级组件。产品按需选择资产，通用圆形标记使用 `Badge shape="circle"`，等级到内容/颜色的映射归产品。
 - `shell-template/` — console + admin 共用的后台外壳遗留样式层（`shell-template.css`
   聚合入口）。方向：随 Shell* 组件族收敛逐步消亡——opera 已零依赖跑通该路线。
   2026-08-18 尸检+GC：整包出身是「城市数据中台」演示应用的逐字誊抄，78% 的

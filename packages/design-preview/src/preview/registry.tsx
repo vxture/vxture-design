@@ -248,7 +248,6 @@ import {
   ActionButton,
   FactList,
   LabeledValue,
-  LevelMarker,
   MetricListCard,
   PanelCard,
   PanelItem,
@@ -858,10 +857,11 @@ export const ENTRIES: readonly Entry[] = [
     group: "展示",
     tags: ["shadcn", "vxture"],
     deviation:
-      "上游已支持 asChild，本地保留该能力；扩展 DS 注记尺寸、中性 outline 默认和语义配色，并保留 forwardRef 兼容。",
+      "基于 shadcn Badge 的 render API；扩展 DS 注记尺寸、中性 outline 默认和 circle 圆形外观。替代 LevelMarker；数字、图标及业务颜色由调用方提供，不内置五级映射。",
     axes: [
       { name: "variant", values: [...BADGE_VARIANTS] },
       { name: "size", values: [...BADGE_SIZES] },
+      { name: "shape", values: ["pill", "circle"] },
     ],
     render: () => (
       <div className="flex flex-col gap-md">
@@ -877,8 +877,18 @@ export const ENTRIES: readonly Entry[] = [
             </StatusBadge>
           </Row>
         ))}
+        <Row label="圆形标记 · 不内置等级映射">
+          {BADGE_SIZES.map((size) => (
+            <Badge key={size} shape="circle" size={size} aria-label="第 1 项">
+              1
+            </Badge>
+          ))}
+          <Badge shape="circle" variant="secondary" aria-label="已完成">
+            <Icon name="check" size="xs" />
+          </Badge>
+        </Row>
         <Row>
-          <Badge render={<a href="#badge">asChild 链接</a>} />
+          <Badge render={<a href="#badge">链接徽标</a>} />
         </Row>
       </div>
     ),
@@ -2555,15 +2565,6 @@ export const ENTRIES: readonly Entry[] = [
     deviation:
       "Button 的固定形状之一：图标 + 文字。单独成件是因为表格行动作区几十处都在重复同一串 <Icon/> + 文案，抄漏一次就少个图标；iconFallback 兜住图标名拼错的情况，不至于渲染出一个空格",
     render: () => <ActionButtonDemo />,
-  },
-  {
-    name: "LevelMarker",
-    layer: "atom",
-    group: "展示",
-    tags: ["vxture", "component"],
-    deviation:
-      "本地 L1–L5 圆形等级记号，使用独立等级色阶；按用户决策改为扁平底色，移除渐变、发光与高光。",
-    render: () => <LevelMarkerDemo />,
   },
   {
     name: "FactList",
@@ -4604,26 +4605,6 @@ function ActionButtonDemo() {
   );
 }
 
-function LevelMarkerDemo() {
-  return (
-    <div className="flex flex-col gap-md">
-      <Row label="五档（md）">
-        {([1, 2, 3, 4, 5] as const).map((level) => (
-          <LevelMarker key={level} level={level} />
-        ))}
-      </Row>
-      <Row label="sm 档 / 自带内容">
-        {([1, 3, 5] as const).map((level) => (
-          <LevelMarker key={level} level={level} size="sm" />
-        ))}
-        <LevelMarker level={4} aria-label="第 4 级">
-          IV
-        </LevelMarker>
-      </Row>
-    </div>
-  );
-}
-
 function FactListDemo() {
   return (
     <div className="flex flex-col gap-md">
@@ -4708,7 +4689,11 @@ function PanelCardDemo() {
       >
         <PanelList>
           <PanelItem
-            lead={<LevelMarker level={2} size="sm" />}
+            lead={
+              <Badge shape="circle" size="sm" aria-label="记录 1">
+                1
+              </Badge>
+            }
             main="调整网关限流阈值"
             trail={
               <span className="text-body-small text-muted-foreground">
@@ -4717,7 +4702,11 @@ function PanelCardDemo() {
             }
           />
           <PanelItem
-            lead={<LevelMarker level={4} size="sm" />}
+            lead={
+              <Badge shape="circle" size="sm" aria-label="记录 2">
+                2
+              </Badge>
+            }
             main="主库只读演练"
             trail={
               <span className="text-body-small text-muted-foreground">

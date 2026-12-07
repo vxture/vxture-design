@@ -78,6 +78,10 @@ const badgeVariants = cva(
         ),
         outline: "border-border text-foreground [a&]:hover:bg-accent",
       },
+      shape: {
+        pill: "",
+        circle: "",
+      },
       size: {
         xs: cn("h-badge-xs px-2xs", badgeContent.xs),
         sm: cn("h-badge-xs px-2xs", badgeContent.sm),
@@ -88,11 +92,15 @@ const badgeVariants = cva(
       },
     },
     // Apply after the text-size variant so class merging preserves the single-line leading.
-    compoundVariants: [{ className: "leading-none" }],
+    compoundVariants: [
+      { className: "leading-none" },
+      { shape: "circle", className: "aspect-square w-auto rounded-full p-0" },
+    ],
     defaultVariants: {
       // 不是 `default`——见文件头"缺省是描边"。
       variant: "outline",
       size: "default",
+      shape: "pill",
     },
   },
 );
@@ -143,7 +151,7 @@ export interface BadgeProps
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { className, variant, size = "default", render, ...props },
+  { className, variant, size = "default", shape = "pill", render, ...props },
   ref,
 ) {
   return renderPresentation(
@@ -152,7 +160,8 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     {
       "data-slot": "badge",
       "data-size": size,
-      className: cn(badgeVariants({ variant, size }), className),
+      "data-shape": shape,
+      className: cn(badgeVariants({ variant, size, shape }), className),
       ...props,
     },
     ref,

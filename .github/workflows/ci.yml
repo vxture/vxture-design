@@ -37,6 +37,17 @@ jobs:
       - name: Dependency security audit
         run: pnpm audit --audit-level low
 
+      - name: Generate reviewable export artifacts
+        run: |
+          node scripts/guardrails/check-design-system-exports.mjs --update
+          pnpm exec prettier --write scripts/guardrails/design-system-exports.snapshot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-export-review
+          path: |
+            packages/design-system/src/generated-reexports.ts
+            scripts/guardrails/design-system-exports.snapshot.json
+
       - name: Server entry safety (artifacts required)
         run: pnpm lint:server-entry:strict
 

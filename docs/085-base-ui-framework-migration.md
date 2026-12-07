@@ -82,3 +82,9 @@ Framework audit零已知漏洞不代表DS整仓。扩大DS pnpm audit后发现�
 c37507b3f9ebbb4c040831f40674845cf469b33f的CI47669523780（quality-gate、preview-build、Sonar）通过；Framework10d93dd的CI47669646306候选通过。DS整仓707依赖audit零已知漏洞，新增CI audit low门禁；Next15.5.29及专业工具补丁锁定，minimatch11.0.10修补最后一条低危。临时锁生成任务已删除，正常frozen门禁全量执行；生成阶段的锁不一致失败及Sonar对临时非锁定步骤的拒绝不计通过。工具glob/minimatch的跨major覆盖须在review中关注，构建/守卫/组件/生产浏览器均已验证。最终同SHA报告和修补预览产物已下载，controls18/foundations36/Shell27/组合54均通过。
 
 本机实际Next仍15.5.23，不能拿新CI静态产物搭配旧服务冒称安全预览。已停止3060，待Windows内存恢复后按新锁安装（ignore-scripts/frozen）、替换为output/base-ui-migration/preview-47669523780生产产物、绑定127.0.0.1:3060复验HTTP/浏览器。非分页池约25.7GB、可用内存一度不足0.1GB，当前不启动额外服务或浏览器。pending记录为output/base-ui-migration/preview-runtime-pending.json。BM06仅此1项阻断，不能宣称整批完成或预览已更新；需用户重启Windows释放内核内存后继续。未自动重启系统、修改驱动或终止无关应用。独立人审、正式发布及原4主批次义务保持。
+
+### LevelMarker 收敛（2026-12-08）
+
+用户同意移除独立五级标记。删除LevelMarker实现/公开导出/独立预览；通用Badge新增shape="circle"，尺寸沿用注记sm/default/lg，内容由调用方提供，不引入等级语义。PanelItem示例使用带可读数字的Badge，避免空圆只靠颜色。历史等级token与SVG资产不在本次删除，保留以供未迁移产品；DS不再内置level到颜色映射，产品自有映射不属于Framework通用默认。此为未发布major候选的删除API，已有外部消费者需改用Badge。
+
+本机内核内存仍紧张，使用同SHA远端完整质量/行为/浏览器验收，产物同步到现有轻量3060静态预览；不本机编译。导出生成物必须由真实构建工具生成，下载入仓后重新验最终SHA；不手改生成文件或停用快照门禁。
