@@ -32,7 +32,7 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     <AvatarPrimitive.Root
       ref={ref}
       className={cn(
-        "relative flex size-media-xs shrink-0 overflow-hidden rounded-full",
+        "relative flex size-media-xs shrink-0 overflow-hidden rounded-full p-0",
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ const AvatarImage = React.forwardRef<HTMLImageElement, AvatarImageProps>(
     return (
       <AvatarPrimitive.Image
         ref={ref}
-        className={cn("aspect-square h-full w-full", className)}
+        className={cn("aspect-square h-full w-full object-cover", className)}
         {...props}
       />
     );

@@ -9,6 +9,8 @@
  */
 
 import * as React from "react";
+import markerPng from "./assets/marker-example.png";
+import markerJpg from "./assets/marker-example.jpg";
 import brandMark from "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg";
 import {
   AgentAvatar,
@@ -29,6 +31,7 @@ import {
   AlertDialogTrigger,
   AspectRatio,
   Avatar,
+  AvatarImage,
   buttonVariants,
   Calendar,
   Collapsible,
@@ -555,10 +558,10 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "FileTrigger",
-    layer: "atom",
+    layer: "pattern",
     group: "表单",
     /* 本地文件选择配方，来源与粒度分开记录。 */
-    tags: ["vxture", "component"],
+    tags: ["vxture", "patterns"],
     deviation:
       "本地 Button + 原生文件 input 的薄封装，统一 accept/multiple、回调及重复选择同一文件；不承接上传、鉴权或业务校验。",
     render: () => (
@@ -946,14 +949,28 @@ export const ENTRIES: readonly Entry[] = [
     deviation:
       "Avatar/Image/Fallback 沿用 Base UI 与 shadcn 结构；本地扩展 AvatarSilhouette/UserAvatar 兜底组合，不将基础三件宣称为原创。",
     render: () => (
-      <Row>
-        <Avatar>
-          <AvatarFallback>VX</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarFallback>运维</AvatarFallback>
-        </Avatar>
-      </Row>
+      <div className="flex flex-col gap-md">
+        <Row>
+          <Avatar>
+            <AvatarFallback>VX</AvatarFallback>
+          </Avatar>
+          <Avatar>
+            <AvatarFallback>运维</AvatarFallback>
+          </Avatar>
+        </Row>
+        <Row label="图片标记 · PNG / JPG / SVG 满铺，无内边距">
+          {[markerPng.src, markerJpg.src, brandMark.src].map((src, index) => (
+            <Avatar
+              key={src}
+              data-slot="marker-image-example"
+              className="size-badge-lg"
+            >
+              <AvatarImage src={src} alt={`图片标记 ${index + 1}`} />
+              <AvatarFallback>{index + 1}</AvatarFallback>
+            </Avatar>
+          ))}
+        </Row>
+      </div>
     ),
   },
   {

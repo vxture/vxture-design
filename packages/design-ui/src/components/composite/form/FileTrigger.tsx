@@ -1,34 +1,22 @@
 "use client";
 
 /**
- * FileTrigger.tsx - 选文件。
+ * File selection recipe: a DS Button activates the browser file input.
  * @package @vxture/design-ui
  * @layer Presentation
- * @category Components - Base
- *
- * ── 为什么这件必须存在 ──
- * `<input type="file">` 是浏览器**唯一**的文件入口，而它的原生外观无法跟随设计
- * 系统——各平台各一个样，改不动。于是每个需要上传的页面都会做同一件事：把原生
- * input 藏起来、用一个自家按钮触发它。
- *
- * 那意味着每个应用仓里都会出现一个裸的 `<input>`，而 `ds/no-native-primitive`
- * 会拦它（这件的诞生原因正是被它拦了一次）。守卫是对的：这不是"应用的特殊需求"，
- * 是所有上传场景共有的形状，该由 DS 收掉。
- *
- * ── 藏法：`sr-only` 而不是 `display:none` ──
- * `display:none` 的表单控件在部分浏览器里**拿不到键盘焦点**，于是"用键盘打开文件
- * 选择器"这条路断掉。`sr-only` 把它移出视觉但留在可聚焦树里；触发按钮用
- * `<label htmlFor>` 关联——那是不靠 JS 就能让别的元素触发 input 的唯一方式。
- *
- * ── 为什么每次选完要清空 value ──
- * 同一个文件连选两次时 `change` **不会再触发**（值没变）。用户看到的是"第二次
- * 点了没反应"，而这恰恰发生在"上传失败了再试一次"的时候——最需要它工作的时刻。
+ * @category Components - Pattern
+ * No upload, transport, credentials or business validation belongs here.
+ * The button is the only tab stop; input.click() runs within user activation.
+ * Clear the input before notifying so retries can select the same file.
  */
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { Button } from "./Button";
-import type { ButtonSize, ButtonVariant } from "./Button/Button.types";
+import { Button } from "../../base/form/Button";
+import type {
+  ButtonSize,
+  ButtonVariant,
+} from "../../base/form/Button/Button.types";
 
 /**
  * **刻意不继承 `ButtonProps`。**
@@ -78,14 +66,15 @@ function FileTrigger({
   variant,
   size,
 }: FileTriggerProps) {
-  const inputId = React.useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   return (
     <>
       <input
-        id={inputId}
+        ref={inputRef}
         type="file"
-        className="sr-only"
+        hidden
+        tabIndex={-1}
         {...(accept !== undefined ? { accept } : {})}
         {...(multiple ? { multiple: true } : {})}
         {...(disabled ? { disabled: true } : {})}
@@ -105,9 +94,11 @@ function FileTrigger({
         size={size ?? "md"}
         disabled={disabled ?? false}
         className={cn(disabled ? undefined : "cursor-pointer", className)}
-        nativeButton={false}
-        render={<label htmlFor={inputId}>{children}</label>}
-      />
+        type="button"
+        onClick={() => inputRef.current?.click()}
+      >
+        {children}
+      </Button>
     </>
   );
 }

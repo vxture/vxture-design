@@ -51,3 +51,5 @@ export * from "./structure/ViewHeader";
 export * from "./data/PhoneNumber";
 
 export * from "./data/DataPagination";
+
+export * from "./form/FileTrigger";

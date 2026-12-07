@@ -88,3 +88,5 @@ c37507b3f9ebbb4c040831f40674845cf469b33f的CI47669523780（quality-gate、previe
 用户同意移除独立五级标记。删除LevelMarker实现/公开导出/独立预览；通用Badge新增shape="circle"，尺寸沿用注记sm/default/lg，内容由调用方提供，不引入等级语义。PanelItem示例使用带可读数字的Badge，避免空圆只靠颜色。历史等级token与SVG资产不在本次删除，保留以供未迁移产品；DS不再内置level到颜色映射，产品自有映射不属于Framework通用默认。此为未发布major候选的删除API，已有外部消费者需改用Badge。
 
 本机内核内存仍紧张，使用同SHA远端完整质量/行为/浏览器验收，产物同步到现有轻量3060静态预览；不本机编译。导出生成物必须由真实构建工具生成，下载入仓后重新验最终SHA；不手改生成文件或停用快照门禁。
+
+用户补充图片优先：PNG/JPG/SVG标记复用Avatar/Image/Fallback，根容器p-0，图片h-full/w-full/object-cover，无额外内边距，不以Badge模拟图片加载/错误态。图片源自身的透明留白属于资产内容，不承诺自动裁掉。Badge circle仅用于数字/图标标记。FileTrigger为Button+原生file输入组合，迁到composite/form、预览pattern；不是另一套Button，不引入React Aria/MUI底座。真实Button是唯一Tab站，隐藏input由同步用户激活click触发；保留重复文件重选、多选/禁用契约，新增键盘/重选/取消/禁用回归。

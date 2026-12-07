@@ -37,17 +37,6 @@ jobs:
       - name: Dependency security audit
         run: pnpm audit --audit-level low
 
-      - name: Generate reviewable export artifacts
-        run: |
-          node scripts/guardrails/check-design-system-exports.mjs --update
-          pnpm exec prettier --write scripts/guardrails/design-system-exports.snapshot.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated-export-review
-          path: |
-            packages/design-system/src/generated-reexports.ts
-            scripts/guardrails/design-system-exports.snapshot.json
-
       - name: Server entry safety (artifacts required)
         run: pnpm lint:server-entry:strict
 
@@ -122,6 +111,7 @@ jobs:
           pnpm test:foundations
           pnpm test:foundations:evidence
           pnpm test:compositions
+          node scripts/acceptance/markers.mjs
 
       - name: Upload browser acceptance evidence
         if: always()
@@ -132,6 +122,7 @@ jobs:
             output/playwright/controls
             output/playwright/foundations
             output/playwright/compositions
+            output/playwright/markers
             output/af03
           if-no-files-found: warn
 
