@@ -144,12 +144,158 @@ try {
           "Selected value and choices must match",
         );
         await page.keyboard.press("Escape");
+        // A date range exposes both months at once, without shrinking date cells.
+        const rangeTrigger = page.locator("#c-DatePicker button").nth(1);
+        await rangeTrigger.click();
+        const rangePopup = page
+          .locator('[data-slot="popover-content"]')
+          .filter({ has: page.getByRole("grid") });
+        await rangePopup.waitFor();
+        const rangeGeometry = await rangePopup.evaluate((popup) => {
+          const box = (e) => {
+            const r = e.getBoundingClientRect();
+            return {
+              x: r.x,
+              y: r.y,
+              w: r.width,
+              h: r.height,
+              right: r.right,
+              bottom: r.bottom,
+            };
+          };
+          const grids = [...popup.querySelectorAll('[role="grid"]')];
+          return {
+            popup: box(popup),
+            grids: grids.map(box),
+            cells: grids.map((grid) => box(grid.querySelector("button"))),
+          };
+        });
+        result.rangeGeometry = rangeGeometry;
+        assert.equal(rangeGeometry.grids.length, 2, "Range shows two months");
+        assert.ok(
+          rangeGeometry.cells.every(
+            (c) => Math.abs(c.w - 40) < 0.1 && Math.abs(c.h - 40) < 0.1,
+          ),
+          "Date cells retain their 40px square targets",
+        );
+        if (width >= 640) {
+          assert.ok(
+            Math.abs(rangeGeometry.grids[0].y - rangeGeometry.grids[1].y) < 1,
+            "Wide layout aligns both grids",
+          );
+          assert.ok(
+            rangeGeometry.grids[1].x >= rangeGeometry.grids[0].right,
+            "Wide layout places months side by side",
+          );
+        } else {
+          assert.ok(
+            rangeGeometry.grids[1].y >= rangeGeometry.grids[0].bottom,
+            "Narrow layout stacks the months",
+          );
+        }
+        assert.ok(
+          rangeGeometry.popup.x >= 0 &&
+            rangeGeometry.popup.right <= width + 1 &&
+            rangeGeometry.popup.y >= 0 &&
+            rangeGeometry.popup.bottom <= 894,
+          "Range popup stays inside the viewport",
+        );
+        if (density === "default" && font === "default")
+          await rangePopup.screenshot({
+            path: resolve(out, `range-${width}.png`),
+          });
+        await page.keyboard.press("Escape");
+        await page.mouse.move(0, 0);
+        await page.waitForFunction(() => {
+          const group = document.querySelector(
+            '#c-ButtonGroup [data-slot="button-group-text"]',
+          )?.parentElement;
+          if (!group) return false;
+          const styles = [...group.children].map((e) => getComputedStyle(e));
+          return styles.every(
+            (s) =>
+              s.fontSize === styles[0].fontSize &&
+              s.backgroundColor === styles[0].backgroundColor,
+          );
+        });
+        const groupGeometry = await page
+          .locator('#c-ButtonGroup [data-slot="button-group-text"]')
+          .evaluate((text) =>
+            [...text.parentElement.children].map((e) => {
+              const r = e.getBoundingClientRect(),
+                s = getComputedStyle(e);
+              return {
+                x: r.x,
+                y: r.y,
+                right: r.right,
+                height: r.height,
+                border: s.borderTopColor,
+                borderWidth: s.borderTopWidth,
+                font: s.fontSize,
+                background: s.backgroundColor,
+                tl: s.borderTopLeftRadius,
+                tr: s.borderTopRightRadius,
+              };
+            }),
+          );
+        result.groupGeometry = groupGeometry;
+        assert.ok(
+          groupGeometry.every(
+            (g) =>
+              g.border === groupGeometry[0].border &&
+              g.borderWidth === "1px" &&
+              g.height === groupGeometry[0].height &&
+              g.y === groupGeometry[0].y,
+          ),
+          "Static and interactive group members share borders and height",
+        );
+        assert.equal(
+          groupGeometry[0].tl,
+          groupGeometry[2].tr,
+          "Outer corner radii match",
+        );
+        for (let i = 1; i < groupGeometry.length; i++) {
+          assert.equal(
+            groupGeometry[i].tl,
+            "0px",
+            "Internal corners remain square",
+          );
+          assert.ok(
+            Math.abs(groupGeometry[i].x - groupGeometry[i - 1].right + 1) < 0.1,
+            "Seams overlap a single border",
+          );
+        }
         result.status = "passed";
       }
   await page.setViewportSize({ width: 1579, height: 893 });
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";
   });
+  const rangeTrigger = page.locator("#c-DatePicker button").nth(1);
+  await rangeTrigger.click();
+  const rangePopup = page
+    .locator('[data-slot="popover-content"]')
+    .filter({ has: page.getByRole("grid") });
+  await rangePopup
+    .getByRole("grid")
+    .nth(0)
+    .getByRole("button", { name: /15th/ })
+    .click();
+  assert.equal(
+    await rangePopup.getByRole("grid").count(),
+    2,
+    "First endpoint leaves both months open",
+  );
+  await rangePopup
+    .getByRole("grid")
+    .nth(1)
+    .getByRole("button", { name: /15th/ })
+    .click();
+  await rangePopup.waitFor({ state: "hidden" });
+  assert.ok(
+    (await rangeTrigger.textContent()).includes("–"),
+    "Cross-month range is reflected in the trigger",
+  );
   await page
     .locator("#c-AlertDialog")
     .getByRole("button", { name: "删除工作空间" })
@@ -190,6 +336,7 @@ try {
     "c-FactList",
     "c-Table",
     "c-ToggleGroup",
+    "c-ButtonGroup",
   ]) {
     const section = page.locator(`#${id}`);
     await section.scrollIntoViewIfNeeded();

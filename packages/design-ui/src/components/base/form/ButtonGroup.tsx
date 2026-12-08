@@ -14,6 +14,12 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
+import {
+  controlContent,
+  controlHeight,
+  controlPadding,
+  type ControlSize,
+} from "../../../styles/recipes";
 
 /** 方向档的**运行时数组**，类型由它推导。预览面遍历全部档位时引这里。 */
 export const BUTTON_GROUP_ORIENTATIONS = ["horizontal", "vertical"] as const;
@@ -62,14 +68,17 @@ export function ButtonGroup({
  */
 export function ButtonGroupText({
   className,
+  size = "default",
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & { readonly size?: ControlSize }) {
   return (
     <div
       data-slot="button-group-text"
       className={cn(
-        "flex items-center gap-2xs rounded-md border border-control-border",
-        "bg-muted px-sm text-label-lg text-muted-foreground",
+        "flex shrink-0 items-center gap-2xs rounded-md border border-stroke-outline bg-background text-muted-foreground",
+        controlContent[size],
+        controlHeight[size],
+        controlPadding[size],
         "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-icon-sm",
         className,
       )}

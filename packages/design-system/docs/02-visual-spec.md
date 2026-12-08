@@ -223,3 +223,9 @@ SearchSelect 选中值与备选项共享 controlValue[size]；基础 Combobox �
 Popover 默认 align=start，允许 end/center 覆盖并保留碰撞处理。Drawer 入口和左右侧面板统一使用 DS Button、panel、spacing、typography token；不新建平行配方。周期必选用 SegmentedControl（日/周/月/季/年），允许取消选择的散装形式继续用 ToggleGroup。
 
 AlertDialog 是语义容器，ConfirmDestructive 提供确认配方。对不可恢复的工作区/租户等高影响删除，产品传 confirmation.value/label/description 要求精确输入名称或 code；匹配前禁用提交，目标变更/重新打开清空，异步失败保持打开。它是防误操作，不代替服务端授权。低影响删除不强制输入。
+
+### 双月日期范围与按钮组接缝（VF02）
+
+DatePicker range 默认显示相邻双月、固定六周以保持两个月等高；sm以上横排，窄屏纵排，日期格不压缩。弹层受 Base UI available-width/height 限制，超高允许内部滚动。仍由同一Calendar/DayPicker选择区间，不引入第二个范围状态机；第一次选起点保留弹层，第二次完成，可跨月或当天到当天。
+
+ButtonGroupText与outline Button共用stroke-outline描边和background表面，尺寸使用controlContent/Height/Padding。保留文字段弱化文字，禁止静态段与按钮使用不同描边token；横向和纵向接缝均只显示一条边线。

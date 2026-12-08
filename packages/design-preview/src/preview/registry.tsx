@@ -2860,7 +2860,7 @@ function DatePickerDemo() {
           placeholder="选择生效日期"
         />
       </Row>
-      <Row label="日期范围 · 同一个日历选择起止日期">
+      <Row label="日期范围 · 双月选择起止日期（宽屏并排，窄屏纵排）">
         <DatePicker
           mode="range"
           {...(range ? { value: range } : {})}

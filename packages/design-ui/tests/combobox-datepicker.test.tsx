@@ -140,21 +140,22 @@ describe("DatePicker range", () => {
     );
     await user.click(screen.getByRole("button"));
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getAllByRole("grid")).toHaveLength(2);
     const end = within(dialog).getByRole("button", {
-      name: /August 20th/,
+      name: /September 20th/,
     });
     await user.click(end);
     expect(onValueChange.mock.lastCall?.[0]).toEqual({
       from: new Date(2026, 7, 12),
-      to: new Date(2026, 7, 20),
+      to: new Date(2026, 8, 20),
     });
     rerender(
       <DatePicker
         mode="range"
-        value={{ from: new Date(2026, 7, 12), to: new Date(2026, 7, 20) }}
+        value={{ from: new Date(2026, 7, 12), to: new Date(2026, 8, 20) }}
       />,
     );
-    expect(screen.getByRole("button")).toHaveTextContent("2026年8月20日");
+    expect(screen.getByRole("button")).toHaveTextContent("2026年9月20日");
   });
 });
 
@@ -165,14 +166,14 @@ it("range selection starts open and permits same-day ranges on the second click"
     <DatePicker mode="range" onValueChange={change} />,
   );
   await user.click(screen.getByRole("button"));
-  let grid = await screen.findByRole("grid");
+  let grid = (await screen.findAllByRole("grid"))[0]!;
   await user.click(within(grid).getByRole("button", { name: /15th/ }));
   const first = change.mock.lastCall?.[0];
   expect(first.from).toBeInstanceOf(Date);
   expect(first.to).toBeUndefined();
-  expect(screen.getByRole("grid")).toBeInTheDocument();
+  expect(screen.getAllByRole("grid")).toHaveLength(2);
   rerender(<DatePicker mode="range" value={first} onValueChange={change} />);
-  grid = screen.getByRole("grid");
+  grid = screen.getAllByRole("grid")[0]!;
   await user.click(within(grid).getByRole("button", { name: /15th/ }));
   expect(change.mock.lastCall?.[0]).toEqual({
     from: first.from,

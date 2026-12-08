@@ -89,10 +89,15 @@ export function DatePicker(props: DatePickerProps) {
           </Button>
         }
       />
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent
+        align="start"
+        className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-y-auto p-0"
+      >
         {props.mode === "range" ? (
           <Calendar
             mode="range"
+            numberOfMonths={2}
+            fixedWeeks
             {...(props.value ? { selected: props.value } : {})}
             {...(props.value?.from ? { defaultMonth: props.value.from } : {})}
             onSelect={(next, day) => {
