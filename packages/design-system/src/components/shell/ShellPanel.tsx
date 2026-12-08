@@ -1059,7 +1059,7 @@ function ScopePanelBody({
                          * hover 也钉住，否则划过选中项时它会先变灰再变回来。
                          */
                         selected
-                          ? "bg-accent text-primary-text hover:bg-accent"
+                          ? "bg-accent text-foreground hover:bg-accent"
                           : "bg-muted text-muted-foreground",
                       )}
                     >

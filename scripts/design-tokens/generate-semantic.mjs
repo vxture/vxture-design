@@ -22,6 +22,7 @@ import {
   INTENT_FAMILIES,
   INTENT_RAMPS,
   INTENT_SLOTS,
+  INTENT_SLOT_OVERRIDES,
   INTENT_SLOT_ORDER,
   LEVEL_HUE,
   LEVEL_RAMP,
@@ -86,7 +87,10 @@ function intentRows(mode) {
       errors.push(`${family}：未知阶型 ${rampKey}`);
       continue;
     }
-    const slots = INTENT_SLOTS[mode];
+    const slots = {
+      ...INTENT_SLOTS[mode],
+      ...INTENT_SLOT_OVERRIDES[mode]?.[family],
+    };
     for (const slot of INTENT_SLOT_ORDER) {
       const name = slot ? `${family}-${slot}` : family;
       const where = `${mode} ${name}`;

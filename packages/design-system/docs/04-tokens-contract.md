@@ -171,3 +171,5 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 描边不再统一使用深中性轮廓。stroke-subtle为弱分隔（虚线行/字段）；border为容器标准边线；stroke-outline为按钮与分段组轻轮廓；control-border为输入/选择/勾选的可辨识边界；stroke-emphasis为hover强调；ring为品牌焦点；destructive等状态保持独立。明暗主题以各自T1中性阶与10–15%品牌阶在sRGB混合，只有低饱和蓝灰倾向，不把常态边框变成品牌蓝。
 
 Button outline/Toggle outline/偏好分段采用stroke-outline；输入/选择继续control-border，hover仅在非disabled、非focus-within、非invalid时加强，焦点与错误不被hover覆盖。panel与hairline引用共享角色。颜色来源为color-policy.mjs，禁止手改生成CSS。色彩门户#stroke-specimens提供用途和真实控件对照。当前内存压力下未完成浏览器对比度与视觉验收，不能据生成成功声称视觉通过。
+
+2026-12-08对比度审计：文字不得借意图fill充当text。浅色muted-foreground/content-tertiary用neutral600；暗色品牌text/link用brand300、品牌muted-foreground用brand200，避免neutral800卡片和微染背景对比不足。其他意图族沿用默认阶型，品牌作为基于实际色板对比度的明确例外。生成器从color-policy唯一输入派生，不在主题CSS手改。

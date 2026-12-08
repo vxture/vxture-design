@@ -67,9 +67,9 @@ try {
     await page.locator("section[id^=c-]").first().waitFor();
     // SSR presence is not proof that all interactive primitives have hydrated.
     if (route === "atom") {
-      await page.locator("#r-cb2").click();
-      await page.waitForFunction(() =>
-        document.querySelector("#r-cb2")?.hasAttribute("data-checked"),
+      await page.getByRole("checkbox", { name: "未选中", exact: true }).click();
+      await page.waitForFunction(
+        () => document.querySelector("#r-cb2")?.checked,
       );
     } else {
       await page

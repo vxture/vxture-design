@@ -104,3 +104,7 @@ Framework通过/actions提供纯词典与确定性组序，通过/actions/react�
 UserInfoSimple头像改media-sm（48px）、回退文字去掉0.7em缩放，名称title-lg、辅助body-default；UserInfoOneline/TenantInfoOneline用同一1lh点击容器和基线补偿，图标/头像满铺容器且不溢出，浏览器以行高不增长为验收。租户触发器新增contextLabel，组织名称加粗加深、工作区同字号弱化；“组织/个人”是预览数据文案，DS不硬编码租户类型。ShellPanelSlots默认五位、可选四位、超量不展开，空位占位；引导图标仍与其他行同列，内容增加少量缩进。
 
 新增presentation-feedback27密度/字号/窗口用例、hover前后几何与未知值不缩放检查，完整回归仍须同SHA CI。首次本地定向测试停在旧Vitest4.1.11启动阶段，已停止不计通过；本机包构建另有日志feedback-build.txt，后续以新锁CI为完整结论。
+
+### 当前状态入口（2026-12-08定稿审计）
+
+此前BM06 Windows内存与本机预览阻断均为历史，已通过重启后的同CI静态产物3060恢复与资源复验解除。BM01–06工程退出证据与后续安全、菜单、日期/输入及系统性修正的精确提交由PR165记录绑定；RC01现行设计/API清单见088。不能把前文阶段性阻断当当前状态，也不能把恢复预览等同人审/发布/产品采用。FilterPanel已按用户定稿决定删除，原四主批次和人工发布义务不变。

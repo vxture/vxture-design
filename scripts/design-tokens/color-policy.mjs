@@ -68,6 +68,11 @@ export const INTENT_SLOTS = {
   },
 };
 
+// Brand blue needs a lighter text step on dark cards than the other hue families.
+export const INTENT_SLOT_OVERRIDES = {
+  dark: { primary: { text: 300, "muted-foreground": 200 } },
+};
+
 /**
  * 等级族 L1–L5：序数用明度表达，类别才用色相（owner 2026-08-06）。
  *
@@ -166,8 +171,8 @@ export const STANDALONE_COLORS = [
   ["content-tertiary", "neutral-600", "neutral-400"],
   ["content-disabled", "neutral-300", "neutral-600"],
   ["content-on-fill", "white", "white"],
-  ["link", "brand-600", "brand-400"],
-  ["link-hover", "brand-700", "brand-300"],
+  ["link", "brand-600", "brand-300"],
+  ["link-hover", "brand-700", "brand-200"],
   ["content-on-inverse", "neutral-50", "neutral-900"],
   /* stroke */
   // Neutral stroke roles are defined in STROKE_COLORS below.

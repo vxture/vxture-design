@@ -216,6 +216,7 @@ const CommandSeparator = React.forwardRef<
   return (
     <CommandPrimitive.Separator
       ref={ref}
+      aria-hidden="true"
       className={cn("-mx-2xs my-2xs h-px bg-border", className)}
       {...props}
     />

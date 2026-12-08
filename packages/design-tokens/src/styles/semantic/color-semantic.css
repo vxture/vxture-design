@@ -192,8 +192,8 @@
   --content-tertiary: var(--vx-color-neutral-400);
   --content-disabled: var(--vx-color-neutral-600);
   --content-on-fill: var(--vx-color-white);
-  --link: var(--vx-color-brand-400);
-  --link-hover: var(--vx-color-brand-300);
+  --link: var(--vx-color-brand-300);
+  --link-hover: var(--vx-color-brand-200);
   --content-on-inverse: var(--vx-color-neutral-900);
 
   /* stroke */
@@ -214,9 +214,9 @@
   --primary-muted: var(--vx-color-brand-950);
   --primary-muted-hover: var(--vx-color-brand-900);
   --primary-muted-active: var(--vx-color-brand-800);
-  --primary-muted-foreground: var(--vx-color-brand-300);
+  --primary-muted-foreground: var(--vx-color-brand-200);
   --primary-border: var(--vx-color-brand-500);
-  --primary-text: var(--vx-color-brand-400);
+  --primary-text: var(--vx-color-brand-300);
   --destructive: var(--vx-color-red-600);
   --destructive-hover: var(--vx-color-red-700);
   --destructive-active: var(--vx-color-red-800);

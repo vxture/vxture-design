@@ -210,7 +210,7 @@ export function CategoryLayouts({
                   );
                 })}
             </svg>
-            <strong className="absolute text-heading-sm text-primary tabular-nums">
+            <strong className="absolute text-heading-sm text-primary-text tabular-nums">
               {complete ? fmt(total) : "\u2014"}
             </strong>
           </div>
@@ -383,7 +383,7 @@ export function CategoryLayouts({
                   />
                 )}
               </span>
-              <span className="w-table-col-fixed shrink-0 text-end tabular-nums text-primary">
+              <span className="w-table-col-fixed shrink-0 text-end tabular-nums text-primary-text">
                 {total === null ? "\u2014" : fmt(total!)}
               </span>
             </span>,

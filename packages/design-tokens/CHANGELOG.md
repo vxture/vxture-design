@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Raise light muted-foreground/content-tertiary to neutral-600 for readable secondary text on gray and tinted surfaces. No token names removed; candidate token value change requires release review.
+- Raise light muted-foreground/content-tertiary to neutral-600 for readable secondary text on gray and tinted surfaces. Dark brand text/link use brand-300 (muted foreground200) for card contrast; filled primary colors stay unchanged. No token names removed; candidate token value change requires release review.
 
 ## Unreleased — minor candidate
 
