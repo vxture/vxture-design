@@ -147,8 +147,8 @@ describe("LabeledValue · 主角是数字", () => {
     );
     const label = screen.getByText("本月用量");
     const value = screen.getByText("1,284");
-    expect(label.closest("[class*='text-label']")).not.toBeNull();
-    expect(value.className).toContain("text-title-lg");
+    expect(label.closest(".text-body-default")).not.toBeNull();
+    expect(value.className).toContain("text-body-default");
     expect(value.className).not.toContain("text-lg");
     expect(container.querySelector("h1,h2,h3,h4")).toBeNull();
   });

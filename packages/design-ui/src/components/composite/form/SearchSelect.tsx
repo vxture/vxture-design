@@ -12,7 +12,7 @@ import {
 } from "./Combobox";
 import { Button } from "../../base/form/Button";
 import { cn } from "../../../utils/cn";
-import type { ControlSize } from "../../../styles/recipes";
+import { controlValue, type ControlSize } from "../../../styles/recipes";
 
 export interface SearchSelectItem {
   value: string;
@@ -64,6 +64,7 @@ export function SearchSelect({
             size={size}
             className={cn(
               "min-w-0 justify-between",
+              controlValue[size],
               fill ? "w-full" : "w-fit",
               className,
             )}
@@ -78,6 +79,7 @@ export function SearchSelect({
         <ComboboxList>
           {(item: SearchSelectItem) => (
             <ComboboxItem
+              className={controlValue[size]}
               key={item.value}
               value={item}
               disabled={item.disabled}

@@ -7,7 +7,7 @@
  * @category Components - Display
  *
  * 结构照 shadcn 官方 Table，视觉语法对齐本仓 DataTable 的透明模式（workplan
- * §1 V5）：不套容器卡，表头下实线开区块、行间虚线分行，首末列内边距归零让
+ * §1 V5）：不套容器卡，表头下实线开区块、行间虚线分行，首末列保留 table-inset 内边距让
  * 文字与上下文左右缘对齐。与 DataTable 的分工：那件管三态 / 排序 / 选择的
  * 完整骨架，本族只管 markup——列结构不规则、或要自己接 table 库时用这族。
  *
@@ -155,7 +155,8 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         scope="col"
         className={cn(
           "whitespace-nowrap px-md py-sm align-middle text-label-default font-normal",
-          columnRole === "content" && "first:pl-0 last:pr-0",
+          columnRole === "content" &&
+            "first:pl-table-inset last:pr-table-inset",
           ALIGN[align],
           ROLE[columnRole],
           className,
@@ -176,7 +177,8 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
         ref={ref}
         className={cn(
           "px-md py-md align-middle text-foreground",
-          columnRole === "content" && "first:pl-0 last:pr-0",
+          columnRole === "content" &&
+            "first:pl-table-inset last:pr-table-inset",
           ALIGN[align],
           ROLE[columnRole],
           className,

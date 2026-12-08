@@ -582,7 +582,7 @@ function DataTable<TRow>({
                     }
                     className={cn(
                       "whitespace-nowrap px-md py-sm font-normal",
-                      "first:pl-0 last:pr-0",
+                      "first:pl-table-inset last:pr-table-inset",
                       // 表头一律居中，与列的 align 无关——align 说的是数据。
                       "text-center",
                       column.width && column.width !== "auto"
@@ -649,7 +649,10 @@ function DataTable<TRow>({
               Array.from({ length: loadingRows }, (_, i) => (
                 <tr key={`skeleton-${i}`} aria-hidden="true">
                   {Array.from({ length: colSpan }, (_, c) => (
-                    <td key={c} className="px-md py-sm first:pl-0 last:pr-0">
+                    <td
+                      key={c}
+                      className="px-md py-sm first:pl-table-inset last:pr-table-inset"
+                    >
                       <Skeleton className="h-control-xs w-full" />
                     </td>
                   ))}
@@ -811,7 +814,7 @@ function DataTable<TRow>({
                           key={column.id}
                           className={cn(
                             "px-md py-md align-middle text-foreground",
-                            "first:pl-0 last:pr-0",
+                            "first:pl-table-inset last:pr-table-inset",
                             ALIGN[column.align ?? defaultAlign(columnIndex)],
                             column.width && column.width !== "auto"
                               ? WIDTH[column.width]

@@ -81,7 +81,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-md", className)}
+      className={cn("w-fit max-w-full p-md", className)}
       classNames={{
         months: "relative flex flex-col gap-md sm:flex-row",
         month: "flex w-full flex-col gap-xs",

@@ -30,7 +30,7 @@ export const PopoverContent = React.forwardRef<
 >(function PopoverContent(
   {
     className,
-    align = "center",
+    align = "start",
     alignOffset,
     side = "bottom",
     sideOffset = 4,
@@ -61,7 +61,7 @@ export const PopoverContent = React.forwardRef<
           data-slot="popover-content"
           className={cn(
             overlayWidthClass[width],
-            "z-popover p-lg outline-none",
+            "z-popover p-lg text-left outline-none",
             panel.base,
             panel.popover,
             overlayMotion,

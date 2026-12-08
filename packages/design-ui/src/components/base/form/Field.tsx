@@ -221,7 +221,10 @@ export function FieldLabel({
      所以外层 span 接过 `field-label` 这个槽（labeled 方向的网格定位认的是它）。
      自带 TooltipProvider：不是每个消费方都在根上挂了一个，缺了它 Tooltip 直接抛。 */
   return (
-    <span data-slot="field-label" className="flex w-fit items-center gap-2xs">
+    <span
+      data-slot="field-label"
+      className="flex w-fit items-center gap-2xs text-label-default"
+    >
       {text}
       <TooltipProvider delay={200}>
         <Tooltip>
@@ -233,7 +236,7 @@ export function FieldLabel({
                 data-slot="field-hint"
                 className={cn(
                   interactive,
-                  "inline-flex size-control-sm shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
+                  "inline-flex size-[1lh] shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Icon name="help" size="sm" aria-hidden="true" />

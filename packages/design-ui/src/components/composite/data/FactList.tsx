@@ -11,10 +11,12 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
+import { Icon, type IconName } from "../../../icons";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
 
 export interface Fact {
   readonly label: React.ReactNode;
+  readonly icon?: IconName;
   readonly value: React.ReactNode;
   readonly tone?: StatusBadgeTone;
 }
@@ -35,27 +37,33 @@ export interface FactListProps {
 
 function FactList({ facts, className }: FactListProps) {
   return (
-    <dl
-      className={cn(
-        "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-sm gap-y-xs",
-        className,
-      )}
-    >
+    <dl className={cn("flex min-w-0 flex-col text-body-default", className)}>
       {facts.map((fact, index) => {
         const tone = fact.tone ?? "neutral";
         return (
-          <div key={index} className="contents">
+          <div
+            key={index}
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline gap-x-md border-b border-dashed border-border py-sm last:border-0"
+          >
             {/* Labels stay neutral; semantic tone highlights only the value. */}
             <dt
               className={cn(
-                "text-label-default font-normal text-muted-foreground",
+                "flex min-w-0 items-center gap-xs text-body-default font-normal text-muted-foreground",
               )}
             >
-              {fact.label}
+              {fact.icon ? (
+                <Icon
+                  name={fact.icon}
+                  size="sm"
+                  className="shrink-0"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="min-w-0 break-words">{fact.label}</span>
             </dt>
             <dd
               className={cn(
-                "min-w-0 break-words text-title-default",
+                "min-w-0 break-words text-body-default font-medium",
                 tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
               )}
             >

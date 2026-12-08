@@ -20,15 +20,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AspectRatio,
   Avatar,
   AvatarImage,
@@ -791,6 +782,9 @@ export const ENTRIES: readonly Entry[] = [
             <ToggleGroupItem value="month">月</ToggleGroupItem>
           </ToggleGroup>
         </Row>
+        <Row label="周期选择 · 组合模式（日 / 周 / 月 / 季 / 年）">
+          <PeriodSelectionDemo />
+        </Row>
         <Row label="尺寸档位（Root 统一下发；纯图标规格名置于控件外）">
           {TOGGLE_SIZES.map((size) => (
             <div
@@ -1143,7 +1137,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["shadcn", "adapted"],
     axes: [{ name: "mode", values: ["single", "range"] }],
     deviation:
-      "classNames key 逐个对过 react-day-picker v10 枚举；选中态不走 selected/range_* 的 classNames（同格双 key 会赌 CSS 顺序），改自定义 DayButton 读 modifiers 按条件拼类；箭头换本仓 Icon",
+      "基础日历部件：复用 react-day-picker v10，提供单日与区间选择；DS 适配 token、图标与状态。DatePicker 只组合此日历，不实现第二套日历。",
     render: () => <CalendarDemo />,
   },
 
@@ -1303,40 +1297,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["shadcn", "vxture"],
     deviation:
       "沿用 Base UI AlertDialog 的确认语义；扩展位置参数，按钮复用 DS 配方。",
-    render: () => (
-      <Row>
-        <AlertDialog>
-          <AlertDialogTrigger
-            render={
-              <Button
-                variant="destructive"
-                confirmExempt="本条演示的就是手工组合 AlertDialog，确认由它承担；且 render 与 confirm 互斥"
-              >
-                删除工作空间
-              </Button>
-            }
-          />
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>确定要删除吗？</AlertDialogTitle>
-              <AlertDialogDescription>
-                工作空间及其全部成员授权将立即失效，且不可恢复。没有 X
-                关闭钮：必须在两个按钮之间表态。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>取消</AlertDialogCancel>
-              {/* 不可撤销的落锤动作换到实心红档，样式函数与 Button 共用。 */}
-              <AlertDialogAction
-                className={buttonVariants({ variant: "destructive-strong" })}
-              >
-                确认删除
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </Row>
-    ),
+    render: () => <WorkspaceDeletionDemo />,
   },
   {
     name: "ConfirmDestructive",
@@ -2552,7 +2513,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["vxture", "patterns"],
     covers: ["LabeledValue"],
     deviation:
-      "LabeledValue 是一条「标签 + 值」，FactList 是若干条排成一列。值可带色调，但色调取自 StatusBadgeTone 这一套语义色，不另开一份——同一个「危险」在徽章和事实行里必须是同一个红",
+      "紧凑事实行：标签和值使用同档正文，标签弱化、值强调；固定列对齐与轻分隔，可选图标。LabeledValue 是上下排列的单条事实，不使用指标大字。",
     render: () => <FactListDemo />,
   },
   {
@@ -2884,6 +2845,10 @@ function CalendarDemo() {
 }
 
 function DatePickerDemo() {
+  const [range, setRange] = React.useState<
+    import("@vxture/design-system").DateRange | undefined
+  >();
+  const [end, setEnd] = React.useState<Date | undefined>(new Date(2026, 7, 20));
   const [date, setDate] = React.useState<Date | undefined>(
     new Date(2026, 7, 12),
   );
@@ -2896,15 +2861,31 @@ function DatePickerDemo() {
           placeholder="选择生效日期"
         />
       </Row>
-      <Row label="表单栏填满 · fill" stack>
-        <div className="w-full max-w-panel-md">
-          <DatePicker
-            fill
-            {...(date !== undefined ? { value: date } : {})}
-            onValueChange={setDate}
-            placeholder="选择生效日期"
-          />
-        </div>
+      <Row label="日期范围 · 同一个日历选择起止日期">
+        <DatePicker
+          mode="range"
+          {...(range ? { value: range } : {})}
+          onValueChange={setRange}
+          placeholder="选择日期范围"
+        />
+      </Row>
+      <Row label="起止组合 · 各自选择，控件始终按内容收缩">
+        <DatePicker
+          {...(date ? { value: date } : {})}
+          onValueChange={setDate}
+          placeholder="开始日期"
+        />
+        <span
+          className="text-body-default text-muted-foreground"
+          aria-hidden="true"
+        >
+          –
+        </span>
+        <DatePicker
+          {...(end ? { value: end } : {})}
+          onValueChange={setEnd}
+          placeholder="结束日期"
+        />
       </Row>
     </div>
   );
@@ -4577,13 +4558,23 @@ function FactListDemo() {
   return (
     <div className="flex flex-col gap-md">
       <Row label="FactList（若干条，值可带色调）" stack>
-        <div className="w-overlay-lg">
+        <div className="w-full max-w-panel-sm">
           <FactList
             facts={[
-              { label: "订阅套餐", value: "专业版" },
-              { label: "本期用量", value: "82%", tone: "warning" },
-              { label: "欠费金额", value: "¥1,240.00", tone: "danger" },
-              { label: "下次续费", value: "2026-09-01" },
+              { label: "订阅套餐", value: "专业版", icon: "squares-four" },
+              {
+                label: "本期用量",
+                value: "82%",
+                tone: "warning",
+                icon: "chart-bar",
+              },
+              {
+                label: "欠费金额",
+                value: "¥1,240.00",
+                tone: "danger",
+                icon: "receipt",
+              },
+              { label: "下次续费", value: "2026-09-01", icon: "calendar" },
             ]}
           />
         </div>
@@ -5233,5 +5224,46 @@ function StandardActionMenuDemo() {
         最近操作：{lastAction}
       </p>
     </div>
+  );
+}
+
+function PeriodSelectionDemo() {
+  const [period, setPeriod] = React.useState("month");
+  return (
+    <SegmentedControl
+      appearance="joined"
+      ariaLabel="周期"
+      value={period}
+      onChange={setPeriod}
+      items={[
+        { value: "day", label: "日" },
+        { value: "week", label: "周" },
+        { value: "month", label: "月" },
+        { value: "quarter", label: "季" },
+        { value: "year", label: "年" },
+      ]}
+    />
+  );
+}
+function WorkspaceDeletionDemo() {
+  return (
+    <DestructiveButton
+      confirm={{
+        verb: "删除",
+        target: "工作空间 demo-workspace",
+        titleTemplate: "{verb}{target}？",
+        consequence: "工作空间及其全部成员授权将立即失效，且不可恢复。",
+        confirmation: {
+          value: "demo-workspace",
+          label: "输入工作空间 code 以确认",
+          description: "请输入 demo-workspace，区分大小写。",
+        },
+        cancelLabel: "取消",
+        blockedHint: "请准确输入工作空间 code",
+        onConfirm: () => undefined,
+      }}
+    >
+      删除工作空间
+    </DestructiveButton>
   );
 }

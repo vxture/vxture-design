@@ -35,7 +35,10 @@ export function ComboboxTrigger({
     <Primitive.Trigger
       aria-label="Open options"
       data-slot="combobox-trigger"
-      className={cn("inline-flex items-center gap-xs", className)}
+      className={cn(
+        "inline-flex items-center gap-xs text-body-default font-normal",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -193,7 +196,7 @@ export function ComboboxItem({
       data-slot="combobox-item"
       className={cn(
         menuItemContent,
-        "flex items-center rounded-sm px-sm py-xs text-body-small outline-none data-highlighted:bg-accent data-disabled:opacity-disabled",
+        "flex items-center rounded-sm px-sm py-xs text-body-default font-normal outline-none data-highlighted:bg-accent data-disabled:opacity-disabled",
         className,
       )}
       {...props}

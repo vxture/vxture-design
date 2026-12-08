@@ -184,15 +184,15 @@ InputOTP `fill` 默认 false；设为 true 时在可用空间内适配正方形�
 
 ### 控件宽度、字段主次与紧凑组合（SC01 修订）
 
-DatePicker/Combobox 默认随内容宽度，不用媒体尺寸固定宽度；表单需要占满列时显式 fill。图标、文字、内边距共同决定自然宽度；长值在窄容器截断。宽度不影响控件高度档位。
+DatePicker 始终使用内容宽度，移除 fill；支持 single/range 和两个单日控件的起止组合。Combobox 默认随内容宽度，表单需要占满列时显式 fill。图标、文字、内边距共同决定自然宽度；长值在窄容器截断。宽度不影响控件高度档位。
 
 FieldLabel 使用 label-default、normal、muted-foreground，内容使用正文与 foreground。必填星号与错误状态维持语义色。编辑场景保留控件高度；只读批量事实使用 FieldGroup presentation=display，item 内 gap-2xs，item 之间 gap-md，FieldValue 不再强制控件高度。横向编辑复用 orientation=labeled，标签列宽由 field-label token 控制；horizontal 仍专用于开关/复选控件。
 
 OTP fill 的含义修正为“在可用空间内适配正方形格”，不是把格子横向撑满。格子宽高相等，不超过选定控件档；不足时等比例缩小。整组可居中，验证卡受 panel 宽度限制。旧的等分全宽长方形规则退役。
 
-Calendar 日期点击区域仍为 40px 正方形；周行之间不额外叠加 margin，月份标题与网格间距 gap-xs。FactList 中标签保持中性 12px、值使用 title-default，语义色只强调值；LabeledValue 使用 title-lg。MetricListCard 标题文字、描述、正文和底部信息共用内容列，图标使用独立窄列；footer 信息与 footerActions 两端对齐。
+Calendar 日期点击区域仍为 40px 正方形；周行之间不额外叠加 margin，月份标题与网格间距 gap-xs。FactList 标签和值均使用 body-default，通过标签弱化/值 medium 区分主次；支持可选图标、对齐的标签/值列与虚线分隔。LabeledValue 也是 body-default，不承担大数字指标。MetricListCard 标题文字、描述、正文和底部信息共用内容列，图标使用独立窄列；footer 信息与 footerActions 两端对齐。
 
-Table 与 DataTable 采用相同列语法：表头默认居中，内容按 left/center/right/numeric 对齐。numeric 使用 tabular-nums。Table 功能列通过 columnRole 指定 selection/actions（64px）或 buttons（128px），不取消固定功能列两端留白。
+Table 与 DataTable 采用相同列语法：表头默认居中，内容按 left/center/right/numeric 对齐。numeric 使用 tabular-nums。Table 功能列通过 columnRole 指定 selection/actions（64px）或 buttons（128px），内容首末列与功能列均保留 table-inset 留白，避免文字贴住悬停/选中背景边缘。
 
 OTP lg 数字使用 display-xs（默认30px），在格子缩小时以格宽70%为上限适配；字号上限仍来自DS token。模拟光标继承数字字号，以1em高度适配。两个验证码预览面板采用3–3分组，组内格保持方正，输入区首末边缘与标题/操作按钮内容列对齐；不移除Card统一内边距。
 
@@ -215,3 +215,11 @@ DataTable表头全选：支持选择时保留控件与64px列布局，无任何�
 DropdownMenu与ContextMenu共享Item/Group/Separator/Submenu，禁止复制条目样式。条目顺序：icon/选择指示 → name → 可选真实shortcut → 可选外部打开标识/子菜单箭头。icon使用sm槽，间距使用md token；只要同一ActionMenu存在图标，其他项也保留槽位，名称列对齐。无图标全菜单不强加空槽。默认不显示“操作”总标题或组名；显式group切分组、groupLabels按需显示语义组名；无组名仍有分隔线，不渲染首尾重复分隔线。DS不重排输入。
 
 ActionMenu链接以href/target传入，整行原生anchor，_blank附noopener noreferrer和尾部标识；同窗口外部目标可显式external=true及externalLabel。非链接动作使用onSelect；危险动作仍须confirm或有理由confirmExempt，链接不能承担危险操作。快捷键字符串只显示宿主实际绑定，不在DS创建全局快捷键。菜单按完整内容确定宽度，限制在Base可用宽高，超高纵向滚动；极端长名称在有限视口内截断，调用方应提供简短明确名称。名称、图标和分组词典归Framework，权限/路由/执行归产品。
+
+### 控件与浮层一致性（VF01）
+
+SearchSelect 选中值与备选项共享 controlValue[size]；基础 Combobox 默认正文大小，选中依靠勾选与背景，不改变字号。InputGroup 数字输入明确使用正文值刻度，前后缀弱化。Field 帮助按钮按标签行高定界，不提升标签行；键盘焦点保留。
+
+Popover 默认 align=start，允许 end/center 覆盖并保留碰撞处理。Drawer 入口和左右侧面板统一使用 DS Button、panel、spacing、typography token；不新建平行配方。周期必选用 SegmentedControl（日/周/月/季/年），允许取消选择的散装形式继续用 ToggleGroup。
+
+AlertDialog 是语义容器，ConfirmDestructive 提供确认配方。对不可恢复的工作区/租户等高影响删除，产品传 confirmation.value/label/description 要求精确输入名称或 code；匹配前禁用提交，目标变更/重新打开清空，异步失败保持打开。它是防误操作，不代替服务端授权。低影响删除不强制输入。

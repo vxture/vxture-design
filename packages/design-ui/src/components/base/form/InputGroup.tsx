@@ -123,8 +123,9 @@ export const InputGroupInput = React.forwardRef<
       className={cn(
         "h-full w-full min-w-0 flex-1 bg-transparent outline-none",
         controlPadding[size],
+        controlValue[size],
         controlMobileValue[size],
-        "text-inherit max-md:leading-tight font-normal text-foreground placeholder:text-muted-foreground",
+        "max-md:leading-tight font-normal text-foreground placeholder:text-muted-foreground",
         "disabled:cursor-not-allowed",
         className,
       )}

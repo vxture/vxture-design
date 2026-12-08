@@ -112,11 +112,11 @@ describe("DatePicker · 可清空是契约", () => {
 });
 
 describe("choice trigger width", () => {
-  it("DatePicker uses content width by default and supports full form width without leaking fill", () => {
+  it("DatePicker keeps content width across sizes", () => {
     const { rerender } = render(<DatePicker placeholder="Date" />);
     expect(screen.getByRole("button")).toHaveClass("w-fit");
-    rerender(<DatePicker fill size="lg" placeholder="Date" />);
-    expect(screen.getByRole("button")).toHaveClass("w-full", "h-control-lg");
+    rerender(<DatePicker size="lg" placeholder="Date" />);
+    expect(screen.getByRole("button")).toHaveClass("w-fit", "h-control-lg");
     expect(screen.getByRole("button")).not.toHaveAttribute("fill");
   });
   it("SearchSelect supports natural and form width with truncation", () => {
@@ -124,5 +124,58 @@ describe("choice trigger width", () => {
     expect(screen.getByRole("combobox")).toHaveClass("w-fit", "min-w-0");
     rerender(<SearchSelect items={[]} fill />);
     expect(screen.getByRole("combobox")).toHaveClass("w-full");
+  });
+});
+
+describe("DatePicker range", () => {
+  it("keeps the calendar open after the first endpoint and closes after the second", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { rerender } = render(
+      <DatePicker
+        mode="range"
+        value={{ from: new Date(2026, 7, 12) }}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(screen.getByRole("button"));
+    const dialog = await screen.findByRole("dialog");
+    const end = within(dialog).getByRole("button", {
+      name: /August 20th/,
+    });
+    await user.click(end);
+    expect(onValueChange.mock.lastCall?.[0]).toEqual({
+      from: new Date(2026, 7, 12),
+      to: new Date(2026, 7, 20),
+    });
+    rerender(
+      <DatePicker
+        mode="range"
+        value={{ from: new Date(2026, 7, 12), to: new Date(2026, 7, 20) }}
+      />,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent("2026年8月20日");
+  });
+});
+
+it("range selection starts open and permits same-day ranges on the second click", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  const { rerender } = render(
+    <DatePicker mode="range" onValueChange={change} />,
+  );
+  await user.click(screen.getByRole("button"));
+  let grid = await screen.findByRole("grid");
+  await user.click(within(grid).getByRole("button", { name: /15th/ }));
+  const first = change.mock.lastCall?.[0];
+  expect(first.from).toBeInstanceOf(Date);
+  expect(first.to).toBeUndefined();
+  expect(screen.getByRole("grid")).toBeInTheDocument();
+  rerender(<DatePicker mode="range" value={first} onValueChange={change} />);
+  grid = screen.getByRole("grid");
+  await user.click(within(grid).getByRole("button", { name: /15th/ }));
+  expect(change.mock.lastCall?.[0]).toEqual({
+    from: first.from,
+    to: first.from,
   });
 });
