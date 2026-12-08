@@ -74,7 +74,6 @@ import {
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
@@ -1950,44 +1949,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["vxture", "patterns"],
     deviation:
       "数据驱动，只收 items。icon 收为 IconName 而非 ReactNode——传 node 等于把图标尺寸与颜色的决定权交回调用方。danger 项是判别联合：必须给 confirm（本件自弹 ConfirmDestructive）或写明 confirmExempt 理由，「染红」与「拦一下」是同一个决定",
-    render: () => (
-      <Row label="危险项必须二选一：删除带 confirm（前置条件有一条没过，确认钮灰着），归档写了 confirmExempt 理由">
-        <ActionMenu
-          items={[
-            { id: "edit", label: "编辑", icon: "edit" },
-            { id: "copy", label: "复制", icon: "copy" },
-            { id: "lock", label: "已锁定", icon: "key", disabled: true },
-            {
-              id: "archive",
-              label: "归档",
-              icon: "archive",
-              danger: true,
-              separatorBefore: true,
-              // 豁免要写理由，且理由是可 grep 的字符串。归档可撤销，所以不拦。
-              confirmExempt: "归档可在回收站原样还原，不构成不可逆操作",
-              onSelect: () => {},
-            },
-            {
-              id: "delete",
-              label: "删除",
-              icon: "trash",
-              danger: true,
-              confirm: {
-                verb: "删除",
-                target: "模型服务 gpt-4o-mini",
-                consequence:
-                  "删除后不可恢复，已签发给该服务的密钥同时失效，正在进行的请求会立刻中断。",
-                preconditions: [
-                  { label: "服务已下线", met: true },
-                  { label: "没有入口或授权还在引用它", met: false },
-                ],
-                onConfirm: () => {},
-              },
-            },
-          ]}
-        />
-      </Row>
-    ),
+    render: () => <StandardActionMenuDemo />,
   },
   {
     name: "BulkActionBar",
@@ -3727,20 +3689,13 @@ function DropdownMenuDemo() {
             <DropdownMenuContent>
               <DropdownMenuGroup>
                 {named ? <DropdownMenuLabel>编辑操作</DropdownMenuLabel> : null}
-                <DropdownMenuItem>
-                  <Icon name="edit" size="sm" />
-                  编辑
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Icon name="copy" size="sm" />
-                  复制
-                </DropdownMenuItem>
+                <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
+                <DropdownMenuItem icon="copy">复制</DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {named ? <DropdownMenuLabel>其他操作</DropdownMenuLabel> : null}
-                <DropdownMenuItem disabled>
-                  <Icon name="archive" size="sm" />
+                <DropdownMenuItem icon="archive" disabled>
                   禁用项
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -3772,12 +3727,8 @@ function ContextMenuDemo() {
             <ContextMenuContent>
               <ContextMenuGroup>
                 {named ? <ContextMenuLabel>文件操作</ContextMenuLabel> : null}
-                <ContextMenuItem>
-                  <Icon name="edit" size="sm" />
-                  重命名<ContextMenuShortcut>F2</ContextMenuShortcut>
-                </ContextMenuItem>
-                <ContextMenuItem disabled>
-                  <Icon name="folder" size="sm" />
+                <ContextMenuItem icon="edit">重命名</ContextMenuItem>
+                <ContextMenuItem icon="folder" disabled>
                   移动（禁用）
                 </ContextMenuItem>
               </ContextMenuGroup>
@@ -3788,8 +3739,7 @@ function ContextMenuDemo() {
                   显示已归档
                 </ContextMenuCheckboxItem>
                 <ContextMenuSub>
-                  <ContextMenuSubTrigger>
-                    <Icon name="sort-ascending" size="sm" />
+                  <ContextMenuSubTrigger icon="sort-ascending">
                     排序方式
                   </ContextMenuSubTrigger>
                   <ContextMenuSubContent>
@@ -3807,8 +3757,7 @@ function ContextMenuDemo() {
               <ContextMenuSeparator />
               <ContextMenuGroup>
                 {named ? <ContextMenuLabel>危险操作</ContextMenuLabel> : null}
-                <ContextMenuItem className="text-destructive-muted-foreground">
-                  <Icon name="trash" size="sm" />
+                <ContextMenuItem icon="trash" danger>
                   删除
                 </ContextMenuItem>
               </ContextMenuGroup>
@@ -5135,6 +5084,150 @@ function ControlledShellDemo() {
       <p className="text-body-small">
         Viewport feedback is exercised in the controlled-shell browser fixture;
         hidden here to avoid overlaying the preview page.
+      </p>
+    </div>
+  );
+}
+
+function StandardActionMenuDemo() {
+  const [lastAction, setLastAction] = React.useState("尚未操作");
+  const items = [
+    {
+      id: "view",
+      label: "查看详情",
+      icon: "eye" as const,
+      group: "access",
+      href: "#c-ActionMenu",
+    },
+    {
+      id: "open",
+      label: "在新窗口打开",
+      icon: "external-link" as const,
+      group: "access",
+      href: "https://base-ui.com/react/components/menu",
+      target: "_blank" as const,
+    },
+    {
+      id: "edit",
+      label: "编辑",
+      icon: "edit" as const,
+      group: "modify",
+      onSelect: () => setLastAction("编辑"),
+    },
+    {
+      id: "rename",
+      label: "重命名",
+      icon: "text-t" as const,
+      group: "modify",
+      onSelect: () => setLastAction("重命名"),
+    },
+    {
+      id: "copy",
+      label: "复制",
+      icon: "copy" as const,
+      group: "share",
+      onSelect: () => setLastAction("复制"),
+    },
+    {
+      id: "duplicate",
+      label: "创建副本",
+      icon: "copy" as const,
+      group: "share",
+      onSelect: () => setLastAction("创建副本"),
+    },
+    {
+      id: "copy-link",
+      label: "复制链接",
+      icon: "link" as const,
+      group: "share",
+      onSelect: () => setLastAction("复制链接"),
+    },
+    {
+      id: "up",
+      label: "上移",
+      icon: "arrow-up" as const,
+      group: "order",
+      onSelect: () => setLastAction("上移"),
+    },
+    {
+      id: "down",
+      label: "下移",
+      icon: "arrow-down" as const,
+      group: "order",
+      disabled: true,
+      hint: "已位于末尾",
+    },
+    {
+      id: "top",
+      label: "移至顶部",
+      icon: "arrow-line-up" as const,
+      group: "order",
+      onSelect: () => setLastAction("移至顶部"),
+    },
+    {
+      id: "bottom",
+      label: "移至底部",
+      icon: "arrow-line-down" as const,
+      group: "order",
+      onSelect: () => setLastAction("移至底部"),
+    },
+    {
+      id: "pin",
+      label: "置顶",
+      icon: "push-pin" as const,
+      group: "pin",
+      onSelect: () => setLastAction("置顶"),
+    },
+    {
+      id: "archive",
+      label: "归档",
+      icon: "archive" as const,
+      group: "lifecycle",
+      onSelect: () => setLastAction("归档"),
+    },
+    {
+      id: "delete",
+      label: "删除",
+      icon: "trash" as const,
+      group: "danger",
+      danger: true as const,
+      confirm: {
+        verb: "删除",
+        target: "示例条目",
+        consequence: "删除后无法恢复。",
+        onConfirm: () => {
+          setLastAction("删除");
+        },
+      },
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-md">
+      <Row label="标准操作 · 默认无组名，保留组间分隔线">
+        <ActionMenu
+          label="标准操作菜单"
+          externalLabel="在新窗口打开"
+          items={items}
+        />
+      </Row>
+      <Row label="可选组名 · 相同条目、顺序和图标">
+        <ActionMenu
+          label="有组名的标准操作菜单"
+          externalLabel="在新窗口打开"
+          groupLabels={{
+            access: "访问",
+            modify: "修改",
+            share: "复制与共享",
+            order: "排序",
+            pin: "固定",
+            lifecycle: "生命周期",
+            danger: "危险操作",
+          }}
+          items={items}
+        />
+      </Row>
+      <p role="status" className="text-body-small text-muted-foreground">
+        最近操作：{lastAction}
       </p>
     </div>
   );

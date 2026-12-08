@@ -90,3 +90,9 @@ c37507b3f9ebbb4c040831f40674845cf469b33f的CI47669523780（quality-gate、previe
 本机内核内存仍紧张，使用同SHA远端完整质量/行为/浏览器验收，产物同步到现有轻量3060静态预览；不本机编译。导出生成物必须由真实构建工具生成，下载入仓后重新验最终SHA；不手改生成文件或停用快照门禁。
 
 用户补充图片优先：PNG/JPG/SVG标记复用Avatar/Image/Fallback，根容器p-0，图片h-full/w-full/object-cover，无额外内边距，不以Badge模拟图片加载/错误态。图片源自身的透明留白属于资产内容，不承诺自动裁掉。Badge circle仅用于数字/图标标记。FileTrigger为Button+原生file输入组合，迁到composite/form、预览pattern；不是另一套Button，不引入React Aria/MUI底座。真实Button是唯一Tab站，隐藏input由同步用户激活click触发；保留重复文件重选、多选/禁用契约，新增键盘/重选/取消/禁用回归。
+
+### 菜单规范实施（2026-12-08）
+
+用户批准统一菜单结构、操作词典及分组。DS现有DropdownMenuItem是唯一行实现，ContextMenu直接重导出；补齐icon/reserveIconSlot、name、shortcut、external标识与危险态。ActionMenu仍提供竖三点入口和确认生命周期，新增显式group/groupLabels及原生href/target链接，不复制行实现、不执行路由或猜测动作。默认无组名、组间分隔、不显示“操作”标题；DS严格保留调用顺序，外链整行anchor、_blank附noopener noreferrer及读屏说明。菜单表面受Base可用宽高约束，超高纵向滚动。快捷键仅显示宿主已实现的绑定，不注册全局快捷键。
+
+Framework通过/actions提供纯词典与确定性组序，通过/actions/react绑定DS条目并保留删除确认判别契约；产品提供允许出现的动作、路由、回调、鉴权和确认文案。区别copy/duplicate、pin/moveToTop，置顶不是排序上移。当前只迁DS/Framework展示站，其他产品没有迁移，不能宣称全产品已统一。新增菜单键盘/链接/分组及54组合浏览器验收；本机非分页池仍异常，完整构建与浏览器以同SHA远端CI为准，3060仅更新通过后的CI产物。

@@ -71,7 +71,7 @@ export const ContextMenuContent = React.forwardRef<
           data-slot="context-menu-content"
           className={cn(
             overlayMinWidthClass[width],
-            "z-dropdown overflow-hidden p-2xs outline-none",
+            "z-dropdown max-w-(--available-width) max-h-(--available-height) overflow-x-hidden overflow-y-auto p-2xs outline-none",
             panel.base,
             panel.popover,
             overlayMotion,

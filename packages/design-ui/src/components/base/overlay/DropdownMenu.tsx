@@ -17,7 +17,7 @@ import {
   overlayMotion,
   panel,
 } from "../../../styles/recipes";
-import { Icon } from "../../../icons";
+import { Icon, type IconName } from "../../../icons";
 import { overlayMinWidthClass, type OverlayWidth } from "../../overlayWidth";
 
 export interface DropdownMenuProps extends DSBaseProps<
@@ -45,6 +45,13 @@ export interface DropdownMenuItemProps extends DSBaseProps<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item>
 > {
   readonly inset?: boolean;
+  /** Shared row slots. ContextMenu reuses this exact implementation. */
+  readonly icon?: IconName;
+  readonly reserveIconSlot?: boolean;
+  readonly shortcut?: string;
+  readonly external?: boolean;
+  readonly externalLabel?: string;
+  readonly danger?: boolean;
 }
 
 export interface DropdownMenuCheckboxItemProps extends DSBaseProps<
@@ -77,9 +84,14 @@ export interface DropdownMenuSubProps extends DSBaseProps<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubmenuRoot>
 > {}
 
-export interface DropdownMenuSubTriggerProps extends DSBaseProps<
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubmenuTrigger>
-> {
+export interface DropdownMenuSubTriggerProps
+  extends
+    DSBaseProps<
+      React.ComponentPropsWithoutRef<
+        typeof DropdownMenuPrimitive.SubmenuTrigger
+      >
+    >,
+    Pick<DropdownMenuItemProps, "icon" | "reserveIconSlot"> {
   readonly inset?: boolean;
 }
 
@@ -116,7 +128,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   HTMLDivElement,
   DropdownMenuSubTriggerProps
 >(function DropdownMenuSubTrigger(
-  { className, inset, style, children, ...props },
+  { className, inset, style, children, icon, reserveIconSlot, ...props },
   ref,
 ) {
   return (
@@ -130,8 +142,18 @@ const DropdownMenuSubTrigger = React.forwardRef<
       {...props}
       style={inset ? { ...menuItemInset, ...style } : style}
     >
-      {children}
-      <Icon name="chevron-right" size={16} className="ml-auto" />
+      <MenuRowContent
+        {...(icon !== undefined ? { icon } : {})}
+        {...(reserveIconSlot !== undefined ? { reserveIconSlot } : {})}
+      >
+        {children}
+      </MenuRowContent>
+      <Icon
+        name="chevron-right"
+        size="sm"
+        className="ms-auto shrink-0"
+        aria-hidden="true"
+      />
     </DropdownMenuPrimitive.SubmenuTrigger>
   );
 });
@@ -166,7 +188,7 @@ const DropdownMenuContent = React.forwardRef<
           data-slot="dropdown-menu-content"
           className={cn(
             overlayMinWidthClass[width],
-            "z-dropdown overflow-hidden p-2xs outline-none",
+            "z-dropdown max-w-(--available-width) max-h-(--available-height) overflow-x-hidden overflow-y-auto p-2xs outline-none",
             panel.base,
             panel.popover,
             overlayMotion,
@@ -189,21 +211,111 @@ const DropdownMenuSubContent = React.forwardRef<
   );
 });
 
+function MenuRowContent({
+  icon,
+  reserveIconSlot,
+  shortcut,
+  external,
+  externalLabel = "Opens in a new tab",
+  children,
+}: Pick<
+  DropdownMenuItemProps,
+  | "icon"
+  | "reserveIconSlot"
+  | "shortcut"
+  | "external"
+  | "externalLabel"
+  | "children"
+>) {
+  if (!icon && !reserveIconSlot && !shortcut && !external)
+    return <>{children}</>;
+  return (
+    <>
+      {icon || reserveIconSlot ? (
+        <span
+          data-slot="menu-item-leading"
+          aria-hidden="true"
+          className="flex size-icon-sm shrink-0 items-center justify-center"
+        >
+          {icon ? <Icon name={icon} size="sm" /> : null}
+        </span>
+      ) : null}
+      <span
+        data-slot="menu-item-label"
+        className="min-w-0 flex-1 whitespace-nowrap"
+      >
+        {children}
+      </span>
+      {shortcut || external ? (
+        <span
+          data-slot="menu-item-trailing"
+          className="ms-auto inline-flex shrink-0 items-center gap-xs text-muted-foreground"
+        >
+          {shortcut ? (
+            <span
+              data-slot="menu-item-shortcut"
+              aria-hidden="true"
+              className="text-label-small"
+            >
+              {shortcut}
+            </span>
+          ) : null}
+          {external ? (
+            <>
+              <Icon name="external-link" size="sm" aria-hidden="true" />
+              <span className="sr-only">{externalLabel}</span>
+            </>
+          ) : null}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 const DropdownMenuItem = React.forwardRef<
   HTMLDivElement,
-  DropdownMenuItemProps & { inset?: boolean }
->(function DropdownMenuItem({ className, inset, style, ...props }, ref) {
+  DropdownMenuItemProps
+>(function DropdownMenuItem(
+  {
+    className,
+    inset,
+    style,
+    icon,
+    reserveIconSlot,
+    shortcut,
+    external,
+    externalLabel,
+    danger,
+    children,
+    ...props
+  },
+  ref,
+) {
   return (
     <DropdownMenuPrimitive.Item
       ref={ref}
+      data-slot="menu-item"
+      data-danger={danger || undefined}
       className={cn(
         menuItemContent,
         "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        danger &&
+          "text-destructive-text data-highlighted:bg-destructive-muted data-highlighted:text-destructive-muted-foreground focus:bg-destructive-muted focus:text-destructive-muted-foreground",
         className,
       )}
       {...props}
       style={inset ? { ...menuItemInset, ...style } : style}
-    />
+    >
+      <MenuRowContent
+        {...(icon !== undefined ? { icon } : {})}
+        {...(reserveIconSlot !== undefined ? { reserveIconSlot } : {})}
+        {...(shortcut !== undefined ? { shortcut } : {})}
+        {...(external !== undefined ? { external } : {})}
+        {...(externalLabel !== undefined ? { externalLabel } : {})}
+      >
+        {children}
+      </MenuRowContent>
+    </DropdownMenuPrimitive.Item>
   );
 });
 
