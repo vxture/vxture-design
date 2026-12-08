@@ -68,8 +68,10 @@ OTP此前两个面板都用了6位，未实际展示8位面板，现改为6位/8
 
 用户要求重新设计独立模式和嵌入行模式。统一底座Identity/IdentityMark，公开入口TenantIdentity、UserIdentity（独立）以及TenantIdentityInline、UserIdentityInline（正文嵌入）。移除TenantInfoSimple/UserInfoSimple/TenantInfoOneline/UserInfoOneline及旧size/phone/tenantId隐式语义参数；属于当前未发布major候选的破坏性API调整。Framework检索未发现旧API消费点，产品适配仍按正式发布迁移流程执行。
 
-独立模式：用户和租户均48px头像/Logo、title-default16px名称、description12px辅助信息。辅助内容由secondary传入，DS不决定显示电话、租户编号或职位。图片填满头像框，组织方形圆角、用户圆形；缺图使用相同尺寸的默认图标/自定义fallback。布局按内容收宽，禁止父列把身份摘要拉成整行。href存在时整个身份块是详情链接，包含标识、名称及说明，hover/focus覆盖整体。
+独立模式：用户和租户均48px头像/Logo、title-default16px名称、body-default14px辅助信息（用户随后明确批准）。辅助内容由secondary传入，DS不决定显示电话、租户编号或职位。图片填满头像框，组织方形圆角、用户圆形；缺图使用相同尺寸的默认图标/自定义fallback。布局按内容收宽，禁止父列把身份摘要拉成整行。href存在时整个身份块是详情链接，包含标识、名称及说明，hover/focus覆盖整体。
 
 嵌入行模式：继承正文的字号/字重/行高；标识边长为1lh，满铺框内且不增加段落行高。用户和租户使用相同基线与间距配方。href存在时标识与名称整体链接并使用语义链接色/背景；无href仅展示。移除旧无效果sm/md参数，不给正文身份单独选尺寸。
 
 现有27组presentation-feedback回归新增独立模式48px/内容宽度/默认标题与说明/整体链接测量，并保留嵌入模式实际头像边界、正文行高与字号继承检查。本次新增例外0，E01/E03审批范围不扩大。最终同SHA CI和预览证据另验；不宣称旧产物代表新API。
+
+ID01来源核查：shadcn官方Avatar的Base UI实现采用AvatarImage aspect-square size-full object-cover，图片铺满是直接复用的基础行为；Avatar不规定旁侧姓名字号。官方Item示例名称/说明同用text-sm、通过字重颜色区分，是参考而非Vxture强制标准。用户最终明确选择独立身份名称Title default16px、说明正文default14px；嵌入继承正文，两种模式上传图片均满铺零padding，不再把默认fallback图形与上传图片的缩放混为一谈。官方源码：https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/bases/base/ui/avatar.tsx 与 https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/item.tsx 。

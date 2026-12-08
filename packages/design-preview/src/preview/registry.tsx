@@ -4875,6 +4875,7 @@ function IdentityInfoDemo() {
           </span>
           <UserIdentity
             name="Stone"
+            avatarSrc={markerJpg.src}
             secondary="产品负责人"
             href="#user-details"
           />
@@ -4897,8 +4898,13 @@ function IdentityInfoDemo() {
             logoSrc={brandMark.src}
             href="#tenant-details"
           />{" "}
-          and User <UserIdentityInline name="Stone" href="#user-details" /> keep
-          the avatar within one text line.
+          and User{" "}
+          <UserIdentityInline
+            name="Stone"
+            avatarSrc={markerJpg.src}
+            href="#user-details"
+          />{" "}
+          keep the avatar within one text line.
         </p>
         <p className="text-body">
           Tenant <TenantIdentityInline name="Tenant Name" /> and User{" "}

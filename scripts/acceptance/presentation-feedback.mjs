@@ -15,6 +15,15 @@ try {
     1579,
     "#c-IdentityInfo",
   );
+  await page
+    .locator('#c-IdentityInfo [data-slot="user-info-standalone"] img')
+    .first()
+    .waitFor();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("#c-IdentityInfo img")].every(
+      (image) => image.complete && image.naturalWidth > 0,
+    ),
+  );
   for (const width of [390, 853, 1579])
     for (const density of ["compact", "default", "comfortable"])
       for (const font of ["small", "default", "large"]) {
@@ -106,6 +115,17 @@ try {
             text: e.textContent.trim(),
             interactive: e.tagName === "A",
           }));
+          const images = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-slot="identity-mark"] img',
+            ),
+          ].map((image) => ({
+            frame: rect(image.closest('[data-slot="identity-mark"]')),
+            image: rect(image),
+            fit: getComputedStyle(image).objectFit,
+            padding: getComputedStyle(image.parentElement).padding,
+            loaded: image.complete && image.naturalWidth > 0,
+          }));
           const base = rect(baseline);
           baseline.remove();
           const donut = document.querySelector('[data-chart-layout="donut"]');
@@ -117,6 +137,7 @@ try {
           return {
             identities,
             standalone,
+            images,
             presence: [
               ...document.querySelectorAll('[data-slot="user-presence"]'),
             ].map(rect),
@@ -164,7 +185,7 @@ try {
           );
           assert.equal(
             identity.secondary,
-            { small: 12, default: 12, large: 14 }[font],
+            { small: 12, default: 14, large: 16 }[font],
           );
           assert.ok(
             identity.root.w <= identity.parent.w + 1 &&
@@ -174,6 +195,20 @@ try {
           assert.ok(
             identity.interactive,
             "Example destinations link the complete summary",
+          );
+        }
+        assert.ok(
+          measurements.images.length >= 4,
+          "Uploaded logo/avatar examples exist in both modes",
+        );
+        for (const image of measurements.images) {
+          assert.ok(image.loaded);
+          assert.equal(image.fit, "cover");
+          assert.equal(image.padding, "0px");
+          assert.ok(
+            Math.abs(image.frame.w - image.image.w) < 0.1 &&
+              Math.abs(image.frame.h - image.image.h) < 0.1,
+            "Uploaded images fill every pixel of their frame without inset padding",
           );
         }
         for (const identity of measurements.identities) {

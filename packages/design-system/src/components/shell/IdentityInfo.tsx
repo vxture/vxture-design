@@ -46,7 +46,7 @@ export interface TenantIdentityInlineProps
 
 const linkAppearance = `${interactive} rounded-sm no-underline transition-colors hover:bg-accent focus-visible:bg-accent`;
 const inlineAppearance =
-  "inline-block h-[1lh] whitespace-nowrap px-xs align-[calc((1em-1lh)/2-0.125em)]";
+  "inline-block h-[1lh] overflow-hidden whitespace-nowrap px-xs align-[calc((1em-1lh)/2-0.125em)]";
 
 /** Inline mark geometry follows the surrounding line; the root preserves its baseline. */
 function IdentityMark({
@@ -140,13 +140,12 @@ function Identity({
               className={cn("truncate text-foreground", textRoles.panelTitle)}
             >
               {name}
-            </span>
+            </span>{" "}
             {secondary != null ? (
               <span
                 data-slot="identity-secondary"
-                className={cn("truncate", textRoles.description)}
+                className="truncate text-body-default text-muted-foreground"
               >
-                {" "}
                 {secondary}
               </span>
             ) : null}
