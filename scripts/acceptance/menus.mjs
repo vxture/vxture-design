@@ -128,7 +128,14 @@ try {
   });
   await trigger.focus();
   await page.keyboard.press("Enter");
+  await page.getByRole("menu", { name: "标准操作菜单", exact: true }).waitFor();
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("role") === "menuitem",
+  );
   await page.keyboard.press("End");
+  await page.waitForFunction(
+    () => document.activeElement?.textContent?.trim() === "删除",
+  );
   await page.keyboard.press("Enter");
   await page.getByRole("alertdialog").waitFor();
   await page.keyboard.press("Escape");

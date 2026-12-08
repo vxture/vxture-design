@@ -99,8 +99,8 @@ Framework通过/actions提供纯词典与确定性组序，通过/actions/react�
 
 ### 2026-12-08 十项展示反馈修正
 
-菜单组名改label-small、normal、muted并与条目外缘对齐，不再按图标列缩进。donut使用plotHeight（至少media-2xl）扩大图形，图例限制overlay-sm宽、固定control-md行高与零行间gap；已知行hover/focus仅transform放大标签和值，不改变布局，未知行保持原字形/数据含义，不把未知值算成零。ShellIconButton/Group与ShellToolbox共用内部toolbox-styles，主题/语言示例放同一ShellToolbox，单按钮20px图标/32px命中、组hover和子项hover不分叉。头像在线点由2xs改xs并保留success状态色，不误用红色表示在线。
+菜单组名改label-small、normal、muted并与条目外缘对齐，不再按图标列缩进。donut使用plotHeight（至少media-2xl）扩大图形，图例限制overlay-sm宽、固定control-md行高与零行间gap；已知行hover/focus仅transform放大标签和值，不改变布局，未知行保持原字形/数据含义，不把未知值算成零。ShellIconButton/Group与ShellToolbox共用内部toolbox-styles，主题/语言示例放同一ShellToolbox，单按钮20px图标/32px命中、组hover和子项hover不分叉。头像在线点由随密度变化的2xs改为icon-sm一半（固定8px）并保留success状态色，不误用红色表示在线。
 
-UserInfoSimple头像改media-sm、回退文字去掉0.7em缩放，名称title-lg、辅助body-default；UserInfoOneline/TenantInfoOneline用同一1lh点击容器和基线补偿，图标/头像满铺容器且不溢出，浏览器以行高不增长为验收。租户触发器新增contextLabel，组织名称加粗加深、工作区同字号弱化；“组织/个人”是预览数据文案，DS不硬编码租户类型。ShellPanelSlots默认五位、可选四位、超量不展开，空位占位；引导图标仍与其他行同列，内容增加少量缩进。
+UserInfoSimple头像改media-sm（48px）、回退文字去掉0.7em缩放，名称title-lg、辅助body-default；UserInfoOneline/TenantInfoOneline用同一1lh点击容器和基线补偿，图标/头像满铺容器且不溢出，浏览器以行高不增长为验收。租户触发器新增contextLabel，组织名称加粗加深、工作区同字号弱化；“组织/个人”是预览数据文案，DS不硬编码租户类型。ShellPanelSlots默认五位、可选四位、超量不展开，空位占位；引导图标仍与其他行同列，内容增加少量缩进。
 
 新增presentation-feedback27密度/字号/窗口用例、hover前后几何与未知值不缩放检查，完整回归仍须同SHA CI。首次本地定向测试停在旧Vitest4.1.11启动阶段，已停止不计通过；本机包构建另有日志feedback-build.txt，后续以新锁CI为完整结论。

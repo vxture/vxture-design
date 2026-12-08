@@ -232,7 +232,7 @@ export function TenantInfoOneline({
   );
 }
 
-/** Compact identity: 40px avatar, name and optional supporting text; no panel chrome. */
+/** Compact identity: 48px avatar, name and optional supporting text; no panel chrome. */
 export function UserInfoSimple({
   name,
   phone,

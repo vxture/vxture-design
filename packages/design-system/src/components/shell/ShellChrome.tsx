@@ -1217,8 +1217,12 @@ export function ShellUserMenu({
               <span
                 data-slot="user-presence"
                 aria-hidden="true"
+                style={{
+                  width: "calc(var(--spacing-icon-sm) / 2)",
+                  height: "calc(var(--spacing-icon-sm) / 2)",
+                }}
                 className={cn(
-                  "absolute right-0 bottom-0 size-xs rounded-full",
+                  "absolute right-0 bottom-0 rounded-full",
                   "bg-success ring-2 ring-background",
                   statusClassName,
                 )}
