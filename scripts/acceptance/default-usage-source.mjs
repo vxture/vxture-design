@@ -47,7 +47,7 @@ export function inspect(source, file) {
   const uses = [],
     entries = [],
     defaults = [];
-  function visit(node) {
+  function captureDefault(node) {
     if (
       ts.isBindingElement(node) &&
       node.initializer &&
@@ -73,6 +73,8 @@ export function inspect(source, file) {
         value: node.initializer.getText(sf),
       });
     }
+  }
+  function captureEntry(node) {
     if (ts.isObjectLiteralExpression(node)) {
       const values = new Map(
         node.properties
@@ -86,107 +88,134 @@ export function inspect(source, file) {
       )
         entries.push(values.get("name").text);
     }
-    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const tag = node.tagName.getText(sf);
-      if (/^[A-Z]/.test(tag)) {
-        const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
-        const attr = (key) => attrs.find((a) => a.name.getText(sf) === key);
-        let owner = "module",
-          entry = null,
-          specification = false,
-          parent = node;
-        while (parent) {
-          const opening = ts.isJsxElement(parent)
-            ? parent.openingElement
-            : null;
-          if (
-            opening?.attributes.properties.some(
-              (a) =>
-                ts.isJsxAttribute(a) &&
-                (a.name.getText(sf) === "specification" ||
-                  (a.name.getText(sf) === "data-preview-purpose" &&
-                    a.initializer?.getText(sf) === '"specification"')),
-            )
-          )
-            specification = true;
-          if (
-            ts.isFunctionDeclaration(parent) &&
-            parent.name &&
-            owner === "module"
-          )
-            owner = parent.name.text;
-          if (ts.isObjectLiteralExpression(parent)) {
-            const p = parent.properties.find(
-              (p) =>
-                ts.isPropertyAssignment(p) &&
-                p.name.getText(sf) === "name" &&
-                ts.isStringLiteral(p.initializer),
-            );
-            if (p && entry === null) entry = p.initializer.text;
-          }
-          parent = parent.parent;
-        }
-        const sizeNode = attr("size")?.initializer;
-        const size =
-          sizeNode && ts.isStringLiteral(sizeNode)
-            ? sizeNode.text
-            : (sizeNode?.getText(sf) ?? null);
-        const approvedEmbedded =
-          (file.endsWith("/InputGroup.tsx") &&
-            tag === "Button" &&
-            size === "xs") ||
-          (file.endsWith("/Combobox.tsx") &&
-            ["Button", "InputGroupButton"].includes(tag) &&
-            size === "icon-xs") ||
-          (file.endsWith("/ShellChrome.tsx") &&
-            owner === "ShellUserPanelSections" &&
-            tag === "Button" &&
-            size === "icon-xs");
-        const regularSizeViolationScope =
-          file.includes("design-preview") ||
-          (sizeNode && ts.isStringLiteral(sizeNode));
-        const sizeOverride =
-          regularSizeViolationScope &&
-          controls.has(tag) &&
-          size !== null &&
-          !specification &&
-          !approvedEmbedded &&
-          !isDefault(tag, size);
-        const geometryOverride =
-          file.includes("design-preview") &&
-          !specification &&
-          ((tag === "Avatar" &&
-            /\b(?:size-|h-(?:icon|media|badge|control)|w-(?:icon|media|badge|control))/.test(
-              attr("className")?.initializer?.getText(sf) ?? "",
-            )) ||
-            (tag === "BarChart" &&
-              attr("plotHeight") &&
-              attr("plotHeight").initializer?.getText(sf) !== '"default"'));
-        const regularSizeViolation = Boolean(sizeOverride || geometryOverride);
-        uses.push({
-          file,
-          line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
-          owner,
-          entry,
-          tag,
-          size,
-          variant: attr("variant")?.initializer?.getText(sf) ?? null,
-          className: attr("className")?.initializer?.getText(sf) ?? null,
-          style: attr("style")?.initializer?.getText(sf) ?? null,
-          dimensions: Object.fromEntries(
-            ["width", "height", "plotHeight", "surface", "appearance"].flatMap(
-              (key) =>
-                attr(key)
-                  ? [[key, attr(key).initializer?.getText(sf) ?? "true"]]
-                  : [],
-            ),
-          ),
-          specification,
-          regularSizeViolation,
-          approvedEmbeddedException: approvedEmbedded ? "E03" : null,
-        });
-      }
+  }
+  function isSpecification(parent) {
+    if (!ts.isJsxElement(parent)) return false;
+    return parent.openingElement.attributes.properties.some((a) => {
+      if (!ts.isJsxAttribute(a)) return false;
+      const name = a.name.getText(sf);
+      return (
+        name === "specification" ||
+        (name === "data-preview-purpose" &&
+          a.initializer?.getText(sf) === '"specification"')
+      );
+    });
+  }
+  function entryName(parent) {
+    if (!ts.isObjectLiteralExpression(parent)) return null;
+    const property = parent.properties.find(
+      (p) =>
+        ts.isPropertyAssignment(p) &&
+        p.name.getText(sf) === "name" &&
+        ts.isStringLiteral(p.initializer),
+    );
+    return property?.initializer.text ?? null;
+  }
+  function callContext(node) {
+    let owner = "module",
+      entry = null,
+      specification = false,
+      parent = node;
+    while (parent) {
+      if (isSpecification(parent)) specification = true;
+      if (ts.isFunctionDeclaration(parent) && parent.name && owner === "module")
+        owner = parent.name.text;
+      entry ??= entryName(parent);
+      parent = parent.parent;
     }
+    return { owner, entry, specification };
+  }
+  function isApprovedEmbedded(tag, size, owner) {
+    const approvedEmbedded =
+      (file.endsWith("/InputGroup.tsx") && tag === "Button" && size === "xs") ||
+      (file.endsWith("/Combobox.tsx") &&
+        ["Button", "InputGroupButton"].includes(tag) &&
+        size === "icon-xs") ||
+      (file.endsWith("/ShellChrome.tsx") &&
+        owner === "ShellUserPanelSections" &&
+        tag === "Button" &&
+        size === "icon-xs");
+    return approvedEmbedded;
+  }
+  function hasOverride(
+    tag,
+    size,
+    sizeNode,
+    specification,
+    approvedEmbedded,
+    attr,
+  ) {
+    const regularSizeViolationScope =
+      file.includes("design-preview") ||
+      (sizeNode && ts.isStringLiteral(sizeNode));
+    const sizeOverride =
+      regularSizeViolationScope &&
+      controls.has(tag) &&
+      size !== null &&
+      !specification &&
+      !approvedEmbedded &&
+      !isDefault(tag, size);
+    const geometryOverride =
+      file.includes("design-preview") &&
+      !specification &&
+      ((tag === "Avatar" &&
+        /\b(?:size-|h-(?:icon|media|badge|control)|w-(?:icon|media|badge|control))/.test(
+          attr("className")?.initializer?.getText(sf) ?? "",
+        )) ||
+        (tag === "BarChart" &&
+          attr("plotHeight") &&
+          attr("plotHeight").initializer?.getText(sf) !== '"default"'));
+    const regularSizeViolation = Boolean(sizeOverride || geometryOverride);
+    return regularSizeViolation;
+  }
+  function captureUse(node) {
+    const tag = node.tagName.getText(sf);
+    if (!/^[A-Z]/.test(tag)) return;
+    const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
+    const attr = (key) => attrs.find((a) => a.name.getText(sf) === key);
+    const { owner, entry, specification } = callContext(node);
+    const sizeNode = attr("size")?.initializer;
+    const size =
+      sizeNode && ts.isStringLiteral(sizeNode)
+        ? sizeNode.text
+        : (sizeNode?.getText(sf) ?? null);
+    const approvedEmbedded = isApprovedEmbedded(tag, size, owner);
+    const regularSizeViolation = hasOverride(
+      tag,
+      size,
+      sizeNode,
+      specification,
+      approvedEmbedded,
+      attr,
+    );
+    uses.push({
+      file,
+      line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+      owner,
+      entry,
+      tag,
+      size,
+      variant: attr("variant")?.initializer?.getText(sf) ?? null,
+      className: attr("className")?.initializer?.getText(sf) ?? null,
+      style: attr("style")?.initializer?.getText(sf) ?? null,
+      dimensions: Object.fromEntries(
+        ["width", "height", "plotHeight", "surface", "appearance"].flatMap(
+          (key) =>
+            attr(key)
+              ? [[key, attr(key).initializer?.getText(sf) ?? "true"]]
+              : [],
+        ),
+      ),
+      specification,
+      regularSizeViolation,
+      approvedEmbeddedException: approvedEmbedded ? "E03" : null,
+    });
+  }
+  function visit(node) {
+    captureDefault(node);
+    captureEntry(node);
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
+      captureUse(node);
     ts.forEachChild(node, visit);
   }
   visit(sf);

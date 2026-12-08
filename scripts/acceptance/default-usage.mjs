@@ -44,12 +44,12 @@ try {
         const css = getComputedStyle(e),
           box = e.getBoundingClientRect();
         return {
-          slot: e.getAttribute("data-slot"),
+          slot: e.dataset.slot ?? null,
           tag: e.tagName,
           label:
             e.getAttribute("aria-label") ?? e.textContent.trim().slice(0, 100),
-          size: e.getAttribute("data-size"),
-          variant: e.getAttribute("data-variant"),
+          size: e.dataset.size ?? null,
+          variant: e.dataset.variant ?? null,
           font: css.fontSize,
           lineHeight: css.lineHeight,
           height: box.height,
@@ -95,7 +95,7 @@ try {
     .flatMap((r) => r.controls.map((u) => ({ route: r.route, ...u })))
     .filter((u) => !u.specification);
   // An implicit small override in a regular form control is always a defect.
-  const primarySlots = [
+  const primarySlots = new Set([
     "input",
     "native-select",
     "select-trigger",
@@ -105,10 +105,10 @@ try {
     "toggle-group",
     "tabs-list",
     "textarea",
-  ];
+  ]);
   const bad = regular.filter(
     (u) =>
-      primarySlots.includes(u.slot) &&
+      primarySlots.has(u.slot) &&
       u.size !== null &&
       !["default", "md", "icon-default"].includes(u.size),
   );
@@ -121,7 +121,7 @@ try {
     "c-FileTrigger",
   ]) {
     const section = report.inventory.find((s) => s.id === sectionId);
-    assert.ok(section);
+    if (!section) throw new Error(`Missing measured specimen: ${sectionId}`);
     const buttons = section.uses.filter(
       (u) => u.slot === "button" && !u.specification && u.height > 0,
     );
