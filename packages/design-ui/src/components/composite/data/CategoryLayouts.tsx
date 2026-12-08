@@ -135,6 +135,7 @@ export function CategoryLayouts({
     );
   }
   const root = {
+    role: "group",
     ...props,
     className: cn("w-full min-w-0", className),
     onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
