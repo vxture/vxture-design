@@ -186,7 +186,7 @@ InputOTP `fill` 默认 false；设为 true 时在可用空间内适配正方形�
 
 DatePicker 始终使用内容宽度，移除 fill；支持 single/range 和两个单日控件的起止组合。Combobox 默认随内容宽度，表单需要占满列时显式 fill。图标、文字、内边距共同决定自然宽度；长值在窄容器截断。宽度不影响控件高度档位。
 
-FieldLabel 使用 label-default、normal、muted-foreground，内容使用正文与 foreground。必填星号与错误状态维持语义色。编辑场景保留控件高度；只读批量事实使用 FieldGroup presentation=display，item 内 gap-2xs，item 之间 gap-md，FieldValue 不再强制控件高度。横向编辑复用 orientation=labeled，标签列宽由 field-label token 控制；horizontal 仍专用于开关/复选控件。
+FieldLabel 全局使用 body-default、normal、muted-foreground，内容使用同档正文与 foreground。必填星号与错误状态维持语义色。编辑场景保留控件高度；只读批量事实使用 FieldGroup presentation=display，item 内 gap-2xs，item 之间 gap-md，FieldValue 不再强制控件高度。横向编辑复用 orientation=labeled，标签列宽由 field-label token 控制；horizontal 仍专用于开关/复选控件。
 
 OTP fill 的含义修正为“在可用空间内适配正方形格”，不是把格子横向撑满。格子宽高相等，不超过选定控件档；不足时等比例缩小。整组可居中，验证卡受 panel 宽度限制。旧的等分全宽长方形规则退役。
 
@@ -242,7 +242,7 @@ Spinner继续当前shadcn旋转图标模式，本轮不新增视觉variant或自
 
 Toast/Banner共用内部notification-layout配方。首行min-h-control-md（32px），图标置于32px行盒居中，标题body-default/medium，操作区同一首行、默认32px Button，关闭为32px控件且不使用负边距（Banner原生button复用interactive/尺寸token以保持server-safe；Toast使用Base UI Close/Button）。描述在第二行，与标题左缘对齐，body-small；缺少描述不留空行。标题过长允许换行增高，不固定容器高度截断内容。Toast的队列、计时、优先级、关闭和Action仍由Base UI管理；actionProps是宿主提供的真实按钮属性，不创建业务路由。
 
-只读FieldGroup presentation=display的标签与FieldValue均使用body-default，标签normal/muted，值normal/foreground；上下/左右、两列/三列遵循同一规则。编辑态仍用label-default标签与正文输入，避免把只读展示和编辑标签全局混改。信息主次使用颜色与布局，不靠12/14混用制造断层。与Ant Design Descriptions同基础字号、labelColor弱化的实践一致；不是将字段标签视为页面标题。
+只读FieldGroup presentation=display的标签与FieldValue均使用body-default，标签normal/muted，值normal/foreground；上下/左右、两列/三列遵循同一规则。编辑态同样使用body-default标签与正文输入，统一编辑/只读字号。信息主次使用颜色与布局，不靠12/14混用制造断层。与Ant Design Descriptions同基础字号、labelColor弱化的实践一致；不是将字段标签视为页面标题。
 
 ### SX01 全局规则优先于历史局部例外
 

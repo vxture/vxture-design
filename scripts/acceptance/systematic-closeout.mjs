@@ -60,6 +60,15 @@ try {
     report.inventory.atom.length > 20 && report.inventory.pattern.length > 40,
     "Both full specimen pages are inventoried",
   );
+  // Prove hydration finished before applying synthetic preference classes.
+  await page
+    .locator("#c-Toast")
+    .getByRole("button", { name: "info", exact: true })
+    .click();
+  const readyToast = page.locator('[data-slot="toast"]').last();
+  await readyToast.waitFor();
+  await readyToast.locator('[data-slot="notification-close"]').click();
+  await readyToast.waitFor({ state: "hidden" });
   for (const width of [390, 853, 1868])
     for (const density of ["compact", "default", "comfortable"])
       for (const font of ["small", "default", "large"]) {
@@ -74,6 +83,18 @@ try {
           await document.fonts.ready;
           await new Promise((r) =>
             requestAnimationFrame(() => requestAnimationFrame(r)),
+          );
+        });
+        await page.evaluate(async () => {
+          await Promise.all(
+            document
+              .getAnimations()
+              .filter(
+                (a) =>
+                  a.playState !== "finished" &&
+                  a.effect?.getTiming().iterations !== Infinity,
+              )
+              .map((a) => a.finished.catch(() => {})),
           );
         });
         const result = { width, density, font, status: "running" };
@@ -91,17 +112,19 @@ try {
           ]
             .filter((field) =>
               field.querySelector(
-                "input:not([type=hidden]),textarea,[data-slot=field-value]",
+                "input:not([type=hidden]):not([type=checkbox]),textarea,[data-slot=field-value]",
               ),
             )
             .map((field) => ({
               label: size(field.querySelector('[data-slot="field-label"]')),
               control: size(
                 field.querySelector(
-                  'input:not([type=hidden]),textarea,[data-slot="field-value"]',
+                  'input:not([type=hidden]):not([type=checkbox]),textarea,[data-slot="field-value"]',
                 ) ?? field,
               ),
-              form: !!field.querySelector("input:not([type=hidden]),textarea"),
+              form: !!field.querySelector(
+                "input:not([type=hidden]):not([type=checkbox]),textarea",
+              ),
             }));
           const cells = [
             ...document.querySelectorAll(
@@ -112,7 +135,11 @@ try {
             .map(size);
           const filter = document.querySelector("#c-FilterBar");
           const controls = filter
-            ? [...filter.querySelectorAll("input,select,button")]
+            ? [
+                ...filter.querySelectorAll(
+                  "input:not([type=hidden]),select,button",
+                ),
+              ]
                 .filter((e) => e.textContent.trim() || e.tagName !== "BUTTON")
                 .map((e) => ({ tag: e.tagName, size: size(e) }))
             : [];

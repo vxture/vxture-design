@@ -10,8 +10,8 @@ import { toggleVariants } from "../src/components/base/form/Toggle";
 const SIZES = [
   ["xs", "text-label-small", "size-icon-xs"],
   ["sm", "text-label-small", "size-icon-xs"],
-  ["default", "text-label", "size-icon-sm"],
-  ["lg", "text-label", "size-icon-sm"],
+  ["default", "text-body-default", "size-icon-sm"],
+  ["lg", "text-body-default", "size-icon-sm"],
   ["xl", "text-body-large", "size-icon-md"],
 ] as const;
 
