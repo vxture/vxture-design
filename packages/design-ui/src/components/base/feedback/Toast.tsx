@@ -107,7 +107,7 @@ function ToastViewport({
                   <Primitive.Description
                     data-slot="notification-description"
                     className={cn(
-                      "row-start-2 min-w-0 break-words text-body-small text-muted-foreground",
+                      "row-start-2 col-end-[-1] min-w-0 break-words text-body-small text-muted-foreground",
                       notificationTextColumn(!!icon),
                     )}
                   />
