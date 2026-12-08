@@ -151,6 +151,13 @@ try {
           .locator('[data-slot="popover-content"]')
           .filter({ has: page.getByRole("grid") });
         await rangePopup.waitFor();
+        await rangePopup.evaluate(async (popup) => {
+          await Promise.all(
+            popup
+              .getAnimations()
+              .map((animation) => animation.finished.catch(() => {})),
+          );
+        });
         const rangeGeometry = await rangePopup.evaluate((popup) => {
           const box = (e) => {
             const r = e.getBoundingClientRect();
