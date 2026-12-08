@@ -2653,7 +2653,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "列表、卡片和正文中的身份摘要。UserInfoSimple 为 32px 头像 + 姓名 + 通用辅助信息；UserInfoOneline与TenantInfoOneline继承正文字号/字重/基线，标识按行高满铺且不撑高正文。TenantInfo 保留现有租户规格。组件只接收展示数据，不获取身份、权限或路由。",
+      "列表、卡片和正文中的身份摘要。UserInfoSimple 为 48px 头像 + 姓名 + 通用辅助信息；UserInfoOneline与TenantInfoOneline继承正文字号/字重/基线，标识按行高满铺且不撑高正文。TenantInfo 保留现有租户规格。组件只接收展示数据，不获取身份、权限或路由。",
     render: () => <IdentityInfoDemo />,
   },
   {
