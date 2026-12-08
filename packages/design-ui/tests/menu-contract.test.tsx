@@ -64,8 +64,9 @@ it("links are whole-row native anchors with safe new-tab metadata", async () => 
     />,
   );
   await user.click(screen.getByRole("button", { name: "Open actions menu" }));
-  const row = await screen.findByRole("menuitem", { name: "Details New tab" });
+  const row = await screen.findByRole("menuitem", { name: "Details" });
   expect(row.tagName).toBe("A");
+  expect(row).toHaveAccessibleDescription("New tab");
   expect(row).toHaveAttribute("href", "https://example.com");
   expect(row).toHaveAttribute("rel", "noopener noreferrer");
   expect(

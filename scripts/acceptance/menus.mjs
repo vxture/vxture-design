@@ -36,7 +36,10 @@ try {
             exact: true,
           });
           await trigger.click();
-          const menu = page.getByRole("menu");
+          const menu = page.getByRole("menu", {
+            name: "标准操作菜单",
+            exact: true,
+          });
           await menu.waitFor();
           await menu.evaluate(async (e) => {
             await Promise.all(
@@ -113,6 +116,7 @@ try {
           )
             await menu.screenshot({ path: resolve(out, "standard-menu.png") });
           await page.keyboard.press("Escape");
+          await menu.waitFor({ state: "hidden" });
         }
   }
   await page.evaluate(() => {
@@ -149,9 +153,12 @@ try {
     1,
   );
   await page
-    .getByRole("menu")
+    .getByRole("menu", { name: "有组名的标准操作菜单", exact: true })
     .screenshot({ path: resolve(out, "named-menu.png") });
   await page.keyboard.press("Escape");
+  await page
+    .getByRole("menu", { name: "有组名的标准操作菜单", exact: true })
+    .waitFor({ state: "hidden" });
   await page
     .getByText("在这块区域里右键", { exact: true })
     .click({ button: "right" });

@@ -216,19 +216,20 @@ function MenuRowContent({
   reserveIconSlot,
   shortcut,
   external,
-  externalLabel = "Opens in a new tab",
   children,
 }: Pick<
   DropdownMenuItemProps,
-  | "icon"
-  | "reserveIconSlot"
-  | "shortcut"
-  | "external"
-  | "externalLabel"
-  | "children"
+  "icon" | "reserveIconSlot" | "shortcut" | "external" | "children"
 >) {
   if (!icon && !reserveIconSlot && !shortcut && !external)
-    return <>{children}</>;
+    return (
+      <span
+        data-slot="menu-item-label"
+        className="flex min-w-0 flex-1 items-center gap-md"
+      >
+        {children}
+      </span>
+    );
   return (
     <>
       {icon || reserveIconSlot ? (
@@ -258,10 +259,7 @@ function MenuRowContent({
             </span>
           ) : null}
           {external ? (
-            <>
-              <Icon name="external-link" size="sm" aria-hidden="true" />
-              <span className="sr-only">{externalLabel}</span>
-            </>
+            <Icon name="external-link" size="sm" aria-hidden="true" />
           ) : null}
         </span>
       ) : null}
@@ -293,6 +291,9 @@ const DropdownMenuItem = React.forwardRef<
       ref={ref}
       data-slot="menu-item"
       data-danger={danger || undefined}
+      aria-description={
+        external ? (externalLabel ?? "Opens in a new tab") : undefined
+      }
       className={cn(
         menuItemContent,
         "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
@@ -308,7 +309,6 @@ const DropdownMenuItem = React.forwardRef<
         {...(reserveIconSlot !== undefined ? { reserveIconSlot } : {})}
         {...(shortcut !== undefined ? { shortcut } : {})}
         {...(external !== undefined ? { external } : {})}
-        {...(externalLabel !== undefined ? { externalLabel } : {})}
       >
         {children}
       </MenuRowContent>
