@@ -201,10 +201,18 @@ describe("菜单 · inset 让没有记号的条目与有记号的对齐", () => 
       </DropdownMenu>,
     );
     await openMenu();
-    expect(screen.getByText("缩进的").style.paddingInlineStart).toBe(
+    const indented =
+      _name === "条目"
+        ? screen.getByRole("menuitem", { name: "缩进的" })
+        : screen.getByText("缩进的");
+    const plain =
+      _name === "条目"
+        ? screen.getByRole("menuitem", { name: "不缩进的" })
+        : screen.getByText("不缩进的");
+    expect(indented.style.paddingInlineStart).toBe(
       "calc(var(--spacing-sm) + var(--spacing-icon-sm) + var(--spacing-md))",
     );
-    expect(screen.getByText("不缩进的").style.paddingInlineStart).toBe("");
+    expect(plain.style.paddingInlineStart).toBe("");
   });
 
   it("ContextMenu 的 inset 与 DropdownMenu 一致", async () => {
@@ -235,10 +243,16 @@ describe("菜单 · inset 让没有记号的条目与有记号的对齐", () => 
     expect(screen.getByText("缩进的标题").style.paddingInlineStart).toBe(
       "calc(var(--spacing-sm) + var(--spacing-icon-sm) + var(--spacing-md))",
     );
-    expect(screen.getByText("缩进的项").style.paddingInlineStart).toBe(
+    expect(
+      screen.getByRole("menuitem", { name: "缩进的项" }).style
+        .paddingInlineStart,
+    ).toBe(
       "calc(var(--spacing-sm) + var(--spacing-icon-sm) + var(--spacing-md))",
     );
-    expect(screen.getByText("不缩进的项").style.paddingInlineStart).toBe("");
+    expect(
+      screen.getByRole("menuitem", { name: "不缩进的项" }).style
+        .paddingInlineStart,
+    ).toBe("");
     expect(
       screen.getByRole("menuitem", { name: "缩进的触发器" }).style
         .paddingInlineStart,
