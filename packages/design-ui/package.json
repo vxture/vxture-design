@@ -28,6 +28,7 @@
   },
   "files": [
     "dist",
+    "assets",
     "CHANGELOG.md"
   ],
   "publishConfig": {
@@ -39,7 +40,7 @@
     "directory": "packages/design-ui"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "node scripts/generate-default-avatar.mjs --check && tsup",
     "dev": "tsup --watch",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",

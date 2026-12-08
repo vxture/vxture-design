@@ -14,6 +14,7 @@ import markerJpg from "./assets/marker-example.jpg";
 import brandMark from "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg";
 import {
   AgentAvatar,
+  agentAvatarSrc,
   PhoneNumber,
   Accordion,
   AccordionContent,
@@ -23,6 +24,7 @@ import {
   AspectRatio,
   Avatar,
   AvatarImage,
+  UserAvatar,
   Calendar,
   Collapsible,
   CollapsibleContent,
@@ -975,6 +977,11 @@ export const ENTRIES: readonly Entry[] = [
           <Avatar>
             <AvatarFallback>运维</AvatarFallback>
           </Avatar>
+        </Row>
+        <Row label="用户默认头像 · 在线品牌蓝 / 离线中性灰；上传头像保留原图">
+          <UserAvatar online alt="在线用户默认头像" />
+          <UserAvatar online={false} alt="离线用户默认头像" />
+          <UserAvatar src={markerJpg.src} online alt="用户上传头像" />
         </Row>
         <Row label="图片标记 · PNG / JPG / SVG 满铺，无内边距">
           {[markerPng.src, markerJpg.src, brandMark.src].map((src, index) => (
@@ -2643,7 +2650,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称与辅助说明；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套配方，链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
+      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称与辅助说明；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套布局；markMode=image显示上传/默认头像与Logo，markMode=icon固定DS图标，不使用文字缩写；链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
     render: () => <IdentityInfoDemo />,
   },
   {
@@ -4875,21 +4882,27 @@ function IdentityInfoDemo() {
           </span>
           <UserIdentity
             name="Stone"
-            avatarSrc={markerJpg.src}
-            secondary="产品负责人"
+            online
+            secondary="默认头像 · 在线"
             href="#user-details"
           />
           <UserIdentity
             name="小影"
             secondary="设计协作"
-            avatarFallback="影"
+            avatarSrc={agentAvatarSrc}
             href="#user-xiaoying"
+          />
+          <UserIdentity
+            name="离线用户"
+            secondary="默认头像 · 离线"
+            online={false}
+            href="#user-offline"
           />
         </div>
       </div>
       <div className="flex flex-col gap-sm">
         <span className="text-label-small text-muted-foreground">
-          嵌入行模式 · 整体链接；继承正文，不增加行高
+          嵌入行模式 · 上行：上传／默认头像与Logo；下行：DS系统图标；整体链接
         </span>
         <p className="text-body">
           Tenant{" "}
@@ -4899,16 +4912,23 @@ function IdentityInfoDemo() {
             href="#tenant-details"
           />{" "}
           and User{" "}
+          <UserIdentityInline name="Stone" online href="#user-details" /> and{" "}
           <UserIdentityInline
-            name="Stone"
-            avatarSrc={markerJpg.src}
-            href="#user-details"
+            name="小影"
+            avatarSrc={agentAvatarSrc}
+            href="#user-xiaoying"
+          />
+          <UserIdentity
+            name="离线用户"
+            secondary="默认头像 · 离线"
+            online={false}
+            href="#user-offline"
           />{" "}
           keep the avatar within one text line.
         </p>
         <p className="text-body">
-          Tenant <TenantIdentityInline name="Tenant Name" /> and User{" "}
-          <UserIdentityInline name="小影" avatarFallback="影" /> stay aligned
+          Tenant <TenantIdentityInline name="Tenant Name" markMode="icon" /> and
+          User <UserIdentityInline name="小影" markMode="icon" /> stay aligned
           with body text.
         </p>
       </div>

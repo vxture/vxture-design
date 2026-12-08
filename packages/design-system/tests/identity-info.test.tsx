@@ -11,8 +11,8 @@ describe("identity presentation modes", () => {
   it("standalone tenant and user share summary structure and supporting information", () => {
     const { container } = render(
       <>
-        <TenantIdentity name="Acme" secondary="Organization" logoFallback="A" />
-        <UserIdentity name="Ada" secondary="Designer" avatarFallback="AD" />
+        <TenantIdentity name="Acme" secondary="Organization" />
+        <UserIdentity name="Ada" secondary="Designer" />
       </>,
     );
     expect(
@@ -53,8 +53,8 @@ describe("identity presentation modes", () => {
   it("inline user and tenant share inherited typography without fixed-size axes", () => {
     const { container } = render(
       <p>
-        Owned by <TenantIdentityInline name="Acme" logoFallback="A" /> and{" "}
-        <UserIdentityInline name="Ada" avatarFallback="AD" />.
+        Owned by <TenantIdentityInline name="Acme" /> and{" "}
+        <UserIdentityInline name="Ada" />.
       </p>,
     );
     const identities = container.querySelectorAll(
@@ -78,4 +78,19 @@ describe("identity presentation modes", () => {
     rerender(<TenantIdentityInline name="Personal" kind="personal" />);
     expect(container.querySelector("svg")).not.toBeNull();
   });
+});
+
+it("image mode uses the canonical user default while icon mode ignores personalized sources", () => {
+  const { container, rerender } = render(
+    <UserIdentityInline name="Ada" online />,
+  );
+  expect(
+    container.querySelector('[data-slot="avatar-default"]'),
+  ).toHaveAttribute("data-presence", "online");
+  rerender(
+    <UserIdentityInline name="Ada" markMode="icon" avatarSrc="/person.png" />,
+  );
+  expect(container.querySelector('[data-slot="avatar-default"]')).toBeNull();
+  expect(container.querySelector('[data-mark-mode="icon"] svg')).not.toBeNull();
+  expect(container.querySelector("img")).toBeNull();
 });

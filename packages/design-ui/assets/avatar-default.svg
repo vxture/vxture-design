@@ -1,0 +1,9 @@
+<!-- Source: user-provided avatar-default.svg; Openclipart public-domain metadata. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 549.62 605.05" fill="currentColor" stroke="var(--background, #fff)" preserveAspectRatio="xMidYMid slice">
+  <g transform="translate(-91.414 -149.93)">
+  <g transform="matrix(11.705 0 0 11.705 -1944.4 1569.9)">
+    <path stroke-width="1.3707" transform="matrix(3.8528 0 0 -3.8528 -3551.4 48.489)" d="m978.4 31.352c0 2.9887-2.4228 5.4115-5.4115 5.4115s-5.4115-2.4228-5.4115-5.4115h5.4115z"/>
+    <path stroke-width="2.05" transform="matrix(2.5762 0 0 2.5762 -2309.2 -185.48)" d="m978.4 31.352c0 2.9887-2.4228 5.4115-5.4115 5.4115s-5.4115-2.4228-5.4115-5.4115 2.4228-5.4115 5.4115-5.4115 5.4115 2.4228 5.4115 5.4115z"/>
+  </g>
+  </g>
+</svg>

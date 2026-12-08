@@ -23,10 +23,8 @@ import { AgentAvatar } from "./AgentAvatar";
 import type { ThemeMode } from "../../theme/theme.types";
 import { useOptionalContentWidth } from "../../theme/contentWidth";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   AvatarSilhouette,
+  UserAvatar,
   Button,
   RadioGroup,
   RadioGroupItem,
@@ -258,6 +256,8 @@ export interface ShellUserMenuPortalReturn {
  * 所以两者的内容字段是同一份。
  */
 export interface ShellUserPanelProps {
+  /** Host-provided presence; default offline/unknown for a standalone panel. */
+  online?: boolean | undefined;
   user: ShellUserMenuUser;
   /**
    * 产品自定义段落，插在头部之后、导航链接之前，自带分隔线。用于放本产品才
@@ -1009,6 +1009,7 @@ export function ShellUserPanel({ className, ...props }: ShellUserPanelProps) {
  */
 function ShellUserPanelSections({
   user,
+  online = false,
   extras,
   settings,
   portalReturn,
@@ -1023,7 +1024,7 @@ function ShellUserPanelSections({
       <ShellPanelHeader
         {...(user.avatarSrc ? { avatarSrc: user.avatarSrc } : {})}
         avatarAlt={user.avatarAlt ?? user.displayName}
-        avatarFallback={<AvatarSilhouette className="size-media-xs" />}
+        avatarFallback={<AvatarSilhouette online={online} />}
         title={user.displayName}
         {...(user.statusTag
           ? {
@@ -1222,7 +1223,7 @@ export function ShellUserMenu({
               triggerClassName,
             )}
           >
-            <ShellUserAvatar user={user} />
+            <ShellUserAvatar user={user} online={online} />
             {online ? (
               <span
                 data-slot="user-presence"
@@ -1251,6 +1252,7 @@ export function ShellUserMenu({
       >
         <ShellUserPanelSections
           user={user}
+          online={online}
           {...panelProps}
           onItemSelect={() => setOpen(false)}
         />
@@ -1367,28 +1369,19 @@ function ShellUserMenuSection({ children }: { children: ReactNode }) {
   );
 }
 
-function ShellUserAvatar({ user }: { user: ShellUserMenuUser }) {
+function ShellUserAvatar({
+  user,
+  online,
+}: {
+  user: ShellUserMenuUser;
+  online: boolean;
+}) {
   return (
-    // 只服务 header 上的触发器（32px）。面板里的大头像已经归 ShellPanelHeader，
-    // 这里不再保留第二个尺寸档——两处各有一套尺寸正是"同一个头像两种大小"的
-    // 由来。
-    // key on src forces a remount when the avatar changes/clears so Base UI does
-    // not keep a stale "loaded" status that would hide the silhouette fallback.
-    <Avatar
-      key={user.avatarSrc ?? "__default__"}
-      className="size-icon-xl shrink-0 text-muted-foreground"
-    >
-      {user.avatarSrc ? (
-        <AvatarImage
-          src={user.avatarSrc}
-          alt={user.avatarAlt ?? user.displayName}
-        />
-      ) : null}
-      <AvatarFallback delay={0} aria-label={user.avatarAlt ?? user.displayName}>
-        {/* 显式档位：触发器套在 Button 里，inlineIcon 配方会把不带 size-*
-            的 svg 压到 16px，剪影必须自带尺寸类才不被截胖改瘦。 */}
-        <AvatarSilhouette className="size-icon-md" />
-      </AvatarFallback>
-    </Avatar>
+    <UserAvatar
+      src={user.avatarSrc ?? null}
+      alt={user.avatarAlt ?? user.displayName}
+      online={online}
+      className="size-icon-xl"
+    />
   );
 }

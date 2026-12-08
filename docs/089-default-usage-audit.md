@@ -75,3 +75,13 @@ OTP此前两个面板都用了6位，未实际展示8位面板，现改为6位/8
 现有27组presentation-feedback回归新增独立模式48px/内容宽度/默认标题与说明/整体链接测量，并保留嵌入模式实际头像边界、正文行高与字号继承检查。本次新增例外0，E01/E03审批范围不扩大。最终同SHA CI和预览证据另验；不宣称旧产物代表新API。
 
 ID01来源核查：shadcn官方Avatar的Base UI实现采用AvatarImage aspect-square size-full object-cover，图片铺满是直接复用的基础行为；Avatar不规定旁侧姓名字号。官方Item示例名称/说明同用text-sm、通过字重颜色区分，是参考而非Vxture强制标准。用户最终明确选择独立身份名称Title default16px、说明正文default14px；嵌入继承正文，两种模式上传图片均满铺零padding，不再把默认fallback图形与上传图片的缩放混为一谈。官方源码：https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/bases/base/ui/avatar.tsx 与 https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/item.tsx 。
+
+## AV01 头像资源唯一源与两种标识模式（2026-12-08）
+
+用户提供D:/MyWebSite/vxture/vxture-design/avatar-default.svg作为默认用户头像；迁入design-ui/assets/avatar-default.svg，保留原文件不覆盖。仅清理Inkscape元数据并将固定色改成currentColor/主题背景描边；原路径与transform保留。default-avatar.generated.ts由SVG生成，不是第二份人工维护图形；design-ui构建校验两者一致。AvatarSilhouette/UserAvatar/Shell头像共用该图形，online=true品牌蓝，否则离线/未知中性灰；未从“有头像”推断在线，状态由宿主传入。图片分支继续object-cover、满铺零padding，不给用户上传图或AI图片染色。
+
+用户随后指定小影源图D:/MyWebSite/vxture/vxture-design/packages/design-system/assets/icons/ai-agent.png，并删除不合格agent-32.png。已迁入本候选唯一维护源packages/design-system/assets/icons/ai-agent.png；AgentAvatar、ShellAgentButton和IdentityInfo预览统一引用agentAvatarSrc。design-system每次build自动从该源生成agent-assets.ts的便携资源，禁止手写另一份Base64。将来只替换该源文件并正常构建/更新包，各组件自动同步；已发布产品仍须更新所消费包版本，不伪称磁盘文件变化能热更新全部部署。旧默认GIF不再作为运行状态回退；若产品提供animatedSrc仍支持真实running且非reduced-motion时播放。
+
+布局与标识来源正交：独立/嵌入行保持ID01规范；markMode=image是上传/默认Logo或Avatar，markMode=icon固定使用DS用户/组织图标。移除身份摘要的avatarFallback/logoFallback文字缩写接口，小影个性化模式显示指定机器人，系统图标模式显示用户图标。Stone使用新用户默认头像，不再使用蓝黄测试JPG。预览增加在线/离线默认头像并核对色差、SVG满框、用户/组织图标无文字缩写和图片满铺；27组presentation-feedback继续覆盖布局。E01/E03批准不扩大，新增例外0。
+
+旧design-system/assets/icons/avatar-default.svg/png与agent/agent-32.png/gif及旧preview GIF退役，属于未发布major候选的资源/API清理。新用户SVG源的Openclipart public-domain元数据来源保留为注释。最终同SHA工程/浏览器/Framework/预览证据另行核验。

@@ -363,6 +363,7 @@
       "ViewLayout",
       "ViewModeSwitch",
       "Z_INDEX",
+      "agentAvatarSrc",
       "badgeVariants",
       "buttonVariants",
       "cn",

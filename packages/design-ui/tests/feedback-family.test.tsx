@@ -194,6 +194,19 @@ describe("UserAvatar · 没有头像就出剪影", () => {
     expect(svg.getAttribute("fill")).toBe("currentColor");
   });
 
+  it("default artwork changes semantic color with confirmed presence", async () => {
+    const { container, rerender } = render(<UserAvatar online alt="Member" />);
+    await screen.findByLabelText("Member");
+    let artwork = container.querySelector('[data-slot="avatar-default"]');
+    expect(artwork).toHaveAttribute("data-presence", "online");
+    expect(artwork).toHaveClass("size-full", "text-primary-text");
+    expect(artwork?.querySelectorAll("path")).toHaveLength(2);
+    rerender(<UserAvatar online={false} alt="Member" />);
+    artwork = container.querySelector('[data-slot="avatar-default"]');
+    expect(artwork).toHaveAttribute("data-presence", "offline");
+    expect(artwork).toHaveClass("text-muted-foreground");
+  });
+
   it("兜底带可访问名，alt 可覆盖", async () => {
     const a = render(<UserAvatar />);
     expect(await screen.findByLabelText("User avatar")).toBeInTheDocument();

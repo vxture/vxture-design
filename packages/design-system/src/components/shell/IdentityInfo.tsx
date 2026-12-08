@@ -9,6 +9,7 @@ import type { ElementType, ReactNode } from "react";
 import { interactive, textRoles } from "@vxture/design-ui/styles";
 import {
   Avatar,
+  AvatarSilhouette,
   AvatarFallback,
   AvatarImage,
   Icon,
@@ -22,14 +23,15 @@ type IdentityBaseProps = {
   /** Host-owned detail destination; no destination means noninteractive text. */
   href?: string;
   linkComponent?: ElementType;
+  /** Image includes the host/default avatar; icon always uses the DS symbol. */
+  markMode?: "image" | "icon";
 };
 type UserMarkProps = {
   avatarSrc?: string | null;
-  avatarFallback?: ReactNode;
+  online?: boolean;
 };
 type TenantMarkProps = {
   logoSrc?: string | null;
-  logoFallback?: ReactNode;
   kind?: "organization" | "personal";
 };
 export interface UserIdentityProps extends IdentityBaseProps, UserMarkProps {
@@ -51,13 +53,15 @@ const inlineAppearance =
 /** Inline mark geometry follows the surrounding line; the root preserves its baseline. */
 function IdentityMark({
   src,
-  fallback,
+  mode,
+  online,
   icon,
   inline,
   tenant,
 }: Readonly<{
   src?: string | null | undefined;
-  fallback?: ReactNode;
+  mode: "image" | "icon";
+  online?: boolean | undefined;
   icon: IconName;
   inline: boolean;
   tenant: boolean;
@@ -65,6 +69,7 @@ function IdentityMark({
   return (
     <span
       data-slot="identity-mark"
+      data-mark-mode={mode}
       aria-hidden="true"
       className={cn(
         "relative shrink-0",
@@ -78,7 +83,7 @@ function IdentityMark({
           tenant && "rounded-sm",
         )}
       >
-        {src ? <AvatarImage src={src} alt="" /> : null}
+        {mode === "image" && src ? <AvatarImage src={src} alt="" /> : null}
         <AvatarFallback
           delay={0}
           className={cn(
@@ -87,7 +92,11 @@ function IdentityMark({
             inline ? "bg-transparent" : "text-display-xs leading-none",
           )}
         >
-          {fallback ?? <Icon name={icon} className="size-full" />}
+          {mode === "image" && !tenant ? (
+            <AvatarSilhouette online={online} />
+          ) : (
+            <Icon name={icon} className="size-full" />
+          )}
         </AvatarFallback>
       </Avatar>
     </span>
@@ -158,7 +167,8 @@ function Identity({
 
 export function UserIdentity({
   avatarSrc,
-  avatarFallback,
+  online,
+  markMode = "image",
   ...props
 }: Readonly<UserIdentityProps>) {
   return (
@@ -169,7 +179,8 @@ export function UserIdentity({
       mark={
         <IdentityMark
           src={avatarSrc}
-          fallback={avatarFallback}
+          mode={markMode}
+          online={online}
           icon="user"
           inline={false}
           tenant={false}
@@ -180,7 +191,7 @@ export function UserIdentity({
 }
 export function TenantIdentity({
   logoSrc,
-  logoFallback,
+  markMode = "image",
   kind = "organization",
   ...props
 }: Readonly<TenantIdentityProps>) {
@@ -192,7 +203,7 @@ export function TenantIdentity({
       mark={
         <IdentityMark
           src={logoSrc}
-          fallback={logoFallback}
+          mode={markMode}
           icon={kind === "personal" ? "user" : "buildings"}
           inline={false}
           tenant
@@ -203,7 +214,8 @@ export function TenantIdentity({
 }
 export function UserIdentityInline({
   avatarSrc,
-  avatarFallback,
+  online,
+  markMode = "image",
   ...props
 }: Readonly<UserIdentityInlineProps>) {
   return (
@@ -214,7 +226,8 @@ export function UserIdentityInline({
       mark={
         <IdentityMark
           src={avatarSrc}
-          fallback={avatarFallback}
+          mode={markMode}
+          online={online}
           icon="user"
           inline
           tenant={false}
@@ -225,7 +238,7 @@ export function UserIdentityInline({
 }
 export function TenantIdentityInline({
   logoSrc,
-  logoFallback,
+  markMode = "image",
   kind = "organization",
   ...props
 }: Readonly<TenantIdentityInlineProps>) {
@@ -237,7 +250,7 @@ export function TenantIdentityInline({
       mark={
         <IdentityMark
           src={logoSrc}
-          fallback={logoFallback}
+          mode={markMode}
           icon={kind === "personal" ? "user" : "buildings"}
           inline
           tenant

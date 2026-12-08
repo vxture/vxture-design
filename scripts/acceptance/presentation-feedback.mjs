@@ -115,6 +115,26 @@ try {
             text: e.textContent.trim(),
             interactive: e.tagName === "A",
           }));
+          const defaultAvatars = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-mark-mode="image"] [data-slot="avatar-default"]',
+            ),
+          ].map((e) => ({
+            state: e.dataset.presence,
+            color: getComputedStyle(e).color,
+            frame: rect(e.closest('[data-slot="identity-mark"]')),
+            art: rect(e),
+          }));
+          const systemMarks = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-mark-mode="icon"]',
+            ),
+          ].map((e) => ({
+            images: e.querySelectorAll('img,[data-slot="avatar-default"]')
+              .length,
+            text: e.textContent.trim(),
+            icons: e.querySelectorAll("svg").length,
+          }));
           const images = [
             ...document.querySelectorAll(
               '#c-IdentityInfo [data-slot="identity-mark"] img',
@@ -138,6 +158,8 @@ try {
             identities,
             standalone,
             images,
+            defaultAvatars,
+            systemMarks,
             presence: [
               ...document.querySelectorAll('[data-slot="user-presence"]'),
             ].map(rect),
@@ -173,8 +195,8 @@ try {
         report.cases.push({ width, density, font, measurements });
         assert.equal(
           measurements.standalone.length,
-          3,
-          "Tenant and both user fallbacks use standalone mode",
+          4,
+          "Tenant, custom AI image and online/offline users use standalone mode",
         );
         for (const identity of measurements.standalone) {
           assert.equal(identity.mark.w, 48);
@@ -211,6 +233,35 @@ try {
             "Uploaded images fill every pixel of their frame without inset padding",
           );
         }
+        assert.ok(
+          measurements.defaultAvatars.length >= 2,
+          "Default user artwork appears in standalone and inline image mode",
+        );
+        assert.ok(
+          measurements.defaultAvatars.every(
+            (a) =>
+              ["online", "offline"].includes(a.state) &&
+              Math.abs(a.frame.w - a.art.w) < 0.1 &&
+              Math.abs(a.frame.h - a.art.h) < 0.1,
+          ),
+        );
+        assert.deepEqual(
+          [...new Set(measurements.defaultAvatars.map((a) => a.state))].sort(),
+          ["offline", "online"],
+          "Both default-avatar presence palettes are shown",
+        );
+        assert.notEqual(
+          measurements.defaultAvatars.find((a) => a.state === "online").color,
+          measurements.defaultAvatars.find((a) => a.state === "offline").color,
+          "Presence colors remain distinct in every theme/font mode",
+        );
+        assert.ok(
+          measurements.systemMarks.length >= 2 &&
+            measurements.systemMarks.every(
+              (m) => m.images === 0 && m.text === "" && m.icons === 1,
+            ),
+          "System icon mode never falls back to initials or uploaded avatars",
+        );
         for (const identity of measurements.identities) {
           assert.equal(identity.font, identity.parentFont);
           assert.ok(Math.abs(identity.mark.h - identity.line) < 1.1);
