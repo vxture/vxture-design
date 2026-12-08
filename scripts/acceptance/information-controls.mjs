@@ -455,6 +455,48 @@ try {
     .nth(1)
     .getByRole("button", { name: /15th/ })
     .click();
+  assert.ok(
+    await rangePopup.isVisible(),
+    "Complete draft remains open until confirmed",
+  );
+  assert.ok(
+    !(await rangeTrigger.textContent()).includes("–"),
+    "Draft does not change the actual trigger value",
+  );
+  await rangePopup.getByRole("button", { name: "放弃", exact: true }).click();
+  await rangePopup.waitFor({ state: "hidden" });
+  assert.ok(
+    !(await rangeTrigger.textContent()).includes("–"),
+    "Cancel preserves committed value",
+  );
+  await rangeTrigger.click();
+  assert.ok(
+    await rangePopup
+      .getByRole("button", { name: "确认", exact: true })
+      .isDisabled(),
+    "Reopening discards incomplete/uncommitted ranges",
+  );
+  await rangePopup
+    .getByRole("grid")
+    .nth(0)
+    .getByRole("button", { name: /15th/ })
+    .click();
+  await rangePopup
+    .getByRole("grid")
+    .nth(1)
+    .getByRole("button", { name: /15th/ })
+    .click();
+  const dayLabels = await rangePopup
+    .getByRole("grid")
+    .locator("button[aria-label]")
+    .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label")));
+  assert.equal(
+    new Set(dayLabels).size,
+    dayLabels.length,
+    "Each visible date appears only once across the months",
+  );
+  await rangePopup.screenshot({ path: resolve(out, "range-confirmation.png") });
+  await rangePopup.getByRole("button", { name: "确认", exact: true }).click();
   await rangePopup.waitFor({ state: "hidden" });
   assert.ok(
     (await rangeTrigger.textContent()).includes("–"),

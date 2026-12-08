@@ -43,6 +43,8 @@ export type DatePickerProps = DatePickerCommonProps &
       }
     | {
         readonly mode: "range";
+        readonly cancelLabel?: string;
+        readonly confirmLabel?: string;
         readonly value?: DateRange;
         readonly onValueChange?: (value?: DateRange) => void;
       }
@@ -58,6 +60,14 @@ export function DatePicker(props: DatePickerProps) {
     size = "default",
   } = props;
   const [open, setOpen] = React.useState(false);
+  const [draft, setDraft] = React.useState<DateRange | undefined>();
+  const changeOpen = (next: boolean) => {
+    if (next && props.mode === "range") {
+      setDraft(props.value ? { ...props.value } : undefined);
+    }
+    if (!next) setDraft(undefined);
+    setOpen(next);
+  };
   const label =
     props.mode === "range"
       ? props.value?.from
@@ -68,7 +78,7 @@ export function DatePicker(props: DatePickerProps) {
         : placeholder;
   const hasValue = props.mode === "range" ? !!props.value?.from : !!props.value;
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -94,23 +104,38 @@ export function DatePicker(props: DatePickerProps) {
         className="max-h-(--available-height) max-w-(--available-width) w-auto overflow-y-auto p-0"
       >
         {props.mode === "range" ? (
-          <Calendar
-            mode="range"
-            numberOfMonths={2}
-            fixedWeeks
-            {...(props.value ? { selected: props.value } : {})}
-            {...(props.value?.from ? { defaultMonth: props.value.from } : {})}
-            onSelect={(next, day) => {
-              // A new range always starts with an open endpoint; the second
-              // selection may be the same day. Keep DayPicker's range ordering.
-              if (!props.value?.from || props.value.to) {
-                props.onValueChange?.({ from: day });
-              } else {
-                props.onValueChange?.(next);
-                if (next?.from && next.to) setOpen(false);
-              }
-            }}
-          />
+          <>
+            <Calendar
+              mode="range"
+              numberOfMonths={2}
+              fixedWeeks
+              showOutsideDays={false}
+              selected={draft}
+              {...(props.value?.from ? { defaultMonth: props.value.from } : {})}
+              onSelect={(next, day) => {
+                // Calendar changes only the draft; the host value changes on Apply.
+                setDraft(!draft?.from || draft.to ? { from: day } : next);
+              }}
+            />
+            <div
+              data-slot="date-range-actions"
+              className="sticky bottom-0 flex items-center justify-end gap-sm border-t border-border bg-popover p-md"
+            >
+              <Button variant="outline" onClick={() => changeOpen(false)}>
+                {props.cancelLabel ?? "Cancel"}
+              </Button>
+              <Button
+                disabled={!draft?.from || !draft.to}
+                onClick={() => {
+                  if (!draft?.from || !draft.to) return;
+                  props.onValueChange?.({ from: draft.from, to: draft.to });
+                  changeOpen(false);
+                }}
+              >
+                {props.confirmLabel ?? "Apply"}
+              </Button>
+            </div>
+          </>
         ) : (
           <Calendar
             mode="single"

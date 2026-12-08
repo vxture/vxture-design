@@ -127,56 +127,68 @@ describe("choice trigger width", () => {
   });
 });
 
-describe("DatePicker range", () => {
-  it("keeps the calendar open after the first endpoint and closes after the second", async () => {
+describe("DatePicker range draft", () => {
+  it("only commits a complete cross-month draft after Apply", async () => {
     const user = userEvent.setup();
-    const onValueChange = vi.fn();
-    const { rerender } = render(
-      <DatePicker
-        mode="range"
-        value={{ from: new Date(2026, 7, 12) }}
-        onValueChange={onValueChange}
-      />,
-    );
+    const change = vi.fn();
+    const value = { from: new Date(2026, 7, 12) };
+    render(<DatePicker mode="range" value={value} onValueChange={change} />);
     await user.click(screen.getByRole("button"));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getAllByRole("grid")).toHaveLength(2);
-    const end = within(dialog).getByRole("button", {
-      name: /September 20th/,
-    });
-    await user.click(end);
-    expect(onValueChange.mock.lastCall?.[0]).toEqual({
-      from: new Date(2026, 7, 12),
+    expect(
+      within(dialog).getByRole("button", { name: "Apply" }),
+    ).toBeDisabled();
+    await user.click(
+      within(dialog).getByRole("button", { name: /September 20th/ }),
+    );
+    expect(change).not.toHaveBeenCalled();
+    expect(dialog).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith({
+      from: value.from,
       to: new Date(2026, 8, 20),
     });
-    rerender(
-      <DatePicker
-        mode="range"
-        value={{ from: new Date(2026, 7, 12), to: new Date(2026, 8, 20) }}
-      />,
-    );
-    expect(screen.getByRole("button")).toHaveTextContent("2026年9月20日");
   });
-});
-
-it("range selection starts open and permits same-day ranges on the second click", async () => {
-  const user = userEvent.setup();
-  const change = vi.fn();
-  const { rerender } = render(
-    <DatePicker mode="range" onValueChange={change} />,
-  );
-  await user.click(screen.getByRole("button"));
-  let grid = (await screen.findAllByRole("grid"))[0]!;
-  await user.click(within(grid).getByRole("button", { name: /15th/ }));
-  const first = change.mock.lastCall?.[0];
-  expect(first.from).toBeInstanceOf(Date);
-  expect(first.to).toBeUndefined();
-  expect(screen.getAllByRole("grid")).toHaveLength(2);
-  rerender(<DatePicker mode="range" value={first} onValueChange={change} />);
-  grid = screen.getAllByRole("grid")[0]!;
-  await user.click(within(grid).getByRole("button", { name: /15th/ }));
-  expect(change.mock.lastCall?.[0]).toEqual({
-    from: first.from,
-    to: first.from,
+  it("allows a same-day draft and never submits the first endpoint", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    render(<DatePicker mode="range" onValueChange={change} />);
+    await user.click(screen.getByRole("button"));
+    const grid = (await screen.findAllByRole("grid"))[0]!;
+    const day = within(grid).getByRole("button", { name: /15th/ });
+    await user.click(day);
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+    await user.click(day);
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    const selected = change.mock.lastCall?.[0];
+    expect(selected.from.getTime()).toBe(selected.to.getTime());
+  });
+  it("Cancel and Escape discard edits, and reopening restores the committed range", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const value = { from: new Date(2026, 0, 13), to: new Date(2026, 1, 5) };
+    render(<DatePicker mode="range" value={value} onValueChange={change} />);
+    const open = () => user.click(screen.getByRole("button"));
+    await open();
+    const dialog = await screen.findByRole("dialog");
+    // Outside dates must not create duplicate endpoints in the other month.
+    expect(
+      within(dialog).getAllByRole("button", { name: /February 5th/ }),
+    ).toHaveLength(1);
+    await user.click(
+      within(dialog).getByRole("button", { name: /January 20th/ }),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(change).not.toHaveBeenCalled();
+    await open();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: /January 25th/ }));
+    await user.keyboard("{Escape}");
+    expect(change).not.toHaveBeenCalled();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(value);
   });
 });

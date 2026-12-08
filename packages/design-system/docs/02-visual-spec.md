@@ -249,3 +249,7 @@ Toast/Banner共用内部notification-layout配方。首行min-h-control-md（32p
 本节替代VF04“编辑标签仍保持小字号”以及早期FilterBar隐式缩字、Table小字号、CardTitle title-default的旧描述：Label/FieldLabel编辑与只读全部使用body-default，弱化颜色保留；默认控件标签/值、表格内容与表头、筛选主信息使用body-default，默认14px。body偏好small/default/large为12/14/16，手机输入16px下限例外。Dialog/Drawer/Card面板标题统一title-lg默认16；panel基底body-default。辅助说明、徽章、计数、单位、code快捷键保留各自语义刻度，详见087例外表。
 
 ShellIconButton明确20px图标/32px按钮；Toolbox/IconGroup同一配方加4px留白和gap，hover/focus-within底色实际可见。搜索快捷键显示Ctrl + K；宽度偏好使用ArrowsHorizontal。scope分组头与选项间gap-sm。用户面板当前scope状态行仅kind默认组织/个人icon，不绘制个性logo；正文TenantInfoOneline/UserInfoOneline为两个独立可链接引用，接收宿主logoSrc/avatarSrc并fallback，保持一行行高与满铺标识。
+
+### 日期范围的提交边界（DR01）
+
+双月range隐藏非本月日期（保留空格与固定六周），每个日期仅在所属月份出现，不在两侧重复显示/着色。点击日期仅修改弹层内草稿，不触发onValueChange或关闭；确认按钮在两个端点完整时可用，确认才将完整范围交给宿主并关闭。放弃、Escape或点外部关闭丢弃草稿，重新打开从宿主value初始化。单日模式保留原交互。cancelLabel/confirmLabel由宿主本地化；日期弹层底部操作区sticky且按DS token布局。

@@ -2876,6 +2876,8 @@ function DatePickerDemo() {
       <Row label="日期范围 · 双月选择起止日期（宽屏并排，窄屏纵排）">
         <DatePicker
           mode="range"
+          cancelLabel="放弃"
+          confirmLabel="确认"
           {...(range ? { value: range } : {})}
           onValueChange={setRange}
           placeholder="选择日期范围"
