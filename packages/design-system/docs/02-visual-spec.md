@@ -237,3 +237,9 @@ ButtonGroupText与outline Button共用stroke-outline描边和background表面，
 待接纳建议通过useInputSuggestion共享机制用于Input、InputGroupInput、Textarea：宿主持有value/onValueChange与建议；空值时可按无修饰ArrowRight或显式按钮接纳，接纳后可编辑并进入FormData；未接纳不提交。非空值、光标选择、中文输入法组合、修饰键快捷键、只读/禁用、宿主preventDefault均不拦截。aria-keyshortcuts与可见说明配合，按钮必须type=button。不能用blur自动接纳，也不将建议视为服务端校验或权限事实。建议来源、异步刷新策略、校验及持久化归产品/Framework。
 
 Spinner继续当前shadcn旋转图标模式，本轮不新增视觉variant或自定义动画。官方base-vega registry已核对；本地保留现有统一Phosphor图标。
+
+### 提示首行与只读字段（VF04）
+
+Toast/Banner共用内部notification-layout配方。首行min-h-control-md（32px），图标置于32px行盒居中，标题body-default/medium，操作区同一首行、默认32px Button，关闭为icon-default/32px且不使用负边距。描述在第二行，与标题左缘对齐，body-small；缺少描述不留空行。标题过长允许换行增高，不固定容器高度截断内容。Toast的队列、计时、优先级、关闭和Action仍由Base UI管理；actionProps是宿主提供的真实按钮属性，不创建业务路由。
+
+只读FieldGroup presentation=display的标签与FieldValue均使用body-default，标签normal/muted，值normal/foreground；上下/左右、两列/三列遵循同一规则。编辑态仍用label-default标签与正文输入，避免把只读展示和编辑标签全局混改。信息主次使用颜色与布局，不靠12/14混用制造断层。与Ant Design Descriptions同基础字号、labelColor弱化的实践一致；不是将字段标签视为页面标题。

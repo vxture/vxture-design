@@ -15,7 +15,16 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { interactive } from "../../../styles/recipes";
+import { Button } from "../form/Button";
+import {
+  notificationColumns,
+  notificationTitle,
+  notificationIcon,
+  notificationActions,
+  notificationTextColumn,
+  notificationActionColumn,
+  notificationCloseColumn,
+} from "./notification-layout";
 import { Icon } from "../../../icons";
 import { toneIcons, toneSurfaceClasses, type Tone } from "../../tone";
 
@@ -46,41 +55,62 @@ function Banner({
   return (
     <div
       role="status"
+      data-slot="banner"
       className={cn(
-        "flex items-start gap-sm rounded-xl border p-md",
+        "items-start rounded-xl border p-md",
+        notificationColumns(!!iconName),
         toneSurfaceClasses[tone],
         className,
       )}
     >
       {iconName ? (
-        <Icon
-          name={iconName}
-          size={16}
-          aria-hidden="true"
-          className="mt-2xs shrink-0"
-        />
+        <span data-slot="notification-icon" className={notificationIcon}>
+          <Icon name={iconName} size="sm" aria-hidden="true" />
+        </span>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-2xs">
-        <span className="text-label-lg">{title}</span>
-        {description ? (
-          <span className="text-body-small opacity-muted">{description}</span>
-        ) : null}
-      </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      <span
+        data-slot="notification-title"
+        className={cn(notificationTitle, notificationTextColumn(!!iconName))}
+      >
+        {title}
+      </span>
+      {description ? (
+        <span
+          data-slot="notification-description"
+          className={cn(
+            "row-start-2 min-w-0 break-words text-body-small opacity-muted",
+            notificationTextColumn(!!iconName),
+          )}
+        >
+          {description}
+        </span>
+      ) : null}
+      {action ? (
+        <div
+          data-slot="notification-actions"
+          className={cn(
+            notificationActions,
+            notificationActionColumn(!!iconName),
+          )}
+        >
+          {action}
+        </div>
+      ) : null}
       {onDismiss ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-default"
+          data-slot="notification-close"
           onClick={onDismiss}
           aria-label={dismissLabel}
           className={cn(
-            "-mr-2xs -mt-2xs shrink-0 rounded-sm p-2xs opacity-muted",
-            "transition-opacity duration-fast ease-standard outline-none",
-            "hover:opacity-100",
-            interactive,
+            "row-start-1 text-inherit opacity-muted hover:opacity-100",
+            notificationCloseColumn(!!iconName),
           )}
         >
-          <Icon name="x" size={16} aria-hidden="true" />
-        </button>
+          <Icon name="x" size="sm" aria-hidden="true" />
+        </Button>
       ) : null}
     </div>
   );

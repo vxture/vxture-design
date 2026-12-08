@@ -6,6 +6,15 @@ import { Icon } from "../../../icons";
 import { toneIcons, type Tone } from "../../tone";
 import { overlayStackClass, type OverlayPosition } from "../../overlayPosition";
 import { Button } from "../form/Button";
+import {
+  notificationColumns,
+  notificationTitle,
+  notificationIcon,
+  notificationActions,
+  notificationTextColumn,
+  notificationActionColumn,
+  notificationCloseColumn,
+} from "./notification-layout";
 export type ToastTone = Tone;
 export interface ToastInput {
   id?: string;
@@ -13,6 +22,8 @@ export interface ToastInput {
   title: string;
   description?: string;
   duration?: number;
+  /** Base UI action button props; product owns the action and its wording. */
+  actionProps?: React.ComponentPropsWithoutRef<"button">;
 }
 export interface ToastProviderProps {
   children: React.ReactNode;
@@ -69,24 +80,65 @@ function ToastViewport({
             <Primitive.Root
               key={item.id}
               toast={item}
+              data-slot="toast"
               className={cn(
-                "pointer-events-auto flex w-full max-w-panel-sm items-start gap-sm rounded-lg border bg-popover p-md shadow-notification",
+                "pointer-events-auto w-full max-w-panel-sm items-start rounded-lg border bg-popover p-md shadow-notification",
+                notificationColumns(!!icon),
                 TONE_CLS[tone],
               )}
             >
-              {icon && <Icon name={icon} size="sm" />}
-              <Primitive.Content className="min-w-0 flex-1">
-                <Primitive.Title className="text-title-default" />
-                <Primitive.Description className="mt-2xs text-body-small text-muted-foreground" />
+              {icon ? (
+                <span
+                  data-slot="notification-icon"
+                  className={notificationIcon}
+                >
+                  <Icon name={icon} size="sm" />
+                </span>
+              ) : null}
+              <Primitive.Content className="contents">
+                <Primitive.Title
+                  data-slot="notification-title"
+                  className={cn(
+                    notificationTitle,
+                    notificationTextColumn(!!icon),
+                  )}
+                />
+                {item.description ? (
+                  <Primitive.Description
+                    data-slot="notification-description"
+                    className={cn(
+                      "row-start-2 min-w-0 break-words text-body-small text-muted-foreground",
+                      notificationTextColumn(!!icon),
+                    )}
+                  />
+                ) : null}
+                {item.actionProps ? (
+                  <div
+                    data-slot="notification-actions"
+                    className={cn(
+                      notificationActions,
+                      notificationActionColumn(!!icon),
+                    )}
+                  >
+                    <Primitive.Action
+                      render={<Button variant="outline" size="default" />}
+                    />
+                  </div>
+                ) : null}
               </Primitive.Content>
               <Primitive.Close
                 render={
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-default"
                     aria-label={dismissLabel}
                   />
                 }
+                data-slot="notification-close"
+                className={cn(
+                  "row-start-1 text-inherit",
+                  notificationCloseColumn(!!icon),
+                )}
               >
                 <Icon name="x" size="sm" />
               </Primitive.Close>
@@ -108,6 +160,7 @@ export function useToast() {
           title: input.title,
           description: input.description,
           timeout: Math.max(0, input.duration ?? 4000),
+          ...(input.actionProps ? { actionProps: input.actionProps } : {}),
           priority: input.tone === "danger" ? "high" : "low",
           data: { tone: input.tone ?? "info" },
         }),

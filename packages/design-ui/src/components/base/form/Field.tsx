@@ -194,11 +194,13 @@ export function FieldLabel({
   children,
   ...props
 }: FieldLabelProps) {
+  const display = React.useContext(FieldDisplayContext);
   const text = (
     <Label
       data-slot={hint ? "field-label-text" : "field-label"}
       className={cn(
-        "w-fit text-label-default font-normal text-muted-foreground",
+        "w-fit font-normal text-muted-foreground",
+        display ? "text-body-default" : "text-label-default",
         className,
       )}
       {...props}
@@ -223,7 +225,10 @@ export function FieldLabel({
   return (
     <span
       data-slot="field-label"
-      className="flex w-fit items-center gap-2xs text-label-default"
+      className={cn(
+        "flex w-fit items-center gap-2xs",
+        display ? "text-body-default" : "text-label-default",
+      )}
     >
       {text}
       <TooltipProvider delay={200}>

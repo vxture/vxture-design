@@ -300,6 +300,100 @@ try {
           "Real monetary value is stronger than its unit",
         );
         result.amountHierarchy = amountHierarchy;
+        const readonlyFonts = await page
+          .locator('#c-Field [data-presentation="display"]')
+          .evaluateAll((fields) =>
+            fields.map((field) => ({
+              label: getComputedStyle(
+                field.querySelector('[data-slot="field-label"]'),
+              ).fontSize,
+              value: getComputedStyle(
+                field.querySelector('[data-slot="field-value"]'),
+              ).fontSize,
+            })),
+          );
+        assert.ok(
+          readonlyFonts.length >= 10 &&
+            readonlyFonts.every((f) => f.label === f.value),
+          "Readonly label/value typography matches in every layout",
+        );
+        result.readonlyFonts = readonlyFonts;
+        const banner = page.locator('#c-Banner [data-slot="banner"]').last();
+        const notificationGeometry = async (locator) =>
+          locator.evaluate((root) => {
+            const rect = (e) => {
+              const r = e.getBoundingClientRect();
+              return {
+                x: r.x,
+                y: r.y,
+                right: r.right,
+                bottom: r.bottom,
+                w: r.width,
+                h: r.height,
+                cy: r.y + r.height / 2,
+              };
+            };
+            const get = (slot) =>
+              root.querySelector(`[data-slot="notification-${slot}"]`);
+            return {
+              root: rect(root),
+              icon: rect(get("icon")),
+              title: rect(get("title")),
+              description: rect(get("description")),
+              actions: rect(get("actions")),
+              close: rect(get("close")),
+            };
+          });
+        const checkNotification = (g) => {
+          assert.ok(
+            g.title.h >= 32 && g.close.h === 32 && g.close.w === 32,
+            "Notification header and close use 32px targets",
+          );
+          assert.ok(
+            Math.abs(g.icon.cy - g.close.cy) < 1 &&
+              Math.abs(g.actions.cy - g.close.cy) < 1,
+            "Icon/actions/close centers align",
+          );
+          assert.ok(
+            g.title.y === g.close.y && g.description.y >= g.title.bottom,
+            "Description follows the header",
+          );
+          assert.ok(
+            Math.abs(g.description.x - g.title.x) < 1,
+            "Description aligns with the title",
+          );
+          assert.ok(
+            g.icon.right <= g.title.x &&
+              g.title.right <= g.actions.x &&
+              g.actions.right <= g.close.x,
+            "Header blocks do not overlap",
+          );
+          assert.ok(
+            g.root.x >= 0 && g.root.right <= width + 1,
+            "Notification fits viewport",
+          );
+        };
+        await banner.scrollIntoViewIfNeeded();
+        const bannerGeometry = await notificationGeometry(banner);
+        checkNotification(bannerGeometry);
+        result.bannerGeometry = bannerGeometry;
+        await page
+          .locator("#c-Toast")
+          .getByRole("button", { name: "info", exact: true })
+          .click();
+        const toast = page.locator('[data-slot="toast"]').last();
+        await toast.waitFor();
+        const toastGeometry = await notificationGeometry(toast);
+        checkNotification(toastGeometry);
+        result.toastGeometry = toastGeometry;
+        if (density === "default" && font === "default") {
+          await toast.screenshot({ path: resolve(out, `toast-${width}.png`) });
+          await banner.screenshot({
+            path: resolve(out, `banner-${width}.png`),
+          });
+        }
+        await toast.locator('[data-slot="notification-close"]').click();
+        await toast.waitFor({ state: "hidden" });
         result.status = "passed";
       }
   await page.setViewportSize({ width: 1579, height: 893 });

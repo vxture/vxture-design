@@ -4348,7 +4348,13 @@ function ToastDemo() {
           key={tone}
           variant="outline"
           onClick={() =>
-            toast({ tone, title: `${tone} 通知`, description: "示例通知。" })
+            toast({
+              tone,
+              title: `${tone} 通知`,
+              description: "示例通知。",
+              duration: 0,
+              actionProps: { children: "查看", onClick: () => undefined },
+            })
           }
         >
           {tone}

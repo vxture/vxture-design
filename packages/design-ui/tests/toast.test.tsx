@@ -8,7 +8,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ToastProvider, useToast } from "../src/components/base/feedback/Toast";
 import { Button } from "../src/components/base/form/Button";
 import type { Tone } from "../src/components/tone";
@@ -257,4 +257,39 @@ describe("ToastProvider 的落点", () => {
       expect(cls).not.toContain("flex-col-reverse");
     }
   });
+});
+
+it("renders a product action through the Base UI action and preserves separate dismissal", async () => {
+  const user = userEvent.setup();
+  const action = vi.fn();
+  function ActionTrigger() {
+    const { toast } = useToast();
+    return (
+      <Button
+        onClick={() =>
+          toast({
+            title: "Saved",
+            description: "Your changes are available.",
+            duration: 0,
+            actionProps: { children: "View", onClick: action },
+          })
+        }
+      >
+        Notify
+      </Button>
+    );
+  }
+  render(
+    <ToastProvider>
+      <ActionTrigger />
+    </ToastProvider>,
+  );
+  await user.click(screen.getByRole("button", { name: "Notify" }));
+  await user.click(screen.getByRole("button", { name: "View" }));
+  expect(action).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Saved")).toBeInTheDocument();
+  await user.click(
+    screen.getByRole("button", { name: "Dismiss notification" }),
+  );
+  expect(screen.queryByText("Saved")).not.toBeInTheDocument();
 });

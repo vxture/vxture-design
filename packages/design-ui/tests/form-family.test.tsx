@@ -889,7 +889,7 @@ describe("Field display hierarchy", () => {
     );
     expect(screen.getByTestId("compact")).not.toHaveClass("min-h-control-md");
     expect(screen.getByText("Name")).toHaveClass(
-      "text-label-default",
+      "text-body-default",
       "text-muted-foreground",
     );
     rerender(

@@ -31,3 +31,11 @@ DS只提供日期/周期交互、信息行视觉和输入确认机制；日期�
 Spinner已核对https://ui.shadcn.com/r/styles/base-vega/spinner.json，官方仍为图标animate-spin；按用户要求保持现状，无新变体。原始来源存output/base-ui-migration/vf03-official-spinner.json。
 
 验证：新增默认FormData、右箭头/按钮、编辑、IME、修饰键、只读/禁用与宿主取消行为测试，既有27浏览器组合新增金额字号/颜色/实际值检查与三输入族提交验证。须完成最终同SHA CI、产物/截图核验、原3060切换与review记录。本轮剩验证与交付；历史主AF03/AF06/PF08/PF09仍4项。
+
+## VF04 提示对齐与只读信息字号
+
+实现中：Toast/Banner共享32px首行配方（图标/标题/操作/关闭），描述另行对齐到标题。Toast通过Base UI原生Action/actionProps接入宿主动作，保留播报和计时机制；Banner关闭改共享Button/32px，不再负边距。只读FieldGroup标签和值统一body-default，通过颜色区分；表单label保持原样。
+
+行业实读：Ant Design Descriptions样式https://raw.githubusercontent.com/ant-design/ant-design/master/components/descriptions/style/index.ts（label/content基础fontSize相同，labelColor弱化）；shadcn base-vega Alert https://ui.shadcn.com/r/styles/base-vega/alert.json（统一text-sm、title medium）。来源快照存output/base-ui-migration/*-vf04.txt。32px操作首行是本平台token约定，不冒称上游固定要求。
+
+需验证：Toast真实动作/关闭回调；三窗口/密度/字号下提示首行几何、长标题/描述和按钮不重叠，只读上下/左右展示标签和值计算字号一致；既有完整回归。最终CI、证据截图、原3060更新与review记录待完成；人工发布与历史主AF03/AF06/PF08/PF09仍4项不变。
