@@ -82,6 +82,14 @@ try {
             numberFont,
           };
         });
+        const result = {
+          width,
+          density,
+          font,
+          status: "running",
+          measurements,
+        };
+        report.cases.push(result);
         assert.ok(
           Math.max(...measurements.fields.map((f) => f.label)) -
             Math.min(...measurements.fields.map((f) => f.label)) <=
@@ -136,13 +144,7 @@ try {
           "Selected value and choices must match",
         );
         await page.keyboard.press("Escape");
-        report.cases.push({
-          width,
-          density,
-          font,
-          status: "passed",
-          measurements,
-        });
+        result.status = "passed";
       }
   await page.setViewportSize({ width: 1579, height: 893 });
   await page.evaluate(() => {
