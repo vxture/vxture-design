@@ -140,7 +140,14 @@ try {
                   "input:not([type=hidden]),select,button",
                 ),
               ]
-                .filter((e) => e.textContent.trim() || e.tagName !== "BUTTON")
+                .filter(
+                  (e) =>
+                    (e.textContent.trim() || e.tagName !== "BUTTON") &&
+                    e.getBoundingClientRect().width > 2 &&
+                    e.getBoundingClientRect().height > 2 &&
+                    getComputedStyle(e).visibility !== "hidden" &&
+                    getComputedStyle(e).position !== "absolute",
+                )
                 .map((e) => ({ tag: e.tagName, size: size(e) }))
             : [];
           const cards = [
