@@ -4917,12 +4917,6 @@ function IdentityInfoDemo() {
             name="小影"
             avatarSrc={agentAvatarSrc}
             href="#user-xiaoying"
-          />
-          <UserIdentity
-            name="离线用户"
-            secondary="默认头像 · 离线"
-            online={false}
-            href="#user-offline"
           />{" "}
           keep the avatar within one text line.
         </p>
