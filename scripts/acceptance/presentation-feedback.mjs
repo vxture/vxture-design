@@ -146,6 +146,49 @@ try {
             padding: getComputedStyle(image.parentElement).padding,
             loaded: image.complete && image.naturalWidth > 0,
           }));
+          const panelNames = [
+            ...document.querySelectorAll(
+              '#c-ShellPanel [data-slot="shell-panel-header"] [data-slot="identity-name"]',
+            ),
+          ].map((e) => ({
+            font: parseFloat(getComputedStyle(e).fontSize),
+            weight: getComputedStyle(e).fontWeight,
+          }));
+          const panelSupporting = [
+            ...document.querySelectorAll(
+              '#c-ShellPanel [data-slot="shell-panel-header"] [data-slot="identity-secondary"]',
+            ),
+          ].map((e) => parseFloat(getComputedStyle(e).fontSize));
+          const resourceHeaders = [
+            ...document.querySelectorAll(
+              '[data-resource-panel-mode] [data-slot="shell-panel-header"]',
+            ),
+          ].map((e) => ({
+            logo: e.querySelector("img") ? rect(e.querySelector("img")) : null,
+            title: getComputedStyle(
+              e.querySelector('[data-slot="identity-name"]'),
+            ).fontSize,
+            secondary: getComputedStyle(
+              e.querySelector('[data-slot="identity-secondary"]'),
+            ).fontSize,
+          }));
+          const resourceActions = [
+            ...document.querySelectorAll("[data-resource-panel-mode]"),
+          ].map((e) => {
+            const rows = [...e.querySelectorAll("a,button")].filter((r) =>
+              ["租户信息", "切换租户"].includes(r.textContent.trim()),
+            );
+            return rows.map((r) => ({
+              label: r.textContent.trim(),
+              height: rect(r).h,
+              padding: getComputedStyle(r).padding,
+              gap: getComputedStyle(r).gap,
+              icons: [...r.querySelectorAll("svg")].map((i) => ({
+                color: getComputedStyle(i).color,
+                box: rect(i),
+              })),
+            }));
+          });
           const base = rect(baseline);
           baseline.remove();
           const donut = document.querySelector('[data-chart-layout="donut"]');
@@ -156,6 +199,10 @@ try {
           );
           return {
             identities,
+            resourceHeaders,
+            panelNames,
+            panelSupporting,
+            resourceActions,
             standalone,
             images,
             defaultAvatars,
@@ -189,6 +236,8 @@ try {
               count: e.children.length,
               rect: rect(e),
               scroll: e.scrollWidth,
+              items: [...e.children].map(rect),
+              padding: parseFloat(getComputedStyle(e).paddingLeft),
             })),
           };
         });
@@ -264,6 +313,53 @@ try {
             ),
           "System icon mode never falls back to initials or uploaded avatars",
         );
+        assert.equal(
+          measurements.panelNames.length,
+          3,
+          "Management/product/user headers share one copy recipe",
+        );
+        assert.ok(
+          measurements.panelNames.every(
+            (n) =>
+              n.font === { small: 14, default: 16, large: 18 }[font] &&
+              Number(n.weight) >= 600,
+          ),
+        );
+        assert.ok(
+          measurements.panelSupporting.length === 3 &&
+            measurements.panelSupporting.every(
+              (n) => n === { small: 12, default: 14, large: 16 }[font],
+            ),
+        );
+        assert.ok(
+          measurements.resourceHeaders.length >= 2 &&
+            measurements.resourceHeaders.every(
+              (h) =>
+                h.logo &&
+                h.logo.w === 48 &&
+                h.logo.h === 48 &&
+                parseFloat(h.title) ===
+                  { small: 14, default: 16, large: 18 }[font] &&
+                parseFloat(h.secondary) ===
+                  { small: 12, default: 14, large: 16 }[font],
+            ),
+          "Both resource-panel headers use personalized logos and shared identity typography",
+        );
+        for (const actions of measurements.resourceActions) {
+          assert.equal(actions.length, 2);
+          const [profile, switcher] = actions;
+          assert.equal(profile.height, switcher.height);
+          assert.equal(profile.padding, switcher.padding);
+          assert.equal(profile.gap, switcher.gap);
+          assert.deepEqual(
+            profile.icons.map((i) => i.color),
+            switcher.icons.map((i) => i.color),
+          );
+          assert.deepEqual(
+            profile.icons.map((i) => i.box.w),
+            switcher.icons.map((i) => i.box.w),
+          );
+        }
         for (const identity of measurements.identities) {
           assert.equal(identity.font, identity.parentFont);
           assert.ok(Math.abs(identity.mark.h - identity.line) < 1.1);
@@ -290,6 +386,20 @@ try {
             Number(measurements.scope.secondary),
         );
         for (const slots of measurements.markers) {
+          const gaps = slots.items
+            .slice(1)
+            .map((item, index) => item.x - slots.items[index].right);
+          assert.ok(
+            gaps.length > 0 && Math.max(...gaps) - Math.min(...gaps) < 0.2,
+            "Account badges distribute evenly",
+          );
+          assert.ok(
+            Math.abs(slots.items[0].x - slots.rect.x - slots.padding) < 0.2 &&
+              Math.abs(
+                slots.rect.right - slots.items.at(-1).right - slots.padding,
+              ) < 0.2,
+            "Badge group has equal side padding and justified ends",
+          );
           assert.equal(slots.count, 5);
           assert.ok(slots.scroll <= slots.rect.w + 1);
         }

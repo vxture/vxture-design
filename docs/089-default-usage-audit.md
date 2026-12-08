@@ -85,3 +85,11 @@ ID01来源核查：shadcn官方Avatar的Base UI实现采用AvatarImage aspect-sq
 布局与标识来源正交：独立/嵌入行保持ID01规范；markMode=image是上传/默认Logo或Avatar，markMode=icon固定使用DS用户/组织图标。移除身份摘要的avatarFallback/logoFallback文字缩写接口，小影个性化模式显示指定机器人，系统图标模式显示用户图标。Stone使用新用户默认头像，不再使用蓝黄测试JPG。预览增加在线/离线默认头像并核对色差、SVG满框、用户/组织图标无文字缩写和图片满铺；27组presentation-feedback继续覆盖布局。E01/E03批准不扩大，新增例外0。
 
 旧design-system/assets/icons/avatar-default.svg/png与agent/agent-32.png/gif及旧preview GIF退役，属于未发布major候选的资源/API清理。新用户SVG源的Openclipart public-domain元数据来源保留为注释。最终同SHA工程/浏览器/Framework/预览证据另行核验。
+
+## SP01 面板消费身份默认配方与标准行（2026-12-08）
+
+用户指出管理/产品组织头部仍是系统图标、用户头部字体未消费已定义身份默认、切换租户条目图标颜色/间距/尾标分叉，以及徽章组没有两端分布。修正源头：ShellPanelHeader与独立Identity共同复用IdentityCopy，名称Title default16px/说明Body default14px；meta多行、状态tag仍由面板槽提供，不复制另一套字号。新增lead=logo用于方形圆角租户Logo，头像/Logo满铺48px；个人保留圆形，系统icon模式仍显式选择。管理版/产品版头部及触发器、标准二级范围面板的组织行都接宿主Logo数据。
+
+切换租户不再预览手写Button+两个Icon，改为标准ShellPanelRow作为ShellScopePanel唯一触发器；ShellPanelRow支持原生按钮属性及ref透传，因此Base UI trigger事件/ARIA/焦点归还共用，不另定义一套行样式。前导图标弱化色、px-sm、gap-md、默认行高与12px尾标均复用现有行实现。
+
+账户徽章：前导行图标保留原列，后面的account-marker-slots作为独立组，justify-between+px-xs平均分布和对称内距；保持已批准默认24px徽章底座及16pxglyph，不引入未经批准的新尺寸。新增27组浏览器实测三面板标题/说明一致、两组织Logo加载满铺、标准切换行尺寸/颜色一致、徽章相邻空隙与左右边距一致。最终同SHA工程/预览/Framework证据另行核验；新增例外0。

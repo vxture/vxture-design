@@ -103,6 +103,45 @@ function IdentityMark({
   );
 }
 
+/** Shared name/supporting-copy recipe used by summaries and shell panel headers. */
+export function IdentityCopy({
+  name,
+  secondary,
+  nameAside,
+  tone = "default",
+}: Readonly<{
+  name: ReactNode;
+  secondary?: ReactNode;
+  nameAside?: ReactNode;
+  tone?: "default" | "muted";
+}>) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-2xs">
+      <span className="flex min-w-0 items-center justify-between gap-sm">
+        <span
+          data-slot="identity-name"
+          className={cn(
+            "min-w-0 break-words",
+            textRoles.panelTitle,
+            tone === "muted" ? "text-muted-foreground" : "text-foreground",
+          )}
+        >
+          {name}
+        </span>
+        {nameAside}
+      </span>{" "}
+      {secondary != null ? (
+        <span
+          data-slot="identity-secondary"
+          className="flex min-w-0 flex-col gap-2xs text-body-default text-muted-foreground"
+        >
+          {secondary}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 function Identity({
   name,
   secondary,
@@ -143,22 +182,7 @@ function Identity({
       ) : (
         <>
           {mark}
-          <span className="flex min-w-0 flex-col gap-2xs">
-            <span
-              data-slot="identity-name"
-              className={cn("truncate text-foreground", textRoles.panelTitle)}
-            >
-              {name}
-            </span>{" "}
-            {secondary != null ? (
-              <span
-                data-slot="identity-secondary"
-                className="truncate text-body-default text-muted-foreground"
-              >
-                {secondary}
-              </span>
-            ) : null}
-          </span>
+          <IdentityCopy name={name} secondary={secondary} />
         </>
       )}
     </Root>

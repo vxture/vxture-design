@@ -44,6 +44,7 @@ import {
   TooltipTrigger,
   cn,
 } from "@vxture/design-ui";
+import { IdentityCopy } from "./IdentityInfo";
 import { panel } from "@vxture/design-ui/styles";
 import type { IconName } from "@vxture/design-ui";
 
@@ -265,12 +266,13 @@ export interface ShellPanelHeaderProps {
   /**
    * 标识块的画法：
    * - `"avatar"`（默认）——圆形头像位，**主体是人**时用（用户面板）。
+   * - `"logo"` - host organization logo in a rounded-square frame.
    * - `"icon"`——不画圆、只放一个图标，**主体是组织/项目**时用（租户、工作区）。
    *   给一个组织画头像圈会让它看起来像个人。
    *
    * 两档占同一列宽，所以同一面板里混用也不会错行。
    */
-  lead?: "avatar" | "icon" | undefined;
+  lead?: "avatar" | "logo" | "icon" | undefined;
   /**
    * 紧凑档：只对 `lead="icon"` 生效。图标（24px）不再占 48px 的标识列，贴着内距
    * 排，标题随之左移到与下方列表项的文字大致同列。
@@ -334,17 +336,24 @@ export function ShellPanelHeader({
       className={cn("flex items-center", ROW_INSET, ROW_GAP, className)}
     >
       {bareIcon}
-      {lead === "avatar" && (avatarSrc || icon || avatarFallback) ? (
+      {lead !== "icon" && (avatarSrc || icon || avatarFallback) ? (
         <Avatar
           // key on src：头像换/清空时强制重挂，否则 Base UI 会留着上一次的
           // "已加载"状态，占位内容再也不显示。
           key={avatarSrc ?? "__default__"}
-          className={cn(IDENTITY_SIZE, "shrink-0 text-muted-foreground")}
+          className={cn(
+            compact ? "size-icon-lg" : IDENTITY_SIZE,
+            "shrink-0 text-muted-foreground",
+            lead === "logo" && "rounded-sm",
+          )}
         >
           {avatarSrc ? (
             <AvatarImage src={avatarSrc} alt={avatarAlt ?? ""} />
           ) : null}
           <AvatarFallback
+            className={
+              lead === "logo" ? "rounded-sm bg-transparent" : undefined
+            }
             delay={0}
             role="img"
             aria-label={
@@ -357,37 +366,41 @@ export function ShellPanelHeader({
         </Avatar>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2xs">
-        <div className="flex items-center justify-between gap-sm">
-          <p
-            className={cn(
-              "min-w-0 break-words text-label-lg",
-              tone === "muted" ? "text-muted-foreground" : "text-foreground",
-            )}
-          >
-            {title}
-          </p>
-          {titleAside}
-        </div>
-        {metaRows.map((row) => (
-          <p
-            key={row.key}
-            className="flex min-w-0 items-center gap-2xs text-body-small text-muted-foreground"
-          >
-            {row.icon ? (
-              <Icon name={row.icon} size="xs" className="shrink-0" />
-            ) : null}
-            <span className="min-w-0 flex-1">{row.content}</span>
-          </p>
-        ))}
-      </div>
+      <IdentityCopy
+        name={title}
+        nameAside={titleAside}
+        tone={tone}
+        secondary={
+          metaRows.length ? (
+            <>
+              {metaRows.map((row) => (
+                <span
+                  key={row.key}
+                  className="flex min-w-0 items-center gap-xs"
+                >
+                  {row.icon ? (
+                    <Icon
+                      name={row.icon}
+                      className="shrink-0 text-muted-foreground"
+                    />
+                  ) : null}
+                  <span className="min-w-0 flex-1">{row.content}</span>
+                </span>
+              ))}
+            </>
+          ) : undefined
+        }
+      />
     </div>
   );
 }
 
 /* ─────────────────────────── 行 ─────────────────────────── */
 
-export interface ShellPanelRowProps {
+export interface ShellPanelRowProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onClick" | "value"
+> {
   icon?: IconName | undefined;
   label: ReactNode;
   /** 副行文案（label 下方一行小字）。 */
@@ -443,24 +456,31 @@ export interface ShellPanelRowProps {
  * - 只有 `label`/`value` → 只读信息行（渲染成 div，不进 tab 序）
  * - `disabled` → 保留结构与文案，去掉交互（"功能在这里，但现在不可用"）
  */
-export function ShellPanelRow({
-  icon,
-  label,
-  description,
-  value,
-  unit,
-  valueTone = "muted",
-  chevron,
-  trailingIcon,
-  newTab = false,
-  active = false,
-  disabled = false,
-  danger = false,
-  href,
-  linkComponent,
-  onClick,
-  className,
-}: Readonly<ShellPanelRowProps>) {
+export const ShellPanelRow = React.forwardRef<
+  HTMLButtonElement,
+  Readonly<ShellPanelRowProps>
+>(function ShellPanelRow(
+  {
+    icon,
+    label,
+    description,
+    value,
+    unit,
+    valueTone = "muted",
+    chevron,
+    trailingIcon,
+    newTab = false,
+    active = false,
+    disabled = false,
+    danger = false,
+    href,
+    linkComponent,
+    onClick,
+    className,
+    ...buttonProps
+  },
+  ref,
+) {
   const interactive = Boolean(onClick || href) && !disabled;
   const trailing =
     trailingIcon ??
@@ -520,6 +540,7 @@ export function ShellPanelRow({
   return (
     <RowFrame
       interactive={interactive}
+      buttonProps={{ ...buttonProps, ref }}
       href={href}
       linkComponent={linkComponent}
       onClick={onClick}
@@ -531,7 +552,7 @@ export function ShellPanelRow({
       {inner}
     </RowFrame>
   );
-}
+});
 
 /**
  * 行的外框：不可点是 `div`，有 `href` 是链接，只有 `onClick` 是按钮。
@@ -541,6 +562,7 @@ export function ShellPanelRow({
  */
 function RowFrame({
   interactive,
+  buttonProps,
   href,
   linkComponent,
   onClick,
@@ -551,6 +573,9 @@ function RowFrame({
   children,
 }: {
   interactive: boolean;
+  buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    ref?: React.Ref<HTMLButtonElement>;
+  };
   href?: string | undefined;
   linkComponent?: React.ElementType | undefined;
   onClick?: (() => void) | undefined;
@@ -604,6 +629,7 @@ function RowFrame({
       size="default"
       className={className}
       onClick={onClick}
+      {...buttonProps}
     >
       {children}
     </Button>
@@ -859,7 +885,7 @@ export function ShellPanelSlots({
       {/* 槽位是一串同形同色的圆，间距太小会读成一条连续的色带，数不清有几个。 */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center gap-sm ps-xs"
+        className="flex min-w-0 flex-1 items-center justify-between gap-xs px-xs"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -908,6 +934,7 @@ export interface ShellScopeOption {
 
 export interface ShellScopeGroup {
   key: string;
+  logoSrc?: string | undefined;
   /** 组标识图标（组织、项目…）。 */
   icon?: IconName | undefined;
   title: ReactNode;
@@ -1011,7 +1038,8 @@ function ScopePanelBody({
               {/* 紧凑头部：组名与下方项的文字大致同列，项的图标比组图标缩进
                   一档——层级靠缩进读出来，而不是靠组名被标识列推到最右。 */}
               <ShellPanelHeader
-                lead="icon"
+                lead={group.logoSrc ? "logo" : "icon"}
+                {...(group.logoSrc ? { avatarSrc: group.logoSrc } : {})}
                 compact
                 {...(group.icon ? { icon: group.icon } : {})}
                 title={group.title}
@@ -1107,6 +1135,7 @@ function ScopePanelBody({
 }
 
 export interface ShellScopeButtonProps {
+  logoSrc?: string | undefined;
   icon?: IconName | undefined;
   label: ReactNode;
   /** Optional secondary context, shown with equal size and quieter tone. */
@@ -1141,6 +1170,7 @@ export const ShellScopeButton = React.forwardRef<
     icon,
     label,
     contextLabel,
+    logoSrc,
     ariaLabel,
     active = false,
     caret = true,
@@ -1172,7 +1202,16 @@ export const ShellScopeButton = React.forwardRef<
       )}
       {...passthrough}
     >
-      {icon ? <Icon name={icon} size="sm" className="shrink-0" /> : null}
+      {logoSrc ? (
+        <Avatar key={logoSrc} className="size-icon-sm shrink-0 rounded-sm">
+          <AvatarImage src={logoSrc} alt="" />
+          <AvatarFallback className="rounded-sm">
+            <Icon name={icon ?? "buildings"} className="size-full" />
+          </AvatarFallback>
+        </Avatar>
+      ) : icon ? (
+        <Icon name={icon} size="sm" className="shrink-0" />
+      ) : null}
       {/* Labels yield space while the icon and caret keep their size. */}
       <span className="min-w-0 flex-1 truncate text-left text-label-lg">
         <span

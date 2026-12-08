@@ -208,6 +208,7 @@
       "ICON_GROUPS",
       "INPUT_GROUP_ALIGNS",
       "Icon",
+      "IdentityCopy",
       "Input",
       "InputGroup",
       "InputGroupAddon",

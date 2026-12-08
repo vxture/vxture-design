@@ -3133,6 +3133,7 @@ const PREVIEW_SCOPE_GROUPS: React.ComponentProps<
 >["groups"] = [
   {
     key: "ruyin",
+    logoSrc: brandMark.src,
     title: "如影智能科技有限公司",
     titleAside: <Badge>组织</Badge>,
     icon: "buildings",
@@ -3173,12 +3174,9 @@ function useFigmaUserPanel() {
     />
   );
   const switchScopeEntry = scopeSwitcher(
-    <Button variant="ghost" className="w-full justify-start">
-      <Icon name="arrow-left-right" size="sm" />
-      <span className="flex-1 text-left">切换租户</span>
-      <Icon name="chevron-right" size="sm" />
-    </Button>,
+    <ShellPanelRow icon="arrow-left-right" label="切换租户" chevron />,
   );
+
   const [locale, setLocale] = React.useState<"zh-CN" | "en-US">("zh-CN");
   const [theme, setTheme] = React.useState<"light" | "dark" | "system">(
     "light",
@@ -4746,7 +4744,10 @@ function ShellPanelDemo() {
   const workspaceName = organization ? "默认工作区" : "个人工作区";
   const shared = {
     header: {
-      lead: "icon",
+      lead: organization ? "logo" : "icon",
+      ...(organization
+        ? { avatarSrc: brandMark.src, avatarAlt: "如影组织Logo" }
+        : {}),
       icon: organization ? "buildings" : "building-office",
       title: organization ? "如影智能科技有限公司" : "个人租户",
       titleAside: <Badge>{organization ? "组织" : "个人"}</Badge>,
@@ -4841,6 +4842,7 @@ function ShellPanelDemo() {
               {...props}
               trigger={{
                 icon: "buildings",
+                ...(organization ? { logoSrc: brandMark.src } : {}),
                 label: userPanel.user.scope.label,
                 contextLabel: workspaceName,
                 ariaLabel:

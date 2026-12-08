@@ -1260,3 +1260,43 @@ it("account marker capacity is bounded, missing items keep stable placeholders",
     container.querySelector('[data-slot="account-marker-slots"]')?.children,
   ).toHaveLength(5);
 });
+
+it("standard panel row works as the shared scope popover trigger", async () => {
+  const user = userEvent.setup();
+  render(
+    <ShellScopePanel
+      ariaLabel="Scope"
+      value="a"
+      groups={[
+        {
+          key: "tenant",
+          title: "Tenant",
+          options: [{ key: "a", label: "Workspace" }],
+        },
+      ]}
+      trigger={
+        <ShellPanelRow icon="arrow-left-right" label="Switch tenant" chevron />
+      }
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Switch tenant" });
+  expect(trigger).toHaveClass("gap-md", "px-sm");
+  await user.click(trigger);
+  expect(screen.getByRole("dialog", { name: "Scope" })).toBeInTheDocument();
+});
+it("panel identity copy shares title-default and body-default typography", () => {
+  const { container } = render(
+    <ShellPanelHeader
+      lead="logo"
+      avatarSrc="/logo.png"
+      title="Organization"
+      metaRows={[{ key: "workspace", content: "Workspace" }]}
+    />,
+  );
+  expect(container.querySelector('[data-slot="identity-name"]')).toHaveClass(
+    "text-title-default",
+  );
+  expect(
+    container.querySelector('[data-slot="identity-secondary"]'),
+  ).toHaveClass("text-body-default");
+});
