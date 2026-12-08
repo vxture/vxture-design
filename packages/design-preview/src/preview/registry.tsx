@@ -2373,7 +2373,7 @@ export const ENTRIES: readonly Entry[] = [
             <FieldError>邮箱格式不正确</FieldError>
           </Field>
           <Field orientation="horizontal">
-            <Switch id="fld-notify" />
+            <Switch id="fld-notify" aria-label="接收通知" />
             <FieldLabel htmlFor="fld-notify">接收通知</FieldLabel>
           </Field>
         </FieldGroup>
@@ -3065,6 +3065,7 @@ function ShellToolboxDemo() {
               className="flex items-center gap-xs text-body-small text-foreground"
             >
               <Switch
+                aria-label={t.label}
                 checked={shown[t.key] ?? false}
                 onCheckedChange={(v) => setShown((s) => ({ ...s, [t.key]: v }))}
               />

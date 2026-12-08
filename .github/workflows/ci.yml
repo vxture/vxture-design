@@ -138,6 +138,7 @@ jobs:
 
       # Reuse the verified production portal on memory-constrained developer machines.
       - name: Upload production preview runtime
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: preview-runtime

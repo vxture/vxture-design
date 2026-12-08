@@ -10,7 +10,12 @@ import {
 const require = createRequire(import.meta.url);
 const out = resolve("output/playwright/finalization");
 const { browser, fingerprint, saveReport } = await createAcceptanceRun(out);
-const report = { status: "running", sourceDigest: fingerprint, cases: [] };
+const report = {
+  status: "running",
+  sourceDigest: fingerprint,
+  cases: [],
+  snapshots: [],
+};
 const tags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 async function audit(page, context) {
@@ -60,6 +65,27 @@ try {
   for (const route of ["atom", "pattern"]) {
     await page.goto(`http://localhost:3060/${route}`);
     await page.locator("section[id^=c-]").first().waitFor();
+    // SSR presence is not proof that all interactive primitives have hydrated.
+    if (route === "atom") {
+      await page.locator("#r-cb2").click();
+      await page.waitForFunction(() =>
+        document.querySelector("#r-cb2")?.hasAttribute("data-checked"),
+      );
+    } else {
+      await page
+        .locator("#c-Toast")
+        .getByRole("button", { name: "info", exact: true })
+        .click();
+      const toast = page.locator('[data-slot="toast"]').last();
+      await toast.waitFor();
+      await toast.locator('[data-slot="notification-close"]').click();
+      await toast.waitFor({ state: "hidden" });
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[data-slot="resizable-handle"]')].every(
+          (e) => e.hasAttribute("aria-valuenow"),
+        ),
+      );
+    }
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     for (const width of [390, 853, 1579]) {
       await page.setViewportSize({ width, height: 893 });
@@ -68,6 +94,17 @@ try {
           document.documentElement.classList.toggle("dark", theme === "dark");
         }, theme);
         await audit(page, { route, width, theme });
+        if (width === 1579) {
+          for (const section of await page.locator('section[id^="c-"]').all()) {
+            const id = await section.getAttribute("id");
+            const name = `${theme}-${id}.png`;
+            await section.screenshot({
+              path: resolve(out, name),
+              animations: "disabled",
+            });
+            report.snapshots.push({ route, theme, id, file: name });
+          }
+        }
       }
     }
   }

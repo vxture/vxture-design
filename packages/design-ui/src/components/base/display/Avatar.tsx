@@ -57,6 +57,7 @@ const AvatarFallback = React.forwardRef<HTMLSpanElement, AvatarFallbackProps>(
     return (
       <AvatarPrimitive.Fallback
         ref={ref}
+        role={props["aria-label"] ? "img" : undefined}
         className={cn(
           "flex h-full w-full items-center justify-center rounded-full bg-accent",
           className,
