@@ -1107,7 +1107,7 @@ const FAMILY_NOTE: Record<string, readonly [string, string]> = {
   heading: ["结构标题", "页面与内容层级；四档 16 / 18 / 20 / 24"],
   title: [
     "小标题与重点",
-    "与 Heading、Body 同用 sans 字族；与 Body 同字号、同行高，字重 600",
+    "与 Heading、Body 同用 sans 字族；sm14 / default16 / lg18，字重600，使用独立标题刻度",
   ],
   body: [
     "正文",
