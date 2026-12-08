@@ -68,6 +68,9 @@ try {
           );
           return {
             identities,
+            presence: [
+              ...document.querySelectorAll('[data-slot="user-presence"]'),
+            ].map(rect),
             baseline: base.h,
             donut: {
               plot: rect(donut.querySelector("svg")),
@@ -78,6 +81,7 @@ try {
               rect: rect(group),
               gap: getComputedStyle(group).gap,
               buttons: [...group.querySelectorAll("button")].map(rect),
+              icons: [...group.querySelectorAll("button svg")].map(rect),
             },
             scope: {
               primary: getComputedStyle(scope).fontWeight,
@@ -125,6 +129,20 @@ try {
           assert.equal(slots.count, 5);
           assert.ok(slots.scroll <= slots.rect.w + 1);
         }
+        assert.ok(measurements.presence.length > 0);
+        for (const dot of measurements.presence)
+          assert.ok(dot.w >= 8 && dot.h >= 8);
+        assert.ok(Number.parseFloat(measurements.toolbox.gap) <= 4.1);
+        assert.ok(
+          measurements.toolbox.buttons.every(
+            (r) => Math.abs(r.w - 32) < 0.1 && Math.abs(r.h - 32) < 0.1,
+          ),
+        );
+        assert.ok(
+          measurements.toolbox.icons.every(
+            (r) => Math.abs(r.w - 20) < 0.1 && Math.abs(r.h - 20) < 0.1,
+          ),
+        );
         const legend = page.locator(
           '[data-chart-layout="donut"] [data-slot="donut-legend"]',
         );
@@ -167,6 +185,12 @@ try {
     document.documentElement.className = "vx-font-default density-default";
   });
   await page.setViewportSize({ width: 1579, height: 893 });
+  const toolGroup = page.getByRole("toolbar", { name: "主题与语言工具" });
+  await toolGroup.hover();
+  const toolBackground = await toolGroup.evaluate(
+    (e) => getComputedStyle(e).backgroundColor,
+  );
+  assert.notEqual(toolBackground, "rgba(0, 0, 0, 0)");
   await page
     .getByRole("button", { name: "有组名的标准操作菜单", exact: true })
     .click();

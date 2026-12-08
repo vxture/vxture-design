@@ -1215,6 +1215,7 @@ export function ShellUserMenu({
             <ShellUserAvatar user={user} />
             {online ? (
               <span
+                data-slot="user-presence"
                 aria-hidden="true"
                 className={cn(
                   "absolute right-0 bottom-0 size-xs rounded-full",
