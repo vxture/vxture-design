@@ -215,6 +215,15 @@ try {
   await page.setViewportSize({ width: 1579, height: 893 });
   const toolGroup = page.getByRole("toolbar", { name: "主题与语言工具" });
   await toolGroup.hover();
+  await page.waitForFunction(() => {
+    const group = document.querySelector(
+      '[role="toolbar"][aria-label="主题与语言工具"]',
+    );
+    return (
+      group?.matches(":hover") &&
+      getComputedStyle(group).backgroundColor !== "rgba(0, 0, 0, 0)"
+    );
+  });
   const toolBackground = await toolGroup.evaluate(
     (e) => getComputedStyle(e).backgroundColor,
   );
