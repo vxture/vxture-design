@@ -129,7 +129,7 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
   ) {
     const descriptionId = React.useContext(TooltipDescriptionContext);
     return (
-      <TooltipPrimitive.Portal>
+      <TooltipPrimitive.Portal keepMounted>
         <TooltipPrimitive.Positioner
           side={side}
           sideOffset={sideOffset}

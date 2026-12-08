@@ -3060,7 +3060,7 @@ function ShellToolboxDemo() {
       >
         <div className="flex flex-wrap gap-md">
           {TOOLBOX_TOOLS.map((t) => (
-            <label
+            <div
               key={t.key}
               className="flex items-center gap-xs text-body-small text-foreground"
             >
@@ -3070,7 +3070,7 @@ function ShellToolboxDemo() {
                 onCheckedChange={(v) => setShown((s) => ({ ...s, [t.key]: v }))}
               />
               {t.label}
-            </label>
+            </div>
           ))}
         </div>
       </Row>

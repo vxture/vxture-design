@@ -210,6 +210,21 @@ describe("Popover · 受控与外点关闭", () => {
 });
 
 describe("Tooltip · 三档变体是 DS 既有公开 API", () => {
+  it("keeps its closed accessible description resolvable without showing the popup", () => {
+    render(
+      <TooltipProvider>
+        <Tooltip open={false}>
+          <TooltipTrigger>Help target</TooltipTrigger>
+          <TooltipContent>Persistent description</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: "Help target" });
+    const id = trigger.getAttribute("aria-describedby")!;
+    const description = document.getElementById(id);
+    expect(description).toHaveTextContent("Persistent description");
+    expect(description).not.toBeVisible();
+  });
   /**
    * shadcn 无此变体。三档由 cva 承载，**不新增档位**——所以这条钉的是
    * 「档位数量与名字不变」：TOOLTIP_VARIANTS 是运行时数组，加档要有意为之。

@@ -161,6 +161,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       "data-slot": "badge",
       "data-size": size,
       "data-shape": shape,
+      role: props["aria-label"] ? "img" : undefined,
       className: cn(badgeVariants({ variant, size, shape }), className),
       ...props,
     },

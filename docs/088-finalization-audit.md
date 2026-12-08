@@ -62,3 +62,5 @@ UI/system必须major；tokens本轮仅现有token值修正，单独按patch候�
 暗色续验：品牌蓝text400在neutral800卡片上仅约3.8，品牌文字改300；品牌muted-foreground改200，link同步300/hover200。填充色本身不变，图表读数改用primary-text而不是primary填充。选中工作区主名称用foreground，保留选中背景区分。CSS诊断注入仅用于定位，不计正式验收；正式退出仍须新源码构建及同SHA CI。
 
 浮层续验发现cmdk listbox内的视觉分隔线暴露separator角色，不属于合法option/group子结构。CommandSeparator默认aria-hidden，只保留视觉与组标题语义；不排除axe规则。全部页面明暗诊断及196截图已生成，CSS诊断结果仅定位用，不作为源码产物已通过证据。
+
+incomplete复核：修复Tooltip关闭后aria-describedby引用不存在节点，Portal保留隐藏描述并测试关闭不显示/引用可解；带aria-label的Badge给img语义。示例Switch的label包装改普通行并显式命名，避免非原生switch被隐式label双重解释。OTP原生透明输入层由可见slot呈现，颜色扫描不能独立判断；模态背景由Base焦点锁管理，须结合键盘循环和外部真实屏幕阅读器验收，不把incomplete删除或笼统标达标。
