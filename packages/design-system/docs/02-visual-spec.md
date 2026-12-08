@@ -209,3 +209,9 @@ ShellResourcePanel与ShellResourceMenu共享头部、资源、可选summary和�
 ShellUserPanel的scope由host传入Logo/简称/切换回调，替代原第三行meta；电话补右侧图标，scope行尾使用小型切换按钮。旧user.meta在没有scope时保持兼容。四个偏好分段以control-border描绘外轮廓，不依赖低对比底色。
 
 DataTable表头全选：支持选择时保留控件与64px列布局，无任何选中行的常态透明；鼠标hover表格、控件键盘focus或受控selectedKeys存在选中项时显示。取消全部选择且移出鼠标/焦点后恢复隐藏；不通过display:none/卸载破坏键盘可达与列宽。
+
+### 菜单行与分组（2026-12-08）
+
+DropdownMenu与ContextMenu共享Item/Group/Separator/Submenu，禁止复制条目样式。条目顺序：icon/选择指示 → name → 可选真实shortcut → 可选外部打开标识/子菜单箭头。icon使用sm槽，间距使用md token；只要同一ActionMenu存在图标，其他项也保留槽位，名称列对齐。无图标全菜单不强加空槽。默认不显示“操作”总标题或组名；显式group切分组、groupLabels按需显示语义组名；无组名仍有分隔线，不渲染首尾重复分隔线。DS不重排输入。
+
+ActionMenu链接以href/target传入，整行原生anchor，_blank附noopener noreferrer和尾部标识；同窗口外部目标可显式external=true及externalLabel。非链接动作使用onSelect；危险动作仍须confirm或有理由confirmExempt，链接不能承担危险操作。快捷键字符串只显示宿主实际绑定，不在DS创建全局快捷键。菜单按完整内容确定宽度，限制在Base可用宽高，超高纵向滚动；极端长名称在有限视口内截断，调用方应提供简短明确名称。名称、图标和分组词典归Framework，权限/路由/执行归产品。

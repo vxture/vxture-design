@@ -1504,7 +1504,7 @@ export const ENTRIES: readonly Entry[] = [
                 }
               />
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>编辑</DropdownMenuItem>
+                <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           }
@@ -3688,13 +3688,17 @@ function DropdownMenuDemo() {
             />
             <DropdownMenuContent>
               <DropdownMenuGroup>
-                {named ? <DropdownMenuLabel>编辑操作</DropdownMenuLabel> : null}
+                {named ? (
+                  <DropdownMenuLabel inset>编辑操作</DropdownMenuLabel>
+                ) : null}
                 <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
                 <DropdownMenuItem icon="copy">复制</DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                {named ? <DropdownMenuLabel>其他操作</DropdownMenuLabel> : null}
+                {named ? (
+                  <DropdownMenuLabel inset>其他操作</DropdownMenuLabel>
+                ) : null}
                 <DropdownMenuItem icon="archive" disabled>
                   禁用项
                 </DropdownMenuItem>
@@ -3726,7 +3730,9 @@ function ContextMenuDemo() {
             </ContextMenuTrigger>
             <ContextMenuContent>
               <ContextMenuGroup>
-                {named ? <ContextMenuLabel>文件操作</ContextMenuLabel> : null}
+                {named ? (
+                  <ContextMenuLabel inset>文件操作</ContextMenuLabel>
+                ) : null}
                 <ContextMenuItem icon="edit">重命名</ContextMenuItem>
                 <ContextMenuItem icon="folder" disabled>
                   移动（禁用）
@@ -3734,7 +3740,9 @@ function ContextMenuDemo() {
               </ContextMenuGroup>
               <ContextMenuSeparator />
               <ContextMenuGroup>
-                {named ? <ContextMenuLabel>视图设置</ContextMenuLabel> : null}
+                {named ? (
+                  <ContextMenuLabel inset>视图设置</ContextMenuLabel>
+                ) : null}
                 <ContextMenuCheckboxItem checked>
                   显示已归档
                 </ContextMenuCheckboxItem>
@@ -3756,7 +3764,9 @@ function ContextMenuDemo() {
               </ContextMenuGroup>
               <ContextMenuSeparator />
               <ContextMenuGroup>
-                {named ? <ContextMenuLabel>危险操作</ContextMenuLabel> : null}
+                {named ? (
+                  <ContextMenuLabel inset>危险操作</ContextMenuLabel>
+                ) : null}
                 <ContextMenuItem icon="trash" danger>
                   删除
                 </ContextMenuItem>

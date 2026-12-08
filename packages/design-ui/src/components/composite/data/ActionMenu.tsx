@@ -108,6 +108,9 @@ interface ActionMenuItemExempt extends ActionMenuItemBase {
 interface ActionMenuItemLink extends ActionMenuItemBase {
   readonly href: string;
   readonly target?: "_self" | "_blank";
+  /** Explicit external destination marker; new-tab links show it automatically. */
+  readonly external?: boolean;
+  readonly externalLabel?: string;
   readonly danger?: false;
   readonly onSelect?: never;
   readonly confirm?: never;
@@ -304,8 +307,18 @@ function ActionMenu({
                       {...(item.shortcut !== undefined
                         ? { shortcut: item.shortcut }
                         : {})}
-                      external={"href" in item && item.target === "_blank"}
-                      externalLabel={externalLabel}
+                      external={
+                        "href" in item &&
+                        (item.external === true || item.target === "_blank")
+                      }
+                      externalLabel={
+                        "href" in item
+                          ? (item.externalLabel ??
+                            (item.target === "_blank"
+                              ? externalLabel
+                              : "External destination"))
+                          : externalLabel
+                      }
                       danger={item.danger === true}
                       {...(item.disabled !== undefined
                         ? { disabled: item.disabled }
