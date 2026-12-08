@@ -29,6 +29,7 @@ it("groups preserve host order, align iconless rows, and show optional titles", 
     />,
   );
   await user.click(screen.getByRole("button", { name: "Open actions menu" }));
+  await screen.findByRole("menu");
   const rows = screen.getAllByRole("menuitem");
   expect(
     rows.map(
@@ -63,7 +64,7 @@ it("links are whole-row native anchors with safe new-tab metadata", async () => 
     />,
   );
   await user.click(screen.getByRole("button", { name: "Open actions menu" }));
-  const row = screen.getByRole("menuitem", { name: "Details New tab" });
+  const row = await screen.findByRole("menuitem", { name: "Details New tab" });
   expect(row.tagName).toBe("A");
   expect(row).toHaveAttribute("href", "https://example.com");
   expect(row).toHaveAttribute("rel", "noopener noreferrer");
@@ -91,6 +92,7 @@ it("unnamed groups keep separators without an artificial operation title", async
     />,
   );
   await user.click(screen.getByRole("button", { name: "Open actions menu" }));
+  await screen.findByRole("menu");
   expect(screen.getAllByRole("separator")).toHaveLength(1);
   expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveAttribute(
     "data-danger",
@@ -114,7 +116,7 @@ it("disabled links cannot activate or navigate", async () => {
     />,
   );
   await user.click(screen.getByRole("button", { name: "Open actions menu" }));
-  const row = screen.getByRole("menuitem", { name: "Unavailable" });
+  const row = await screen.findByRole("menuitem", { name: "Unavailable" });
   expect(row).toHaveAttribute("aria-disabled", "true");
   expect(row).toHaveAttribute("data-disabled");
 });

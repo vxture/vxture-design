@@ -143,6 +143,7 @@ try {
   await page
     .getByRole("button", { name: "有组名的标准操作菜单", exact: true })
     .click();
+  await page.getByRole("group", { name: "访问", exact: true }).waitFor();
   assert.equal(
     await page.getByRole("group", { name: "访问", exact: true }).count(),
     1,
@@ -154,6 +155,7 @@ try {
   await page
     .getByText("在这块区域里右键", { exact: true })
     .click({ button: "right" });
+  await page.getByRole("menuitem", { name: "重命名", exact: true }).waitFor();
   assert.equal(
     await page
       .getByRole("menuitem", { name: "重命名", exact: true })
