@@ -813,6 +813,8 @@ export interface ShellPanelSlotsProps {
    */
   lead?: "row" | "identity" | undefined;
   slots: ReadonlyArray<ShellPanelSlot>;
+  /** Four or five stable positions; missing items retain a quiet placeholder. */
+  capacity?: 4 | 5;
   className?: string | undefined;
 }
 
@@ -825,6 +827,7 @@ export function ShellPanelSlots({
   leadIcon,
   lead = "row",
   slots,
+  capacity = 5,
   className,
 }: Readonly<ShellPanelSlotsProps>) {
   return (
@@ -841,23 +844,36 @@ export function ShellPanelSlots({
     >
       <RowLead icon={leadIcon} width={lead} />
       {/* 槽位是一串同形同色的圆，间距太小会读成一条连续的色带，数不清有几个。 */}
-      <span className="flex flex-1 items-center gap-md">
-        {slots.map((slot) => (
-          <span
-            key={slot.key}
-            title={slot.label}
-            aria-label={slot.label}
-            className={cn(
-              // 32px row, 24px medal base and 16px glyph leave clear breathing room.
-              "inline-grid size-icon-lg place-items-center rounded-full transition-colors duration-fast",
-              slot.earned
-                ? "bg-primary/10 text-primary dark:bg-primary/20"
-                : "bg-muted text-muted-foreground",
-            )}
-          >
-            <Icon name={slot.icon} size="sm" />
-          </span>
-        ))}
+      <span
+        data-slot="account-marker-slots"
+        className="flex min-w-0 flex-1 items-center gap-sm ps-xs"
+      >
+        {Array.from({ length: capacity }, (_, index) => {
+          const slot = slots[index];
+          return slot ? (
+            <span
+              key={slot.key}
+              title={slot.label}
+              aria-label={slot.label}
+              className={cn(
+                // 32px row, 24px medal base and 16px glyph leave clear breathing room.
+                "inline-grid size-icon-lg place-items-center rounded-full transition-colors duration-fast",
+                slot.earned
+                  ? "bg-primary/10 text-primary dark:bg-primary/20"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              <Icon name={slot.icon} size="sm" />
+            </span>
+          ) : (
+            <span
+              key={`empty-${index}`}
+              data-slot="account-marker-placeholder"
+              aria-hidden="true"
+              className="size-icon-lg shrink-0 rounded-full border border-dashed border-border"
+            />
+          );
+        })}
       </span>
     </div>
   );
@@ -1075,6 +1091,8 @@ function ScopePanelBody({
 export interface ShellScopeButtonProps {
   icon?: IconName | undefined;
   label: ReactNode;
+  /** Optional secondary context, shown with equal size and quieter tone. */
+  contextLabel?: ReactNode;
   /** 无障碍名/tooltip；label 是节点时必须给。 */
   ariaLabel: string;
   active?: boolean | undefined;
@@ -1101,7 +1119,16 @@ export const ShellScopeButton = React.forwardRef<
   HTMLButtonElement,
   Readonly<ShellScopeButtonProps>
 >(function ShellScopeButton(
-  { icon, label, ariaLabel, active = false, caret = true, onClick, ...rest },
+  {
+    icon,
+    label,
+    contextLabel,
+    ariaLabel,
+    active = false,
+    caret = true,
+    onClick,
+    ...rest
+  },
   ref,
 ) {
   const { className, ...passthrough } = rest as ShellScopeButtonProps & {
@@ -1130,7 +1157,21 @@ export const ShellScopeButton = React.forwardRef<
       {icon ? <Icon name={icon} size="sm" className="shrink-0" /> : null}
       {/* Labels yield space while the icon and caret keep their size. */}
       <span className="min-w-0 flex-1 truncate text-left text-label-lg">
-        {label}
+        <span
+          data-slot="scope-primary"
+          className="font-semibold text-foreground"
+        >
+          {label}
+        </span>
+        {contextLabel ? (
+          <span
+            data-slot="scope-secondary"
+            className="font-normal text-muted-foreground"
+          >
+            {" "}
+            · {contextLabel}
+          </span>
+        ) : null}
       </span>
       {caret ? (
         <Icon name="chevron-down" size="xs" className="shrink-0" />

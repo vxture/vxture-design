@@ -1,0 +1,208 @@
+/** Regression matrix for shell identity, legend emphasis and quiet menu headings. */
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import {
+  createAcceptanceRun,
+  createAcceptancePage,
+} from "./browser-harness.mjs";
+const out = resolve("output/playwright/presentation-feedback");
+const { browser, fingerprint, saveReport } = await createAcceptanceRun(out);
+const report = { status: "running", sourceDigest: fingerprint, cases: [] };
+try {
+  const { page, errors } = await createAcceptancePage(
+    browser,
+    "http://localhost:3060/pattern",
+    1579,
+    "#c-IdentityInfo",
+  );
+  for (const width of [390, 853, 1579])
+    for (const density of ["compact", "default", "comfortable"])
+      for (const font of ["small", "default", "large"]) {
+        await page.setViewportSize({ width, height: 893 });
+        await page.evaluate(
+          ({ density, font }) => {
+            const r = document.documentElement;
+            for (const c of [...r.classList])
+              if (c.startsWith("density-") || c.startsWith("vx-font-"))
+                r.classList.remove(c);
+            r.classList.add(`density-${density}`, `vx-font-${font}`);
+          },
+          { density, font },
+        );
+        const measurements = await page.evaluate(() => {
+          const rect = (e) => {
+            const r = e.getBoundingClientRect();
+            return {
+              x: r.x,
+              y: r.y,
+              w: r.width,
+              h: r.height,
+              b: r.bottom,
+              right: r.right,
+            };
+          };
+          const p = document.querySelector("#c-IdentityInfo p.text-body");
+          const baseline = document.createElement("p");
+          baseline.className = p.className;
+          baseline.textContent = "Tenant and User stay aligned.";
+          p.parentElement.append(baseline);
+          const identities = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-slot$="-info-inline"]',
+            ),
+          ].map((e) => ({
+            root: rect(e),
+            mark: rect(e.firstElementChild),
+            parent: rect(e.parentElement),
+            line: Number.parseFloat(
+              getComputedStyle(e.parentElement).lineHeight,
+            ),
+          }));
+          const base = rect(baseline);
+          baseline.remove();
+          const donut = document.querySelector('[data-chart-layout="donut"]');
+          const legend = donut.querySelector('[data-slot="donut-legend"]');
+          const scope = document.querySelector('[data-slot="scope-primary"]');
+          const group = document.querySelector(
+            '[role="toolbar"][aria-label="主题与语言工具"]',
+          );
+          return {
+            identities,
+            baseline: base.h,
+            donut: {
+              plot: rect(donut.querySelector("svg")),
+              legend: rect(legend),
+              rows: [...legend.querySelectorAll("button")].map(rect),
+            },
+            toolbox: {
+              rect: rect(group),
+              gap: getComputedStyle(group).gap,
+              buttons: [...group.querySelectorAll("button")].map(rect),
+            },
+            scope: {
+              primary: getComputedStyle(scope).fontWeight,
+              secondary: getComputedStyle(
+                document.querySelector('[data-slot="scope-secondary"]'),
+              ).fontWeight,
+            },
+            markers: [
+              ...document.querySelectorAll(
+                '[data-slot="account-marker-slots"]',
+              ),
+            ].map((e) => ({
+              count: e.children.length,
+              rect: rect(e),
+              scroll: e.scrollWidth,
+            })),
+          };
+        });
+        report.cases.push({ width, density, font, measurements });
+        for (const identity of measurements.identities) {
+          assert.ok(Math.abs(identity.root.h - identity.line) < 1.1);
+          assert.ok(
+            identity.mark.y >= identity.root.y - 1 &&
+              identity.mark.b <= identity.root.b + 1,
+            "Mark stays inside clickable identity",
+          );
+          assert.ok(
+            identity.parent.h <= identity.line + 1,
+            "Inline identity does not grow the paragraph line",
+          );
+        }
+        assert.ok(
+          measurements.donut.plot.w >= 128,
+          "Donut gets a legible plot area",
+        );
+        assert.ok(
+          measurements.donut.legend.w <= 320,
+          "Legend does not span the whole page",
+        );
+        assert.ok(
+          Number(measurements.scope.primary) >
+            Number(measurements.scope.secondary),
+        );
+        for (const slots of measurements.markers) {
+          assert.equal(slots.count, 5);
+          assert.ok(slots.scroll <= slots.rect.w + 1);
+        }
+        const legend = page.locator(
+          '[data-chart-layout="donut"] [data-slot="donut-legend"]',
+        );
+        const snapshot = () =>
+          legend.locator("button").evaluateAll((rows) =>
+            rows.map((row) => {
+              const r = row.getBoundingClientRect();
+              const value = row.querySelector('[data-slot="donut-value"]');
+              return {
+                y: r.y,
+                h: r.height,
+                transform: getComputedStyle(value).transform,
+              };
+            }),
+          );
+        const before = await snapshot();
+        await legend.locator("button").first().hover();
+        await page.waitForTimeout(250);
+        const after = await snapshot();
+        assert.ok(
+          after.every(
+            (r, i) =>
+              Math.abs(r.y - before[i].y) < 0.1 &&
+              Math.abs(r.h - before[i].h) < 0.1,
+          ),
+          "Hover keeps row positions",
+        );
+        assert.notEqual(after[0].transform, "none");
+        assert.ok(after.slice(1).every((r) => r.transform === "none"));
+        await legend.locator("button").nth(2).hover();
+        await page.waitForTimeout(250);
+        const unknown = await snapshot();
+        assert.equal(unknown[2].transform, "none");
+      }
+  await page.evaluate(() => {
+    document.documentElement.className = "vx-font-default density-default";
+  });
+  await page.setViewportSize({ width: 1579, height: 893 });
+  await page
+    .getByRole("button", { name: "有组名的标准操作菜单", exact: true })
+    .click();
+  const named = page.getByRole("menu", {
+    name: "有组名的标准操作菜单",
+    exact: true,
+  });
+  await named.waitFor();
+  const heading = await named
+    .getByRole("group", { name: "访问", exact: true })
+    .evaluate((e) => {
+      const label = e.querySelector("[id]");
+      const item = e.querySelector('[role="menuitem"]');
+      return {
+        label: getComputedStyle(label).fontWeight,
+        labelX: label.getBoundingClientRect().x,
+        itemX: item.getBoundingClientRect().x,
+      };
+    });
+  assert.ok(Number(heading.label) <= 400);
+  assert.ok(Math.abs(heading.labelX - heading.itemX) < 1);
+  await named.screenshot({ path: resolve(out, "quiet-menu-headings.png") });
+  await page.keyboard.press("Escape");
+  for (const id of [
+    "c-BarChart",
+    "c-IdentityInfo",
+    "c-ShellPanel",
+    "c-ShellChrome",
+  ]) {
+    const section = page.locator("#" + id);
+    if (await section.count())
+      await section.screenshot({ path: resolve(out, id + ".png") });
+  }
+  assert.deepEqual(errors, []);
+  report.status = "passed";
+} catch (e) {
+  report.status = "failed";
+  report.error = String(e);
+  throw e;
+} finally {
+  await saveReport(report);
+  await browser.close();
+}

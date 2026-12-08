@@ -113,6 +113,7 @@ jobs:
           pnpm test:compositions
           node scripts/acceptance/markers.mjs
           node scripts/acceptance/menus.mjs
+          node scripts/acceptance/presentation-feedback.mjs
 
       - name: Upload browser acceptance evidence
         if: always()
@@ -125,6 +126,7 @@ jobs:
             output/playwright/compositions
             output/playwright/markers
             output/playwright/menus
+            output/playwright/presentation-feedback
             output/af03
           if-no-files-found: warn
 

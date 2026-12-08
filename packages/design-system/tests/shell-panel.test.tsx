@@ -1231,3 +1231,32 @@ it("the same ShellScopePanel owns optional trigger presentation and closes after
     screen.queryByRole("dialog", { name: "Scope picker" }),
   ).not.toBeInTheDocument();
 });
+
+it("account marker capacity is bounded, missing items keep stable placeholders", () => {
+  const { container, rerender } = render(
+    <ShellPanelSlots
+      label="Markers"
+      capacity={4}
+      slots={[{ key: "one", icon: "star", label: "One" }]}
+    />,
+  );
+  expect(
+    container.querySelector('[data-slot="account-marker-slots"]')?.children,
+  ).toHaveLength(4);
+  expect(
+    container.querySelectorAll('[data-slot="account-marker-placeholder"]'),
+  ).toHaveLength(3);
+  rerender(
+    <ShellPanelSlots
+      label="Markers"
+      slots={Array.from({ length: 8 }, (_, i) => ({
+        key: String(i),
+        icon: "star" as const,
+        label: String(i),
+      }))}
+    />,
+  );
+  expect(
+    container.querySelector('[data-slot="account-marker-slots"]')?.children,
+  ).toHaveLength(5);
+});

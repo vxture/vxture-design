@@ -30,7 +30,8 @@ type InlineIdentityLinkProps = {
   linkComponent?: ElementType;
 };
 
-const inlineIdentity = "inline whitespace-nowrap";
+const inlineIdentity =
+  "inline-block h-[1lh] whitespace-nowrap align-[calc((1em-1lh)/2-0.125em)]";
 const inlineIdentityLink = `${interactive} px-xs rounded-sm text-primary-text no-underline hover:bg-accent hover:text-primary-text focus-visible:bg-accent`;
 
 export interface TenantInfoSimpleProps extends IdentityInfoBaseProps {
@@ -78,16 +79,14 @@ const onelineSize = {
   },
 } as const;
 
-/** Reserve inline width only; the line-height-sized mark must not alter the text strut. */
+/** The mark fills the one-line click target; baseline adjustment belongs to the root. */
 function InlineIdentityMark({ children }: { children: ReactNode }) {
   return (
-    <span className="relative inline-block h-0 w-[1lh]" aria-hidden="true">
-      <span
-        className="absolute left-0 h-[1lh] w-[1lh]"
-        style={{ bottom: "calc((1em - 1lh) / 2 - 0.125em)" }}
-      >
-        {children}
-      </span>
+    <span
+      className="relative inline-block h-[1lh] w-[1lh] align-top"
+      aria-hidden="true"
+    >
+      <span className="absolute inset-0 size-full">{children}</span>
     </span>
   );
 }
@@ -165,7 +164,7 @@ function UserMark({
       <UserAvatar
         className={cn(
           "shrink-0",
-          size === "compact" ? "size-media-xs" : onelineSize[size].identity,
+          size === "compact" ? "size-media-sm" : onelineSize[size].identity,
         )}
         {...(src !== undefined ? { src } : {})}
         {...(alt !== undefined ? { alt } : {})}
@@ -178,12 +177,12 @@ function UserMark({
       key={src ?? "__default__"}
       className={cn(
         "shrink-0",
-        size === "compact" ? "size-media-xs" : onelineSize[size].identity,
+        size === "compact" ? "size-media-sm" : onelineSize[size].identity,
       )}
     >
       {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
       <AvatarFallback delay={0} aria-label={alt ?? "User avatar"}>
-        <span className="text-[0.7em]">{fallback}</span>
+        <span className="text-title-default leading-none">{fallback}</span>
       </AvatarFallback>
     </Avatar>
   );
@@ -233,7 +232,7 @@ export function TenantInfoOneline({
   );
 }
 
-/** Compact identity: 32px avatar, name and optional supporting text; no panel chrome. */
+/** Compact identity: 40px avatar, name and optional supporting text; no panel chrome. */
 export function UserInfoSimple({
   name,
   phone,
@@ -247,7 +246,7 @@ export function UserInfoSimple({
     <span
       data-slot="user-info-compact"
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-xs",
+        "inline-flex max-w-full min-w-0 items-center gap-sm",
         className,
       )}
     >
@@ -258,9 +257,9 @@ export function UserInfoSimple({
         size="compact"
       />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-title-default">{name}</span>
+        <span className="truncate text-title-lg">{name}</span>
         {(secondary ?? phone) != null ? (
-          <span className="truncate text-body-sm text-muted-foreground">
+          <span className="truncate text-body-default text-muted-foreground">
             {secondary ?? phone}
           </span>
         ) : null}

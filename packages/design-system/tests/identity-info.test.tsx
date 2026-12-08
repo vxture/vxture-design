@@ -24,7 +24,7 @@ describe("TenantInfo", () => {
     const root = container.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline", "whitespace-nowrap"]),
+      expect.arrayContaining(["inline-block", "whitespace-nowrap"]),
     );
     expect(screen.getByText("Acme")).toBeInTheDocument();
   });
@@ -35,7 +35,7 @@ describe("TenantInfo", () => {
     const mark = root.firstElementChild as HTMLElement;
 
     expect(classes(root)).toEqual(
-      expect.arrayContaining(["inline", "whitespace-nowrap"]),
+      expect.arrayContaining(["inline-block", "whitespace-nowrap"]),
     );
     expect(classes(mark)).toContain("w-[1lh]");
   });
@@ -54,7 +54,7 @@ describe("UserInfo", () => {
 
     expect(screen.getByText("Ada")).toBeInTheDocument();
     expect(screen.getByText("18000000000")).toBeInTheDocument();
-    expect(document.querySelector(".size-media-xs")).toBeInTheDocument();
+    expect(document.querySelector(".size-media-sm")).toBeInTheDocument();
   });
 
   it("oneline sm is suitable for inline body content", () => {
@@ -69,7 +69,7 @@ describe("UserInfo", () => {
     const mark = root.firstElementChild as HTMLElement;
 
     expect(root).toBeInTheDocument();
-    expect(classes(root)).toEqual(expect.arrayContaining(["inline"]));
+    expect(classes(root)).toEqual(expect.arrayContaining(["inline-block"]));
     expect(classes(mark)).toContain("w-[1lh]");
     expect(screen.queryByText("18000000000")).not.toBeInTheDocument();
   });

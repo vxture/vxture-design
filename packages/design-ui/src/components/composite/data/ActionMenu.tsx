@@ -297,9 +297,7 @@ function ActionMenu({
                 {group.separator ? <DropdownMenuSeparator /> : null}
                 <DropdownMenuGroup>
                   {groupLabel ? (
-                    <DropdownMenuLabel inset={reserveIconSlot}>
-                      {groupLabel}
-                    </DropdownMenuLabel>
+                    <DropdownMenuLabel>{groupLabel}</DropdownMenuLabel>
                   ) : null}
                   {group.items.map((item) => (
                     <DropdownMenuItem

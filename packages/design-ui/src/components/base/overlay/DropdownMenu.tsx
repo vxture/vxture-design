@@ -375,7 +375,10 @@ const DropdownMenuLabel = React.forwardRef<
   return (
     <DropdownMenuPrimitive.GroupLabel
       ref={ref}
-      className={cn("px-sm py-xs text-label-lg font-semibold", className)}
+      className={cn(
+        "px-sm py-xs text-label-small font-normal text-muted-foreground",
+        className,
+      )}
       {...props}
       style={inset ? { ...menuItemInset, ...style } : style}
     />

@@ -46,6 +46,7 @@ import type {
   PhoneNumberProps,
 } from "@vxture/design-ui";
 import { interactive } from "@vxture/design-ui/styles";
+import { shellToolButton, shellToolGroup } from "./toolbox-styles";
 import type { Density } from "../../density";
 import {
   SHELL_PANEL_HAIRLINE,
@@ -532,14 +533,15 @@ export const ShellIconButton = React.forwardRef<
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "size-icon-xl shrink-0 p-0 text-muted-foreground hover:text-foreground",
+        shellToolButton,
+        "p-0",
         active && "bg-accent text-foreground",
         active && activeClassName,
         className,
       )}
       {...rest}
     >
-      {children ?? <Icon name={icon} size="sm" className={iconClassName} />}
+      {children ?? <Icon name={icon} size="md" className={iconClassName} />}
     </Button>
   );
 });
@@ -577,7 +579,7 @@ export function ShellIconGroup({
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex shrink-0 items-center gap-(--vx-spacing) rounded-lg transition-colors duration-fast hover:bg-accent focus-within:bg-accent",
+        shellToolGroup,
         spacing === "actions" && "gap-1",
         className,
       )}
@@ -1215,7 +1217,7 @@ export function ShellUserMenu({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute right-0 bottom-0 size-2xs rounded-full",
+                  "absolute right-0 bottom-0 size-xs rounded-full",
                   "bg-success ring-2 ring-background",
                   statusClassName,
                 )}

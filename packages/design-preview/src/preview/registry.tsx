@@ -2677,7 +2677,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "照 Figma HeaderToolbar（123:43）：圆角胶囊、20px 图标、间距 16px。常态透明，悬停 / 键盘焦点时整组亮底、指针所在的工具再亮一层。两种用法可混用：items 按定义导入（href 链接 / onClick 回调 / hidden 显隐 / active / disabled / badge），children 自己组合 ShellToolboxButton（转发 ref，可做 PopoverTrigger render）。不绑定弹层。全部隐藏时整只胶囊不渲染。与 Figma 的图形差异：全屏 / 通知 / 设置用字典现有的 corners-out / bell / settings，Figma 画的是 FrameCorners / BellSimple / GearSix",
+      "照 Figma HeaderToolbar（123:43）：圆角胶囊、20px 图标、固定控件间距。常态透明，悬停 / 键盘焦点时整组亮底、指针所在的工具再亮一层。两种用法可混用：items 按定义导入（href 链接 / onClick 回调 / hidden 显隐 / active / disabled / badge），children 自己组合 ShellToolboxButton（转发 ref，可做 PopoverTrigger render）。不绑定弹层。全部隐藏时整只胶囊不渲染。与 Figma 的图形差异：全屏 / 通知 / 设置用字典现有的 corners-out / bell / settings，Figma 画的是 FrameCorners / BellSimple / GearSix",
     render: () => <ShellToolboxDemo />,
   },
 
@@ -3167,7 +3167,7 @@ const PREVIEW_SCOPE_GROUPS: React.ComponentProps<
   {
     key: "ruyin",
     title: "如影智能科技有限公司",
-    titleAside: <Badge>组织租户</Badge>,
+    titleAside: <Badge>组织</Badge>,
     icon: "buildings",
     options: [
       {
@@ -3181,7 +3181,7 @@ const PREVIEW_SCOPE_GROUPS: React.ComponentProps<
   {
     key: "personal",
     title: "个人租户",
-    titleAside: <Badge>个人租户</Badge>,
+    titleAside: <Badge>个人</Badge>,
     icon: "building-office",
     options: [
       {
@@ -3354,15 +3354,17 @@ function ShellChromeDemo() {
         <ShellIconButton icon="settings" label="设置" disabled />
       </Row>
       <Row label="ShellThemeToggle / ShellLocaleSwitcher">
-        <ShellThemeToggle
-          currentTheme={theme === "dark" ? "dark" : "light"}
-          onThemeChange={(next) => setTheme(next)}
-        />
-        <ShellLocaleSwitcher
-          options={PREVIEW_LOCALES}
-          currentLocale={locale}
-          onLocaleChange={(next) => setLocale(next as "zh-CN" | "en-US")}
-        />
+        <ShellToolbox label="主题与语言工具">
+          <ShellThemeToggle
+            currentTheme={theme === "dark" ? "dark" : "light"}
+            onThemeChange={(next) => setTheme(next)}
+          />
+          <ShellLocaleSwitcher
+            options={PREVIEW_LOCALES}
+            currentLocale={locale}
+            onLocaleChange={(next) => setLocale(next as "zh-CN" | "en-US")}
+          />
+        </ShellToolbox>
       </Row>
       {/*
        * 两件组合使用：`ShellUserMenu` 是 header 上的头像按钮 + 弹层，弹层里装的
@@ -3688,17 +3690,13 @@ function DropdownMenuDemo() {
             />
             <DropdownMenuContent>
               <DropdownMenuGroup>
-                {named ? (
-                  <DropdownMenuLabel inset>编辑操作</DropdownMenuLabel>
-                ) : null}
+                {named ? <DropdownMenuLabel>编辑操作</DropdownMenuLabel> : null}
                 <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
                 <DropdownMenuItem icon="copy">复制</DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                {named ? (
-                  <DropdownMenuLabel inset>其他操作</DropdownMenuLabel>
-                ) : null}
+                {named ? <DropdownMenuLabel>其他操作</DropdownMenuLabel> : null}
                 <DropdownMenuItem icon="archive" disabled>
                   禁用项
                 </DropdownMenuItem>
@@ -3730,9 +3728,7 @@ function ContextMenuDemo() {
             </ContextMenuTrigger>
             <ContextMenuContent>
               <ContextMenuGroup>
-                {named ? (
-                  <ContextMenuLabel inset>文件操作</ContextMenuLabel>
-                ) : null}
+                {named ? <ContextMenuLabel>文件操作</ContextMenuLabel> : null}
                 <ContextMenuItem icon="edit">重命名</ContextMenuItem>
                 <ContextMenuItem icon="folder" disabled>
                   移动（禁用）
@@ -3740,9 +3736,7 @@ function ContextMenuDemo() {
               </ContextMenuGroup>
               <ContextMenuSeparator />
               <ContextMenuGroup>
-                {named ? (
-                  <ContextMenuLabel inset>视图设置</ContextMenuLabel>
-                ) : null}
+                {named ? <ContextMenuLabel>视图设置</ContextMenuLabel> : null}
                 <ContextMenuCheckboxItem checked>
                   显示已归档
                 </ContextMenuCheckboxItem>
@@ -3764,9 +3758,7 @@ function ContextMenuDemo() {
               </ContextMenuGroup>
               <ContextMenuSeparator />
               <ContextMenuGroup>
-                {named ? (
-                  <ContextMenuLabel inset>危险操作</ContextMenuLabel>
-                ) : null}
+                {named ? <ContextMenuLabel>危险操作</ContextMenuLabel> : null}
                 <ContextMenuItem icon="trash" danger>
                   删除
                 </ContextMenuItem>
@@ -4833,7 +4825,7 @@ function ShellPanelDemo() {
       lead: "icon",
       icon: organization ? "buildings" : "building-office",
       title: organization ? "如影智能科技有限公司" : "个人租户",
-      titleAside: <Badge>{organization ? "组织租户" : "个人租户"}</Badge>,
+      titleAside: <Badge>{organization ? "组织" : "个人"}</Badge>,
       metaRows: [{ key: "workspace", content: workspaceName }],
     },
     resourcesTitle: "资源",
@@ -4925,7 +4917,8 @@ function ShellPanelDemo() {
               {...props}
               trigger={{
                 icon: "buildings",
-                label: `${userPanel.user.scope.label} · ${workspaceName}`,
+                label: userPanel.user.scope.label,
+                contextLabel: workspaceName,
                 ariaLabel:
                   mode === "management"
                     ? "打开管理租户面板"

@@ -34,7 +34,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { Icon, cn } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
-import { interactive } from "@vxture/design-ui/styles";
+import { shellToolButton, shellToolGroup } from "./toolbox-styles";
 
 /** 一条工具定义（`items` 的元素）。 */
 export interface ShellToolboxItem {
@@ -72,13 +72,7 @@ export interface ShellToolboxProps {
  * 单个工具使用固定 32px 交互区域、20px 图标，常态无底色。
  * 悬停时点亮背景，布局尺寸保持不变，不再用负外边距扩展命中区域。
  */
-const TOOL_CLASS = cn(
-  interactive,
-  "relative inline-flex size-icon-xl shrink-0 items-center justify-center rounded-md",
-  "text-muted-foreground transition-colors duration-fast",
-  "hover:bg-card hover:text-foreground",
-  "aria-pressed:text-foreground",
-);
+const TOOL_CLASS = shellToolButton;
 
 function ToolBadge() {
   return (
@@ -214,11 +208,7 @@ export function ShellToolbox({
       role="toolbar"
       aria-label={label}
       data-slot="shell-toolbox"
-      className={cn(
-        "inline-flex items-center gap-(--vx-spacing) rounded-lg",
-        "transition-colors duration-fast hover:bg-accent focus-within:bg-accent",
-        className,
-      )}
+      className={cn(shellToolGroup, className)}
     >
       {visible.map((item) => (
         <ToolboxItem key={item.key} item={item} linkComponent={linkComponent} />

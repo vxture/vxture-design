@@ -163,15 +163,15 @@ export function CategoryLayouts({
           data-chart-layout="donut"
           className={cn(
             root.className,
-            "flex flex-wrap items-center justify-center gap-lg",
+            "flex flex-wrap items-center justify-start gap-lg",
           )}
-          style={{ minHeight: plotHeight }}
         >
           <div
-            className="relative flex shrink-0 items-center justify-center"
+            className="relative flex aspect-square shrink-0 items-center justify-center"
             style={{
-              width: "var(--spacing-media-lg)",
-              height: "var(--spacing-media-lg)",
+              width: `max(var(--spacing-media-2xl), ${plotHeight})`,
+              height: `max(var(--spacing-media-2xl), ${plotHeight})`,
+              maxWidth: "100%",
             }}
           >
             <svg
@@ -210,15 +210,21 @@ export function CategoryLayouts({
                   );
                 })}
             </svg>
-            <strong className="absolute text-heading-3 text-primary tabular-nums">
+            <strong className="absolute text-heading-sm text-primary tabular-nums">
               {complete ? fmt(total) : "\u2014"}
             </strong>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-sm">
+          <div
+            data-slot="donut-legend"
+            className="flex w-full min-w-0 max-w-overlay-sm flex-col gap-0"
+          >
             {data.map((d, i) =>
               point(
                 d,
-                <span className="flex items-center justify-between gap-md">
+                <span
+                  data-slot="donut-legend-row"
+                  className="group flex h-control-md items-center justify-between gap-sm"
+                >
                   <span className="flex min-w-0 items-center gap-sm">
                     <span
                       className="size-xs shrink-0 rounded-full"
@@ -226,13 +232,30 @@ export function CategoryLayouts({
                         background: CATEGORY_INKS[i % CATEGORY_INKS.length],
                       }}
                     />
-                    <span className="truncate">{label(d)}</span>
+                    <span
+                      data-slot="donut-label"
+                      className={cn(
+                        "origin-left truncate transition-transform duration-fast motion-reduce:transition-none",
+                        vals[i] !== null &&
+                          "group-hover:scale-110 group-focus-within:scale-110",
+                      )}
+                    >
+                      {label(d)}
+                    </span>
                   </span>
-                  <span className="tabular-nums">
+                  <span
+                    data-slot="donut-value"
+                    data-unknown={vals[i] === null || undefined}
+                    className={cn(
+                      "origin-right tabular-nums transition-transform duration-fast motion-reduce:transition-none",
+                      vals[i] !== null &&
+                        "group-hover:scale-110 group-focus-within:scale-110",
+                    )}
+                  >
                     {vals[i] === null ? "\u2014" : fmt(vals[i]!)}
                   </span>
                 </span>,
-                "px-sm py-xs",
+                "group px-xs py-0 hover:bg-accent focus-visible:bg-accent",
               ),
             )}
           </div>
