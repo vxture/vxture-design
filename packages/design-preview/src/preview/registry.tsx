@@ -265,10 +265,10 @@ import {
   ShellSidebarFrame,
   ShellSidebarNav,
   ShellViewport,
-  TenantInfoOneline,
-  TenantInfoSimple,
-  UserInfoOneline,
-  UserInfoSimple,
+  TenantIdentityInline,
+  TenantIdentity,
+  UserIdentityInline,
+  UserIdentity,
   ViewModeSwitch,
 } from "@vxture/design-system";
 import { Row } from "./kit";
@@ -2643,7 +2643,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "列表、卡片和正文中的身份摘要。UserInfoSimple 为 48px 头像 + 姓名 + 通用辅助信息；UserInfoOneline与TenantInfoOneline继承正文字号/字重/基线，标识按行高满铺且不撑高正文。TenantInfo 保留现有租户规格。组件只接收展示数据，不获取身份、权限或路由。",
+      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称与辅助说明；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套配方，链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
     render: () => <IdentityInfoDemo />,
   },
   {
@@ -4860,40 +4860,50 @@ function IdentityInfoDemo() {
       <div className="grid gap-sm sm:grid-cols-2">
         <div className="flex flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
-            TenantInfo_simple
+            独立模式 · 租户
           </span>
-          <TenantInfoSimple name="Tenant Name" tenantId="T-2222888885" />
+          <TenantIdentity
+            name="Tenant Name"
+            logoSrc={brandMark.src}
+            secondary="组织 · 默认工作区"
+            href="#tenant-details"
+          />
         </div>
         <div className="flex flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
-            UserInfo_simple
+            独立模式 · 用户
           </span>
-          <UserInfoSimple name="Stone" secondary="产品负责人" />
-          <UserInfoSimple
+          <UserIdentity
+            name="Stone"
+            secondary="产品负责人"
+            href="#user-details"
+          />
+          <UserIdentity
             name="小影"
             secondary="设计协作"
             avatarFallback="影"
+            href="#user-xiaoying"
           />
         </div>
       </div>
       <div className="flex flex-col gap-sm">
         <span className="text-label-small text-muted-foreground">
-          Oneline · 详情链接有文字颜色/hover背景；下行是普通展示态
+          嵌入行模式 · 整体链接；继承正文，不增加行高
         </span>
         <p className="text-body">
           Tenant{" "}
-          <TenantInfoOneline
+          <TenantIdentityInline
             name="Tenant Name"
             logoSrc={brandMark.src}
             href="#tenant-details"
           />{" "}
-          and User <UserInfoOneline name="Stone" href="#user-details" /> keep
+          and User <UserIdentityInline name="Stone" href="#user-details" /> keep
           the avatar within one text line.
         </p>
         <p className="text-body">
-          Tenant <TenantInfoOneline name="Tenant Name" /> and User{" "}
-          <UserInfoOneline name="小影" avatarFallback="影" /> stay aligned with
-          body text.
+          Tenant <TenantIdentityInline name="Tenant Name" /> and User{" "}
+          <UserIdentityInline name="小影" avatarFallback="影" /> stay aligned
+          with body text.
         </p>
       </div>
     </div>

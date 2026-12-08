@@ -73,15 +73,39 @@ try {
             probe.remove();
             return {
               root: rect(e),
-              mark: rect(e.firstElementChild),
+              mark: rect(e.querySelector('[data-slot="identity-mark"] > span')),
               parent: rect(e.parentElement),
               line: Number.parseFloat(
                 getComputedStyle(e.parentElement).lineHeight,
               ),
               probeHeight,
               plainHeight,
+              font: getComputedStyle(
+                e.querySelector('[data-slot="identity-name"]'),
+              ).fontSize,
+              parentFont: getComputedStyle(e.parentElement).fontSize,
             };
           });
+          const standalone = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-identity-mode="standalone"]',
+            ),
+          ].map((e) => ({
+            root: rect(e),
+            parent: rect(e.parentElement),
+            mark: rect(e.querySelector('[data-slot="identity-mark"]')),
+            name: Number.parseFloat(
+              getComputedStyle(e.querySelector('[data-slot="identity-name"]'))
+                .fontSize,
+            ),
+            secondary: Number.parseFloat(
+              getComputedStyle(
+                e.querySelector('[data-slot="identity-secondary"]'),
+              ).fontSize,
+            ),
+            text: e.textContent.trim(),
+            interactive: e.tagName === "A",
+          }));
           const base = rect(baseline);
           baseline.remove();
           const donut = document.querySelector('[data-chart-layout="donut"]');
@@ -92,6 +116,7 @@ try {
           );
           return {
             identities,
+            standalone,
             presence: [
               ...document.querySelectorAll('[data-slot="user-presence"]'),
             ].map(rect),
@@ -125,12 +150,39 @@ try {
           };
         });
         report.cases.push({ width, density, font, measurements });
+        assert.equal(
+          measurements.standalone.length,
+          3,
+          "Tenant and both user fallbacks use standalone mode",
+        );
+        for (const identity of measurements.standalone) {
+          assert.equal(identity.mark.w, 48);
+          assert.equal(identity.mark.h, 48);
+          assert.equal(
+            identity.name,
+            { small: 14, default: 16, large: 18 }[font],
+          );
+          assert.equal(
+            identity.secondary,
+            { small: 12, default: 12, large: 14 }[font],
+          );
+          assert.ok(
+            identity.root.w <= identity.parent.w + 1 &&
+              identity.root.w < identity.parent.w - 8,
+            "Standalone summaries fit content instead of stretching across their column",
+          );
+          assert.ok(
+            identity.interactive,
+            "Example destinations link the complete summary",
+          );
+        }
         for (const identity of measurements.identities) {
-          assert.ok(Math.abs(identity.root.h - identity.line) < 1.1);
+          assert.equal(identity.font, identity.parentFont);
+          assert.ok(Math.abs(identity.mark.h - identity.line) < 1.1);
           assert.ok(
             identity.mark.y >= identity.root.y - 1 &&
               identity.mark.b <= identity.root.b + 1,
-            "Mark stays inside clickable identity",
+            "Line-height mark remains aligned to the surrounding text",
           );
           assert.ok(
             Math.abs(identity.probeHeight - identity.plainHeight) <= 1,

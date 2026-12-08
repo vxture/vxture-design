@@ -63,3 +63,13 @@ DF01首次CI48051161143完整工程与已执行浏览器矩阵通过，但Drawer
 共享textRoles统一panelTitle、description、label、value；Card/Empty/浮层标题与说明、Field说明、FactList/LabeledValue/DetailRow标签和值以及EditableRow辅助信息复用同一角色配方。PanelCard显式表达内容标题角色而非页面结构标题。Title大小升级不代表允许调用方额外覆盖。
 
 OTP此前两个面板都用了6位，未实际展示8位面板，现改为6位/8位并排。两者使用相同Card容器最大宽度panel-sm448px、相同内边距；OTP输入默认填充内容区，6位3–3、8位4–4。单格最大48px，在窄空间按可用宽度等比缩小，8位不扩宽面板。新增27组视口/密度/字号验证两面板等宽、长度正确、格子为正方形。E01/E03审批保持，不增加例外。本条为实施设计，最终同SHA CI与预览另行核验。
+
+## ID01 身份展示两模式重构（2026-12-08）
+
+用户要求重新设计独立模式和嵌入行模式。统一底座Identity/IdentityMark，公开入口TenantIdentity、UserIdentity（独立）以及TenantIdentityInline、UserIdentityInline（正文嵌入）。移除TenantInfoSimple/UserInfoSimple/TenantInfoOneline/UserInfoOneline及旧size/phone/tenantId隐式语义参数；属于当前未发布major候选的破坏性API调整。Framework检索未发现旧API消费点，产品适配仍按正式发布迁移流程执行。
+
+独立模式：用户和租户均48px头像/Logo、title-default16px名称、description12px辅助信息。辅助内容由secondary传入，DS不决定显示电话、租户编号或职位。图片填满头像框，组织方形圆角、用户圆形；缺图使用相同尺寸的默认图标/自定义fallback。布局按内容收宽，禁止父列把身份摘要拉成整行。href存在时整个身份块是详情链接，包含标识、名称及说明，hover/focus覆盖整体。
+
+嵌入行模式：继承正文的字号/字重/行高；标识边长为1lh，满铺框内且不增加段落行高。用户和租户使用相同基线与间距配方。href存在时标识与名称整体链接并使用语义链接色/背景；无href仅展示。移除旧无效果sm/md参数，不给正文身份单独选尺寸。
+
+现有27组presentation-feedback回归新增独立模式48px/内容宽度/默认标题与说明/整体链接测量，并保留嵌入模式实际头像边界、正文行高与字号继承检查。本次新增例外0，E01/E03审批范围不扩大。最终同SHA CI和预览证据另验；不宣称旧产物代表新API。
