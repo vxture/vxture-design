@@ -206,7 +206,9 @@ export interface ShellUserMenuUser {
   /** Current host-provided scope replaces the tertiary contact line; DS owns no switching request. */
   scope?: {
     label: string;
+    /** Ignored in this scope status row; identity references own personalized logos. */
     logoSrc?: string;
+    kind?: "organization" | "personal";
     icon?: IconName;
     switchLabel: string;
     onSwitch?: () => void;
@@ -541,7 +543,13 @@ export const ShellIconButton = React.forwardRef<
       )}
       {...rest}
     >
-      {children ?? <Icon name={icon} size="md" className={iconClassName} />}
+      {children ?? (
+        <Icon
+          name={icon}
+          size="md"
+          className={cn("size-icon-md", iconClassName)}
+        />
+      )}
     </Button>
   );
 });
@@ -949,7 +957,10 @@ export function ShellPreferencePanel({
         </ShellPanelControlRow>
       ) : null}
       {widthValue !== undefined && changeWidth ? (
-        <ShellPanelControlRow icon="sidebar" label={labels?.contentWidth}>
+        <ShellPanelControlRow
+          icon="arrows-horizontal"
+          label={labels?.contentWidth}
+        >
           <SegmentedControl
             variant="preference"
             fill
@@ -1052,21 +1063,20 @@ function ShellUserPanelSections({
                 {
                   key: "scope",
                   content: (
-                    <span className="flex w-full items-center justify-between gap-xs">
+                    <span
+                      data-slot="user-scope-status"
+                      className="flex w-full items-center justify-between gap-xs"
+                    >
                       <span className="flex min-w-0 items-center gap-xs">
-                        {user.scope.logoSrc ? (
-                          <img
-                            src={user.scope.logoSrc}
-                            alt=""
-                            className="size-icon-sm shrink-0"
-                          />
-                        ) : (
-                          <Icon
-                            name={user.scope.icon ?? "building"}
-                            size="sm"
-                            aria-hidden="true"
-                          />
-                        )}
+                        <Icon
+                          name={
+                            user.scope.kind === "personal"
+                              ? "user"
+                              : "buildings"
+                          }
+                          size="sm"
+                          aria-hidden="true"
+                        />
                         <span className="truncate">{user.scope.label}</span>
                       </span>
                       {user.scope.switchControl ??

@@ -185,7 +185,10 @@ export function FilterPopover({
                 className="flex flex-col gap-xs"
               >
                 <div className="flex items-baseline gap-xs">
-                  <span id={legendId} className="text-label-lg text-foreground">
+                  <span
+                    id={legendId}
+                    className="text-body-default font-medium text-foreground"
+                  >
                     {facet.label}
                   </span>
                   {chosen.length > 0 ? (
@@ -216,7 +219,7 @@ export function FilterPopover({
                         <li key={option.value} className="min-w-0">
                           <label
                             htmlFor={id}
-                            className="flex min-w-0 cursor-pointer items-center gap-xs text-body-small text-foreground"
+                            className="flex min-w-0 cursor-pointer items-center gap-xs text-body-default text-foreground"
                           >
                             <Checkbox
                               id={id}

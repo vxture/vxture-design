@@ -89,7 +89,7 @@ describe("compound default size", () => {
         </TabsList>
       </Tabs>,
     );
-    expect(screen.getByRole("tab")).toHaveClass("px-sm", "text-label-lg");
+    expect(screen.getByRole("tab")).toHaveClass("px-sm", "text-body-default");
     expect(screen.getByRole("tablist")).toHaveClass("h-control-md");
   });
 });

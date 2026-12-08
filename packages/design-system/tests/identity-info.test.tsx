@@ -111,3 +111,24 @@ it("inline identities expose host detail links while keeping plain identities no
   ).not.toBeInTheDocument();
   expect(screen.getAllByRole("link")).toHaveLength(2);
 });
+
+it("tenant inline references accept the host logo and preserve fallback and link semantics", () => {
+  const { container, rerender } = render(
+    <TenantInfoOneline
+      name="Acme"
+      logoSrc="/tenant.svg"
+      logoAlt="Acme logo"
+      href="/tenant"
+    />,
+  );
+  expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+    "href",
+    "/tenant",
+  );
+  expect(
+    container.querySelector('[data-slot="tenant-info-inline"]'),
+  ).toBeInTheDocument();
+  rerender(<TenantInfoOneline name="Personal" kind="personal" />);
+  expect(screen.getByText("Personal")).toBeInTheDocument();
+  expect(container.querySelector("svg")).toBeInTheDocument();
+});

@@ -61,7 +61,7 @@ export const PopoverContent = React.forwardRef<
           data-slot="popover-content"
           className={cn(
             overlayWidthClass[width],
-            "z-popover p-lg text-left outline-none",
+            "z-popover p-lg text-left text-body-default font-normal outline-none",
             panel.base,
             panel.popover,
             overlayMotion,

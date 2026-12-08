@@ -209,6 +209,7 @@ export function ShellSearchBox({
           {shortcutKey && !query ? (
             <Kbd className="shrink-0">
               {modifier}
+              <span aria-hidden="true"> + </span>
               {shortcutKey.toUpperCase()}
             </Kbd>
           ) : null}

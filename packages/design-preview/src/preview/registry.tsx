@@ -4973,7 +4973,12 @@ function IdentityInfoDemo() {
           Oneline · 详情链接有文字颜色/hover背景；下行是普通展示态
         </span>
         <p className="text-body">
-          Tenant <TenantInfoOneline name="Tenant Name" href="#tenant-details" />{" "}
+          Tenant{" "}
+          <TenantInfoOneline
+            name="Tenant Name"
+            logoSrc={brandMark.src}
+            href="#tenant-details"
+          />{" "}
           and User <UserInfoOneline name="Stone" href="#user-details" /> keep
           the avatar within one text line.
         </p>

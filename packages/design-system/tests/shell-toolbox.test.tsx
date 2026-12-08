@@ -38,7 +38,8 @@ describe("ShellToolbox · 外观", () => {
     const bar = screen.getByRole("toolbar", { name: "工具" });
     for (const c of [
       "rounded-lg",
-      "gap-(--vx-spacing)",
+      "gap-1",
+      "p-1",
       "hover:bg-accent",
       "focus-within:bg-accent",
     ]) {

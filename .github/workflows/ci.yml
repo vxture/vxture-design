@@ -115,6 +115,7 @@ jobs:
           node scripts/acceptance/menus.mjs
           node scripts/acceptance/presentation-feedback.mjs
           node scripts/acceptance/information-controls.mjs
+          node scripts/acceptance/systematic-closeout.mjs
 
       - name: Upload browser acceptance evidence
         if: always()
@@ -129,6 +130,7 @@ jobs:
             output/playwright/menus
             output/playwright/presentation-feedback
             output/playwright/information-controls
+            output/playwright/systematic-closeout
             output/af03
           if-no-files-found: warn
 

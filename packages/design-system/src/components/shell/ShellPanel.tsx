@@ -989,7 +989,11 @@ function ScopePanelBody({
              * 组用 role="group" 而不是靠视觉分隔表达：读屏器线性念下来时，
              * 分隔线与缩进都不存在，没有 group 就是一长串选项。
              */}
-            <div role="group" className="flex flex-col gap-2xs">
+            <div
+              role="group"
+              data-slot="scope-group"
+              className="flex flex-col gap-sm"
+            >
               {/* 紧凑头部：组名与下方项的文字大致同列，项的图标比组图标缩进
                   一档——层级靠缩进读出来，而不是靠组名被标识列推到最右。 */}
               <ShellPanelHeader

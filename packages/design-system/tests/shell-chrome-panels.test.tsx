@@ -858,3 +858,24 @@ it("scope identity replaces the tertiary line and exposes a separate switch acti
   await user.click(screen.getByRole("button", { name: "Switch scope" }));
   expect(onSwitch).toHaveBeenCalledOnce();
 });
+
+it("scope status uses a default kind icon even when an upstream logo is supplied", () => {
+  const { container } = render(
+    <ShellUserPanel
+      user={{
+        displayName: "Ada",
+        scope: {
+          label: "Acme",
+          kind: "organization",
+          logoSrc: "/custom.svg",
+          switchLabel: "Switch",
+          onSwitch: () => {},
+        },
+      }}
+    />,
+  );
+  const row = container.querySelector('[data-slot="user-scope-status"]');
+  expect(row?.querySelector("img")).toBeNull();
+  expect(row?.querySelector("svg")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Switch" })).toBeInTheDocument();
+});

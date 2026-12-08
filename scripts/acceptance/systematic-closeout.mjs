@@ -1,0 +1,245 @@
+/** Cross-page role audit: inventory every specimen; enforce shared primary roles. */
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import {
+  createAcceptanceRun,
+  createAcceptancePage,
+} from "./browser-harness.mjs";
+const out = resolve("output/playwright/systematic-closeout");
+const { browser, fingerprint, saveReport } = await createAcceptanceRun(out);
+const report = {
+  status: "running",
+  sourceDigest: fingerprint,
+  cases: [],
+  inventory: {},
+  exceptions: [
+    "mobile editable controls retain a 16px focus floor",
+    "explicit xs/sm sizes",
+    "body-small descriptions and units",
+    "badge/shortcut roles",
+    "heading/title/display roles",
+  ],
+};
+try {
+  const { page, errors } = await createAcceptancePage(
+    browser,
+    "http://localhost:3060/pattern",
+    1579,
+    "#c-Field",
+  );
+  for (const route of ["atom", "pattern"]) {
+    await page.goto(`http://localhost:3060/${route}`);
+    report.inventory[route] = await page
+      .locator('section[id^="c-"]')
+      .evaluateAll((sections) =>
+        sections.map((section) => ({
+          id: section.id,
+          roles: [
+            ...section.querySelectorAll(
+              "[data-slot],input,select,textarea,button,th,td,h3",
+            ),
+          ].map((e) => ({
+            slot: e.getAttribute("data-slot") ?? e.tagName.toLowerCase(),
+            font: getComputedStyle(e).fontSize,
+            line: getComputedStyle(e).lineHeight,
+            weight: getComputedStyle(e).fontWeight,
+          })),
+          textRoles: [
+            ...new Set(
+              [...section.querySelectorAll('[class*="text-"]')].flatMap((e) =>
+                [...e.classList].filter((c) =>
+                  /^text-(body|title|heading|label|code|display)/.test(c),
+                ),
+              ),
+            ),
+          ],
+        })),
+      );
+  }
+  assert.ok(
+    report.inventory.atom.length > 20 && report.inventory.pattern.length > 40,
+    "Both full specimen pages are inventoried",
+  );
+  for (const width of [390, 853, 1868])
+    for (const density of ["compact", "default", "comfortable"])
+      for (const font of ["small", "default", "large"]) {
+        await page.setViewportSize({ width, height: 893 });
+        await page.evaluate(
+          ({ density, font }) => {
+            document.documentElement.className = `vx-font-${font} density-${density}`;
+          },
+          { density, font },
+        );
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
+          );
+        });
+        const result = { width, density, font, status: "running" };
+        report.cases.push(result);
+        const typography = await page.evaluate(() => {
+          const probe = document.createElement("span");
+          probe.className = "text-body-default";
+          probe.textContent = "Body";
+          document.body.append(probe);
+          const body = parseFloat(getComputedStyle(probe).fontSize);
+          probe.remove();
+          const size = (e) => parseFloat(getComputedStyle(e).fontSize);
+          const fields = [
+            ...document.querySelectorAll('#c-Field [data-slot="field"]'),
+          ]
+            .filter((field) =>
+              field.querySelector(
+                "input:not([type=hidden]),textarea,[data-slot=field-value]",
+              ),
+            )
+            .map((field) => ({
+              label: size(field.querySelector('[data-slot="field-label"]')),
+              control: size(
+                field.querySelector(
+                  'input:not([type=hidden]),textarea,[data-slot="field-value"]',
+                ) ?? field,
+              ),
+              form: !!field.querySelector("input:not([type=hidden]),textarea"),
+            }));
+          const cells = [
+            ...document.querySelectorAll(
+              "#c-Table td,#c-Table th,#c-DataTable td.px-md:not(:has(button,input)),#c-DataTable th:not(:has(button,input))",
+            ),
+          ]
+            .filter((e) => e.textContent.trim())
+            .map(size);
+          const filter = document.querySelector("#c-FilterBar");
+          const controls = filter
+            ? [...filter.querySelectorAll("input,select,button")]
+                .filter((e) => e.textContent.trim() || e.tagName !== "BUTTON")
+                .map((e) => ({ tag: e.tagName, size: size(e) }))
+            : [];
+          const cards = [
+            ...document.querySelectorAll('[data-slot="otp-example-card"] h3'),
+          ].map(size);
+          const groups = [
+            ...document.querySelectorAll('[data-slot="scope-group"]'),
+          ].map((e) => parseFloat(getComputedStyle(e).rowGap));
+          const status = [
+            ...document.querySelectorAll('[data-slot="user-scope-status"]'),
+          ].map((e) => ({
+            images: e.querySelectorAll("img").length,
+            icons: e.querySelectorAll("svg").length,
+          }));
+          return { body, fields, cells, controls, cards, groups, status };
+        });
+        result.typography = typography;
+        assert.equal(
+          typography.body,
+          { small: 12, default: 14, large: 16 }[font],
+        );
+        assert.ok(
+          typography.fields.length > 20 &&
+            typography.fields.every((f) => f.label === typography.body),
+          "All form and readonly labels share the body scale",
+        );
+        assert.ok(
+          typography.fields.every(
+            (f) =>
+              f.control ===
+              (f.form && width < 768
+                ? Math.max(16, typography.body)
+                : typography.body),
+          ),
+          "Field values match; mobile focus floor is explicit",
+        );
+        assert.ok(
+          typography.cells.length > 3 &&
+            typography.cells.every((n) => n === typography.body),
+          "Table primary content is body-sized",
+        );
+        assert.ok(
+          typography.controls.length > 1 &&
+            typography.controls.every(
+              (c) =>
+                c.size ===
+                (width < 768 && c.tag !== "BUTTON"
+                  ? Math.max(16, typography.body)
+                  : typography.body),
+            ),
+          "Default filter values/actions use the same body scale",
+        );
+        assert.ok(
+          typography.cards.length === 2 &&
+            typography.cards.every(
+              (n) => n === { small: 14, default: 16, large: 18 }[font],
+            ),
+          "Panel titles follow title-lg",
+        );
+        assert.ok(
+          typography.groups.length > 0 &&
+            typography.groups.every((n) => n >= 4),
+          "Scope groups have breathing room",
+        );
+        assert.ok(
+          typography.status.length > 0 &&
+            typography.status.every((s) => s.images === 0 && s.icons > 0),
+          "User scope status uses kind icons",
+        );
+        const launcher = page
+          .locator("#c-ShellLauncher")
+          .getByRole("button", { name: "Sections", exact: true });
+        const icon = await launcher
+          .locator("svg")
+          .evaluate((e) => e.getBoundingClientRect().width);
+        assert.equal(icon, 20, "Launcher uses a 20px icon");
+        for (const name of ["工具", "主题与语言工具"]) {
+          const group = page.getByRole("toolbar", { name, exact: true });
+          await group.hover();
+          await page.waitForFunction((name) => {
+            const e = [...document.querySelectorAll('[role="toolbar"]')].find(
+              (e) => e.getAttribute("aria-label") === name,
+            );
+            return (
+              e?.matches(":hover") &&
+              getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)"
+            );
+          }, name);
+          const padding = await group.evaluate((e) =>
+            parseFloat(getComputedStyle(e).paddingLeft),
+          );
+          assert.equal(padding, 4, "Toolbar hover has visible padding");
+        }
+        const shortcut = page.locator("#c-ShellSearchBox kbd").first();
+        assert.match(await shortcut.textContent(), /\+\s*K/);
+        result.status = "passed";
+      }
+  await page.setViewportSize({ width: 1868, height: 893 });
+  await page.evaluate(() => {
+    document.documentElement.className = "vx-font-default density-default";
+  });
+  for (const id of [
+    "c-Field",
+    "c-Table",
+    "c-FilterBar",
+    "c-ShellToolbox",
+    "c-ShellLauncher",
+    "c-IdentityInfo",
+    "c-ShellScopePanel",
+    "c-ShellPanel",
+    "c-ShellSearchBox",
+  ]) {
+    const section = page.locator(`#${id}`);
+    await section.scrollIntoViewIfNeeded();
+    await section.screenshot({ path: resolve(out, `${id}.png`) });
+  }
+  assert.deepEqual(errors, []);
+  report.status = "passed";
+  console.log(
+    `Systematic closeout: ${report.cases.length} role matrices; ${report.inventory.atom.length + report.inventory.pattern.length} specimens inventoried`,
+  );
+} catch (error) {
+  report.status = "failed";
+  report.error = String(error);
+  throw error;
+} finally {
+  await saveReport(report);
+  await browser.close();
+}

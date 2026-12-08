@@ -87,9 +87,10 @@ export const inlineIcon = `${inlineIconBase} [&_svg:not([class*='size-'])]:size-
 export const controlContent = {
   xs: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
-  default: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
-  lg: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
-  md: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
+  default:
+    "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
+  lg: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
+  md: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
   xl: "text-body-large font-medium [&_svg:not([class*='size-'])]:size-icon-md",
 } as const;
 
@@ -145,7 +146,7 @@ export const badgeContent = {
   xs: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   md: "text-label-small [&_svg:not([class*='size-'])]:size-icon-sm",
-  lg: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
+  lg: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
   xl: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
 } as const;
 
@@ -180,7 +181,7 @@ export const radiusClamp = "rounded-[min(var(--radius-md),8px)]";
  * 这属于"描边用 alpha"那一条判据。
  */
 export const panel = {
-  base: "bg-popover text-foreground ring-1 ring-border",
+  base: "bg-popover text-body-default font-normal text-foreground ring-1 ring-border",
   /** 悬浮小面板：下拉、气泡、选择器。 */
   popover: "rounded-md shadow-overlay",
   /** 模态面板：对话框。 */

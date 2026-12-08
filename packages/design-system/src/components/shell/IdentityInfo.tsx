@@ -43,6 +43,10 @@ export interface TenantInfoSimpleProps extends IdentityInfoBaseProps {
 export interface TenantInfoOnelineProps
   extends IdentityInfoBaseProps, InlineIdentityLinkProps {
   name: ReactNode;
+  logoSrc?: string | null;
+  logoAlt?: string;
+  logoFallback?: ReactNode;
+  kind?: "organization" | "personal";
   icon?: IconName | undefined;
   /** Compatibility size values; inline identities always inherit surrounding typography. */
   size?: "sm" | "md" | undefined;
@@ -206,7 +210,11 @@ export function TenantInfoSimple({
 /** 单行租户摘要；sm 档默认与正文 20px 行高对齐，放大字体时随文字增长。 */
 export function TenantInfoOneline({
   name,
-  icon = "buildings",
+  icon,
+  logoSrc,
+  logoAlt,
+  logoFallback,
+  kind = "organization",
   size = "md",
   className,
   href,
@@ -221,11 +229,24 @@ export function TenantInfoOneline({
       className={cn(inlineIdentity, href && inlineIdentityLink, className)}
     >
       <InlineIdentityMark>
-        <Icon
-          name={icon}
-          className="size-full text-muted-foreground"
-          aria-hidden="true"
-        />
+        <Avatar
+          key={logoSrc ?? "__tenant__"}
+          className="block size-full rounded-sm"
+        >
+          {logoSrc ? <AvatarImage src={logoSrc} alt={logoAlt ?? ""} /> : null}
+          <AvatarFallback
+            delay={0}
+            className="size-full rounded-sm bg-transparent"
+          >
+            {logoFallback ?? (
+              <Icon
+                name={icon ?? (kind === "personal" ? "user" : "buildings")}
+                className="size-full text-muted-foreground"
+                aria-hidden="true"
+              />
+            )}
+          </AvatarFallback>
+        </Avatar>
       </InlineIdentityMark>{" "}
       <span>{name}</span>
     </Root>

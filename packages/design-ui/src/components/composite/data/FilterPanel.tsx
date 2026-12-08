@@ -166,7 +166,10 @@ export function FilterPanel({
               className="flex flex-col gap-sm"
             >
               <div className="flex items-center justify-between gap-sm">
-                <span id={legendId} className="text-label-lg text-foreground">
+                <span
+                  id={legendId}
+                  className="text-body-default font-medium text-foreground"
+                >
                   {facet.label}
                 </span>
                 {chosen.length > 0 ? (

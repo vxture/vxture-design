@@ -136,7 +136,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         menuItemContent,
-        "flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none data-highlighted:bg-accent focus:bg-accent data-open:bg-accent",
+        "flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-default outline-none data-highlighted:bg-accent focus:bg-accent data-open:bg-accent",
         className,
       )}
       {...props}
@@ -296,7 +296,7 @@ const DropdownMenuItem = React.forwardRef<
       }
       className={cn(
         menuItemContent,
-        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-default outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
         danger &&
           "text-destructive-text data-highlighted:bg-destructive-muted data-highlighted:text-destructive-muted-foreground focus:bg-destructive-muted focus:text-destructive-muted-foreground",
         className,
@@ -328,7 +328,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       ref={ref}
       className={cn(
         menuItemContent,
-        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-default outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
         className,
       )}
       {...(checked !== undefined ? { checked } : {})}
@@ -353,7 +353,7 @@ const DropdownMenuRadioItem = React.forwardRef<
       ref={ref}
       className={cn(
         menuItemContent,
-        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-small outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
+        "relative flex cursor-default select-none items-center rounded-sm px-sm py-xs text-body-default outline-none transition-colors data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled",
         className,
       )}
       {...props}

@@ -67,7 +67,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(function Table(
       <table
         ref={ref}
         className={cn(
-          "w-full caption-bottom border-collapse text-body-small",
+          "w-full caption-bottom border-collapse text-body-default",
           className,
         )}
         {...props}
@@ -154,7 +154,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         ref={ref}
         scope="col"
         className={cn(
-          "whitespace-nowrap px-md py-sm align-middle text-label-default font-normal",
+          "whitespace-nowrap px-md py-sm align-middle text-body-default font-normal",
           columnRole === "content" &&
             "first:pl-table-inset last:pr-table-inset",
           ALIGN[align],

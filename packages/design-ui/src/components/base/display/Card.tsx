@@ -66,7 +66,7 @@ const CardTitle = React.forwardRef<
   return (
     <h3
       ref={ref}
-      className={cn("font-sans text-title-default", className)}
+      className={cn("font-sans text-title-lg", className)}
       {...props}
     />
   );

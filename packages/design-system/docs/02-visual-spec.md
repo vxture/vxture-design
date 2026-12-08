@@ -243,3 +243,9 @@ Spinner继续当前shadcn旋转图标模式，本轮不新增视觉variant或自
 Toast/Banner共用内部notification-layout配方。首行min-h-control-md（32px），图标置于32px行盒居中，标题body-default/medium，操作区同一首行、默认32px Button，关闭为32px控件且不使用负边距（Banner原生button复用interactive/尺寸token以保持server-safe；Toast使用Base UI Close/Button）。描述在第二行，与标题左缘对齐，body-small；缺少描述不留空行。标题过长允许换行增高，不固定容器高度截断内容。Toast的队列、计时、优先级、关闭和Action仍由Base UI管理；actionProps是宿主提供的真实按钮属性，不创建业务路由。
 
 只读FieldGroup presentation=display的标签与FieldValue均使用body-default，标签normal/muted，值normal/foreground；上下/左右、两列/三列遵循同一规则。编辑态仍用label-default标签与正文输入，避免把只读展示和编辑标签全局混改。信息主次使用颜色与布局，不靠12/14混用制造断层。与Ant Design Descriptions同基础字号、labelColor弱化的实践一致；不是将字段标签视为页面标题。
+
+### SX01 全局规则优先于历史局部例外
+
+本节替代VF04“编辑标签仍保持小字号”以及早期FilterBar隐式缩字、Table小字号、CardTitle title-default的旧描述：Label/FieldLabel编辑与只读全部使用body-default，弱化颜色保留；默认控件标签/值、表格内容与表头、筛选主信息使用body-default，默认14px。body偏好small/default/large为12/14/16，手机输入16px下限例外。Dialog/Drawer/Card面板标题统一title-lg默认16；panel基底body-default。辅助说明、徽章、计数、单位、code快捷键保留各自语义刻度，详见087例外表。
+
+ShellIconButton明确20px图标/32px按钮；Toolbox/IconGroup同一配方加4px留白和gap，hover/focus-within底色实际可见。搜索快捷键显示Ctrl + K；宽度偏好使用ArrowsHorizontal。scope分组头与选项间gap-sm。用户面板当前scope状态行仅kind默认组织/个人icon，不绘制个性logo；正文TenantInfoOneline/UserInfoOneline为两个独立可链接引用，接收宿主logoSrc/avatarSrc并fallback，保持一行行高与满铺标识。

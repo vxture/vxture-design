@@ -513,14 +513,14 @@ function DataTable<TRow>({
       <div className="overflow-x-auto">
         <table
           ref={tableRef}
-          className="group/table w-full border-collapse text-body-small"
+          className="group/table w-full border-collapse text-body-default"
         >
           <thead
             className={cn(
               "border-b",
               hairline.block,
               // 常规字重的正文字号：列名是框架信息，不该比它标注的数据更重。
-              "text-body-small font-normal text-muted-foreground",
+              "text-body-default font-normal text-muted-foreground",
             )}
           >
             <tr>
