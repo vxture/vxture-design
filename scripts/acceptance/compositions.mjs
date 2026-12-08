@@ -117,6 +117,7 @@ try {
                   ...card.querySelectorAll("[data-slot=input-otp-slot]"),
                 ];
                 return {
+                  length: Number(card.dataset.otpLength),
                   separators: [
                     ...card.querySelectorAll("[data-slot=input-otp-separator]"),
                   ].map((e) => e.textContent.trim()),
@@ -298,6 +299,11 @@ try {
             2,
             "Both verification panels must exist",
           );
+          assert.deepEqual(
+            measurements.otpPanels.map((panel) => panel.length),
+            [6, 8],
+            "Both code lengths are demonstrated",
+          );
           for (const panel of measurements.otpPanels) {
             assert.deepEqual(
               panel.separators,
@@ -306,8 +312,8 @@ try {
             );
             assert.deepEqual(
               panel.groupLengths,
-              [3, 3],
-              "Verification code uses 3–3 groups",
+              [panel.length / 2, panel.length / 2],
+              "Verification groups match the six/eight digit input length",
             );
             assert.ok(
               Math.abs(panel.first.x - panel.button.x) < 0.1 &&
