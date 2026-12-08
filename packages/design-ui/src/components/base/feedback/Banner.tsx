@@ -15,7 +15,7 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { Button } from "../form/Button";
+import { interactive } from "../../../styles/recipes";
 import {
   notificationColumns,
   notificationTitle,
@@ -97,20 +97,19 @@ function Banner({
         </div>
       ) : null}
       {onDismiss ? (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon-default"
           data-slot="notification-close"
           onClick={onDismiss}
           aria-label={dismissLabel}
           className={cn(
-            "row-start-1 text-inherit opacity-muted hover:opacity-100",
+            "row-start-1 inline-flex size-control-md items-center justify-center rounded-md text-inherit opacity-muted hover:bg-accent hover:opacity-100",
+            interactive,
             notificationCloseColumn(!!iconName),
           )}
         >
           <Icon name="x" size="sm" aria-hidden="true" />
-        </Button>
+        </button>
       ) : null}
     </div>
   );

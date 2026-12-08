@@ -301,7 +301,9 @@ try {
         );
         result.amountHierarchy = amountHierarchy;
         const readonlyFonts = await page
-          .locator('#c-Field [data-presentation="display"]')
+          .locator(
+            '#c-Field [data-presentation="display"]:has(> [data-slot="field-value"])',
+          )
           .evaluateAll((fields) =>
             fields.map((field) => ({
               label: getComputedStyle(

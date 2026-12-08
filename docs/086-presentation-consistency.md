@@ -34,7 +34,7 @@ Spinner已核对https://ui.shadcn.com/r/styles/base-vega/spinner.json，官方�
 
 ## VF04 提示对齐与只读信息字号
 
-实现中：Toast/Banner共享32px首行配方（图标/标题/操作/关闭），描述另行对齐到标题。Toast通过Base UI原生Action/actionProps接入宿主动作，保留播报和计时机制；Banner关闭改共享Button/32px，不再负边距。只读FieldGroup标签和值统一body-default，通过颜色区分；表单label保持原样。
+实现中：Toast/Banner共享32px首行配方（图标/标题/操作/关闭），描述另行对齐到标题。Toast通过Base UI原生Action/actionProps接入宿主动作，保留播报和计时机制；Banner关闭改原生button+共享interactive/32px token以保持server-safe，不再负边距。只读FieldGroup标签和值统一body-default，通过颜色区分；表单label保持原样。
 
 行业实读：Ant Design Descriptions样式https://raw.githubusercontent.com/ant-design/ant-design/master/components/descriptions/style/index.ts（label/content基础fontSize相同，labelColor弱化）；shadcn base-vega Alert https://ui.shadcn.com/r/styles/base-vega/alert.json（统一text-sm、title medium）。来源快照存output/base-ui-migration/*-vf04.txt。32px操作首行是本平台token约定，不冒称上游固定要求。
 
