@@ -34,7 +34,7 @@ try {
     "type",
   ]) {
     await page.goto(`http://localhost:3060/${route}`);
-    await page.locator("main").waitFor();
+    await page.locator("main").first().waitFor();
     await page.evaluate(async () => {
       document.documentElement.className = "density-default vx-font-default";
       await document.fonts.ready;
@@ -83,8 +83,11 @@ try {
     report.routes.push({ route, chrome: data.chrome, controls: data.controls });
     report.inventory.push(...data.sections.map((s) => ({ route, ...s })));
   }
+  const componentInventory = report.inventory.filter((s) =>
+    ["atom", "pattern"].includes(s.route),
+  );
   assert.equal(
-    new Set(report.inventory.map((s) => s.id)).size,
+    new Set(componentInventory.map((s) => s.id)).size,
     98,
     "Every current specimen must be measured",
   );

@@ -4,7 +4,7 @@
 
 ## 用户确认的口径
 
-常规组合统一默认尺寸、字号和间距，保留outline/ghost/destructive等语义外观。用户随后要求：任何例外必须由用户确认审批。未经审批不能作为自动通过的豁免。本文件把拟保留项列为待审批，不以行业习惯代替批准。
+常规组合统一默认尺寸、字号和间距，保留outline/ghost/destructive等语义外观。用户随后要求：任何例外必须由用户确认审批。未经审批不能作为自动通过的豁免。E01/E03已在本聊天获得用户明确批准；E02撤销例外分类，不以行业习惯代替批准。
 
 ## 全量检查范围
 
@@ -51,3 +51,5 @@ InputGroupButton自身默认xs24px，Combobox的展开/清空/Chip移除按钮�
 后续扩大几何检查：Avatar图片示例额外覆写到24px，现删除class覆盖恢复Avatar默认32px；四种图表布局额外plotHeight=large改回BarChart自身default；无行为差异的ShellPageContainer宽度覆盖删除。Card示例的透明度旧文案与当前扁平实现不一致，修正并把兼容surface枚举明确标注，避免把旧样式宣传成当前默认。
 
 继续核对组合内部后追加修正：CategorySeriesPlot图例按钮、FilterPopover清空/确认按钮、MetricCard帮助按钮均恢复Button默认32px/body-default；搜索等待和启动屏Spinner删除调用覆盖，恢复Spinner自身20px默认。仅保留已批准E03的四类24px内嵌操作。自身默认不意味着可以在内部随意挑小一档；检查同时覆盖组合调用处和组合实现内的引用。
+
+DF01首次CI48051161143完整工程与已执行浏览器矩阵通过，但Drawer几何断言将511.9999847与512做严格相等而失败；允许0.01px的浏览器亚像素误差，仍严格要求panel-md512。新增本地全路由检查首次遇示例嵌套main和基础资源区块混入98组件计数，改为顶层main就绪及atom/pattern单独98计数；最终实际6路由、102区块（98组件+4基础资源）通过，普通主控件非默认size为0。建议接纳箭头去掉32px覆盖，恢复InputGroupButton默认24px。最终同SHA全量CI与Framework pin续验后，方可报告预览更新。

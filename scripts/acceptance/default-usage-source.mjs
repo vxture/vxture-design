@@ -30,6 +30,7 @@ const controls = new Map([
   ].map((name) => [name, "default"]),
   ["Spinner", "md"],
   ["DialogForm", "md"],
+  ["InputGroupButton", "xs"],
 ]);
 const isDefault = (tag, value) =>
   value === controls.get(tag) ||
@@ -135,7 +136,7 @@ export function inspect(source, file) {
             tag === "Button" &&
             size === "xs") ||
           (file.endsWith("/Combobox.tsx") &&
-            tag === "Button" &&
+            ["Button", "InputGroupButton"].includes(tag) &&
             size === "icon-xs") ||
           (file.endsWith("/ShellChrome.tsx") &&
             owner === "ShellUserPanelSections" &&

@@ -5264,7 +5264,6 @@ function InputSuggestionDemo({
         >
           <InputGroupButton
             type="button"
-            size="icon-default"
             disabled={!field.canAccept}
             aria-label="接纳建议"
             onClick={field.acceptSuggestion}
