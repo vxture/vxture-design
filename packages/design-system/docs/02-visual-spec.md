@@ -253,3 +253,7 @@ ShellIconButton明确20px图标/32px按钮；Toolbox/IconGroup同一配方加4px
 ### 日期范围的提交边界（DR01）
 
 双月range隐藏非本月日期（保留空格与固定六周），每个日期仅在所属月份出现，不在两侧重复显示/着色。点击日期仅修改弹层内草稿，不触发onValueChange或关闭；确认按钮在两个端点完整时可用，确认才将完整范围交给宿主并关闭。放弃、Escape或点外部关闭丢弃草稿，重新打开从宿主value初始化。单日模式保留原交互。cancelLabel/confirmLabel由宿主本地化；日期弹层底部操作区sticky且按DS token布局。
+
+### SR01 组件简化（覆盖前述OTP历史多规格）
+
+InputOTP统一一个独立方格/分组配方，maxLength决定3–3或4–4，默认最大48px/正方形/等比缩小，不再公开size/variant。ViewModeSwitch只采用joined；基础SegmentedControl的托盘圆角仍供偏好等原语使用。Calendar属于基础组件浏览，DatePicker复用唯一日历引擎。ActionButton默认正文14，面包屑主导航同正文14并使用inline-flex居中。Drawer默认panel-md512px（sm448/lg672），max-width不超过视口；不再默认672。验证码面板CardTitle同其他面板title-lg默认16。

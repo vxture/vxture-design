@@ -531,7 +531,7 @@ try {
     const drawer = page.getByRole("dialog", { name: "模型详情" });
     await drawer.waitFor();
     const box = await drawer.boundingBox();
-    assert.ok(box.width > 300 && box.width < 1579);
+    assert.equal(box.width, 512, "Default Drawer uses panel-md token (512px)");
     await drawer.screenshot({ path: resolve(out, `drawer-${side}.png`) });
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "hidden" });

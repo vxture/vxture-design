@@ -79,7 +79,7 @@ export function Drawer({
   open,
   onClose,
   side = "right",
-  width,
+  width = "md",
   title,
   description,
   footer,
@@ -124,7 +124,7 @@ export function Drawer({
             // 由 SIDE_CLASS 决定是 border-l 还是 border-r。
             "fixed z-drawer flex h-full w-full flex-col border-border bg-popover text-body-default font-normal text-foreground shadow-dialog",
             // 抽屉是浮层面板不是页面正文：content 族的 1024 会让它占掉大半屏。
-            "max-w-panel-lg outline-none",
+            "max-w-full outline-none",
             "duration-base ease-standard data-open:animate-in data-closed:animate-out",
             SIDE_CLASS[side],
             /* 挡位必须排在 w-full **之后**：cn 把 --container-* 登记进了宽度组，

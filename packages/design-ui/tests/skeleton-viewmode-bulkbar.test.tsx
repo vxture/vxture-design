@@ -181,7 +181,7 @@ describe("ViewModeSwitch · 视图必须始终有一个", () => {
 });
 
 describe("ViewModeSwitch · 文案与停用", () => {
-  it.each(["rounded", "joined"] as const)(
+  it.each(["joined"] as const)(
     "%s preserves selection and skips disabled options with keyboard",
     async (appearance) => {
       const user = userEvent.setup();
@@ -189,7 +189,6 @@ describe("ViewModeSwitch · 文案与停用", () => {
       render(
         <ViewModeSwitch
           value="list"
-          appearance={appearance}
           onChange={onChange}
           cardsDisabledReason="Unavailable"
         />,

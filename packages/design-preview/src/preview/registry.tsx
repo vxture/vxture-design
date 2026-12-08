@@ -225,9 +225,6 @@ import {
   InputGroupTextarea,
   InputGroupInput,
   InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
   Kbd,
   KbdGroup,
   ResizableHandle,
@@ -1137,7 +1134,7 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "Calendar",
-    layer: "pattern",
+    layer: "atom",
     group: "展示",
     tags: ["shadcn", "adapted"],
     axes: [{ name: "mode", values: ["single", "range"] }],
@@ -1242,7 +1239,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "浮层",
     tags: ["shadcn", "vxture"],
     deviation:
-      "对应上游 Sheet（非其 vaul 版 Drawer）；受控便捷式 API 而非组合式——页眉页脚结构固定",
+      "对应上游Sheet；默认panel-md512px，紧凑panel-sm448px、宽内容panel-lg672px，均受视口宽度限制。受控API，页眉页脚结构固定。",
     axes: [{ name: "side", values: ["right", "left"] }],
     render: () => <DrawerDemo />,
   },
@@ -2477,7 +2474,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["shadcn", "vxture"],
     covers: ["InputOTPGroup", "InputOTPSlot", "InputOTPSeparator"],
     deviation:
-      "槽位绑稳定控件刻度（md 档 control-md、lg 档 control-xl）；假光标用 animate-pulse——不为单组件开全局 keyframes；激活槽高亮与 interactive 同款 ring。尺寸 size（md / lg）与形态 variant（joined 连体 / separate 独立方格）是两根轴，不传 variant 时 md 连体、lg 独立；独立方格格间 gap-xs 照 Figma 2232:10415。档位定在根件经 context 下发。数字使用 DS 语义字号；fill 只在可用空间内适配正方形，不横向拉伸。",
+      "统一验证码配方：只传maxLength，6位自动3–3、8位自动4–4。独立方格最大48px并按空间等比缩小，数字display-xs；不再开放md/lg和joined/separate产品样式轴。Group/Slot/Separator保留底层组合能力。",
     render: () => <InputOTPDemo />,
   },
   {
@@ -2553,7 +2550,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "导航",
     tags: ["vxture", "component"],
     deviation:
-      "列表/卡片便捷接口，内部复用 SegmentedControl；rounded 独立圆角与 joined 直角接缝两种外观。cardsDisabledReason 传了就把卡片档禁用并给出理由——卡片视图退役期间入口要保留可见（否则用户以为功能没了），但点不动且说得出为什么",
+      "列表/卡片便捷接口，内部复用 SegmentedControl，统一joined直角接缝。cardsDisabledReason 传了就把卡片档禁用并给出理由——卡片视图退役期间入口要保留可见（否则用户以为功能没了），但点不动且说得出为什么",
     render: () => <ViewModeSwitchDemo />,
   },
   {
@@ -2916,61 +2913,14 @@ const PREVIEW_LOCALES = [
 ];
 
 /** n 个格子（从 start 起），InputOTP 演示用。 */
-function OtpSlots({
-  start,
-  count,
-  className,
-}: {
-  start: number;
-  count: number;
-  className?: string;
-}) {
-  return (
-    <InputOTPGroup className={className}>
-      {Array.from({ length: count }, (_, i) => (
-        <InputOTPSlot key={start + i} index={start + i} />
-      ))}
-    </InputOTPGroup>
-  );
-}
-
-/**
- * 验证码输入的四种标准形态（owner 2026-09-25）：
- * - 6 位：不分组，md / lg
- * - 8 位：4-4 分组，**独立方格**（不能连着），组间「-」，md / lg
- * 以及照 Figma 2232:10415 / 2232:10450 拼的两张验证弹窗。
- */
 function InputOTPDemo() {
   return (
     <div className="flex flex-col gap-lg">
-      <Row label="6 位 · md · 不分组（连体，缺省）" stack>
-        <InputOTP maxLength={6}>
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
+      <Row label="6 位 · 统一3–3分组，默认配方" stack>
+        <InputOTP maxLength={6} aria-label="六位验证码" />
       </Row>
-      <Row label="6 位 · md · 不分组 · variant=separate（独立方格）" stack>
-        <InputOTP maxLength={6} variant="separate">
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
-      </Row>
-      <Row label="6 位 · lg · 不分组（独立方格，验证弹窗用）" stack>
-        <InputOTP maxLength={6} size="lg">
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
-      </Row>
-      <Row label="8 位 · md · 4-4 分组 · 独立方格 + 「-」" stack>
-        <InputOTP maxLength={8} variant="separate">
-          <OtpSlots start={0} count={4} />
-          <InputOTPSeparator />
-          <OtpSlots start={4} count={4} />
-        </InputOTP>
-      </Row>
-      <Row label="8 位 · lg · 4-4 分组 · 独立方格 + 「-」" stack>
-        <InputOTP maxLength={8} size="lg">
-          <OtpSlots start={0} count={4} />
-          <InputOTPSeparator />
-          <OtpSlots start={4} count={4} />
-        </InputOTP>
+      <Row label="8 位 · 同一配方4–4分组，只传长度" stack>
+        <InputOTP maxLength={8} aria-label="八位验证码" />
       </Row>
       <Row label="验证码输入组合 · 仅展示组件，不执行身份校验" stack>
         <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-lg lg:grid-cols-2">
@@ -2985,17 +2935,7 @@ function InputOTPDemo() {
                 <CardDescription>{d.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex min-w-0 flex-col gap-lg">
-                <InputOTP
-                  maxLength={6}
-                  size="lg"
-                  fill
-                  aria-label={d.title}
-                  containerClassName="gap-xs"
-                >
-                  <OtpSlots start={0} count={3} className="justify-between" />
-                  <InputOTPSeparator />
-                  <OtpSlots start={3} count={3} className="justify-between" />
-                </InputOTP>
+                <InputOTP maxLength={6} aria-label={d.title} />
                 <Button className="w-full">验证</Button>
               </CardContent>
               <CardFooter className="justify-center">
@@ -4549,24 +4489,24 @@ function MetricGridDemo() {
 function ActionButtonDemo() {
   return (
     <div className="flex flex-col gap-md">
-      <Row label="ghost / outline / 危险">
-        <ActionButton icon="edit" variant="ghost" size="sm">
+      <Row label="默认32px / body-default14px · 表格及页面直接操作">
+        <ActionButton icon="edit" variant="ghost">
           编辑
         </ActionButton>
-        <ActionButton icon="download" variant="outline" size="sm">
+        <ActionButton icon="download" variant="outline">
           导出
         </ActionButton>
         <ActionButton
           icon="trash"
           variant="destructive"
-          size="sm"
+
           confirmExempt="预览面示例，不接真实动作"
         >
           删除
         </ActionButton>
       </Row>
       <Row label="禁用">
-        <ActionButton icon="edit" variant="ghost" size="sm" disabled>
+        <ActionButton icon="edit" variant="ghost" disabled>
           编辑
         </ActionButton>
       </Row>
@@ -4706,17 +4646,10 @@ function ViewModeSwitchDemo() {
   const [mode, setMode] = React.useState<"list" | "cards">("list");
   return (
     <div className="flex flex-col gap-md">
-      <Row label="同一 SegmentedControl · 两种外观，共享选中值">
+      <Row label="统一直角接缝视图">
         <ViewModeSwitch
           value={mode}
           onChange={setMode}
-          appearance="rounded"
-          ariaLabel="独立圆角视图"
-        />
-        <ViewModeSwitch
-          value={mode}
-          onChange={setMode}
-          appearance="joined"
           ariaLabel="直角接缝视图"
         />
       </Row>

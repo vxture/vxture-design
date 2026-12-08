@@ -61,3 +61,11 @@ DS只负责展示和可控交互；个性化图片/默认icon来源与身份、�
 ## DR01 后续日期交互修正
 
 双月非本月日期重复属于视觉/交互设计缺口：改为隐藏非本月格内容，不重复着色；保留网格与40px目标。range使用草稿+显式放弃/确认，onValueChange仅确认后触发；关闭/取消不影响宿主实际值。原SX01工程结果不冒充本次新交互已验，DR01需同SHA CI、浏览器取消/确认/跨月/重复日期检查及3060更新。历史四主批次和人工发布门禁不变。
+
+## SR01 精简组件选择与补全设计判据
+
+OTP仅一个产品配方：maxLength=6/8自动3–3/4–4，独立方格最大48px，按可用空间等比缩小；删除md/lg和joined/separate公开样式轴与无计划示例，保留上游底层Group/Slot/Separator作内部/高级组合。页面与验证面板均直接使用同一InputOTP，不再手拼分组。ViewModeSwitch只保留joined，不再让产品选择重复外观；SegmentedControl基础部件仍支持行业常见的圆角托盘（偏好设置等），不要求所有基础原语只剩一种形状。
+
+Calendar移到基础组件浏览，保留react-day-picker日期网格/导航/键盘/单日和区间引擎；DatePicker负责触发/弹层/草稿确认。嵌入日期面板可直接使用Calendar，不删除共用引擎或复制它。ActionButton主示例从sm改为default（表格/页面直接动作14px），独立尺寸枚举只放基础Button规格区。INV-0301是正文标识而非heading/title，Table主信息14px。Breadcrumb主导航14px，链接/当前项/分隔符均inline-flex居中，修正inline SVG基线影响；不强制引入40px空白行。Drawer默认明确panel-md512px，sm448/lg672为token选项，窄屏max-width100%；旧默认w-full/max672不是行业固定值。
+
+与DR01同次完整验收：日期取消确认、不重复日期、OTP自动分组/输入/粘贴/清空、面包屑中心对齐、ActionButton和表格14、验证标题16、Drawer512及响应式。所有检查进入同SHA CI，不将前次通过直接套用新API。移除样式轴是已授权未发布major候选的破坏变更；正式registry依赖不升级。

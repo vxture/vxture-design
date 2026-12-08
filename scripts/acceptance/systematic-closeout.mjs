@@ -150,6 +150,14 @@ try {
                 )
                 .map((e) => ({ tag: e.tagName, size: size(e) }))
             : [];
+          const actions = [
+            ...document.querySelectorAll("#c-ActionButton button"),
+          ].map(size);
+          const breadcrumb = [
+            ...document.querySelectorAll(
+              '#c-Breadcrumb a,#c-Breadcrumb [aria-current="page"]',
+            ),
+          ].map(size);
           const cards = [
             ...document.querySelectorAll('[data-slot="otp-example-card"] h3'),
           ].map(size);
@@ -162,7 +170,17 @@ try {
             images: e.querySelectorAll("img").length,
             icons: e.querySelectorAll("svg").length,
           }));
-          return { body, fields, cells, controls, cards, groups, status };
+          return {
+            body,
+            fields,
+            cells,
+            controls,
+            cards,
+            groups,
+            status,
+            actions,
+            breadcrumb,
+          };
         });
         result.typography = typography;
         assert.equal(
@@ -217,6 +235,34 @@ try {
             typography.status.every((s) => s.images === 0 && s.icons > 0),
           "User scope status uses kind icons",
         );
+        assert.ok(
+          typography.actions.length >= 3 &&
+            typography.actions.every((n) => n === typography.body),
+          "ActionButton examples use default body size",
+        );
+        assert.ok(
+          typography.breadcrumb.length >= 3 &&
+            typography.breadcrumb.every((n) => n === typography.body),
+          "Breadcrumb primary navigation uses body size",
+        );
+        const breadcrumbGeometry = await page
+          .locator("#c-Breadcrumb")
+          .evaluate((section) => {
+            const rect = (e) => {
+              const r = e.getBoundingClientRect();
+              return { cy: r.y + r.height / 2, h: r.height };
+            };
+            return [...section.querySelectorAll("ol")].map((ol) =>
+              [...ol.children].map(rect),
+            );
+          });
+        assert.ok(
+          breadcrumbGeometry.every((items) =>
+            items.every((item) => Math.abs(item.cy - items[0].cy) < 1),
+          ),
+          "Breadcrumb separators and text centers align",
+        );
+        result.breadcrumbGeometry = breadcrumbGeometry;
         const launcher = page
           .locator("#c-ShellLauncher")
           .getByRole("button", { name: "Sections", exact: true });

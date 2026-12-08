@@ -27,7 +27,6 @@ export interface ViewModeSwitchProps {
    */
   readonly cardsDisabledReason?: string;
   readonly className?: string;
-  readonly appearance?: "rounded" | "joined";
 }
 
 export function ViewModeSwitch({
@@ -37,7 +36,6 @@ export function ViewModeSwitch({
   labels,
   cardsDisabledReason,
   className,
-  appearance = "joined",
 }: ViewModeSwitchProps) {
   return (
     <span data-slot="view-mode-switch" className="inline-flex">
@@ -46,7 +44,7 @@ export function ViewModeSwitch({
         onChange={(next) => {
           if (next !== value) onChange(next);
         }}
-        appearance={appearance}
+        appearance="joined"
         ariaLabel={ariaLabel}
         {...(className !== undefined ? { className } : {})}
         items={[

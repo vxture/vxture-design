@@ -42,7 +42,7 @@ const BreadcrumbList = React.forwardRef<HTMLOListElement, BreadcrumbListProps>(
       <ol
         ref={ref}
         className={cn(
-          "flex flex-wrap items-center gap-xs break-words text-body-small text-muted-foreground sm:gap-sm",
+          "flex flex-wrap items-center gap-xs break-words text-body-default text-muted-foreground sm:gap-sm",
           className,
         )}
         {...props}
@@ -70,7 +70,7 @@ const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
       render,
       {
         className: cn(
-          "rounded-sm transition-colors duration-fast ease-standard",
+          "inline-flex items-center gap-xs rounded-sm transition-colors duration-fast ease-standard",
           "hover:text-foreground",
           interactive,
           className,
@@ -90,7 +90,10 @@ const BreadcrumbPage = React.forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
         role="link"
         aria-disabled="true"
         aria-current="page"
-        className={cn("font-normal text-foreground", className)}
+        className={cn(
+          "inline-flex items-center font-normal text-foreground",
+          className,
+        )}
         {...props}
       />
     );
@@ -106,7 +109,10 @@ const BreadcrumbSeparator = React.forwardRef<
       ref={ref}
       role="presentation"
       aria-hidden="true"
-      className={cn("[&>svg]:size-icon-sm", className)}
+      className={cn(
+        "inline-flex items-center justify-center [&>svg]:size-icon-sm",
+        className,
+      )}
       {...props}
     >
       {children ?? <Icon name="chevron-right" size={16} />}
