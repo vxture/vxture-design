@@ -181,7 +181,7 @@ try {
           }));
           const roleTitles = [
             ...document.querySelectorAll(
-              '[data-slot="card-title"],[data-slot="empty-title"],#c-PanelCard h3',
+              '[data-slot="card-title"],[data-slot="empty-title"],#c-PanelCard [data-slot="section-header"][data-family="title"] h3',
             ),
           ].map(size);
           const roleDescriptions = [
