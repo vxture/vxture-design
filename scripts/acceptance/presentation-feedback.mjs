@@ -170,13 +170,16 @@ try {
         const legend = page.locator(
           '[data-chart-layout="donut"] [data-slot="donut-legend"]',
         );
+        await legend.scrollIntoViewIfNeeded();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(250);
         const snapshot = () =>
           legend.locator("button").evaluateAll((rows) =>
             rows.map((row) => {
               const r = row.getBoundingClientRect();
               const value = row.querySelector('[data-slot="donut-value"]');
               return {
-                y: r.y,
+                y: r.y + window.scrollY,
                 h: r.height,
                 width: value.getBoundingClientRect().width,
               };
@@ -186,6 +189,7 @@ try {
         await legend.locator("button").first().hover();
         await page.waitForTimeout(250);
         const after = await snapshot();
+        measurements.hover = { before, after };
         assert.ok(
           after.every(
             (r, i) =>
