@@ -387,6 +387,7 @@
       "useControllableState",
       "useFullscreen",
       "useFullscreenContext",
+      "useInputSuggestion",
       "useListPagination",
       "useMediaQuery",
       "useMounted",

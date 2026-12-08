@@ -217,6 +217,7 @@ import {
   FieldLabel,
   FieldValue,
   INPUT_GROUP_ALIGNS,
+  useInputSuggestion,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -481,7 +482,8 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
         <Input placeholder="默认" />
-        <Input defaultValue="有值" />
+        <Input defaultValue="如影工作空间" aria-label="实际默认名称" />
+        <InputSuggestionDemo kind="input" />
         <Input aria-invalid defaultValue="失效态（aria-invalid 驱动）" />
         <Input disabled defaultValue="禁用" />
         <Input type="file" />
@@ -497,7 +499,11 @@ export const ENTRIES: readonly Entry[] = [
       "沿用原生 textarea，扩展 DS size 与内容自适应样式，和 Input 共用配方。",
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
-        <Textarea placeholder="默认（field-sizing 随内容增高）" />
+        <Textarea
+          defaultValue="这是可直接提交的默认说明。"
+          aria-label="实际默认说明"
+        />
+        <InputSuggestionDemo kind="textarea" />
         <Textarea aria-invalid defaultValue="失效态" />
         <Textarea disabled defaultValue="禁用" />
       </div>
@@ -2253,13 +2259,20 @@ export const ENTRIES: readonly Entry[] = [
             <InputGroupInput placeholder="搜索…" />
           </InputGroup>
         </Row>
-        <Row label="前后缀（单位）" stack>
+        <Row label="真实默认金额 · 数字为正文，单位弱化" stack>
           <InputGroup>
             <InputGroupAddon>￥</InputGroupAddon>
-            <InputGroupInput placeholder="0.00" />
+            <InputGroupInput
+              type="number"
+              inputMode="decimal"
+              name="amount"
+              defaultValue="1280.00"
+              aria-label="金额"
+            />
             <InputGroupAddon align="inline-end">CNY</InputGroupAddon>
           </InputGroup>
         </Row>
+        <InputSuggestionDemo kind="group" />
         <Row label="上下附属区" stack>
           <InputGroup>
             <InputGroupAddon align="block-start">
@@ -5264,5 +5277,104 @@ function WorkspaceDeletionDemo() {
     >
       删除工作空间
     </DestructiveButton>
+  );
+}
+
+function InputSuggestionDemo({
+  kind,
+}: {
+  kind: "input" | "group" | "textarea";
+}) {
+  const [value, setValue] = React.useState("");
+  const [submitted, setSubmitted] = React.useState<string | null>(null);
+  const suggestion =
+    kind === "group"
+      ? "1280.00"
+      : kind === "textarea"
+        ? "本工作空间用于团队协作与资料管理。"
+        : "如影工作空间";
+  const field = useInputSuggestion({
+    value,
+    onValueChange: setValue,
+    suggestion,
+  });
+  const id = `suggestion-${kind}`;
+  return (
+    <form
+      data-slot="input-suggestion-demo"
+      data-kind={kind}
+      className="flex w-full min-w-0 flex-col gap-xs"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setSubmitted(String(data.get("suggested") ?? ""));
+      }}
+    >
+      <Label htmlFor={id}>
+        待接纳建议 ·{" "}
+        {kind === "textarea"
+          ? "多行"
+          : kind === "group"
+            ? "金额输入组"
+            : "单行"}
+      </Label>
+      <InputGroup>
+        {kind === "textarea" ? (
+          <InputGroupTextarea
+            id={id}
+            name="suggested"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+          />
+        ) : kind === "group" ? (
+          <InputGroupInput
+            id={id}
+            name="suggested"
+            type="number"
+            inputMode="decimal"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+          />
+        ) : (
+          <Input
+            id={id}
+            name="suggested"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+            className="min-w-0 flex-1 border-0 shadow-none focus-visible:ring-0"
+          />
+        )}
+        <InputGroupAddon
+          align={kind === "textarea" ? "block-end" : "inline-end"}
+        >
+          <InputGroupButton
+            type="button"
+            size="icon-default"
+            disabled={!field.canAccept}
+            aria-label="接纳建议"
+            onClick={field.acceptSuggestion}
+          >
+            <Icon name="arrow-right" size="sm" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <p id={`${id}-hint`} className="text-body-small text-muted-foreground">
+        {value
+          ? "已填入，可修改或直接提交。"
+          : "建议尚未写入；按 → 或点击箭头接纳，也可直接输入。"}
+      </p>
+      <div className="flex items-center gap-sm">
+        <Button type="submit" variant="outline">
+          验证提交值
+        </Button>
+        <output className="text-body-small" aria-live="polite">
+          {submitted === null
+            ? "尚未提交"
+            : submitted === ""
+              ? "提交值为空，建议未自动提交"
+              : `提交值：${submitted}`}
+        </output>
+      </div>
+    </form>
   );
 }

@@ -229,3 +229,11 @@ AlertDialog 是语义容器，ConfirmDestructive 提供确认配方。对不可�
 DatePicker range 默认显示相邻双月、固定六周以保持两个月等高；sm以上横排，窄屏纵排，日期格不压缩。弹层受 Base UI available-width/height 限制，超高允许内部滚动。仍由同一Calendar/DayPicker选择区间，不引入第二个范围状态机；第一次选起点保留弹层，第二次完成，可跨月或当天到当天。
 
 ButtonGroupText与outline Button共用stroke-outline描边和background表面，尺寸使用controlContent/Height/Padding。保留文字段弱化文字，禁止静态段与按钮使用不同描边token；横向和纵向接缝均只显示一条边线。
+
+### 真实默认值与建议接纳（VF03）
+
+默认内容使用原生value/defaultValue，进入实际表单值，可直接提交；placeholder仅举例，不是值，也不等于有效。金额示例必须使用真实数字默认值；InputGroup数字取body-default/foreground，单位使用body-small/normal/muted，不能让单位比数字抢眼。
+
+待接纳建议通过useInputSuggestion共享机制用于Input、InputGroupInput、Textarea：宿主持有value/onValueChange与建议；空值时可按无修饰ArrowRight或显式按钮接纳，接纳后可编辑并进入FormData；未接纳不提交。非空值、光标选择、中文输入法组合、修饰键快捷键、只读/禁用、宿主preventDefault均不拦截。aria-keyshortcuts与可见说明配合，按钮必须type=button。不能用blur自动接纳，也不将建议视为服务端校验或权限事实。建议来源、异步刷新策略、校验及持久化归产品/Framework。
+
+Spinner继续当前shadcn旋转图标模式，本轮不新增视觉variant或自定义动画。官方base-vega registry已核对；本地保留现有统一Phosphor图标。

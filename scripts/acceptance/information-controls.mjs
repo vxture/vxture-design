@@ -61,7 +61,7 @@ try {
           const last =
             document.querySelector("#c-Table tbody tr").lastElementChild;
           const number = document.querySelector(
-            '#c-InputGroup input[placeholder="0.00"]',
+            '#c-InputGroup input[name="amount"]',
           );
           const plain = document.createElement("span");
           plain.className = "text-body-default";
@@ -272,12 +272,73 @@ try {
             "Seams overlap a single border",
           );
         }
+        const amount = page.locator('#c-InputGroup input[name="amount"]');
+        const amountHierarchy = await amount.evaluate((input) => {
+          const unit = input.parentElement.querySelector(
+            '[data-align="inline-end"]',
+          );
+          return {
+            value: input.value,
+            font: parseFloat(getComputedStyle(input).fontSize),
+            unitFont: parseFloat(getComputedStyle(unit).fontSize),
+            color: getComputedStyle(input).color,
+            unitColor: getComputedStyle(unit).color,
+            submitted: new FormData(
+              (() => {
+                const f = document.createElement("form");
+                f.append(input.cloneNode());
+                return f;
+              })(),
+            ).get("amount"),
+          };
+        });
+        assert.equal(amountHierarchy.value, "1280.00");
+        assert.equal(amountHierarchy.submitted, "1280.00");
+        assert.ok(
+          amountHierarchy.font >= amountHierarchy.unitFont &&
+            amountHierarchy.color !== amountHierarchy.unitColor,
+          "Real monetary value is stronger than its unit",
+        );
+        result.amountHierarchy = amountHierarchy;
         result.status = "passed";
       }
   await page.setViewportSize({ width: 1579, height: 893 });
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";
   });
+  // Each input family shares the same controlled acceptance mechanism.
+  for (const [route, kind] of [
+    ["/atom", "input"],
+    ["/atom", "textarea"],
+    ["/pattern", "group"],
+  ]) {
+    await page.goto(`http://localhost:3060${route}`);
+    const demo = page.locator(
+      `[data-slot="input-suggestion-demo"][data-kind="${kind}"]`,
+    );
+    await demo.waitFor();
+    const input = demo.locator("input,textarea");
+    const expected = await input.getAttribute("placeholder");
+    await demo.getByRole("button", { name: "验证提交值" }).click();
+    assert.ok(
+      (await demo.locator("output").textContent()).includes("提交值为空"),
+    );
+    await input.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await input.inputValue(), expected);
+    await demo.getByRole("button", { name: "验证提交值" }).click();
+    assert.ok((await demo.locator("output").textContent()).includes(expected));
+    await input.fill("");
+    await demo.getByRole("button", { name: "接纳建议" }).click();
+    assert.equal(await input.inputValue(), expected);
+    await input.fill("123");
+    await input.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await input.inputValue(), "123");
+    await demo.screenshot({ path: resolve(out, `suggestion-${kind}.png`) });
+  }
+  await page.goto("http://localhost:3060/pattern");
+  await page.locator("#c-DatePicker").waitFor();
   const rangeTrigger = page.locator("#c-DatePicker button").nth(1);
   await rangeTrigger.click();
   const rangePopup = page

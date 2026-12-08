@@ -97,7 +97,7 @@ export function InputGroupAddon({
       className={cn(
         "flex shrink-0 select-none items-center gap-2xs",
         controlContent[size],
-        "text-inherit text-muted-foreground",
+        "text-body-small font-normal text-muted-foreground",
         "[&_svg]:pointer-events-none",
         align === "inline-start" && ADDON_PADDING[size].start,
         align === "inline-end" && ADDON_PADDING[size].end,

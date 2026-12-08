@@ -23,3 +23,11 @@ DS只提供日期/周期交互、信息行视觉和输入确认机制；日期�
 本轮针对后续两条反馈：range显示相邻双月，宽屏并排、窄屏纵排；弹层限定可用空间并允许内部纵向滚动，固定日期格。ButtonGroupText改为outline Button同一stroke-outline/background，字号/高度/留白取公共控件规格；size不泄漏到DOM。
 
 验证计划：跨月选择与同日范围行为；三窗口/密度/字号下双月方向、日期格尺寸、弹层视口边界和按钮组实际计算描边/圆角/接缝一致性。最终须CI、产物下载核验、截图检查与原3060更新。本轮不发布、不改产品授权；历史四主批次仍未完成。
+
+## VF03 默认值、建议值与金额主次
+
+实现中：原生默认值直接提交；新增useInputSuggestion共享可控接纳机制，不改变Input/Base UI API，不建立第二份值。单行/输入组/多行示例支持右箭头或按钮接纳，并展示实际FormData。金额示例由placeholder0.00改真实defaultValue1280.00，单位改正文小档弱化。公开hook为新增能力，独立发布时属minor；本分支整体仍为未发布major候选，不在本轮发版。
+
+Spinner已核对https://ui.shadcn.com/r/styles/base-vega/spinner.json，官方仍为图标animate-spin；按用户要求保持现状，无新变体。原始来源存output/base-ui-migration/vf03-official-spinner.json。
+
+验证：新增默认FormData、右箭头/按钮、编辑、IME、修饰键、只读/禁用与宿主取消行为测试，既有27浏览器组合新增金额字号/颜色/实际值检查与三输入族提交验证。须完成最终同SHA CI、产物/截图核验、原3060切换与review记录。本轮剩验证与交付；历史主AF03/AF06/PF08/PF09仍4项。
