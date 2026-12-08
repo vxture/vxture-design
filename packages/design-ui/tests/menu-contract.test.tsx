@@ -120,4 +120,5 @@ it("disabled links cannot activate or navigate", async () => {
   const row = await screen.findByRole("menuitem", { name: "Unavailable" });
   expect(row).toHaveAttribute("aria-disabled", "true");
   expect(row).toHaveAttribute("data-disabled");
+  expect(row).not.toHaveAttribute("href");
 });

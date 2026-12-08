@@ -330,7 +330,11 @@ function ActionMenu({
                         ? {
                             render: (
                               <a
-                                href={checkedMenuHref(item.href)}
+                                href={
+                                  item.disabled
+                                    ? undefined
+                                    : checkedMenuHref(item.href)
+                                }
                                 target={item.target}
                                 rel={
                                   item.target === "_blank"
