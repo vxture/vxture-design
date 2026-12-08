@@ -246,7 +246,9 @@ try {
           ),
         );
         assert.deepEqual(
-          [...new Set(measurements.defaultAvatars.map((a) => a.state))].sort(),
+          [...new Set(measurements.defaultAvatars.map((a) => a.state))].sort(
+            (a, b) => a.localeCompare(b),
+          ),
           ["offline", "online"],
           "Both default-avatar presence palettes are shown",
         );

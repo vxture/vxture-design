@@ -1,5 +1,7 @@
 /** One canonical AI avatar; regenerate the portable source at every package build. */
 import { readFile, writeFile } from "node:fs/promises";
+import process from "node:process";
+import { URL } from "node:url";
 import { format } from "prettier";
 const asset = new URL("../assets/icons/ai-agent.png", import.meta.url);
 const output = new URL(

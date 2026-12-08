@@ -1,4 +1,6 @@
 /** Generate React artwork data from the single canonical SVG asset. */
+import process from "node:process";
+import { URL } from "node:url";
 import { format } from "prettier";
 import { readFile, writeFile } from "node:fs/promises";
 const asset = new URL("../assets/avatar-default.svg", import.meta.url);
