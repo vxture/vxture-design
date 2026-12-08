@@ -1696,7 +1696,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "ViewHeader / SectionHeader(level 2–4) / Section / ViewLayout 是一族。Heading 表达结构层级，Title 表达局部重点，Body 表达正文；三者统一 sans 字族。Title 与 Body 同字号、同行高，以 600 / 400 字重区分；display 服务营销与首屏。图标 48 / 32 / 24 / 20，间距与描述字级随档收；每一级都带可关闭的虚线下边框。",
+      "ViewHeader / SectionHeader(level 2–4) / Section / ViewLayout 是一族。Heading 表达结构层级，Title 表达局部重点，Body 表达正文；三者统一 sans 字族。Title 默认16px、Body 默认14px，分别使用600 / 400字重；组件按各自角色引用默认配方；display 服务营销与首屏。图标 48 / 32 / 24 / 20，间距与描述字级随档收；每一级都带可关闭的虚线下边框。",
     axes: [
       { name: "level", values: ["1(ViewHeader)", "2", "3", "4"] },
       { name: "divider", values: ["on(缺省)", "off"] },
@@ -1763,7 +1763,7 @@ export const ENTRIES: readonly Entry[] = [
         </Row>
         <Row
           specification
-          label="Title 三级：局部小标题与重点（lg / default / sm）"
+          label="Title 三级：sm14 / default16 / lg18px（默认字体偏好）"
           stack
         >
           <div className="flex w-full flex-col gap-md">
