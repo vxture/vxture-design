@@ -376,6 +376,7 @@ export function ShellPanelHeader({
               {metaRows.map((row) => (
                 <span
                   key={row.key}
+                  data-slot="identity-meta-row"
                   className="flex min-w-0 items-center gap-xs"
                 >
                   {row.icon ? (

@@ -466,18 +466,18 @@ describe("ShellUserMenu · 头部", () => {
   it("两条 meta 都不给时头部只剩名字", async () => {
     const { panel } = await openMenu({ user: { displayName: "某某" } });
     expect(within(panel).getByText("某某")).toBeInTheDocument();
-    expect(panel.querySelectorAll('p[class~="text-body-small"]')).toHaveLength(
-      0,
-    );
+    expect(
+      panel.querySelectorAll('[data-slot="identity-meta-row"]'),
+    ).toHaveLength(0);
   });
 
   it("只给一条 meta 时就只画一行", async () => {
     const { panel } = await openMenu({
       user: { displayName: "某某", uniqueLine: "@somebody" },
     });
-    expect(panel.querySelectorAll('p[class~="text-body-small"]')).toHaveLength(
-      1,
-    );
+    expect(
+      panel.querySelectorAll('[data-slot="identity-meta-row"]'),
+    ).toHaveLength(1);
   });
 
   /**
