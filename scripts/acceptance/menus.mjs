@@ -38,6 +38,13 @@ try {
           await trigger.click();
           const menu = page.getByRole("menu");
           await menu.waitFor();
+          await menu.evaluate(async (e) => {
+            await Promise.all(
+              e
+                .getAnimations({ subtree: true })
+                .map((a) => a.finished.catch(() => {})),
+            );
+          });
           assert.equal(await menu.getByRole("menuitem").count(), 14);
           assert.equal(await menu.getByRole("separator").count(), 6);
           const geometry = await menu.evaluate((e) => {
@@ -70,6 +77,7 @@ try {
               })),
             };
           });
+          report.cases.push({ width, theme, density, font, geometry });
           assert.ok(
             geometry.x >= -1 && geometry.right <= width + 1,
             "Menu fits viewport",
@@ -105,7 +113,6 @@ try {
           )
             await menu.screenshot({ path: resolve(out, "standard-menu.png") });
           await page.keyboard.press("Escape");
-          report.cases.push({ width, theme, density, font, geometry });
         }
   }
   await page.evaluate(() => {

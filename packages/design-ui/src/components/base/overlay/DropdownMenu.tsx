@@ -188,7 +188,7 @@ const DropdownMenuContent = React.forwardRef<
           data-slot="dropdown-menu-content"
           className={cn(
             overlayMinWidthClass[width],
-            "z-dropdown max-w-(--available-width) max-h-(--available-height) overflow-x-hidden overflow-y-auto p-2xs outline-none",
+            "z-dropdown w-max max-w-(--available-width) max-h-(--available-height) overflow-x-hidden overflow-y-auto p-2xs outline-none",
             panel.base,
             panel.popover,
             overlayMotion,
@@ -240,10 +240,7 @@ function MenuRowContent({
           {icon ? <Icon name={icon} size="sm" /> : null}
         </span>
       ) : null}
-      <span
-        data-slot="menu-item-label"
-        className="min-w-0 flex-1 whitespace-nowrap"
-      >
+      <span data-slot="menu-item-label" className="min-w-0 flex-1 truncate">
         {children}
       </span>
       {shortcut || external ? (

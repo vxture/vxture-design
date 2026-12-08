@@ -40,7 +40,7 @@ it("groups preserve host order, align iconless rows, and show optional titles", 
   ).toBe(true);
   expect(screen.getAllByRole("separator")).toHaveLength(1);
   expect(screen.getByRole("group", { name: "Modify" })).toContainElement(
-    rows[0],
+    rows[0]!,
   );
   expect(rows[0]).toHaveAccessibleName("Edit");
   await user.click(rows[0]!);
