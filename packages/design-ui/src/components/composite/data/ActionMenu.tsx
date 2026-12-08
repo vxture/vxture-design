@@ -76,6 +76,8 @@ interface ActionMenuItemPlain extends ActionMenuItemBase {
   readonly danger?: false;
   readonly href?: never;
   readonly target?: never;
+  readonly external?: never;
+  readonly externalLabel?: never;
   readonly onSelect?: () => void;
   readonly confirm?: never;
   readonly confirmExempt?: never;
