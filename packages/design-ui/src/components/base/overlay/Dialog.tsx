@@ -142,7 +142,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-md"
+                size="icon-default"
                 className="absolute right-lg top-lg text-muted-foreground hover:text-foreground"
               >
                 <Icon name="x" size={16} />

@@ -190,10 +190,10 @@ function Axis({
 }) {
   return (
     <div className="flex items-center gap-xs">
-      <span className="text-label-small text-muted-foreground">{label}</span>
+      <span className="text-body-default text-muted-foreground">{label}</span>
       <SegmentedControl
         ariaLabel={label}
-        size="sm"
+        size="default"
         value={value}
         onChange={onChange}
         items={options.map((option) => ({ value: option, label: option }))}

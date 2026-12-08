@@ -435,7 +435,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <>
         {BUTTON_VARIANTS.map((v) => (
-          <Row key={v} label={v}>
+          <Row specification key={v} label={v}>
             {/* 档位由数组驱动：声明了几档就摆几个，样例数不会再和轴对不上。 */}
             {BUTTON_SIZES.map((size) =>
               size.startsWith("icon") ? (
@@ -568,8 +568,8 @@ export const ENTRIES: readonly Entry[] = [
         <FileTrigger variant="default" onSelect={() => undefined}>
           主按钮档
         </FileTrigger>
-        <FileTrigger multiple size="sm" onSelect={() => undefined}>
-          多选 · 小档
+        <FileTrigger multiple size="default" onSelect={() => undefined}>
+          多选 · 默认规格
         </FileTrigger>
         <FileTrigger disabled onSelect={() => undefined}>
           禁用
@@ -730,7 +730,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <>
         {TOGGLE_VARIANTS.map((variant) => (
-          <Row key={variant} label={variant}>
+          <Row specification key={variant} label={variant}>
             {TOGGLE_SIZES.map((size) => (
               <div
                 key={size}
@@ -797,7 +797,10 @@ export const ENTRIES: readonly Entry[] = [
         <Row label="周期选择 · 组合模式（日 / 周 / 月 / 季 / 年）">
           <PeriodSelectionDemo />
         </Row>
-        <Row label="尺寸档位（Root 统一下发；纯图标规格名置于控件外）">
+        <Row
+          specification
+          label="尺寸档位（Root 统一下发；纯图标规格名置于控件外）"
+        >
           {TOGGLE_SIZES.map((size) => (
             <div
               key={size}
@@ -874,7 +877,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <div className="flex flex-col gap-md">
         {BADGE_SIZES.map((s) => (
-          <Row key={s} label={`size=${s}`}>
+          <Row specification key={s} label={`size=${s}`}>
             {BADGE_VARIANTS.map((v) => (
               <Badge key={v} variant={v} size={s}>
                 {v}
@@ -885,7 +888,7 @@ export const ENTRIES: readonly Entry[] = [
             </StatusBadge>
           </Row>
         ))}
-        <Row label="圆形标记 · 不内置等级映射">
+        <Row specification label="圆形标记 · 不内置等级映射">
           {BADGE_SIZES.map((size) => (
             <Badge key={size} shape="circle" size={size} aria-label="第 1 项">
               1
@@ -918,15 +921,14 @@ export const ENTRIES: readonly Entry[] = [
       <div className="flex w-full flex-col gap-md">
         <Card className="w-full max-w-content-base-xl">
           <CardHeader>
-            <CardTitle>卡片标题（surface=base 68%）</CardTitle>
+            <CardTitle>卡片标题（默认扁平表面）</CardTitle>
             <CardDescription>
               描述文字，用 body-small 与弱化前景色。
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-body-small text-muted-foreground">
-              透明模式：卡片是叠在页面唯一实色底上的半透明表面，层次由发丝线
-              描边与透明度表达，无阴影。
+              默认扁平表面：使用 card 语义底色与统一描边，不叠加渐变材质。
             </p>
           </CardContent>
           <CardFooter>
@@ -934,20 +936,26 @@ export const ENTRIES: readonly Entry[] = [
             <Button>确定</Button>
           </CardFooter>
         </Card>
-        <div className="grid w-full gap-md sm:grid-cols-2">
-          <Card surface="soft">
-            <CardHeader>
-              <CardTitle>surface=soft（58%）</CardTitle>
-              <CardDescription>大面积实体卡、列表卡。</CardDescription>
-            </CardHeader>
-          </Card>
-          <Card surface="strong">
-            <CardHeader>
-              <CardTitle>surface=strong（72%）</CardTitle>
-              <CardDescription>入口卡、重点卡。</CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
+        <Row specification label="Card surface 兼容参数（默认视觉相同）" stack>
+          <div className="grid w-full gap-md sm:grid-cols-2">
+            <Card surface="soft">
+              <CardHeader>
+                <CardTitle>
+                  surface=soft（兼容参数，当前同为扁平表面）
+                </CardTitle>
+                <CardDescription>大面积实体卡、列表卡。</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card surface="strong">
+              <CardHeader>
+                <CardTitle>
+                  surface=strong（兼容参数，当前同为扁平表面）
+                </CardTitle>
+                <CardDescription>入口卡、重点卡。</CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </Row>
       </div>
     ),
   },
@@ -970,11 +978,7 @@ export const ENTRIES: readonly Entry[] = [
         </Row>
         <Row label="图片标记 · PNG / JPG / SVG 满铺，无内边距">
           {[markerPng.src, markerJpg.src, brandMark.src].map((src, index) => (
-            <Avatar
-              key={src}
-              data-slot="marker-image-example"
-              className="size-badge-lg"
-            >
+            <Avatar key={src} data-slot="marker-image-example">
               <AvatarImage src={src} alt={`图片标记 ${index + 1}`} />
               <AvatarFallback>{index + 1}</AvatarFallback>
             </Avatar>
@@ -1295,7 +1299,7 @@ export const ENTRIES: readonly Entry[] = [
       "沿用 Base UI Tooltip；保留 DS 自有 variant/surface，非仅替换 token。",
     axes: [{ name: "variant", values: [...TOOLTIP_VARIANTS] }],
     render: () => (
-      <Row>
+      <Row specification label="Tooltip variant">
         {TOOLTIP_VARIANTS.map((v) => (
           <Tooltip key={v}>
             <TooltipTrigger
@@ -1476,7 +1480,7 @@ export const ENTRIES: readonly Entry[] = [
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button variant="ghost" size="icon-md" aria-label="操作">
+                  <Button variant="ghost" size="icon-default" aria-label="操作">
                     <Icon name="more-vertical" size="sm" />
                   </Button>
                 }
@@ -1569,7 +1573,7 @@ export const ENTRIES: readonly Entry[] = [
           editing={false}
           labels={{ edit: "Edit", cancel: "Cancel" }}
           action={
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="default">
               Re-verify
             </Button>
           }
@@ -1608,7 +1612,7 @@ export const ENTRIES: readonly Entry[] = [
           icon="phone"
           label="手机号"
           actions={
-            <Button variant="ghost" size="md">
+            <Button variant="ghost" size="default">
               更换
             </Button>
           }
@@ -1621,10 +1625,10 @@ export const ENTRIES: readonly Entry[] = [
           label="邮箱"
           actions={
             <>
-              <Button variant="ghost" size="md">
+              <Button variant="ghost" size="default">
                 验证
               </Button>
-              <Button variant="ghost" size="md">
+              <Button variant="ghost" size="default">
                 更换
               </Button>
             </>
@@ -1757,7 +1761,11 @@ export const ENTRIES: readonly Entry[] = [
             />
           </div>
         </Row>
-        <Row label="Title 三级：局部小标题与重点（lg / default / sm）" stack>
+        <Row
+          specification
+          label="Title 三级：局部小标题与重点（lg / default / sm）"
+          stack
+        >
           <div className="flex w-full flex-col gap-md">
             <SectionHeader
               family="title"
@@ -2039,7 +2047,7 @@ export const ENTRIES: readonly Entry[] = [
           </Row>
         ))}
         {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (
-          <Row key={size} label={`Container size=${size}`}>
+          <Row specification key={size} label={`Container size=${size}`}>
             <Container
               size={size}
               className="w-full rounded-md border border-dashed border-border p-sm text-body"
@@ -2109,11 +2117,11 @@ export const ENTRIES: readonly Entry[] = [
     deviation:
       "本地智能体展示配方，接收宿主数据；图形与状态展示不意味着 DS 拥有身份、授权或产品策略。",
     render: () => (
-      <div className="flex items-center gap-md">
+      <Row specification label="AgentAvatar 尺寸与运行状态">
         <AgentAvatar size="sm" />
         <AgentAvatar size="lg" />
         <AgentAvatar size="xl" running />
-      </div>
+      </Row>
     ),
   },
   {
@@ -2164,13 +2172,13 @@ export const ENTRIES: readonly Entry[] = [
     axes: [{ name: "size", values: SPINNER_SIZES }],
     render: () => (
       <div className="flex flex-col gap-md">
-        <Row label="全部尺寸档">
+        <Row specification label="全部尺寸档">
           {SPINNER_SIZES.map((size) => (
             <Spinner key={size} size={size} />
           ))}
         </Row>
         <Row label="带播报文案（sr-only）">
-          <Spinner size="sm" label="正在提交" />
+          <Spinner size="md" label="正在提交" />
           <span className="text-body-small text-muted-foreground">
             role=status，读屏播报“正在提交”
           </span>
@@ -2217,7 +2225,7 @@ export const ENTRIES: readonly Entry[] = [
         <Row label="horizontal（分裂按钮）">
           <ButtonGroup>
             <Button variant="outline">保存</Button>
-            <Button variant="outline" size="icon-md" aria-label="更多操作">
+            <Button variant="outline" size="icon-default" aria-label="更多操作">
               <Icon name="chevron-down" size="sm" />
             </Button>
           </ButtonGroup>
@@ -2707,7 +2715,7 @@ function CollapsibleDemo() {
         <span className="text-label-lg">已挂载能力（3）</span>
         <CollapsibleTrigger
           render={
-            <Button variant="ghost" size="icon-md" aria-label="展开或收起">
+            <Button variant="ghost" size="icon-default" aria-label="展开或收起">
               <Icon name={open ? "chevron-up" : "chevron-down"} />
             </Button>
           }
@@ -3154,10 +3162,10 @@ function useFigmaUserPanel() {
     />
   );
   const switchScopeEntry = scopeSwitcher(
-    <Button variant="ghost" className="w-full justify-start gap-md">
+    <Button variant="ghost" className="w-full justify-start">
       <Icon name="arrow-left-right" size="sm" />
       <span className="flex-1 text-left">切换租户</span>
-      <Icon name="chevron-right" size="xs" />
+      <Icon name="chevron-right" size="sm" />
     </Button>,
   );
   const [locale, setLocale] = React.useState<"zh-CN" | "en-US">("zh-CN");
@@ -3190,7 +3198,7 @@ function useFigmaUserPanel() {
         switchControl: scopeSwitcher(
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon-default"
             aria-label="切换租户与工作空间"
           >
             <Icon name="arrow-left-right" size="sm" />
@@ -3371,7 +3379,11 @@ function BannerDemo() {
         {...(dismissed ? {} : { onDismiss: () => setDismissed(true) })}
       />
       {dismissed ? (
-        <Button variant="ghost" size="md" onClick={() => setDismissed(false)}>
+        <Button
+          variant="ghost"
+          size="default"
+          onClick={() => setDismissed(false)}
+        >
           恢复关闭按钮
         </Button>
       ) : null}
@@ -3446,7 +3458,7 @@ function DataTableDemo() {
   return (
     <div className="flex w-full flex-col gap-sm">
       <SegmentedControl
-        size="sm"
+        size="default"
         ariaLabel="表格状态"
         value={state}
         onChange={setState}
@@ -3476,7 +3488,7 @@ function DataTableDemo() {
         ]}
       />
       <SegmentedControl
-        size="sm"
+        size="default"
         ariaLabel="表格操作模式"
         value={actionMode}
         onChange={setActionMode}
@@ -3725,9 +3737,9 @@ function SegmentedControlDemo() {
   const [view, setView] = React.useState<"list" | "cards" | "table">("cards");
   return (
     <>
-      <Row label="size=sm · 每页条数（原 PageSizePicker）">
+      <Row label="默认规格 · 每页条数（原 PageSizePicker）">
         <SegmentedControl
-          size="sm"
+          size="default"
           ariaLabel="每页条数"
           value={size}
           onChange={setSize}
@@ -3853,7 +3865,6 @@ function ConfirmStepUpDemo() {
         }}
         title="二次验证"
         description="删除角色需要再验证一次身份。"
-        size="sm"
         danger
         submitLabel="验证并删除"
         onSubmit={(event) => {
@@ -3963,10 +3974,10 @@ function BulkActionBarDemo() {
   return (
     <div className="flex w-full flex-col gap-sm">
       <Row label="count 归零后整条消失">
-        <Button variant="outline" size="md" onClick={() => setCount(3)}>
+        <Button variant="outline" size="default" onClick={() => setCount(3)}>
           选中 3 项
         </Button>
-        <Button variant="outline" size="md" onClick={() => setCount(0)}>
+        <Button variant="outline" size="default" onClick={() => setCount(0)}>
           清空选中
         </Button>
       </Row>
@@ -4032,7 +4043,7 @@ function DialogFormDemo() {
     setOpen(true);
   };
   return (
-    <Row label="三档宽度 × 两种提交语气；提交中两侧按钮同时禁用">
+    <Row specification label="三档宽度 × 两种提交语气；提交中两侧按钮同时禁用">
       {(["sm", "md", "lg"] as const).map((s) => (
         <Button key={s} variant="outline" onClick={() => openWith(s, false)}>
           size={s}
@@ -4288,7 +4299,6 @@ function BarChartDemo() {
             aria-label={variant}
             data={data.slice(0, 5)}
             variant={variant}
-            plotHeight="large"
             series={[
               {
                 key: "actual",
@@ -4560,7 +4570,7 @@ function PanelCardDemo() {
         description="仅显示影响生产的条目"
         icon="clock-counter-clockwise"
         action={
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="default">
             全部
           </Button>
         }
@@ -4568,7 +4578,7 @@ function PanelCardDemo() {
         <PanelList>
           <PanelItem
             lead={
-              <Badge shape="circle" size="sm" aria-label="记录 1">
+              <Badge shape="circle" size="default" aria-label="记录 1">
                 1
               </Badge>
             }
@@ -4581,7 +4591,7 @@ function PanelCardDemo() {
           />
           <PanelItem
             lead={
-              <Badge shape="circle" size="sm" aria-label="记录 2">
+              <Badge shape="circle" size="default" aria-label="记录 2">
                 2
               </Badge>
             }
@@ -4648,7 +4658,7 @@ function ShellLayoutDemo() {
           </ShellSidebarFrame>
         }
       >
-        <ShellPageContainer width="wide-2xl">
+        <ShellPageContainer>
           <div className="rounded-md border border-dashed border-border p-lg text-body-small text-muted-foreground">
             内容区：封顶行宽 + clamp 留白
           </div>
@@ -4877,9 +4887,9 @@ function IdentityInfoDemo() {
           the avatar within one text line.
         </p>
         <p className="text-body">
-          Tenant <TenantInfoOneline name="Tenant Name" size="sm" /> and User{" "}
-          <UserInfoOneline name="小影" size="sm" avatarFallback="影" /> stay
-          aligned with body text.
+          Tenant <TenantInfoOneline name="Tenant Name" /> and User{" "}
+          <UserInfoOneline name="小影" avatarFallback="影" /> stay aligned with
+          body text.
         </p>
       </div>
     </div>

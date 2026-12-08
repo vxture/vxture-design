@@ -139,12 +139,12 @@ function MetricCard({
               {help ? (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-default"
                   aria-label={help}
                   title={help}
                   className="shrink-0"
                 >
-                  <Icon name="help" size="xs" aria-hidden="true" />
+                  <Icon name="help" size="sm" aria-hidden="true" />
                 </Button>
               ) : null}
             </span>

@@ -126,7 +126,7 @@ const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(
           {onReset ? (
             <Button
               variant="outline"
-              size="icon-md"
+              size="icon-default"
               onClick={onReset}
               aria-label={resetLabel}
               title={resetLabel}

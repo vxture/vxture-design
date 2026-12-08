@@ -134,7 +134,7 @@ export function FilterPopover({
           <Button
             type="button"
             variant="outline"
-            size="md"
+            size="default"
             disabled={disabled}
             aria-label={active > 0 ? `${label} (${active})` : label}
             className={cn("gap-xs", className)}
@@ -248,13 +248,13 @@ export function FilterPopover({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="default"
             disabled={active === 0}
             onClick={() => onChange({})}
           >
             {clearLabel}
           </Button>
-          <Button type="button" size="sm" onClick={() => setOpen(false)}>
+          <Button type="button" size="default" onClick={() => setOpen(false)}>
             {confirmLabel}
           </Button>
         </div>

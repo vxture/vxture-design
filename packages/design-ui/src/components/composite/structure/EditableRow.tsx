@@ -101,14 +101,19 @@ export function EditableRow({
       actions = action;
     } else if (editing) {
       actions = (
-        <Button variant="ghost" size="sm" onClick={onCancel}>
+        <Button variant="ghost" size="default" onClick={onCancel}>
           {labels.cancel}
         </Button>
       );
     } else {
       actions = (
-        <Button variant="ghost" size="sm" disabled={disabled} onClick={onEdit}>
-          <Icon name="edit" size="xs" fallback="placeholder" />
+        <Button
+          variant="ghost"
+          size="default"
+          disabled={disabled}
+          onClick={onEdit}
+        >
+          <Icon name="edit" size="sm" fallback="placeholder" />
           <span>{labels.edit}</span>
         </Button>
       );

@@ -528,7 +528,7 @@ export const ShellIconButton = React.forwardRef<
     <Button
       ref={ref}
       variant="ghost"
-      size="icon-md"
+      size="icon-default"
       title={label}
       aria-label={label}
       aria-pressed={active || undefined}
@@ -724,7 +724,7 @@ export function ShellLocaleSwitcher({
             variant === "field" ? (
               <Button
                 variant="outline"
-                size="md"
+                size="default"
                 disabled={disabled}
                 aria-label={buttonLabel}
                 className={cn(
@@ -1083,7 +1083,7 @@ function ShellUserPanelSections({
                         (user.scope.onSwitch ? (
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="icon-default"
                             aria-label={user.scope.switchLabel}
                             onClick={user.scope.onSwitch}
                           >
@@ -1117,7 +1117,7 @@ function ShellUserPanelSections({
           <div className="flex items-center gap-2xs">
             <Button
               variant="ghost"
-              size="md"
+              size="default"
               className="flex-1 justify-start gap-sm"
               onClick={() => {
                 onItemSelect?.();
@@ -1214,7 +1214,7 @@ export function ShellUserMenu({
         render={
           <Button
             variant="ghost"
-            size="icon-md"
+            size="icon-default"
             aria-label={openLabel}
             title={openLabel}
             className={cn(

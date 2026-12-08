@@ -487,7 +487,7 @@ function NavGroupHeader({
   const trigger = (
     <Button
       variant="ghost"
-      size="md"
+      size="default"
       onClick={onToggle}
       aria-expanded={open}
       className={cn(

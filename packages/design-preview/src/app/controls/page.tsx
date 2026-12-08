@@ -38,7 +38,10 @@ const sizes = ["xs", "sm", "default", "lg", "xl"] as const;
 export default function Controls() {
   const [value, setValue] = useState("one");
   return (
-    <main className="flex flex-col gap-xl p-lg">
+    <main
+      data-preview-purpose="specification"
+      className="flex flex-col gap-xl p-lg"
+    >
       <h1 className="text-heading-1">Common controls</h1>
       <p className="text-body">
         Stable targets, independent density and text preferences.

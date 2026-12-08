@@ -1,0 +1,53 @@
+# DS 预览默认规格审计
+
+适用版本：**DS 17.1.0**（未发布major候选）。日期：2026-12-08。批次DF01。
+
+## 用户确认的口径
+
+常规组合统一默认尺寸、字号和间距，保留outline/ghost/destructive等语义外观。用户随后要求：任何例外必须由用户确认审批。未经审批不能作为自动通过的豁免。本文件把拟保留项列为待审批，不以行业习惯代替批准。
+
+## 全量检查范围
+
+扫描design-preview全部源码，以及design-ui和design-system全部组件源码；初始AST清点114个TSX文件、1567个组件使用点、207个显式size属性。覆盖atom/pattern全部98预览条目、controls规格验证页、color/icon/type资源页与门户自身偏好栏。AST逐项记录文件/行号/所属条目或函数/组件名/size/variant/className；未传size按组件API自身默认处理，不把不同组件的md/sm名称直接当像素比较。
+
+默认规格不等于全部主按钮：语义variant保持。Icon的sm默认是16px，Spinner自身默认md是20px，DialogForm默认md指宽度512px；不能全局把字符串替成default导致API错误。数据的默认值也不是尺寸default。
+
+## 已修正的非默认常规用法
+
+| 位置                                   | 原用法                         | 修正                                                    |
+| -------------------------------------- | ------------------------------ | ------------------------------------------------------- |
+| FileTrigger多选示例                    | sm28px、小一号字               | default32px/body-default；文案不再称小档                |
+| EditableRow内置修改/取消与示例重新认证 | Button sm28px、edit12px        | Button default32px、edit16px                            |
+| PanelCard全部操作、两条记录标记        | Button/Badge sm                | 各自默认档32px/20px                                     |
+| DataTable状态与操作模式切换            | SegmentedControl sm28px        | default32px                                             |
+| SegmentedControl每页条数               | sm28px                         | default32px，更新说明                                   |
+| 用户面板租户切换                       | icon-sm28px                    | icon-default32px，示例和组件实现同时修正                |
+| 门户偏好栏                             | 标签12px、分段sm28px           | 主标签body-default14px、分段default32px                 |
+| Spinner带播报文案                      | sm16px                         | 自身默认md20px                                          |
+| 二次验证DialogForm                     | sm448px宽度                    | 自身默认md512px，删除示例覆盖                           |
+| 正文身份引用                           | sm旧兼容参数（实际上继承正文） | 移除无效果覆盖，直接使用默认继承行为                    |
+| 按钮与分段旧md别名                     | 与default同32px但名称易误读    | 常规调用统一default/icon-default；不改Icon等独立尺寸API |
+
+## 审批与默认配方边界
+
+### E01 规格验证与基础资源枚举（用户已批准）
+
+仅明确展示规格时使用非默认档：Button全部尺寸/variant矩阵、Toggle全部尺寸、ToggleGroup尺寸矩阵、Badge/StatusBadge与circle尺寸枚举、Spinner尺寸枚举、AgentAvatar16/24/32尺寸、SectionHeader标题层级/Title三档、Container宽度档、DialogForm三档宽度、IconGallery尺寸与图标索引、controls页五档控件/徽章/多行输入及lg失效/只读/禁用验证。不会将这些枚举作为产品组合默认用法。已按批准统一标注“规格枚举”，并在DOM标记以便自动检查。
+
+### E02 文字角色与图形角色（撤销例外分类，属于各组件自身默认）
+
+正文/操作主信息默认14px；面板标题16px；结构标题、指标大数字使用其语义标题/display层级；辅助说明/时间/单位12px；徽章/快捷键独立注记尺度。行内普通icon默认16px，leading/status glyph按角色12/16px；Shell工具箱20px、身份/图片容器16/20/24/32/48px、指标图标24px、Calendar日期目标40px、OTP独立方格最大48px。这些必须核实为对应组件实现本身的默认配方，不是调用方覆盖。例如CardTitle、UserAvatar、Calendar、InputOTP默认不同于Button，不能把它们都比成32px。用户指出这一本质区别后，E02撤销例外分类，未推定为用户批准任何自定义覆盖。完整出现位置由AST清单及计算样式报告列出。
+
+### E03 嵌入控件的局部目标（用户已批准）
+
+InputGroupButton自身默认xs24px，Combobox的展开/清空/Chip移除按钮使用icon-xs24px，DataTable展开按钮24px，ShellUserMenu返回入口的关闭按钮24px；Calendar日期格40px（导航按钮保持默认32px）。它们嵌在已有控件/行内，强制所有内部按钮32px可能使输入组或表格行被撑高。用户已明确批准保留这四类嵌入控件，继续检查键盘与命中区。
+
+## 退出与交付
+
+全部常规使用点恢复组件默认规格；E01/E03记录用户批准，E02仅作为不同组件自身默认的解释，不构成豁免；所有保留枚举和角色例外在机器清单明确标注。全量来源/导出/类型/测试/质量/无障碍与现有浏览器矩阵重跑，并新增全98条目的默认使用记录，检查常规按钮/分段/输入的data-size和实际计算字号/高度。13/14px之类不得只读源码猜测。
+
+预览继续原3060，最终使用同SHA通过CI产物；当前代码未验前不冒称预览已更新。Framework同DS候选pin复验，不改正式依赖，不合并发布。历史AF03/AF06/PF08/PF09四主批次不因DF01减少。
+
+后续扩大几何检查：Avatar图片示例额外覆写到24px，现删除class覆盖恢复Avatar默认32px；四种图表布局额外plotHeight=large改回BarChart自身default；无行为差异的ShellPageContainer宽度覆盖删除。Card示例的透明度旧文案与当前扁平实现不一致，修正并把兼容surface枚举明确标注，避免把旧样式宣传成当前默认。
+
+继续核对组合内部后追加修正：CategorySeriesPlot图例按钮、FilterPopover清空/确认按钮、MetricCard帮助按钮均恢复Button默认32px/body-default；搜索等待和启动屏Spinner删除调用覆盖，恢复Spinner自身20px默认。仅保留已批准E03的四类24px内嵌操作。自身默认不意味着可以在内部随意挑小一档；检查同时覆盖组合调用处和组合实现内的引用。

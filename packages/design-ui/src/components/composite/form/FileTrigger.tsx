@@ -91,7 +91,7 @@ function FileTrigger({
           有值」对不上。给默认值同时也让本件的外观有个确定起点。 */}
       <Button
         variant={variant ?? "outline"}
-        size={size ?? "md"}
+        size={size ?? "default"}
         disabled={disabled ?? false}
         className={cn(disabled ? undefined : "cursor-pointer", className)}
         type="button"

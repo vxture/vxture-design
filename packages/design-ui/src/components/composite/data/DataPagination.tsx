@@ -133,7 +133,7 @@ function DataPagination({
             /* md(24) 而不是 sm(20)：它与右侧翻页按钮同处一行，翻页按钮是
                control-md。差 4px 时两组数字按钮的基线对不齐，一眼能看出来
                （2026-08-04 opera/atlas/router 实测）。 */
-            size="md"
+            size="default"
             ariaLabel={pageSizeLabel}
             value={pageSize}
             onChange={onPageSizeChange}
@@ -167,7 +167,7 @@ function DataPagination({
             <Button
               key={item}
               variant={item === safePage ? "default" : "ghost"}
-              size="md"
+              size="default"
               aria-current={item === safePage ? "page" : undefined}
               onClick={() => onPageChange(item)}
             >
@@ -213,7 +213,7 @@ function PageStepButton({
   return (
     <Button
       variant="outline"
-      size="icon-md"
+      size="icon-default"
       aria-label={label}
       title={label}
       disabled={disabled}

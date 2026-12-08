@@ -152,7 +152,7 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
             <Button
               key={s.key}
               variant="ghost"
-              size="sm"
+              size="default"
               aria-pressed={!hidden.includes(s.key)}
               className={cn("gap-xs", hidden.includes(s.key) && "opacity-50")}
               onClick={() =>

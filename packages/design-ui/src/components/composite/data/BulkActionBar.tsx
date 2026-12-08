@@ -134,7 +134,7 @@ function BulkActionBar({
               .replaceAll("{noun}", noun)}
           </span>
           {onClear ? (
-            <Button variant="ghost" size="md" onClick={onClear}>
+            <Button variant="ghost" size="default" onClick={onClear}>
               {clearLabel}
             </Button>
           ) : null}

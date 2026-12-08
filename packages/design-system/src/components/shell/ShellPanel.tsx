@@ -580,7 +580,7 @@ function RowFrame({
     return (
       <Button
         variant={active ? "secondary" : "ghost"}
-        size="md"
+        size="default"
         className={className}
         nativeButton={false}
         render={
@@ -601,7 +601,7 @@ function RowFrame({
   return (
     <Button
       variant={active ? "secondary" : "ghost"}
-      size="md"
+      size="default"
       className={className}
       onClick={onClick}
     >
@@ -1156,7 +1156,7 @@ export const ShellScopeButton = React.forwardRef<
     <Button
       ref={ref}
       variant="ghost"
-      size="md"
+      size="default"
       title={ariaLabel}
       aria-label={ariaLabel}
       aria-expanded={active}

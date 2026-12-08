@@ -231,7 +231,7 @@ export function ShellSearchBox({
                 className="flex items-center justify-center gap-xs py-md text-body-small text-muted-foreground"
                 role="status"
               >
-                <Spinner size="sm" />
+                <Spinner />
                 <span>{text.loading}</span>
               </div>
             ) : null}
