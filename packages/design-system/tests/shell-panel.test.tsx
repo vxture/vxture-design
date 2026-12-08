@@ -1147,7 +1147,7 @@ describe("resource summary panel and paired trigger", () => {
     expect(screen.getByText("1,000")).toBeInTheDocument();
     expect(
       screen.queryByText("Used 300 · 30% · 2 applications"),
-    ).not.toBeInTheDocument();
+    ).not.toBeVisible();
     await user.hover(screen.getByLabelText("Used 300 · 30% · 2 applications"));
     expect(await screen.findByRole("tooltip")).toHaveTextContent("30%");
   });

@@ -95,11 +95,11 @@ describe("收起态", () => {
     expect(described).toHaveLength(0);
   });
 
-  /** 标签是**条件渲染**不是 opacity 隐藏——收起后文字必须真的不在 DOM 里。 */
-  it("收起后标签与域名称都不在 DOM 里", () => {
+  /** Visible labels unmount; the icon link retains its hidden tooltip description. */
+  it("collapsed labels unmount while accessible descriptions remain hidden", () => {
     renderNav({ collapsed: true });
     expect(screen.queryByText("某某控制台")).not.toBeInTheDocument();
-    expect(screen.queryByText("首页")).not.toBeInTheDocument();
+    expect(screen.getByText("首页")).not.toBeVisible();
     expect(screen.queryByText("beta")).not.toBeInTheDocument();
   });
 
