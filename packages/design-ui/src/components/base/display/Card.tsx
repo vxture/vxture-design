@@ -16,7 +16,7 @@
  */
 
 import * as React from "react";
-import { cardVeil, hairline, veil } from "../../../styles/recipes";
+import { textRoles, cardVeil, hairline, veil } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
 export type CardSurface = keyof typeof veil;
@@ -65,8 +65,9 @@ const CardTitle = React.forwardRef<
 >(function CardTitle({ className, ...props }, ref) {
   return (
     <h3
+      data-slot="card-title"
       ref={ref}
-      className={cn("font-sans text-title-lg", className)}
+      className={cn(textRoles.panelTitle, className)}
       {...props}
     />
   );
@@ -78,8 +79,9 @@ const CardDescription = React.forwardRef<
 >(function CardDescription({ className, ...props }, ref) {
   return (
     <p
+      data-slot="card-description"
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

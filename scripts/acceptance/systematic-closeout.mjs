@@ -12,12 +12,9 @@ const report = {
   sourceDigest: fingerprint,
   cases: [],
   inventory: {},
-  exceptions: [
-    "mobile editable controls retain a 16px focus floor",
-    "explicit xs/sm sizes",
-    "body-small descriptions and units",
-    "badge/shortcut roles",
-    "heading/title/display roles",
+  approvedExceptions: ["E01 specification matrices", "E03 embedded actions"],
+  defaultRoles: [
+    "component-owned typography and geometry; no caller overrides",
   ],
 };
 try {
@@ -170,12 +167,37 @@ try {
             images: e.querySelectorAll("img").length,
             icons: e.querySelectorAll("svg").length,
           }));
+          const otpPanels = [
+            ...document.querySelectorAll('[data-slot="otp-example-card"]'),
+          ].map((card) => ({
+            length: Number(card.dataset.otpLength),
+            width: card.getBoundingClientRect().width,
+            slots: [
+              ...card.querySelectorAll('[data-slot="input-otp-slot"]'),
+            ].map((slot) => ({
+              width: slot.getBoundingClientRect().width,
+              height: slot.getBoundingClientRect().height,
+            })),
+          }));
+          const roleTitles = [
+            ...document.querySelectorAll(
+              '[data-slot="card-title"],[data-slot="empty-title"],#c-PanelCard h3',
+            ),
+          ].map(size);
+          const roleDescriptions = [
+            ...document.querySelectorAll(
+              '[data-slot="card-description"],[data-slot="empty-description"]',
+            ),
+          ].map(size);
           return {
             body,
+            roleTitles,
+            roleDescriptions,
             fields,
             cells,
             controls,
             cards,
+            otpPanels,
             groups,
             status,
             actions,
@@ -219,12 +241,49 @@ try {
           "Default filter values/actions use the same body scale",
         );
         assert.ok(
+          typography.roleTitles.length >= 5 &&
+            typography.roleTitles.every(
+              (n) => n === { small: 14, default: 16, large: 18 }[font],
+            ),
+          "Content titles share their default role across card, empty and panel",
+        );
+        assert.ok(
+          typography.roleDescriptions.length >= 3 &&
+            typography.roleDescriptions.every(
+              (n) => n === { small: 12, default: 12, large: 14 }[font],
+            ),
+          "Descriptions share their independent default role",
+        );
+        assert.ok(
           typography.cards.length === 2 &&
             typography.cards.every(
               (n) => n === { small: 14, default: 16, large: 18 }[font],
             ),
-          "Panel titles follow title-lg",
+          "Panel titles follow the shared title-default role",
         );
+        assert.deepEqual(
+          typography.otpPanels.map((p) => p.length),
+          [6, 8],
+          "Both OTP lengths have composed panels",
+        );
+        assert.ok(
+          Math.abs(
+            typography.otpPanels[0].width - typography.otpPanels[1].width,
+          ) < 0.1,
+          "OTP panel width does not depend on code length",
+        );
+        for (const panel of typography.otpPanels) {
+          assert.equal(panel.slots.length, panel.length);
+          assert.ok(
+            panel.slots.every(
+              (slot) =>
+                slot.width > 0 &&
+                slot.width <= 48.1 &&
+                Math.abs(slot.width - slot.height) < 0.1,
+            ),
+            "OTP slots remain square and adapt within the shared panel",
+          );
+        }
         assert.ok(
           typography.groups.length > 0 &&
             typography.groups.every((n) => n >= 4),

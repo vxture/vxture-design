@@ -22,7 +22,7 @@ The source scan covers all 35 implementation files in design-ui/components/compo
 
 ## Corrections
 
-- Heading h1/h2/h3/h4 now maps to xl/lg/default/sm (default preference 24/20/18/16px). Local title emphasis has sm/default/lg (12/14/16px). Both use sans; Body shares Title size/leading and differs by weight. HTML level remains explicit.
+- Heading h1/h2/h3/h4 now maps to xl/lg/default/sm (default preference 24/20/18/16px). Local title emphasis has sm/default/lg (14/16/18px), approved on2026-12-08. Both use sans; Body retains its independent12/14/16px reading scale. Component defaults reference roles rather than upstream interaction-engine styling. HTML level remains explicit.
 - Ordinary single-row header examples use heading-default. Local title examples explicitly use family=title; no inference from whether an icon is present.
 - Toggle and ToggleGroup icon-only specimens no longer render size labels inside square controls. Labels sit outside with accessible option names.
 - OTP specimens use Card atoms, responsive full-width layout, and InputOTP fill. Slot height stays fixed while available width is equally distributed. Framework behavior is not added.

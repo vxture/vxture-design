@@ -18,7 +18,7 @@
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
-import { interactive } from "../../../styles/recipes";
+import { textRoles, interactive } from "../../../styles/recipes";
 import {
   Tooltip,
   TooltipContent,
@@ -197,11 +197,7 @@ export function FieldLabel({
   const text = (
     <Label
       data-slot={hint ? "field-label-text" : "field-label"}
-      className={cn(
-        "w-fit font-normal text-muted-foreground",
-        "text-body-default",
-        className,
-      )}
+      className={cn("w-fit", textRoles.label, className)}
       {...props}
     >
       {children}
@@ -313,7 +309,7 @@ export function FieldDescription({
   return (
     <p
       data-slot="field-description"
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

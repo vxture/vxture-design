@@ -28,6 +28,7 @@
  * 一行文字。提示文字（`hint`）放在值 / 控件的**后面**而不是下面。
  */
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Button } from "../../base/form/Button";
@@ -145,9 +146,7 @@ export function EditableRow({
             {isEmpty(value) ? emptyText : value}
           </span>
         )}
-        {hint ? (
-          <span className="text-body-small text-muted-foreground">{hint}</span>
-        ) : null}
+        {hint ? <span className={textRoles.description}>{hint}</span> : null}
       </span>
     </DetailRow>
   );

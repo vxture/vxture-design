@@ -100,19 +100,19 @@
 
   /* title */
   --title-lg-font-family: var(--vx-font-sans);
-  --title-lg-font-size: var(--vx-text-base);
+  --title-lg-font-size: var(--vx-text-lg);
   --title-lg-font-weight: var(--vx-font-weight-semibold);
-  --title-lg-line-height: 1.5rem;
+  --title-lg-line-height: 1.625rem;
   --title-lg-letter-spacing: var(--vx-tracking-normal);
   --title-default-font-family: var(--vx-font-sans);
-  --title-default-font-size: var(--vx-text-sm);
+  --title-default-font-size: var(--vx-text-base);
   --title-default-font-weight: var(--vx-font-weight-semibold);
-  --title-default-line-height: 1.375rem;
+  --title-default-line-height: 1.5rem;
   --title-default-letter-spacing: var(--vx-tracking-normal);
   --title-sm-font-family: var(--vx-font-sans);
-  --title-sm-font-size: var(--vx-text-xs);
+  --title-sm-font-size: var(--vx-text-sm);
   --title-sm-font-weight: var(--vx-font-weight-semibold);
-  --title-sm-line-height: 1.25rem;
+  --title-sm-line-height: 1.375rem;
   --title-sm-letter-spacing: var(--vx-tracking-normal);
   --title-font-family: var(--title-default-font-family);
   --title-font-size: var(--title-default-font-size);
@@ -296,14 +296,14 @@ html.vx-font-small {
 
   /* title */
   --title-lg-font-family: var(--vx-font-sans);
-  --title-lg-font-size: var(--vx-text-sm);
+  --title-lg-font-size: var(--vx-text-base);
   --title-lg-font-weight: var(--vx-font-weight-semibold);
-  --title-lg-line-height: 1.375rem;
+  --title-lg-line-height: 1.5rem;
   --title-lg-letter-spacing: var(--vx-tracking-normal);
   --title-default-font-family: var(--vx-font-sans);
-  --title-default-font-size: var(--vx-text-xs);
+  --title-default-font-size: var(--vx-text-sm);
   --title-default-font-weight: var(--vx-font-weight-semibold);
-  --title-default-line-height: 1.25rem;
+  --title-default-line-height: 1.375rem;
   --title-default-letter-spacing: var(--vx-tracking-normal);
   --title-sm-font-family: var(--vx-font-sans);
   --title-sm-font-size: var(--vx-text-xs);
@@ -492,19 +492,19 @@ html.vx-font-large {
 
   /* title */
   --title-lg-font-family: var(--vx-font-sans);
-  --title-lg-font-size: var(--vx-text-lg);
+  --title-lg-font-size: var(--vx-text-xl);
   --title-lg-font-weight: var(--vx-font-weight-semibold);
-  --title-lg-line-height: 1.625rem;
+  --title-lg-line-height: 1.75rem;
   --title-lg-letter-spacing: var(--vx-tracking-normal);
   --title-default-font-family: var(--vx-font-sans);
-  --title-default-font-size: var(--vx-text-base);
+  --title-default-font-size: var(--vx-text-lg);
   --title-default-font-weight: var(--vx-font-weight-semibold);
-  --title-default-line-height: 1.5rem;
+  --title-default-line-height: 1.625rem;
   --title-default-letter-spacing: var(--vx-tracking-normal);
   --title-sm-font-family: var(--vx-font-sans);
-  --title-sm-font-size: var(--vx-text-sm);
+  --title-sm-font-size: var(--vx-text-base);
   --title-sm-font-weight: var(--vx-font-weight-semibold);
-  --title-sm-line-height: 1.375rem;
+  --title-sm-line-height: 1.5rem;
   --title-sm-letter-spacing: var(--vx-tracking-normal);
   --title-font-family: var(--title-default-font-family);
   --title-font-size: var(--title-default-font-size);

@@ -13,7 +13,7 @@ import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { Button } from "../form/Button";
-import { overlayMotion, panel } from "../../../styles/recipes";
+import { textRoles, overlayMotion, panel } from "../../../styles/recipes";
 import {
   overlayAnchorClass,
   type OverlayPosition,
@@ -181,8 +181,8 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
     return (
       <DialogPrimitive.Title
         ref={ref}
-        // Base UI Title 渲染为 h2；视觉角色与语义层级保持同号。
-        className={cn("font-sans text-title-lg", className)}
+        // Heading semantics belong to the primitive; the visual default belongs to DS.
+        className={cn(textRoles.panelTitle, className)}
         {...props}
       />
     );
@@ -196,7 +196,7 @@ const DialogDescription = React.forwardRef<
   return (
     <DialogPrimitive.Description
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

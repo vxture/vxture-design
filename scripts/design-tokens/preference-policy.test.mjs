@@ -75,8 +75,15 @@ test("approved heading/title/body sizes, line heights and families stay coherent
     assert.equal(body[1], "sans");
     assert.equal(title[2], "semibold");
     assert.equal(body[2], "normal");
-    assert.deepEqual(title[4], body[4]);
   }
+  assert.deepEqual(
+    ["sm", "default", "lg"].map((s) => role("title-" + s)[3]),
+    ["sm", "base", "lg"],
+  );
+  assert.deepEqual(role("title-default")[4], {
+    modes: ["sm", "base", "lg"],
+    lineHeights: [22, 24, 26],
+  });
   assert.equal(role("heading-default")[1], role("title-default")[1]);
   assert.equal(TYPE_ALIASES.label, "label-default");
 });

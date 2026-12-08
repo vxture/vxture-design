@@ -2942,26 +2942,28 @@ function InputOTPDemo() {
       <Row label="8 位 · 同一配方4–4分组，只传长度" stack>
         <InputOTP maxLength={8} aria-label="八位验证码" />
       </Row>
-      <Row label="验证码输入组合 · 仅展示组件，不执行身份校验" stack>
+      <Row
+        label="6位 / 8位面板 · 同宽默认容器，格子自适应；仅展示，不执行身份校验"
+        stack
+      >
         <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-lg lg:grid-cols-2">
           {OTP_DIALOGS.map((d) => (
             <Card
               key={d.title}
               className="min-w-0 w-full max-w-panel-sm"
               data-slot="otp-example-card"
+              data-otp-length={d.length}
             >
               <CardHeader>
                 <CardTitle>{d.title}</CardTitle>
                 <CardDescription>{d.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex min-w-0 flex-col gap-lg">
-                <InputOTP maxLength={6} aria-label={d.title} />
+                <InputOTP maxLength={d.length} aria-label={d.title} />
                 <Button className="w-full">验证</Button>
               </CardContent>
               <CardFooter className="justify-center">
-                <span className="text-body-sm text-muted-foreground">
-                  {d.footer}
-                </span>
+                <CardDescription>{d.footer}</CardDescription>
               </CardFooter>
             </Card>
           ))}
@@ -2974,20 +2976,22 @@ function InputOTPDemo() {
 const OTP_DIALOGS = [
   {
     title: "手机邮箱验证码",
+    length: 6,
     description: "请输入发送到您手机或邮箱的 6 位验证码",
     footer: (
       <>
         <span>没有收到验证码？</span>
-        <a href="#resend" className="text-label-lg text-primary-text">
+        <a href="#resend" className="text-primary-text">
           重新发送
         </a>
       </>
     ),
   },
   {
-    title: "验证器应用验证",
-    description: "请输入验证器应用生成的验证码",
-    footer: <a href="#recover">丢失所有双重验证设备和备份码？尝试恢复</a>,
+    title: "八位验证码",
+    length: 8,
+    description: "请输入发送给您的 8 位验证码",
+    footer: <a href="#recover">无法完成验证？尝试恢复</a>,
   },
 ];
 

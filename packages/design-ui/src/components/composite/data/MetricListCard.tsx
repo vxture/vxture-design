@@ -26,7 +26,7 @@
  */
 
 import * as React from "react";
-import { cardVeil } from "../../../styles/recipes";
+import { textRoles, cardVeil } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 import { Icon, type IconName } from "../../../icons";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
@@ -107,11 +107,11 @@ function MetricListCardHeader({
           icon ? "col-start-2" : "col-start-1",
         )}
       >
-        <span className="truncate text-title-default text-foreground">
+        <span className={cn("truncate text-foreground", textRoles.panelTitle)}>
           {title}
         </span>
         {description ? (
-          <span className="truncate text-body-small text-muted-foreground">
+          <span className={cn("truncate", textRoles.description)}>
             {description}
           </span>
         ) : null}
@@ -162,7 +162,7 @@ function MetricListCardDetails({
               <b className="truncate text-title-default text-foreground tabular-nums">
                 {m.value}
               </b>
-              <small className="truncate text-body-small text-muted-foreground">
+              <small className={cn("truncate", textRoles.description)}>
                 {m.label}
               </small>
             </span>

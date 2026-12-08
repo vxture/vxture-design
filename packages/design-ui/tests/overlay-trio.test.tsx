@@ -73,7 +73,7 @@ describe("浮层标题 · 语义 h2 与局部 Title 角色", () => {
     const title = screen.getByRole("heading", { level: 2, name });
     const classes = title.className.split(" ");
     expect(classes).toEqual(
-      expect.arrayContaining(["font-sans", "text-title-lg"]),
+      expect.arrayContaining(["font-sans", "text-title-default"]),
     );
     expect(
       classes.some(
@@ -84,7 +84,7 @@ describe("浮层标题 · 语义 h2 与局部 Title 角色", () => {
     ).toBe(false);
   }
 
-  it("Dialog / AlertDialog / Drawer 都是 h2 + title-lg", () => {
+  it("Dialog / AlertDialog / Drawer 都是 h2 + title-default", () => {
     openDialog();
     expectLevelTwoTitle("编辑通道");
     cleanup();

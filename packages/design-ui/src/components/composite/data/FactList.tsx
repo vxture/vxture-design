@@ -9,6 +9,7 @@
  * 串文字（2026-08-06，admin 经营指标 9 处）。
  */
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon, type IconName } from "../../../icons";
@@ -48,7 +49,8 @@ function FactList({ facts, className }: FactListProps) {
             {/* Labels stay neutral; semantic tone highlights only the value. */}
             <dt
               className={cn(
-                "flex min-w-0 items-center gap-xs text-body-default font-normal text-muted-foreground",
+                "flex min-w-0 items-center gap-xs",
+                textRoles.label,
               )}
             >
               {fact.icon ? (
@@ -63,7 +65,8 @@ function FactList({ facts, className }: FactListProps) {
             </dt>
             <dd
               className={cn(
-                "min-w-0 break-words text-body-default font-medium",
+                "min-w-0 break-words",
+                textRoles.value,
                 tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
               )}
             >

@@ -1,3 +1,4 @@
+import { textRoles } from "../../../styles/recipes";
 import type { HTMLAttributes, Ref } from "react";
 import { cn } from "../../../utils/cn";
 
@@ -38,7 +39,7 @@ export function EmptyTitle({
   return (
     <div
       data-slot="empty-title"
-      className={cn("text-title-default", className)}
+      className={cn(textRoles.panelTitle, className)}
       {...props}
     />
   );
@@ -50,7 +51,7 @@ export function EmptyDescription({
   return (
     <p
       data-slot="empty-description"
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

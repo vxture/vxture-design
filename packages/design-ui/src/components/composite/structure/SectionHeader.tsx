@@ -10,7 +10,7 @@
 import * as React from "react";
 import { Icon } from "../../../icons";
 import type { IconName, IconSize } from "../../../icons";
-import { hairline } from "../../../styles/recipes";
+import { textRoles, hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
 /** Semantic h2/h3/h4; the page h1 belongs to ViewHeader. */
@@ -58,7 +58,7 @@ const HEADING_TYPES = {
 } as const;
 const TITLE_TYPES = {
   sm: "text-title-sm",
-  default: "text-title-default",
+  default: textRoles.panelTitle,
   lg: "text-title-lg",
 } as const;
 

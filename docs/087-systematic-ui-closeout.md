@@ -8,7 +8,7 @@
 
 前几轮局部验收不能证明全局一致；尤其VF04保留编辑label小字号，与用户期待不一致，本轮撤销该例外。先定义角色、再扫描所有预览条目与公用实现；辅助文字有依据才保留。禁止用全局CSS覆盖把标题/辅助/徽章都抹成同一尺寸。
 
-默认正文14px（small12/default14/large16），编辑和只读Field标签/值、Table/DataTable主信息、默认按钮/选择/筛选均同一body-default；输入手机防缩放下限16px是浏览器例外。面板标题title-lg（默认16），正文body-default（默认14），辅助说明body-small（默认12），徽章/快捷键保留各自语义刻度。字族沿用DS语义token。不把小字辅助当成未统一，也不把主内容误降为辅助。
+默认正文14px（small12/default14/large16），编辑和只读Field标签/值、Table/DataTable主信息、默认按钮/选择/筛选均同一body-default；输入手机防缩放下限16px是浏览器例外。面板标题title-default（默认16），正文body-default（默认14），辅助说明body-small（默认12），徽章/快捷键保留各自语义刻度。字族沿用DS语义token。不把小字辅助当成未统一，也不把主内容误降为辅助。
 
 退出：所有当前12条对应测试；原子+组合全部门户条目清点、角色字号快照；全量工程checks、同SHA浏览器3窗口×3密度×3字号、报告与截图审阅；3060同CI产物、HTTP/静态资源；Framework同DS pin七tarball验证；PR记录与本地远端一致。不要求每条辅助文字都和正文同大；例外需明确语义。
 
@@ -37,20 +37,20 @@
 
 ## 本次12条反馈逐项映射
 
-| ID  | 用户反馈                     | 修正或明确规则                                                              | 验证                                  |
-| --- | ---------------------------- | --------------------------------------------------------------------------- | ------------------------------------- |
-| C01 | CtrlK缺连接符                | 显示Ctrl + K（Mac修饰符仍识别），真实快捷键不改                             | 文本/快捷键既有测试                   |
-| C02 | 工具组hover丢失              | 共用shellToolGroup加稳定4px内距，让底色在按钮外可见                         | 两种toolbar逐个hover计算色与留白      |
-| C03 | 用户面板租户行不要logo       | scope.kind仅organization/personal默认icon；保留名称/切换                    | 图片不渲染、图标存在、切换仍生效      |
-| C04 | 正文tenant/user独立+个性logo | 现有两独立组件保留；Tenant增加logoSrc/Alt/Fallback、kind，User已有avatarSrc | 图片成功/失败fallback、整体链接与行高 |
-| C05 | 租户组头与选项拥挤           | 统一scope-group header/options gap-sm，组间原分隔保留                       | 各密度间距计算值                      |
-| C06 | launcher icon小              | ShellIconButton明确size-icon-md20px，避免Button默认svg规则覆盖              | launcher20/target32                   |
-| C07 | 内容宽度图标歧义             | 增加Phosphor ArrowsHorizontal映射，宽度行使用                               | 图标字典与语义断言                    |
-| C08 | 筛选字体不一致               | 删除FilterBar隐式缩小；默认controlContent/Value统一body-default，选项同档   | 搜索/选择/更多筛选默认字号相等        |
-| C09 | Table主信息14px?             | 改Table/DataTable主内容body-default，默认14                                 | 三档12/14/16实际fontSize              |
-| C10 | 验证面板/弹层字体            | CardTitle与Dialog/Drawer标题title-lg默认16；panel基底body-default14；辅助12 | 所有面板/标题角色快照                 |
-| C11 | 横向Field未统一              | FieldLabel不再按display/form分字号，全部body-default                        | 所有Field标签与控件/值计算字号        |
-| C12 | 编辑Field还小                | 同C11，全局Label/FieldLabel统一，muted保留                                  | required/hint/横向/混排/输入手机例外  |
+| ID  | 用户反馈                     | 修正或明确规则                                                                   | 验证                                  |
+| --- | ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------- |
+| C01 | CtrlK缺连接符                | 显示Ctrl + K（Mac修饰符仍识别），真实快捷键不改                                  | 文本/快捷键既有测试                   |
+| C02 | 工具组hover丢失              | 共用shellToolGroup加稳定4px内距，让底色在按钮外可见                              | 两种toolbar逐个hover计算色与留白      |
+| C03 | 用户面板租户行不要logo       | scope.kind仅organization/personal默认icon；保留名称/切换                         | 图片不渲染、图标存在、切换仍生效      |
+| C04 | 正文tenant/user独立+个性logo | 现有两独立组件保留；Tenant增加logoSrc/Alt/Fallback、kind，User已有avatarSrc      | 图片成功/失败fallback、整体链接与行高 |
+| C05 | 租户组头与选项拥挤           | 统一scope-group header/options gap-sm，组间原分隔保留                            | 各密度间距计算值                      |
+| C06 | launcher icon小              | ShellIconButton明确size-icon-md20px，避免Button默认svg规则覆盖                   | launcher20/target32                   |
+| C07 | 内容宽度图标歧义             | 增加Phosphor ArrowsHorizontal映射，宽度行使用                                    | 图标字典与语义断言                    |
+| C08 | 筛选字体不一致               | 删除FilterBar隐式缩小；默认controlContent/Value统一body-default，选项同档        | 搜索/选择/更多筛选默认字号相等        |
+| C09 | Table主信息14px?             | 改Table/DataTable主内容body-default，默认14                                      | 三档12/14/16实际fontSize              |
+| C10 | 验证面板/弹层字体            | CardTitle与Dialog/Drawer标题title-default默认16；panel基底body-default14；辅助12 | 所有面板/标题角色快照                 |
+| C11 | 横向Field未统一              | FieldLabel不再按display/form分字号，全部body-default                             | 所有Field标签与控件/值计算字号        |
+| C12 | 编辑Field还小                | 同C11，全局Label/FieldLabel统一，muted保留                                       | required/hint/横向/混排/输入手机例外  |
 
 ## 例外与边界
 

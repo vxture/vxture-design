@@ -268,3 +268,11 @@ export function cardVeil(
   // parameter remains internal while callers converge; it no longer adds texture.
   return { backgroundColor: "var(--card)" };
 }
+
+/** Component-owned default text roles; visual policy belongs to DS, not an interaction engine. */
+export const textRoles = {
+  panelTitle: "font-sans text-title-default",
+  description: "text-body-small text-muted-foreground",
+  label: "text-body-default font-normal text-muted-foreground",
+  value: "text-body-default font-medium",
+} as const;

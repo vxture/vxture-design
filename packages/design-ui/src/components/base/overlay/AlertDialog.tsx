@@ -26,7 +26,7 @@ import * as React from "react";
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
-import { overlayMotion, panel } from "../../../styles/recipes";
+import { textRoles, overlayMotion, panel } from "../../../styles/recipes";
 import { buttonVariants } from "../form/Button";
 import {
   overlayAnchorClass,
@@ -164,8 +164,8 @@ const AlertDialogTitle = React.forwardRef<
   return (
     <AlertDialogPrimitive.Title
       ref={ref}
-      // Base UI Title 渲染为 h2；视觉角色与语义层级保持同号。
-      className={cn("font-sans text-title-lg", className)}
+      // Heading semantics belong to the primitive; the visual default belongs to DS.
+      className={cn(textRoles.panelTitle, className)}
       {...props}
     />
   );
@@ -178,7 +178,7 @@ const AlertDialogDescription = React.forwardRef<
   return (
     <AlertDialogPrimitive.Description
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

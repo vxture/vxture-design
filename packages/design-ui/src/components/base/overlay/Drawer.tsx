@@ -24,7 +24,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../../../utils/cn";
-import { interactive } from "../../../styles/recipes";
+import { textRoles, interactive } from "../../../styles/recipes";
 import { Icon } from "../../../icons";
 
 /** 抽屉宽度挡位，走 `panel` 梯——见 `width` 的注释，别接 overlay 梯。 */
@@ -139,11 +139,13 @@ export function Drawer({
           {title ? (
             <div className="flex items-start justify-between gap-md border-b border-border p-lg">
               <div className="flex flex-col gap-2xs">
-                <DialogPrimitive.Title className="font-sans text-title-lg">
+                <DialogPrimitive.Title className={textRoles.panelTitle}>
                   {title}
                 </DialogPrimitive.Title>
                 {description ? (
-                  <DialogPrimitive.Description className="text-body-small text-muted-foreground">
+                  <DialogPrimitive.Description
+                    className={textRoles.description}
+                  >
                     {description}
                   </DialogPrimitive.Description>
                 ) : null}

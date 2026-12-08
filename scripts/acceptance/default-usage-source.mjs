@@ -168,6 +168,26 @@ export function inspect(source, file) {
     const regularSizeViolation = Boolean(sizeOverride || geometryOverride);
     return regularSizeViolation;
   }
+  function overridesTextRole(tag, attr, specification) {
+    if (specification) return false;
+    const roleComponents = new Set([
+      "CardTitle",
+      "CardDescription",
+      "DialogTitle",
+      "DialogDescription",
+      "AlertDialogTitle",
+      "AlertDialogDescription",
+      "EmptyTitle",
+      "EmptyDescription",
+      "FieldLabel",
+      "FieldDescription",
+    ]);
+    if (!roleComponents.has(tag)) return false;
+    const classes = attr("className")?.initializer?.getText(sf) ?? "";
+    return /\btext-(?:body|title|heading|label|display|code|xs|sm|base|lg|xl|[2-9]xl)(?:[-\s"}]|$)/.test(
+      classes,
+    );
+  }
   function captureUse(node) {
     const tag = node.tagName.getText(sf);
     if (!/^[A-Z]/.test(tag)) return;
@@ -207,7 +227,8 @@ export function inspect(source, file) {
         ),
       ),
       specification,
-      regularSizeViolation,
+      regularSizeViolation:
+        regularSizeViolation || overridesTextRole(tag, attr, specification),
       approvedEmbeddedException: approvedEmbedded ? "E03" : null,
     });
   }
@@ -274,6 +295,20 @@ async function main() {
       '<Row specification><Button size="sm"/></Row>',
       "packages/design-preview/spec.tsx",
     ).uses[1].regularSizeViolation,
+    false,
+  );
+  assert.equal(
+    inspect(
+      '<CardTitle className="text-title-lg"/>',
+      "packages/design-preview/bad-title.tsx",
+    ).uses[0].regularSizeViolation,
+    true,
+  );
+  assert.equal(
+    inspect(
+      '<CardTitle className="truncate"/>',
+      "packages/design-preview/default-title.tsx",
+    ).uses[0].regularSizeViolation,
     false,
   );
   assert.deepEqual(

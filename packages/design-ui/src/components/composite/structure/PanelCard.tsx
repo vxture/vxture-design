@@ -68,6 +68,7 @@ function PanelCard({
       <CardContent>
         <SectionHeader
           level={3}
+          family="title"
           title={title}
           {...(titleSuffix !== undefined ? { titleSuffix } : {})}
           {...(description !== undefined ? { description } : {})}

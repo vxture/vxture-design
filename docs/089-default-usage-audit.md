@@ -53,3 +53,13 @@ InputGroupButton自身默认xs24px，Combobox的展开/清空/Chip移除按钮�
 继续核对组合内部后追加修正：CategorySeriesPlot图例按钮、FilterPopover清空/确认按钮、MetricCard帮助按钮均恢复Button默认32px/body-default；搜索等待和启动屏Spinner删除调用覆盖，恢复Spinner自身20px默认。仅保留已批准E03的四类24px内嵌操作。自身默认不意味着可以在内部随意挑小一档；检查同时覆盖组合调用处和组合实现内的引用。
 
 DF01首次CI48051161143完整工程与已执行浏览器矩阵通过，但Drawer几何断言将511.9999847与512做严格相等而失败；允许0.01px的浏览器亚像素误差，仍严格要求panel-md512。新增本地全路由检查首次遇示例嵌套main和基础资源区块混入98组件计数，改为顶层main就绪及atom/pattern单独98计数；最终实际6路由、102区块（98组件+4基础资源）通过，普通主控件非默认size为0。建议接纳箭头去掉32px覆盖，恢复InputGroupButton默认24px。最终同SHA全量CI与Framework pin续验后，方可报告预览更新。
+
+## DF02 角色默认配方收敛（2026-12-08）
+
+用户确认：全部按各组件特征定义默认大小；视觉配方属于Vxture DS，与shadcn/Base UI交互实现无关。需要新增例外必须先报告，不把内部实现任意覆盖解释为天然合理。
+
+用户批准Title整体上移一档：默认字体偏好下sm/default/lg为14/16/18px；Heading default保持18px。Title三档分别随small/default/large字体偏好为12/14/16、14/16/18、16/18/20px。正文保持独立12/14/16px偏好刻度。面板、Card、Dialog、AlertDialog、Drawer的内容标题统一引用共享panelTitle默认配方（title-default），不再在调用处选title-lg来获得16px。结构Heading与大指标继续引用自己的职责配方。
+
+共享textRoles统一panelTitle、description、label、value；Card/Empty/浮层标题与说明、Field说明、FactList/LabeledValue/DetailRow标签和值以及EditableRow辅助信息复用同一角色配方。PanelCard显式表达内容标题角色而非页面结构标题。Title大小升级不代表允许调用方额外覆盖。
+
+OTP此前两个面板都用了6位，未实际展示8位面板，现改为6位/8位并排。两者使用相同Card容器最大宽度panel-sm448px、相同内边距；OTP输入默认填充内容区，6位3–3、8位4–4。单格最大48px，在窄空间按可用宽度等比缩小，8位不扩宽面板。新增27组视口/密度/字号验证两面板等宽、长度正确、格子为正方形。E01/E03审批保持，不增加例外。本条为实施设计，最终同SHA CI与预览另行核验。
