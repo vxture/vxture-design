@@ -136,7 +136,7 @@ try {
               return {
                 y: r.y,
                 h: r.height,
-                transform: getComputedStyle(value).transform,
+                width: value.getBoundingClientRect().width,
               };
             }),
           );
@@ -152,12 +152,16 @@ try {
           ),
           "Hover keeps row positions",
         );
-        assert.notEqual(after[0].transform, "none");
-        assert.ok(after.slice(1).every((r) => r.transform === "none"));
+        assert.ok(after[0].width > before[0].width * 1.05);
+        assert.ok(
+          after
+            .slice(1)
+            .every((r, i) => Math.abs(r.width - before[i + 1].width) < 0.1),
+        );
         await legend.locator("button").nth(2).hover();
         await page.waitForTimeout(250);
         const unknown = await snapshot();
-        assert.equal(unknown[2].transform, "none");
+        assert.ok(Math.abs(unknown[2].width - before[2].width) < 0.1);
       }
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";
