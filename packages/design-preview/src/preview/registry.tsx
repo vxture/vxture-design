@@ -23,7 +23,6 @@ import {
   AspectRatio,
   Avatar,
   AvatarImage,
-  buttonVariants,
   Calendar,
   Collapsible,
   CollapsibleContent,

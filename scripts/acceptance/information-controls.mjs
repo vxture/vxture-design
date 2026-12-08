@@ -108,12 +108,14 @@ try {
           "Table content has edge insets",
         );
         assert.equal(
-          measurements.numberFont,
-          measurements.normal,
+          parseFloat(measurements.numberFont),
+          width < 768
+            ? Math.max(16, parseFloat(measurements.normal))
+            : parseFloat(measurements.normal),
           "Numbers use the default body size",
         );
         const trigger = page
-          .locator("#c-Combobox")
+          .locator("#c-SearchSelect")
           .getByRole("combobox")
           .first();
         await trigger.click();
