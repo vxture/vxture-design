@@ -29,6 +29,12 @@ try {
           },
           { density, font },
         );
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+        });
         const measurements = await page.evaluate(() => {
           const rect = (e) => {
             const r = e.getBoundingClientRect();
@@ -46,18 +52,36 @@ try {
           baseline.className = p.className;
           baseline.textContent = "Tenant and User stay aligned.";
           p.parentElement.append(baseline);
+          baseline.style.width = "max-content";
+          baseline.style.position = "absolute";
+          baseline.style.visibility = "hidden";
           const identities = [
             ...document.querySelectorAll(
               '#c-IdentityInfo [data-slot$="-info-inline"]',
             ),
-          ].map((e) => ({
-            root: rect(e),
-            mark: rect(e.firstElementChild),
-            parent: rect(e.parentElement),
-            line: Number.parseFloat(
-              getComputedStyle(e.parentElement).lineHeight,
-            ),
-          }));
+          ].map((e) => {
+            const probe = baseline.cloneNode(false);
+            probe.append(
+              document.createTextNode("A "),
+              e.cloneNode(true),
+              document.createTextNode(" B"),
+            );
+            p.parentElement.append(probe);
+            const probeHeight = rect(probe).h;
+            probe.replaceChildren(document.createTextNode("A B"));
+            const plainHeight = rect(probe).h;
+            probe.remove();
+            return {
+              root: rect(e),
+              mark: rect(e.firstElementChild),
+              parent: rect(e.parentElement),
+              line: Number.parseFloat(
+                getComputedStyle(e.parentElement).lineHeight,
+              ),
+              probeHeight,
+              plainHeight,
+            };
+          });
           const base = rect(baseline);
           baseline.remove();
           const donut = document.querySelector('[data-chart-layout="donut"]');
@@ -109,7 +133,7 @@ try {
             "Mark stays inside clickable identity",
           );
           assert.ok(
-            identity.parent.h <= identity.line + 1,
+            Math.abs(identity.probeHeight - identity.plainHeight) <= 1,
             "Inline identity does not grow the paragraph line",
           );
         }

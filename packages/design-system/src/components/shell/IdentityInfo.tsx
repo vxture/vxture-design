@@ -32,7 +32,7 @@ type InlineIdentityLinkProps = {
 
 const inlineIdentity =
   "inline-block h-[1lh] overflow-hidden whitespace-nowrap align-[calc((1em-1lh)/2-0.125em)]";
-const inlineIdentityLink = `${interactive} px-xs rounded-sm text-primary-text no-underline hover:bg-accent hover:text-primary-text focus-visible:bg-accent`;
+const inlineIdentityLink = `${interactive} transition-colors px-xs rounded-sm text-primary-text no-underline hover:bg-accent hover:text-primary-text focus-visible:bg-accent`;
 
 export interface TenantInfoSimpleProps extends IdentityInfoBaseProps {
   name: ReactNode;
