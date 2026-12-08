@@ -27,7 +27,6 @@ export * from "./overlay/ConfirmDestructive";
 export * from "./form/FieldTier";
 export * from "./data/BarChart";
 export * from "./data/FilterBar";
-export * from "./data/FilterPanel";
 export * from "./data/FilterPopover";
 export * from "./data/ViewModeSwitch";
 export * from "./data/EntryCard";

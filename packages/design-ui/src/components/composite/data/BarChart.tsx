@@ -305,7 +305,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
 
           <div
             ref={plot.ref}
-            role="img"
+            role="group"
             aria-label={
               active ? `${active.label}: ${fmt(active.value)}` : undefined
             }

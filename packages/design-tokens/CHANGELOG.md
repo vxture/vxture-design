@@ -1,5 +1,9 @@
 # @vxture/design-tokens — 更新日志
 
+## Unreleased
+
+- Raise light muted-foreground/content-tertiary to neutral-600 for readable secondary text on gray and tinted surfaces. No token names removed; candidate token value change requires release review.
+
 ## Unreleased — minor candidate
 
 - Add table-inset16px as a stable functional-column inset; density must not enlarge fixed64px columns. Proposed next version6.1.0; not published.

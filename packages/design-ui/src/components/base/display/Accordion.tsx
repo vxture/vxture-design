@@ -93,7 +93,7 @@ const AccordionContent = React.forwardRef<
   return (
     <AccordionPrimitive.Panel
       ref={ref}
-      className="overflow-hidden text-body-small"
+      className="overflow-hidden text-body-default"
       {...props}
     >
       <div className={cn("pb-md", className)}>{children}</div>

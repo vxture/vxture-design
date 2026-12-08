@@ -344,7 +344,13 @@ export function ShellPanelHeader({
           {avatarSrc ? (
             <AvatarImage src={avatarSrc} alt={avatarAlt ?? ""} />
           ) : null}
-          <AvatarFallback delay={0} aria-label={avatarAlt ?? undefined}>
+          <AvatarFallback
+            delay={0}
+            role="img"
+            aria-label={
+              avatarAlt ?? (typeof title === "string" ? title : "Avatar")
+            }
+          >
             {avatarFallback ??
               (icon ? <Icon name={icon} className="size-icon-xl" /> : null)}
           </AvatarFallback>
@@ -698,6 +704,7 @@ export function ShellPanelMeterRow({
   chevron,
   className,
 }: Readonly<ShellPanelMeterRowProps>) {
+  const labelId = React.useId();
   const safe = Number.isFinite(percent)
     ? Math.max(0, Math.min(100, percent))
     : 0;
@@ -735,7 +742,9 @@ export function ShellPanelMeterRow({
     >
       <RowLead icon={icon} />
       <span className="flex min-w-0 flex-1 flex-col items-start text-left">
-        <span className="w-full truncate text-label-lg">{label}</span>
+        <span id={labelId} className="w-full truncate text-label-lg">
+          {label}
+        </span>
         {description ? (
           <span className="w-full truncate text-body-small text-muted-foreground">
             {description}
@@ -760,7 +769,11 @@ export function ShellPanelMeterRow({
                 {value !== undefined && value !== null ? (
                   <RowReadout value={value} unit={unit} />
                 ) : null}
-                <Progress value={safe} className="w-full" />
+                <Progress
+                  value={safe}
+                  aria-labelledby={labelId}
+                  className="w-full"
+                />
                 {detailsMode === "inline" &&
                 valueLabel !== undefined &&
                 valueLabel !== null ? (
@@ -854,6 +867,7 @@ export function ShellPanelSlots({
             <span
               key={slot.key}
               title={slot.label}
+              role="img"
               aria-label={slot.label}
               className={cn(
                 // 32px row, 24px medal base and 16px glyph leave clear breathing room.
@@ -1065,7 +1079,7 @@ function ScopePanelBody({
                             className={cn(
                               "w-full truncate text-body-small",
                               selected
-                                ? "opacity-subtle"
+                                ? "text-primary-muted-foreground"
                                 : "text-muted-foreground",
                             )}
                           >

@@ -127,11 +127,7 @@ import {
   EmptyState,
   EntryCard,
   FilterBar,
-  FilterPanel,
-  FilterPanelTrigger,
   FilterPopover,
-  countFilterPanelValue,
-  type FilterPanelValue,
   type FilterValue,
   ListCard,
   ListCardGrid,
@@ -481,9 +477,13 @@ export const ENTRIES: readonly Entry[] = [
         <Input placeholder="默认" />
         <Input defaultValue="如影工作空间" aria-label="实际默认名称" />
         <InputSuggestionDemo kind="input" />
-        <Input aria-invalid defaultValue="失效态（aria-invalid 驱动）" />
-        <Input disabled defaultValue="禁用" />
-        <Input type="file" />
+        <Input
+          aria-label="输入失效示例"
+          aria-invalid
+          defaultValue="失效态（aria-invalid 驱动）"
+        />
+        <Input aria-label="禁用输入示例" disabled defaultValue="禁用" />
+        <Input aria-label="选择文件" type="file" />
       </div>
     ),
   },
@@ -501,8 +501,12 @@ export const ENTRIES: readonly Entry[] = [
           aria-label="实际默认说明"
         />
         <InputSuggestionDemo kind="textarea" />
-        <Textarea aria-invalid defaultValue="失效态" />
-        <Textarea disabled defaultValue="禁用" />
+        <Textarea
+          aria-label="多行失效示例"
+          aria-invalid
+          defaultValue="失效态"
+        />
+        <Textarea aria-label="禁用多行示例" disabled defaultValue="禁用" />
       </div>
     ),
   },
@@ -614,7 +618,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <Row>
         <Select>
-          <SelectTrigger className="w-media-2xl">
+          <SelectTrigger className="w-media-2xl" aria-label="选择选项">
             <SelectValue placeholder="请选择" />
           </SelectTrigger>
           <SelectContent>
@@ -624,7 +628,7 @@ export const ENTRIES: readonly Entry[] = [
           </SelectContent>
         </Select>
         <Select disabled>
-          <SelectTrigger className="w-media-2xl">
+          <SelectTrigger className="w-media-2xl" aria-label="选择选项">
             <SelectValue placeholder="禁用" />
           </SelectTrigger>
           <SelectContent />
@@ -642,15 +646,15 @@ export const ENTRIES: readonly Entry[] = [
       "shadcn 已提供 NativeSelect；本地同为原生 select + 包装层 + 箭头，保留 DS 尺寸、htmlSize 和 wrapperClassName。与 Base UI Select 并存，不是上游缺件。",
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
-        <NativeSelect defaultValue="b">
+        <NativeSelect aria-label="原生选项" defaultValue="b">
           <option value="a">选项 A</option>
           <option value="b">选项 B</option>
           <option value="c">选项 C</option>
         </NativeSelect>
-        <NativeSelect aria-invalid defaultValue="a">
+        <NativeSelect aria-label="失效原生选项" aria-invalid defaultValue="a">
           <option value="a">失效态</option>
         </NativeSelect>
-        <NativeSelect disabled defaultValue="a">
+        <NativeSelect aria-label="禁用原生选项" disabled defaultValue="a">
           <option value="a">禁用</option>
         </NativeSelect>
       </div>
@@ -698,10 +702,16 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-lg">
         <Row label="单值" stack>
-          <Slider defaultValue={[40]} max={100} step={1} />
+          <Slider aria-label="音量" defaultValue={[40]} max={100} step={1} />
         </Row>
         <Row label="禁用" stack>
-          <Slider defaultValue={[65]} max={100} step={1} disabled />
+          <Slider
+            aria-label="禁用音量"
+            defaultValue={[65]}
+            max={100}
+            step={1}
+            disabled
+          />
         </Row>
       </div>
     ),
@@ -881,7 +891,12 @@ export const ENTRIES: readonly Entry[] = [
               1
             </Badge>
           ))}
-          <Badge shape="circle" variant="secondary" aria-label="已完成">
+          <Badge
+            shape="circle"
+            variant="secondary"
+            role="img"
+            aria-label="已完成"
+          >
             <Icon name="check" size="xs" />
           </Badge>
         </Row>
@@ -1404,7 +1419,7 @@ export const ENTRIES: readonly Entry[] = [
       <div className="flex w-full max-w-content-base-xl flex-col gap-lg">
         {[13, 66, 88].map((value) => (
           <Row key={value} label={`value=${value}`} stack>
-            <Progress value={value} />
+            <Progress value={value} aria-label={`进度 ${value}%`} />
           </Row>
         ))}
       </div>
@@ -1541,7 +1556,11 @@ export const ENTRIES: readonly Entry[] = [
           editing
           labels={{ edit: "Edit", cancel: "Cancel" }}
         >
-          <Input defaultValue="" className="w-full max-w-overlay-lg" />
+          <Input
+            aria-label="Industry"
+            defaultValue=""
+            className="w-full max-w-overlay-lg"
+          />
         </EditableRow>
         <EditableRow
           icon="building"
@@ -1873,7 +1892,7 @@ export const ENTRIES: readonly Entry[] = [
       >
         <Input className="w-56" placeholder="搜索名称…" />
         <Select defaultValue="all">
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40" aria-label="状态筛选">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -1893,17 +1912,6 @@ export const ENTRIES: readonly Entry[] = [
     deviation:
       "替代 FilterPanel（owner 2026-09-15 否掉抽屉形态）：贴着按钮弹出、非模态不遮挡；勾一下就生效，「确定」只收起；选项网格排、数字在名称后。常用维度留在工具行做下拉框，气泡只收剩下的",
     render: () => <FilterPopoverDemo />,
-  },
-  {
-    name: "FilterPanel",
-    layer: "pattern",
-    group: "图案",
-    tags: ["vxture", "patterns"],
-    covers: ["FilterPanelTrigger"],
-    pending: true,
-    deviation:
-      "形态定死：左侧抽屉 sm 挡，不开 side / width。勾选落草稿，应用才交出、关闭即丢弃——每勾一下就重查会让服务端分页的表来回跳。维度内任一、维度间都要",
-    render: () => <FilterPanelDemo />,
   },
   {
     name: "ActionMenu",
@@ -2209,7 +2217,7 @@ export const ENTRIES: readonly Entry[] = [
         <Row label="horizontal（分裂按钮）">
           <ButtonGroup>
             <Button variant="outline">保存</Button>
-            <Button variant="outline" size="icon-md">
+            <Button variant="outline" size="icon-md" aria-label="更多操作">
               <Icon name="chevron-down" size="sm" />
             </Button>
           </ButtonGroup>
@@ -2286,7 +2294,11 @@ export const ENTRIES: readonly Entry[] = [
             <InputGroupAddon>
               <Icon name="mail" size="sm" />
             </InputGroupAddon>
-            <InputGroupInput aria-invalid defaultValue="not-an-email" />
+            <InputGroupInput
+              aria-label="邮箱格式错误示例"
+              aria-invalid
+              defaultValue="not-an-email"
+            />
           </InputGroup>
         </Row>
       </div>
@@ -4187,60 +4199,6 @@ function FilterPopoverDemo() {
           ]}
         />
       </FilterBar>
-    </Row>
-  );
-}
-
-function FilterPanelDemo() {
-  const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState<FilterPanelValue>({
-    providerId: ["github"],
-  });
-  return (
-    <Row label="工具行：搜索 + 筛选钮（带已选数）；面板在左">
-      <FilterBar
-        className="w-full"
-        search={<Input className="w-56" placeholder="搜索能力…" />}
-        onReset={() => setValue({})}
-      >
-        <FilterPanelTrigger
-          label="筛选"
-          activeCount={countFilterPanelValue(value)}
-          onClick={() => setOpen(true)}
-        />
-      </FilterBar>
-      <FilterPanel
-        open={open}
-        onClose={() => setOpen(false)}
-        title="筛选能力"
-        applyLabel="应用"
-        clearLabel="清空"
-        closeLabel="关闭"
-        emptyLabel="暂无可选值"
-        value={value}
-        onApply={setValue}
-        facets={[
-          {
-            id: "primitiveType",
-            label: "类型",
-            options: [
-              { value: "connector", label: "连接器", count: 612 },
-              { value: "executor", label: "执行器", count: 41 },
-              { value: "skill", label: "技能", count: 233 },
-            ],
-          },
-          {
-            id: "providerId",
-            label: "来源",
-            options: [
-              { value: "github", label: "github", count: 88 },
-              { value: "slack", label: "slack", count: 31 },
-              { value: "notion", label: "notion", count: 17 },
-            ],
-          },
-          { id: "ownerRef", label: "Owner", options: [] },
-        ]}
-      />
     </Row>
   );
 }

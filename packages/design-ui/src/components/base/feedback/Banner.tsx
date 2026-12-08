@@ -78,7 +78,7 @@ function Banner({
         <span
           data-slot="notification-description"
           className={cn(
-            "row-start-2 col-end-[-1] min-w-0 break-words text-body-small opacity-muted",
+            "row-start-2 col-end-[-1] min-w-0 break-words text-body-small",
             notificationTextColumn(!!iconName),
           )}
         >

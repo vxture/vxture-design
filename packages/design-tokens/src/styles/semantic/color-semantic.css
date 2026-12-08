@@ -36,8 +36,8 @@
 
   /* content */
   --foreground: var(--vx-color-neutral-900);
-  --muted-foreground: var(--vx-color-neutral-500);
-  --content-tertiary: var(--vx-color-neutral-400);
+  --muted-foreground: var(--vx-color-neutral-600);
+  --content-tertiary: var(--vx-color-neutral-600);
   --content-disabled: var(--vx-color-neutral-300);
   --content-on-fill: var(--vx-color-white);
   --link: var(--vx-color-brand-600);

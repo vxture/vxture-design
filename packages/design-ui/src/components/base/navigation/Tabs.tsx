@@ -80,7 +80,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
             iconInset,
             // 未选中的标签压到 60% 而不是换成 muted-foreground：同一组标签里
             // 选中与未选中应当是同一种颜色的深浅，换个色号会读成两类东西。
-            "text-foreground/60 hover:text-foreground",
+            "text-muted-foreground hover:text-foreground",
             "data-active:bg-card data-active:text-foreground data-active:shadow-raised",
           ),
           className,

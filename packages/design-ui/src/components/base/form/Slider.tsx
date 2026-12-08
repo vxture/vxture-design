@@ -15,6 +15,8 @@ export function Slider<Value extends number | readonly number[] = number[]>({
   defaultValue,
   min = 0,
   max = 100,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: SliderProps<Value>) {
   const values = Array.isArray(value)
@@ -42,6 +44,8 @@ export function Slider<Value extends number | readonly number[] = number[]>({
           <SliderPrimitive.Thumb
             key={index}
             index={index}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             className={cn(
               "block size-icon-sm shrink-0 rounded-full border border-primary bg-background shadow-raised",
               interactive,

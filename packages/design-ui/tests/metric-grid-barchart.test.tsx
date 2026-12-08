@@ -334,7 +334,7 @@ describe("BarChart · 图上要有数字", () => {
       screen.getByRole("group", { name: "30 天用量" }),
     ).toBeInTheDocument();
     // 内层 img 的名字是当前读数，随键盘移动而变
-    expect(screen.getByRole("img", { name: "1 日: 1" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "1 日: 1" })).toBeInTheDocument();
   });
 
   /** 纵轴三档刻度长显示——没有它，同样形状的图可能是 1 万也可能是 100 万。 */
@@ -373,7 +373,7 @@ describe("BarChart · 图上要有数字", () => {
       />,
     );
     expect(screen.getByText("峰值")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "2 日: 9" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "2 日: 9" })).toBeInTheDocument();
   });
 
   it("不给 peakLabel 就不显示前缀（DS 零语言假设）", () => {
@@ -386,7 +386,7 @@ describe("BarChart · 图上要有数字", () => {
       />,
     );
     // 前缀让位给峰值那根自己的标签
-    expect(screen.getByRole("img", { name: "2 日: 9" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "2 日: 9" })).toBeInTheDocument();
   });
 
   it("selects a zero-value slot and reveals the full description", async () => {
@@ -404,7 +404,7 @@ describe("BarChart · 图上要有数字", () => {
         ]}
       />,
     );
-    const plot = screen.getByRole("img");
+    const plot = screen.getByRole("group", { name: "Peak: 3" });
     await user.tab();
     expect(plot).toHaveFocus();
     await user.keyboard("{End}");
@@ -438,13 +438,13 @@ describe("BarChart · 图上要有数字", () => {
         ]}
       />,
     );
-    const plot = screen.getByRole("img", { name: "2 日: 9" });
+    const plot = screen.getByRole("group", { name: "2 日: 9" });
     plot.focus();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("img", { name: "3 日: 5" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "3 日: 5" })).toBeInTheDocument();
     await user.keyboard("{Home}");
-    expect(screen.getByRole("img", { name: "1 日: 3" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "1 日: 3" })).toBeInTheDocument();
     await user.keyboard("{End}");
-    expect(screen.getByRole("img", { name: "3 日: 5" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "3 日: 5" })).toBeInTheDocument();
   });
 });

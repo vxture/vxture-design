@@ -4,12 +4,16 @@
 
 | 包                       | 版本   | 职责                                                              | 依赖              |
 | ------------------------ | ------ | ----------------------------------------------------------------- | ----------------- |
-| `@vxture/design-tokens`  | 3.0.0  | T1 原子层（Tailwind theme 的完整镜像）+ T2 语义层                 | 无 `@vxture` 依赖 |
-| `@vxture/design-ui`      | 7.0.0  | 组件实现                                                          | design-tokens     |
-| `@vxture/design-system`  | 10.0.0 | 伞包 + 运行时接线（主题 / 密度 / 字号 provider、shell、品牌样式） | tokens + ui       |
+| `@vxture/design-tokens`  | 6.0.0  | T1 原子层（Tailwind theme 的完整镜像）+ T2 语义层                 | 无 `@vxture` 依赖 |
+| `@vxture/design-ui`      | 14.1.0 | 组件实现                                                          | design-tokens     |
+| `@vxture/design-system`  | 17.1.0 | 伞包 + 运行时接线（主题 / 密度 / 字号 provider、shell、品牌样式） | tokens + ui       |
 | `@vxture/design-preview` | —      | 预览面（**私有，不发布**）——DS 唯一的真实渲染消费方               | design-system     |
 
 依赖是单向的，没有循环，也**不依赖任何平台包**。
+
+## 当前候选状态
+
+上表是已发布 manifest 基线，不是本分支的发布版本。本分支为 Base UI 1.9.0 的未发布 major 候选：UI/system 必须 major，版本号在正式发布准备 PR 决定。破坏 API 与迁移见 [定稿审计](docs/088-finalization-audit.md)。预览固定使用 3060；当前证据、未验范围与发布条件由该记录统一列出。
 
 ## 上手
 
@@ -17,8 +21,8 @@
 pnpm install
 pnpm build            # 必须按 tokens → ui → system 的顺序，脚本已固化
 pnpm test:guardrails  # 先证明仪器活着
-pnpm guardrails       # 十一道守卫
-pnpm test             # 808 条用例
+pnpm guardrails       # 当前完整守卫链
+pnpm test             # 全工作区行为测试
 ```
 
 `pnpm build` 的顺序是硬约束：伞包的类型引用的是另两包的**产物**（`.d.ts`），
@@ -29,15 +33,15 @@ pnpm test             # 808 条用例
 正常工作的表现都是「绿」；自测会逐条喂一份已知有病的输入，确认它真的出声。
 判据见 [`docs/070-audit-playbook.md`](./docs/070-audit-playbook.md) §1.1。
 
-## 十一道守卫
+## 工程守卫
 
-`pnpm guardrails` 串起来一次跑完，十一条**全部有变异用例**。
+`pnpm guardrails` 串起来一次跑完，对应守卫均有变异用例，数量以脚本为准。
 
 | 命令                        | 守什么                                                                                                 |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `lint:design-tokens`        | T1 与 Tailwind 基线同步、T2 生成物同步、工具类真能产出、明暗/密度/字号三轴的键集一致                   |
 | `lint:design`               | DS 规范（存量债由 baseline 钉住）                                                                      |
-| `lint:design-classes`       | 组件类名**真能产出**——982 处类名喂进真实的 Tailwind 编译器                                             |
+| `lint:design-classes`       | 组件类名**真能产出**——源码类名喂进真实的 Tailwind 编译器                                               |
 | `lint:design-exports`       | 公开入口快照，改导出面必须显式重生成                                                                   |
 | `lint:design-preview`       | 每个组件都有预览条目                                                                                   |
 | `lint:design-i18n`          | 组件里不出现中日韩字符——文案由调用方传入                                                               |

@@ -21,7 +21,7 @@
  */
 
 import * as React from "react";
-import { DayPicker, type DayButtonProps } from "react-day-picker";
+import { DayPicker, DayButton, type DayButtonProps } from "react-day-picker";
 import { cn } from "../../../utils/cn";
 import { Icon, type IconName } from "../../../icons";
 import { interactive } from "../../../styles/recipes";
@@ -37,7 +37,7 @@ const CHEVRON_ICONS: Record<"up" | "down" | "left" | "right", IconName> = {
 };
 
 function CalendarDayButton({
-  day: _day,
+  day,
   modifiers,
   className,
   ...props
@@ -48,7 +48,9 @@ function CalendarDayButton({
     !modifiers["range_end"] &&
     !modifiers["range_middle"];
   return (
-    <button
+    <DayButton
+      day={day}
+      modifiers={modifiers}
       className={cn(
         "flex size-control-lg items-center justify-center rounded-md text-body-small",
         interactive,

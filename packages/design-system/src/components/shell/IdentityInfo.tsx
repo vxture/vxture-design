@@ -185,7 +185,7 @@ function UserMark({
       )}
     >
       {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
-      <AvatarFallback delay={0} aria-label={alt ?? "User avatar"}>
+      <AvatarFallback delay={0} role="img" aria-label={alt ?? "User avatar"}>
         <span className="text-title-default leading-none">{fallback}</span>
       </AvatarFallback>
     </Avatar>

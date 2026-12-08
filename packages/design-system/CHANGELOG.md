@@ -2,6 +2,10 @@
 
 ## Unreleased — Base UI major candidate
 
+- Finalization: remove deprecated FilterPanel/FilterPanelTrigger/countFilterPanelValue and their types; use FilterPopover, with draft workflows composed by Framework. Remove LevelMarker (use full-bleed Avatar for pictures, circle Badge for labels), InputOTP size/variant axes, and ViewModeSwitch appearance. OTP maxLength automatically groups6/8 as3-3/4-4.
+- Range DatePicker uses two months, hides outside-month duplicates and commits draft only on Apply; cancel/close discard. Calendar reuses upstream DayButton keyboard focus. Drawer defaults to panel-md512px.
+- Primary roles use body-default, panel titles title-lg; Command and Accordion body corrected. Muted text contrast, notification description contrast, slider input names, shell progress/avatar/badge semantics and chart grouping corrected. Automated WCAG page/surface checks supplement existing geometry/interaction matrices; manual assistive-technology review remains separate.
+
 - Replace direct Radix primitives with Base UI 1.9.0; migrate render/nativeButton, event details, focus lifecycle and state attributes. DS token styling stays authoritative.
 - Adopt compositional Combobox/Empty/Pagination; retain data recipes as SearchSelect/EmptyState/DataPagination. InputGroup uses four official align names and shared action/text/textarea slots.
 - Move five page templates and fixed HeaderTools recipe to app-framework. Theme/content-width/sidebar persistence and SSR bootstrap belong to Framework; DS no longer writes preference cookies or marks the application ready.

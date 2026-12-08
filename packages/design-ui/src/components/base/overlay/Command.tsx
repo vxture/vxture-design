@@ -128,7 +128,7 @@ const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
         <CommandPrimitive.Input
           ref={ref}
           className={cn(
-            "flex h-control-md w-full bg-transparent py-sm text-body-small outline-none",
+            "flex h-control-md w-full bg-transparent py-sm text-body-default outline-none",
             "placeholder:text-muted-foreground",
             "disabled:cursor-not-allowed disabled:opacity-disabled",
             className,
@@ -163,7 +163,7 @@ const CommandEmpty = React.forwardRef<HTMLDivElement, CommandEmptyProps>(
       <CommandPrimitive.Empty
         ref={ref}
         className={cn(
-          "py-lg text-center text-body-small text-muted-foreground",
+          "py-lg text-center text-body-default text-muted-foreground",
           className,
         )}
         {...props}
@@ -196,7 +196,7 @@ const CommandItem = React.forwardRef<HTMLDivElement, CommandItemProps>(
       <CommandPrimitive.Item
         ref={ref}
         className={cn(
-          "relative flex cursor-default select-none items-center gap-xs rounded-sm px-sm py-xs text-body-small outline-none transition-colors",
+          "relative flex cursor-default select-none items-center gap-xs rounded-sm px-sm py-xs text-body-default outline-none transition-colors",
           inlineIcon,
           // ⚠ cmdk 发的是带值属性：data-selected="true" / data-disabled="true"。
           "data-[selected=true]:bg-accent data-[selected=true]:text-foreground",

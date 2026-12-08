@@ -162,8 +162,8 @@ export const STANDALONE_COLORS = [
   ["surface-inverse", "neutral-900", "neutral-100"],
   /* content */
   ["foreground", "neutral-900", "neutral-50"],
-  ["muted-foreground", "neutral-500", "neutral-300"],
-  ["content-tertiary", "neutral-400", "neutral-400"],
+  ["muted-foreground", "neutral-600", "neutral-300"],
+  ["content-tertiary", "neutral-600", "neutral-400"],
   ["content-disabled", "neutral-300", "neutral-600"],
   ["content-on-fill", "white", "white"],
   ["link", "brand-600", "brand-400"],
