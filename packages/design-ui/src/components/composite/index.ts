@@ -45,7 +45,8 @@ export * from "./structure/PanelItem";
 export * from "./structure/Section";
 export * from "./structure/SectionHeader";
 export * from "./structure/SectionNav";
-export * from "./structure/ViewHeader";
+export { ViewHeader } from "./structure/ViewHeader";
+export type { PageHeaderProps } from "./structure/ViewHeader";
 
 export * from "./data/PhoneNumber";
 
