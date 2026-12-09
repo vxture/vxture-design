@@ -842,17 +842,6 @@ export interface ShellPanelSlot {
 export interface ShellPanelSlotsProps {
   /** 整排的无障碍名，例如"账户标识"。 */
   label: string;
-  /** 排首的引导图标（可选）。 */
-  leadIcon?: IconName | undefined;
-  /**
-   * 导引列宽度：
-   * - `"row"`（默认）与其余各行的图标同宽，槽位落在行内容列上；
-   * - `"identity"` 与面板头部的标识块同宽，槽位落在**头部标题文字**那一列上。
-   *
-   * 槽位排通常紧跟在头部之后、讲的是同一个主体（谁的徽章），排在标题正下方
-   * 比排在行内容列更说得通——所以头部下面第一排一般用 `"identity"`。
-   */
-  lead?: "row" | "identity" | undefined;
   slots: ReadonlyArray<ShellPanelSlot>;
   /** Four or five stable positions; missing items retain a quiet placeholder. */
   capacity?: 4 | 5;
@@ -865,8 +854,6 @@ export interface ShellPanelSlotsProps {
  */
 export function ShellPanelSlots({
   label,
-  leadIcon,
-  lead = "row",
   slots,
   capacity = 5,
   className,
@@ -879,15 +866,13 @@ export function ShellPanelSlots({
         "flex items-center",
         "min-h-control-md",
         ROW_INSET,
-        ROW_GAP,
         className,
       )}
     >
-      <RowLead icon={leadIcon} width={lead} />
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center justify-between px-2xs"
+        className="flex min-w-0 flex-1 items-center justify-between"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];

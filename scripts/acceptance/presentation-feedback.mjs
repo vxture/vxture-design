@@ -273,6 +273,11 @@ try {
               ),
             ].map((e) => ({
               count: e.children.length,
+              row: rect(e.parentElement),
+              rowPadding: parseFloat(
+                getComputedStyle(e.parentElement).paddingLeft,
+              ),
+              rowChildren: e.parentElement.children.length,
               rect: rect(e),
               scroll: e.scrollWidth,
               items: [...e.children].map(rect),
@@ -448,6 +453,18 @@ try {
             Number(measurements.scope.secondary),
         );
         for (const slots of measurements.markers) {
+          assert.equal(
+            slots.rowChildren,
+            1,
+            "Badges own the complete row, without a leading icon or spacer",
+          );
+          assert.ok(slots.rowPadding > 0);
+          assert.ok(
+            Math.abs(slots.rect.x - slots.row.x - slots.rowPadding) < 0.2 &&
+              Math.abs(slots.row.right - slots.rect.right - slots.rowPadding) <
+                0.2,
+            "Badge row uses the shared symmetric content inset",
+          );
           const gaps = slots.items
             .slice(1)
             .map((item, index) => item.x - slots.items[index].right);

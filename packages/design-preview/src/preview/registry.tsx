@@ -3227,8 +3227,6 @@ function useFigmaUserPanel() {
     extras: (
       <ShellPanelSlots
         label="账户标识"
-        lead="row"
-        leadIcon="seal-check"
         slots={[
           { key: "s1", src: badgeArtwork1.src, label: "徽章图片 · 银色等级" },
           { key: "s2", src: badgeArtwork2.src, label: "徽章图片 · 金色等级" },
