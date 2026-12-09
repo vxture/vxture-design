@@ -93,3 +93,7 @@ ID01来源核查：shadcn官方Avatar的Base UI实现采用AvatarImage aspect-sq
 切换租户不再预览手写Button+两个Icon，改为标准ShellPanelRow作为ShellScopePanel唯一触发器；ShellPanelRow支持原生按钮属性及ref透传，因此Base UI trigger事件/ARIA/焦点归还共用，不另定义一套行样式。前导图标弱化色、px-sm、gap-md、默认行高与12px尾标均复用现有行实现。
 
 账户徽章：前导行图标保留原列，后面的account-marker-slots作为独立组，justify-between+px-xs平均分布和对称内距；保持已批准默认24px徽章底座及16pxglyph，不引入未经批准的新尺寸。新增27组浏览器实测三面板标题/说明一致、两组织Logo加载满铺、标准切换行尺寸/颜色一致、徽章相邻空隙与左右边距一致。最终同SHA工程/预览/Framework证据另行核验；新增例外0。
+
+## IT01 身份名称截断与全称提示（2026-12-09）
+
+用户要求身份title过长时单行省略并悬停显示全称。IdentityCopy共同底座改为min-w-0/flex-1/truncate，完整字符串或数字通过原生title提供悬停全称；DOM文字保持完整，不裁剪可访问名称。标题右侧认证/租户类型槽独立shrink-0，不挤压或覆盖。独立User/TenantIdentity、ShellPanelHeader和Scope二级面板一起消费，未另设字号/宽度例外。已有27组浏览器矩阵增加临时长名称测量，检查单行省略、完整title、字高不增长及徽章不重叠。新增例外0；最终同SHA证据另验。

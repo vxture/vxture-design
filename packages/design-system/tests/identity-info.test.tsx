@@ -94,3 +94,17 @@ it("image mode uses the canonical user default while icon mode ignores personali
   expect(container.querySelector('[data-mark-mode="icon"] svg')).not.toBeNull();
   expect(container.querySelector("img")).toBeNull();
 });
+
+it("standalone identity names truncate without losing the full accessible or hover text", () => {
+  const fullName =
+    "A very long organization name that must fit its available title column";
+  const { container } = render(
+    <TenantIdentity name={fullName} secondary="Workspace" href="/tenant" />,
+  );
+  const name = container.querySelector('[data-slot="identity-name"]');
+  expect(name).toHaveClass("truncate", "min-w-0", "flex-1");
+  expect(name).toHaveAttribute("title", fullName);
+  expect(
+    screen.getByRole("link", { name: /A very long organization name/ }),
+  ).toBeInTheDocument();
+});

@@ -120,15 +120,22 @@ export function IdentityCopy({
       <span className="flex min-w-0 items-center justify-between gap-sm">
         <span
           data-slot="identity-name"
+          title={
+            typeof name === "string" || typeof name === "number"
+              ? String(name)
+              : undefined
+          }
           className={cn(
-            "min-w-0 break-words",
+            "min-w-0 flex-1 truncate",
             textRoles.panelTitle,
             tone === "muted" ? "text-muted-foreground" : "text-foreground",
           )}
         >
           {name}
         </span>
-        {nameAside}
+        {nameAside != null ? (
+          <span className="shrink-0">{nameAside}</span>
+        ) : null}
       </span>{" "}
       {secondary != null ? (
         <span

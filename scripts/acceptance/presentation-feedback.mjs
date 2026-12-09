@@ -146,6 +146,33 @@ try {
             padding: getComputedStyle(image.parentElement).padding,
             loaded: image.complete && image.naturalWidth > 0,
           }));
+          const truncation = [
+            ...document.querySelectorAll(
+              '#c-IdentityInfo [data-identity-mode="standalone"] [data-slot="identity-name"],#c-ShellPanel [data-slot="shell-panel-header"] [data-slot="identity-name"]',
+            ),
+          ].map((e) => {
+            const oldText = e.textContent,
+              oldTitle = e.getAttribute("title");
+            const longName =
+              "Very long organization and user name for a single truncated title";
+            e.textContent = longName;
+            const css = getComputedStyle(e),
+              box = rect(e),
+              aside = e.nextElementSibling;
+            const result = {
+              overflow: css.textOverflow,
+              whiteSpace: css.whiteSpace,
+              clipped: css.overflow,
+              scroll: e.scrollWidth,
+              width: e.clientWidth,
+              height: box.h,
+              line: parseFloat(css.lineHeight),
+              fullHover: oldTitle === oldText,
+              asideOverlap: aside ? box.right > rect(aside).x + 0.1 : false,
+            };
+            e.textContent = oldText;
+            return result;
+          });
           const panelNames = [
             ...document.querySelectorAll(
               '#c-ShellPanel [data-slot="shell-panel-header"] [data-slot="identity-name"]',
@@ -201,6 +228,7 @@ try {
             identities,
             resourceHeaders,
             panelNames,
+            truncation,
             panelSupporting,
             resourceActions,
             standalone,
@@ -312,6 +340,20 @@ try {
               (m) => m.images === 0 && m.text === "" && m.icons === 1,
             ),
           "System icon mode never falls back to initials or uploaded avatars",
+        );
+        assert.ok(
+          measurements.truncation.length >= 7 &&
+            measurements.truncation.every(
+              (t) =>
+                t.overflow === "ellipsis" &&
+                t.whiteSpace === "nowrap" &&
+                t.clipped === "hidden" &&
+                t.scroll > t.width &&
+                t.height <= t.line + 0.2 &&
+                t.fullHover &&
+                !t.asideOverlap,
+            ),
+          "Shared identity titles ellipsize on one line, keep full hover text and reserve badge space",
         );
         assert.equal(
           measurements.panelNames.length,
