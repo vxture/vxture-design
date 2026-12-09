@@ -11,6 +11,11 @@
 import * as React from "react";
 import markerPng from "./assets/marker-example.png";
 import markerJpg from "./assets/marker-example.jpg";
+import badgeArtwork1 from "@vxture/design-system/assets/icons/levels/01.svg";
+import badgeArtwork2 from "@vxture/design-system/assets/icons/levels/02.svg";
+import badgeArtwork3 from "@vxture/design-system/assets/icons/levels/03.svg";
+import badgeArtwork4 from "@vxture/design-system/assets/icons/levels/04.svg";
+import badgeArtwork5 from "@vxture/design-system/assets/icons/levels/05.svg";
 import brandMark from "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg";
 import {
   AgentAvatar,
@@ -3223,11 +3228,16 @@ function useFigmaUserPanel() {
         lead="row"
         leadIcon="seal-check"
         slots={[
-          { key: "s1", icon: "seal-check", label: "实名", earned: true },
-          { key: "s2", icon: "shield", label: "安全", earned: true },
-          { key: "s3", icon: "star", label: "会员" },
-          { key: "s4", icon: "medal", label: "贡献" },
-          { key: "s5", icon: "gift", label: "权益" },
+          { key: "s1", src: badgeArtwork1.src, label: "徽章图片 · 银色等级" },
+          { key: "s2", src: badgeArtwork2.src, label: "徽章图片 · 金色等级" },
+          { key: "s3", src: badgeArtwork3.src, label: "徽章图片 · 蓝色等级" },
+          { key: "s4", src: badgeArtwork4.src, label: "徽章图片 · 紫色等级" },
+          {
+            key: "s5",
+            src: badgeArtwork5.src,
+            label: "徽章图片 · 特别等级",
+            earned: false,
+          },
         ]}
       />
     ),

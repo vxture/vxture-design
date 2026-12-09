@@ -24,6 +24,15 @@ try {
       (image) => image.complete && image.naturalWidth > 0,
     ),
   );
+  await page.waitForFunction(() => {
+    const badges = [
+      ...document.querySelectorAll('[data-slot="account-marker"] img'),
+    ];
+    return (
+      badges.length === 5 &&
+      badges.every((image) => image.complete && image.naturalWidth > 0)
+    );
+  });
   for (const width of [390, 853, 1579])
     for (const density of ["compact", "default", "comfortable"])
       for (const font of ["small", "default", "large"]) {
@@ -268,6 +277,15 @@ try {
               scroll: e.scrollWidth,
               items: [...e.children].map(rect),
               padding: parseFloat(getComputedStyle(e).paddingLeft),
+              images: [...e.querySelectorAll("img")].map((image) => ({
+                rect: rect(image),
+                frame: rect(image.closest('[data-slot="account-marker"]')),
+                loaded: image.complete && image.naturalWidth > 0,
+                fit: getComputedStyle(image).objectFit,
+                padding: getComputedStyle(image.parentElement).padding,
+                radius: getComputedStyle(image.parentElement).borderRadius,
+              })),
+              embeddedIcons: e.querySelectorAll("svg").length,
             })),
           };
         });
@@ -446,6 +464,28 @@ try {
           );
           assert.equal(slots.count, 5);
           assert.ok(slots.scroll <= slots.rect.w + 1);
+          assert.equal(
+            slots.embeddedIcons,
+            0,
+            "Badge artwork is an image, never an inset DS icon",
+          );
+          assert.equal(slots.images.length, 5);
+          for (const image of slots.images) {
+            assert.ok(image.loaded);
+            assert.equal(image.frame.w, 40);
+            assert.equal(image.frame.h, 40);
+            assert.ok(
+              Math.abs(image.rect.w - image.frame.w) < 0.1 &&
+                Math.abs(image.rect.h - image.frame.h) < 0.1,
+            );
+            assert.equal(image.fit, "cover");
+            assert.equal(image.padding, "0px");
+            assert.equal(
+              image.radius,
+              "0px",
+              "Artwork keeps its own silhouette",
+            );
+          }
         }
         assert.ok(measurements.presence.length > 0);
         for (const dot of measurements.presence)

@@ -831,10 +831,11 @@ export function ShellPanelMeterRow({
 
 export interface ShellPanelSlot {
   key: string;
-  icon: IconName;
+  /** Host-owned badge artwork (PNG, JPG, SVG or another browser image format). */
+  src: string;
   /** 悬停说明；同时作为无障碍名。 */
   label: string;
-  /** 已获得 = 实心高亮；未获得 = 灰底轮廓（"这里还有位置，但没解锁"）。 */
+  /** Defaults to earned; locked artwork is muted without replacing its image. */
   earned?: boolean | undefined;
 }
 
@@ -859,7 +860,7 @@ export interface ShellPanelSlotsProps {
 }
 
 /**
- * 一排徽章槽位：固定数量的位置，已获得的点亮、未获得的留灰。DS 只认识
+ * 一排满铺图片徽章：固定数量的位置，已获得的保留原图、未获得的弱化。DS 只认识
  * "槽位有没有点亮"，不认识槽位代表什么（等级、角色、成就都行）。
  */
 export function ShellPanelSlots({
@@ -876,14 +877,14 @@ export function ShellPanelSlots({
       aria-label={label}
       className={cn(
         "flex items-center border border-transparent",
-        ROW_HEIGHT,
+        "min-h-control-lg",
         ROW_INSET,
         ROW_GAP,
         className,
       )}
     >
       <RowLead icon={leadIcon} width={lead} />
-      {/* 槽位是一串同形同色的圆，间距太小会读成一条连续的色带，数不清有几个。 */}
+      {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
         className="flex min-w-0 flex-1 items-center justify-between gap-xs px-xs"
@@ -893,25 +894,38 @@ export function ShellPanelSlots({
           return slot ? (
             <span
               key={slot.key}
+              data-slot="account-marker"
               title={slot.label}
               role="img"
               aria-label={slot.label}
               className={cn(
-                // 32px row, 24px medal base and 16px glyph leave clear breathing room.
-                "inline-grid size-icon-lg place-items-center rounded-full transition-colors duration-fast",
-                slot.earned
-                  ? "bg-primary/10 text-primary dark:bg-primary/20"
-                  : "bg-muted text-muted-foreground",
+                "block size-control-lg shrink-0",
+                slot.earned === false && "grayscale opacity-muted",
               )}
             >
-              <Icon name={slot.icon} size="sm" />
+              <Avatar
+                key={slot.src}
+                data-slot="account-marker-frame"
+                className="size-full rounded-none bg-transparent"
+              >
+                <AvatarImage
+                  src={slot.src}
+                  alt=""
+                  className="size-full rounded-none object-cover"
+                />
+                <AvatarFallback
+                  delay={0}
+                  aria-hidden="true"
+                  className="size-full rounded-sm border border-dashed border-border bg-transparent"
+                />
+              </Avatar>
             </span>
           ) : (
             <span
               key={`empty-${index}`}
               data-slot="account-marker-placeholder"
               aria-hidden="true"
-              className="size-icon-lg shrink-0 rounded-full border border-dashed border-border"
+              className="size-control-lg shrink-0 rounded-sm border border-dashed border-border"
             />
           );
         })}

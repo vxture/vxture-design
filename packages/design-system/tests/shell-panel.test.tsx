@@ -650,8 +650,8 @@ describe("ShellPanelRow · 值的单位与语气", () => {
 
 describe("ShellPanelSlots · 一排槽位", () => {
   const SLOTS = [
-    { key: "a", icon: "settings" as const, label: "已解锁的", earned: true },
-    { key: "b", icon: "list" as const, label: "没解锁的" },
+    { key: "a", src: "/badges/verified.png", label: "已解锁的", earned: true },
+    { key: "b", src: "/badges/locked.svg", label: "没解锁的", earned: false },
   ];
 
   it("整排是 group 并带名", () => {
@@ -666,23 +666,26 @@ describe("ShellPanelSlots · 一排槽位", () => {
     expect(earned).toHaveAttribute("title", "已解锁的");
   });
 
-  /** 已获得 = 实心高亮；未获得 = 灰底轮廓（「这里还有位置，但没解锁」）。 */
+  /** Unlocked artwork keeps its color; locked artwork is muted. */
   it("已获得与未获得画得不一样", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const earned = screen.getByLabelText("已解锁的");
     const unearned = screen.getByLabelText("没解锁的");
-    expect(hasClass(earned, "text-primary")).toBe(true);
-    expect(hasClass(unearned, "opacity-muted")).toBe(false);
-    expect(hasClass(unearned, "text-primary")).toBe(false);
+    expect(hasClass(earned, "grayscale")).toBe(false);
+    expect(hasClass(unearned, "opacity-muted")).toBe(true);
+    expect(hasClass(unearned, "grayscale")).toBe(true);
   });
 
-  it("32px panel row uses a visible 24px medal base", () => {
+  it("image badges use their own 40px default with no icon inset or circle mask", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const group = screen.getByRole("group", { name: "账户标识" });
     const earned = screen.getByLabelText("已解锁的");
-    expect(hasClass(group, "h-control-md")).toBe(true);
-    expect(hasClass(earned, "size-icon-lg")).toBe(true);
-    expect(hasClass(earned, "size-icon-md")).toBe(false);
+    expect(hasClass(group, "min-h-control-lg")).toBe(true);
+    expect(hasClass(earned, "size-control-lg")).toBe(true);
+    expect(earned.querySelector("svg")).toBeNull();
+    expect(
+      earned.querySelector('[data-slot="account-marker-frame"]'),
+    ).toHaveClass("size-full", "rounded-none");
   });
 
   it("空槽位列表也渲染得出容器", () => {
@@ -1237,7 +1240,7 @@ it("account marker capacity is bounded, missing items keep stable placeholders",
     <ShellPanelSlots
       label="Markers"
       capacity={4}
-      slots={[{ key: "one", icon: "star", label: "One" }]}
+      slots={[{ key: "one", src: "/badges/one.jpg", label: "One" }]}
     />,
   );
   expect(
@@ -1251,7 +1254,7 @@ it("account marker capacity is bounded, missing items keep stable placeholders",
       label="Markers"
       slots={Array.from({ length: 8 }, (_, i) => ({
         key: String(i),
-        icon: "star" as const,
+        src: `/badges/${i}.svg`,
         label: String(i),
       }))}
     />,

@@ -97,3 +97,7 @@ ID01来源核查：shadcn官方Avatar的Base UI实现采用AvatarImage aspect-sq
 ## IT01 身份名称截断与全称提示（2026-12-09）
 
 用户要求身份title过长时单行省略并悬停显示全称。IdentityCopy共同底座改为min-w-0/flex-1/truncate，完整字符串或数字通过原生title提供悬停全称；DOM文字保持完整，不裁剪可访问名称。标题右侧认证/租户类型槽独立shrink-0，不挤压或覆盖。独立User/TenantIdentity、ShellPanelHeader和Scope二级面板一起消费，未另设字号/宽度例外。已有27组浏览器矩阵增加临时长名称测量，检查单行省略、完整title、字高不增长及徽章不重叠。新增例外0；最终同SHA证据另验。
+
+## BI01 账户徽章使用满铺图片（2026-12-09）
+
+用户要求账户标识后面的多枚徽章作为图片展示，并放大以减少稀疏感。ShellPanelSlot 改为 src/label/earned 数据，不再接收 icon；不同类型、等级图片由宿主指定，DS 不建立五级映射。ShellPanelSlots 自身默认图片框由24px改为40px，使用现有 control-lg 尺度，零padding、object-cover、无圆形遮罩和着色圆底；图片自行决定轮廓。前导行icon保持原列、原尺寸，与图片组分离。earned缺省为true，false仅弱化原图；加载失败和缺失位置同尺寸占位。保留4/5个位置与组内两端对齐，预览以已有SVG等级资源演示自定义图片，不恢复LevelMarker组件或固定等级规则。更新PNG/JPG/SVG数据入口测试及27组浏览器图片加载/满铺/40px/无icon/间距验收。该变化是用户要求的组件默认重定义，不是调用方尺寸例外；新增例外0。最终同SHA工程和预览证据另验。
