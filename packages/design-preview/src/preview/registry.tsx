@@ -4866,8 +4866,8 @@ function ShellPanelDemo() {
 function IdentityInfoDemo() {
   return (
     <div className="flex flex-col gap-lg">
-      <div className="grid gap-sm sm:grid-cols-2">
-        <div className="flex flex-col gap-xs">
+      <div className="grid grid-cols-1 gap-sm sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
             独立模式 · 租户
           </span>
@@ -4878,7 +4878,7 @@ function IdentityInfoDemo() {
             href="#tenant-details"
           />
         </div>
-        <div className="flex flex-col gap-xs">
+        <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
             独立模式 · 用户
           </span>

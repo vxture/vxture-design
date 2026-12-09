@@ -154,7 +154,9 @@ try {
             const oldText = e.textContent,
               oldTitle = e.getAttribute("title");
             const longName =
-              "Very long organization and user name for a single truncated title";
+              "Very long organization and user name for a single truncated title ".repeat(
+                3,
+              );
             e.textContent = longName;
             const css = getComputedStyle(e),
               box = rect(e),
