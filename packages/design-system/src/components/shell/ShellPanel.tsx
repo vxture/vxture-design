@@ -876,7 +876,7 @@ export function ShellPanelSlots({
       role="group"
       aria-label={label}
       className={cn(
-        "flex items-center border border-transparent",
+        "flex items-center",
         "min-h-control-md",
         ROW_INSET,
         ROW_GAP,
@@ -916,7 +916,7 @@ export function ShellPanelSlots({
                 <AvatarFallback
                   delay={0}
                   aria-hidden="true"
-                  className="size-full rounded-sm border border-dashed border-border bg-transparent"
+                  className="size-full rounded-sm bg-muted/30"
                 />
               </Avatar>
             </span>
@@ -925,7 +925,7 @@ export function ShellPanelSlots({
               key={`empty-${index}`}
               data-slot="account-marker-placeholder"
               aria-hidden="true"
-              className="size-media-xs shrink-0 rounded-sm border border-dashed border-border"
+              className="size-media-xs shrink-0 rounded-sm bg-muted/30"
             />
           );
         })}
