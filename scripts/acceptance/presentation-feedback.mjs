@@ -472,8 +472,8 @@ try {
           assert.equal(slots.images.length, 5);
           for (const image of slots.images) {
             assert.ok(image.loaded);
-            assert.equal(image.frame.w, 40);
-            assert.equal(image.frame.h, 40);
+            assert.equal(image.frame.w, 32);
+            assert.equal(image.frame.h, 32);
             assert.ok(
               Math.abs(image.rect.w - image.frame.w) < 0.1 &&
                 Math.abs(image.rect.h - image.frame.h) < 0.1,

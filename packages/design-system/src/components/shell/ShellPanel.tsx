@@ -877,7 +877,7 @@ export function ShellPanelSlots({
       aria-label={label}
       className={cn(
         "flex items-center border border-transparent",
-        "min-h-control-lg",
+        "min-h-control-md",
         ROW_INSET,
         ROW_GAP,
         className,
@@ -887,7 +887,7 @@ export function ShellPanelSlots({
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center justify-between gap-xs px-xs"
+        className="flex min-w-0 flex-1 items-center justify-between gap-2xs px-2xs"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -899,7 +899,7 @@ export function ShellPanelSlots({
               role="img"
               aria-label={slot.label}
               className={cn(
-                "block size-control-lg shrink-0",
+                "block size-media-xs shrink-0",
                 slot.earned === false && "grayscale opacity-muted",
               )}
             >
@@ -925,7 +925,7 @@ export function ShellPanelSlots({
               key={`empty-${index}`}
               data-slot="account-marker-placeholder"
               aria-hidden="true"
-              className="size-control-lg shrink-0 rounded-sm border border-dashed border-border"
+              className="size-media-xs shrink-0 rounded-sm border border-dashed border-border"
             />
           );
         })}

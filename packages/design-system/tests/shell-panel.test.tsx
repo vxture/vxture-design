@@ -676,12 +676,12 @@ describe("ShellPanelSlots · 一排槽位", () => {
     expect(hasClass(unearned, "grayscale")).toBe(true);
   });
 
-  it("image badges use their own 40px default with no icon inset or circle mask", () => {
+  it("image badges use their own 32px default with no icon inset or circle mask", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const group = screen.getByRole("group", { name: "账户标识" });
     const earned = screen.getByLabelText("已解锁的");
-    expect(hasClass(group, "min-h-control-lg")).toBe(true);
-    expect(hasClass(earned, "size-control-lg")).toBe(true);
+    expect(hasClass(group, "min-h-control-md")).toBe(true);
+    expect(hasClass(earned, "size-media-xs")).toBe(true);
     expect(earned.querySelector("svg")).toBeNull();
     expect(
       earned.querySelector('[data-slot="account-marker-frame"]'),
