@@ -116,7 +116,6 @@ BI01宽松密度复核：移除图片之间强制最小gap，仅用justify-betwe
 
 Framework展示站验证发现自建Launcher与Header视觉覆盖未消费DS标准。Framework迁用ShellHeader/ShellLauncher/ShellResourceMenu默认组件，DS资源面板在resources为空时不输出空资源Section，允许宿主在summary提供unknown/unlimited等受控资源状态；避免空段留白，新增回归验证。无字号/图标/宽度例外。最终构建与Framework交互证据另验。
 
-
 ## BA01 徽章独占行（2026-12-09）
 
 按用户批注，ShellPanelSlots 删除 lead/leadIcon 与引导占位列。图片徽章独占整行、两端均分，左右只使用与其他 ShellPanel 条目一致的 ROW_INSET；不增加额外内层 padding。保留 32px 满铺图片、无边框和五个稳定位置。预览与 Framework 消费一起移除旧参数，几何验收增加无前导列、整行对称留白断言。此为默认组件修正，无新增尺寸例外。
