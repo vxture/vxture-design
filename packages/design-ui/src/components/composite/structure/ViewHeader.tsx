@@ -13,6 +13,51 @@ import type { IconName, IconSize } from "../../../icons";
 import { hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
+export const headerColumns =
+  "grid grid-cols-1 items-end gap-x-md gap-y-md sm:grid-cols-[minmax(0,1fr)_auto]";
+
+export function HeaderContent({
+  icon,
+  children,
+  description,
+  action,
+  leadClassName,
+  copyClassName,
+}: Readonly<{
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  leadClassName?: string;
+  copyClassName?: string;
+}>) {
+  return (
+    <>
+      <div
+        data-slot="header-content"
+        className={cn("flex min-w-0 items-start", leadClassName)}
+      >
+        {icon}
+        <div
+          data-slot="header-copy"
+          className={cn("flex min-w-0 flex-1 flex-col gap-2xs", copyClassName)}
+        >
+          {children}
+          {description}
+        </div>
+      </div>
+      {action ? (
+        <div
+          data-slot="header-actions"
+          className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-end sm:col-start-2 sm:row-start-1"
+        >
+          {action}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 export interface PageHeaderProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
   "title"
@@ -49,49 +94,42 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
     return (
       <section
         ref={ref}
+        data-slot="view-header"
         className={cn(
-          "grid items-start gap-x-md gap-y-md pb-lg",
-          icon
-            ? "grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto]"
-            : "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]",
+          headerColumns,
+          "pb-lg",
           divider && ["border-b", hairline.field],
           className,
         )}
         {...props}
       >
-        {icon ? (
-          <span
-            className="mt-2xs shrink-0 text-primary-text"
-            aria-hidden="true"
-          >
-            <Icon name={icon} size={iconSize} fallback={iconFallback} />
-          </span>
-        ) : null}
-        <div className="flex min-w-0 flex-col gap-sm">
+        <HeaderContent
+          leadClassName="gap-md"
+          copyClassName="gap-sm"
+          icon={
+            icon ? (
+              <span
+                className="mt-2xs shrink-0 text-primary-text"
+                aria-hidden="true"
+              >
+                <Icon name={icon} size={iconSize} fallback={iconFallback} />
+              </span>
+            ) : null
+          }
+          description={
+            description ? (
+              <p className="text-body text-muted-foreground">{description}</p>
+            ) : null
+          }
+          action={action}
+        >
           <div className="flex flex-wrap items-center gap-sm">
-            {/* Ordinary headings share the sans family with Title and Body. */}
             <h1 className="min-w-0 wrap-anywhere font-sans text-heading-xl text-foreground">
               {title}
             </h1>
             {secondary}
           </div>
-          {description ? (
-            <p className="text-body text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-        {action ? (
-          <div
-            className={cn(
-              "flex flex-wrap items-center justify-end gap-sm sm:row-start-1",
-              description ? "self-end" : "self-center",
-              icon
-                ? "col-start-2 sm:col-start-3"
-                : "col-start-1 sm:col-start-2",
-            )}
-          >
-            {action}
-          </div>
-        ) : null}
+        </HeaderContent>
       </section>
     );
   },

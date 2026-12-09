@@ -181,18 +181,23 @@ try {
                 document.querySelector("#c-MetricListCard footer button"),
               ),
               headerActions: [
-                ...document.querySelectorAll("[data-slot=section-header]"),
+                ...document.querySelectorAll(
+                  '[data-slot="section-header"], [data-slot="view-header"]',
+                ),
               ]
                 .filter((e) =>
-                  ["有描述", "无描述", "无图标、无描述"].includes(
-                    e.querySelector("h3")?.textContent,
+                  /^(有描述|无描述|无图标、无描述|[一二三四]级标题)/.test(
+                    e.querySelector("h1,h2,h3,h4")?.textContent ?? "",
                   ),
                 )
                 .map((e) => {
-                  const title = e.querySelector("h3"),
+                  const title = e.querySelector("h1,h2,h3,h4"),
                     description = e.querySelector("p"),
-                    action = e.querySelector("button").parentElement;
+                    action = e.querySelector('[data-slot="header-actions"]');
                   return {
+                    content: rect(
+                      e.querySelector('[data-slot="header-content"]'),
+                    ),
                     title: rect(title),
                     description: description ? rect(description) : null,
                     action: rect(action),
@@ -265,7 +270,7 @@ try {
           }
           assert.equal(
             measurements.headerActions.length,
-            3,
+            7,
             "All header action specimens must exist",
           );
           for (const header of measurements.headerActions) {
@@ -275,23 +280,19 @@ try {
               "Header shows action and persistent more trigger",
             );
             if (width >= 640) {
-              if (header.description)
-                assert.ok(
-                  Math.abs(header.action.bottom - header.description.bottom) <
-                    0.1,
-                  "Multiline header actions align to content bottom",
-                );
-              else
-                assert.ok(
-                  Math.abs(
-                    (header.action.y +
-                      header.action.bottom -
-                      header.title.y -
-                      header.title.bottom) /
-                      2,
-                  ) < 0.1,
-                  "Single-line header actions align vertically centered",
-                );
+              assert.ok(
+                Math.abs(header.action.bottom - header.content.bottom) < 0.1,
+                "All heading levels align content and actions at the bottom",
+              );
+              assert.ok(
+                header.content.right <= header.action.x + 0.1,
+                "Content and actions form separate columns",
+              );
+            } else {
+              assert.ok(
+                header.action.y >= header.content.bottom,
+                "Narrow headers move actions below content",
+              );
             }
           }
           assert.equal(

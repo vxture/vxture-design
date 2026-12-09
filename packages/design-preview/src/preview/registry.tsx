@@ -1732,6 +1732,7 @@ export const ENTRIES: readonly Entry[] = [
               icon="database"
               title="二级标题 · Heading lg"
               description="页头之下的大板块，SectionHeader / Section 的缺省。描述 body。"
+              action={<PreviewHeaderActions label="区域动作" />}
             />
             <SectionHeader
               level={3}
@@ -1745,6 +1746,7 @@ export const ENTRIES: readonly Entry[] = [
               icon="stack"
               title="四级标题 · Heading sm"
               description="最小结构标题。"
+              action={<PreviewHeaderActions label="分组动作" />}
             />
           </ViewLayout>
         </Row>

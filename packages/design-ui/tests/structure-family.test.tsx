@@ -21,21 +21,21 @@ const LADDER = [
     level: 2,
     tag: "H2",
     type: "text-heading-lg",
-    lead: "gap-x-md",
+    lead: "gap-md",
     description: "text-body",
   },
   {
     level: 3,
     tag: "H3",
     type: "text-heading-default",
-    lead: "gap-x-sm",
+    lead: "gap-sm",
     description: "text-body-small",
   },
   {
     level: 4,
     tag: "H4",
     type: "text-heading-sm",
-    lead: "gap-x-sm",
+    lead: "gap-sm",
     description: "text-body-small",
   },
 ] as const;
@@ -107,7 +107,9 @@ describe("SectionHeader · 语义元素与排版角色不许各说各话", () =>
           description="d"
         />,
       );
-      const root = screen.getByText("t").closest(".grid")!;
+      const root = screen
+        .getByText("t")
+        .closest('[data-slot="header-content"]')!;
       expect(root.className.split(" ")).toContain(lead);
       expect(screen.getByText("d").className).toContain(description);
     },

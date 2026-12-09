@@ -12,6 +12,7 @@ import { Icon } from "../../../icons";
 import type { IconName, IconSize } from "../../../icons";
 import { textRoles, hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
+import { HeaderContent, headerColumns } from "./ViewHeader";
 
 /** Semantic h2/h3/h4; the page h1 belongs to ViewHeader. */
 export type SectionHeaderLevel = 2 | 3 | 4;
@@ -67,7 +68,7 @@ const BY_LEVEL = {
     tag: "h2",
     size: "lg",
     iconSize: "xl",
-    lead: "gap-x-md",
+    lead: "gap-md",
     description: "text-body",
     rule: "pb-md",
   },
@@ -75,7 +76,7 @@ const BY_LEVEL = {
     tag: "h3",
     size: "default",
     iconSize: "lg",
-    lead: "gap-x-sm",
+    lead: "gap-sm",
     description: "text-body-small",
     rule: "pb-sm",
   },
@@ -83,7 +84,7 @@ const BY_LEVEL = {
     tag: "h4",
     size: "sm",
     iconSize: "md",
-    lead: "gap-x-sm",
+    lead: "gap-sm",
     description: "text-body-small",
     rule: "pb-sm",
   },
@@ -119,12 +120,6 @@ function SectionHeader(allProps: SectionHeaderProps) {
       ? TITLE_TYPES[allProps.size ?? "default"]
       : HEADING_TYPES[allProps.size ?? levelSize];
   const withDivider = divider ?? true;
-  /* 有图标三列（图标 | 标题 | 动作），无图标两列——空的图标列也会吃掉一道列间距，
-     标题就不贴左了。 */
-  const hasIcon = Boolean(icon);
-  const titleCol = hasIcon ? "col-start-2" : "col-start-1";
-  const actionCol = hasIcon ? "col-start-3" : "col-start-2";
-
   const heading = (
     <Tag
       className={cn(type, "min-w-0 wrap-anywhere font-sans text-foreground")}
@@ -139,75 +134,47 @@ function SectionHeader(allProps: SectionHeaderProps) {
       data-family={family}
       data-size={size ?? (family === "title" ? "default" : levelSize)}
       className={cn(
-        "grid items-center gap-y-2xs",
-        lead,
+        headerColumns,
         withDivider && ["border-b", rule, hairline.field],
         className,
       )}
-      style={{
-        // 布局骨架，不是视觉取值：列模板没有对应的 token 工具类。
-        gridTemplateColumns: hasIcon
-          ? "auto minmax(0, 1fr) auto"
-          : "minmax(0, 1fr) auto",
-        ...style,
-      }}
+      style={style}
       {...props}
     >
-      {icon ? (
-        <span
-          className="col-start-1 row-start-1 flex text-primary-text"
-          aria-hidden="true"
-        >
-          <Icon
-            name={icon}
-            size={iconSize ?? levelIconSize}
-            fallback={iconFallback}
-          />
-        </span>
-      ) : null}
-      {titleSuffix ? (
-        <span
-          className={cn(
-            titleCol,
-            "col-end-[-1] row-start-1 flex min-w-0 items-center gap-xs sm:col-end-auto",
-          )}
-        >
-          {heading}
-          <span className="shrink-0">{titleSuffix}</span>
-        </span>
-      ) : (
-        <div
-          className={cn(
-            titleCol,
-            "col-end-[-1] row-start-1 min-w-0 sm:col-end-auto",
-          )}
-        >
-          {heading}
-        </div>
-      )}
-      {action ? (
-        <div
-          className={cn(
-            actionCol,
-            "row-start-3 flex flex-wrap items-center justify-end gap-sm sm:row-start-1",
-            description ? "self-end sm:row-span-2" : "self-center",
-          )}
-        >
-          {action}
-        </div>
-      ) : null}
-      {description ? (
-        <p
-          className={cn(
-            titleCol,
-            "col-end-[-1] row-start-2 min-w-0 sm:col-end-auto",
-            descriptionType,
-            "text-muted-foreground",
-          )}
-        >
-          {description}
-        </p>
-      ) : null}
+      <HeaderContent
+        leadClassName={lead}
+        icon={
+          icon ? (
+            <span
+              className="flex shrink-0 text-primary-text"
+              aria-hidden="true"
+            >
+              <Icon
+                name={icon}
+                size={iconSize ?? levelIconSize}
+                fallback={iconFallback}
+              />
+            </span>
+          ) : null
+        }
+        description={
+          description ? (
+            <p className={cn(descriptionType, "min-w-0 text-muted-foreground")}>
+              {description}
+            </p>
+          ) : null
+        }
+        action={action}
+      >
+        {titleSuffix ? (
+          <span className="flex min-w-0 items-center gap-xs">
+            {heading}
+            <span className="shrink-0">{titleSuffix}</span>
+          </span>
+        ) : (
+          <div className="min-w-0">{heading}</div>
+        )}
+      </HeaderContent>
     </div>
   );
 }
