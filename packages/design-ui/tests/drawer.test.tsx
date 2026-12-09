@@ -40,7 +40,7 @@ describe("Drawer · 宽度两条路不能混", () => {
     }
   });
 
-  it("不给宽度：两条路都不走", () => {
+  it("不给宽度：采用默认panel-md", () => {
     render(
       <Drawer open onClose={() => undefined} title="t">
         x
@@ -48,7 +48,7 @@ describe("Drawer · 宽度两条路不能混", () => {
     );
     const panel = screen.getByRole("dialog");
     expect(panel.style.width).toBe("");
-    expect(panel).not.toHaveClass("w-panel-md");
+    expect(panel).toHaveClass("w-panel-md", "max-w-full");
   });
 });
 

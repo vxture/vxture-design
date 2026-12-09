@@ -22,12 +22,14 @@ import {
   INTENT_FAMILIES,
   INTENT_RAMPS,
   INTENT_SLOTS,
+  INTENT_SLOT_OVERRIDES,
   INTENT_SLOT_ORDER,
   LEVEL_HUE,
   LEVEL_RAMP,
   LEVEL_SLOT_ORDER,
   LEVELS,
   STANDALONE_COLORS,
+  STROKE_COLORS,
 } from "./color-policy.mjs";
 
 // ROOT 由脚本自身位置派生，不跟 process.cwd() 跑。与 check-mode-blocks.mjs
@@ -85,7 +87,10 @@ function intentRows(mode) {
       errors.push(`${family}：未知阶型 ${rampKey}`);
       continue;
     }
-    const slots = INTENT_SLOTS[mode];
+    const slots = {
+      ...INTENT_SLOTS[mode],
+      ...INTENT_SLOT_OVERRIDES[mode]?.[family],
+    };
     for (const slot of INTENT_SLOT_ORDER) {
       const name = slot ? `${family}-${slot}` : family;
       const where = `${mode} ${name}`;
@@ -155,7 +160,15 @@ function buildMode(mode) {
     `var(${t1Ref(null, row[idx], `${mode} ${row[0]}`)})`,
     groupOf(row[0]),
   ]);
-  return [...rows, ...intentRows(mode), ...levelRows(mode)];
+  const strokes = STROKE_COLORS.map(([name, light, dark]) => {
+    const [neutral, tint, percent] = mode === "light" ? light : dark;
+    return [
+      name,
+      `color-mix(in srgb, var(${t1Ref(null, neutral, `${mode} ${name}`)}) ${percent}%, var(${t1Ref(null, tint, `${mode} ${name}`)}))`,
+      "stroke",
+    ];
+  });
+  return [...rows, ...strokes, ...intentRows(mode), ...levelRows(mode)];
 }
 
 function render(rows, indent = "  ") {

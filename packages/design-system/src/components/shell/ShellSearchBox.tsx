@@ -40,7 +40,6 @@ import {
   Icon,
   Kbd,
   Popover,
-  PopoverAnchor,
   PopoverContent,
   Spinner,
   cn,
@@ -171,60 +170,60 @@ export function ShellSearchBox({
       className={cn("contents bg-transparent", className)}
     >
       <Popover open={open} onOpenChange={(next) => setDismissed(!next)}>
-        <PopoverAnchor asChild>
-          <div
+        <div
+          className={cn(
+            "flex h-icon-xl w-full max-w-panel-sm items-center gap-xs rounded-lg px-sm",
+            "bg-muted/60 text-body-small text-muted-foreground",
+            "transition-colors duration-fast",
+            "focus-within:bg-card focus-within:ring-ring focus-within:ring-2",
+          )}
+        >
+          <Icon name="search" size="sm" className="shrink-0" />
+          <input
+            ref={inputRef}
+            type="search"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-label={text.placeholder}
+            placeholder={text.placeholder}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            // 不挂 onBlur：点结果项会先让输入框失焦，在 blur 里关面板等于在
+            // 条目收到点击之前把它拆掉。关闭只有三个来源——Esc、点到外面
+            // （Popover 自己管）、选中一项。
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              // 一次 Esc 收面板、再一次清输入：先收面板保留已敲的词，是因为
+              // "看错了想重新看看结果"比"这一整串都不要了"常见得多。
+              if (open) setDismissed(true);
+              else if (query) onQueryChange("");
+            }}
             className={cn(
-              "flex h-icon-xl w-full max-w-panel-sm items-center gap-xs rounded-lg px-sm",
-              "bg-muted/60 text-body-small text-muted-foreground",
-              "transition-colors duration-fast",
-              "focus-within:bg-card focus-within:ring-ring focus-within:ring-2",
+              "min-w-0 flex-1 bg-transparent text-foreground outline-none",
+              "placeholder:text-muted-foreground",
+              // 原生 search 控件的清除叉与放大镜跟这里的图标重复，且样式不可控。
+              "[&::-webkit-search-cancel-button]:appearance-none",
             )}
-          >
-            <Icon name="search" size="sm" className="shrink-0" />
-            <input
-              ref={inputRef}
-              type="search"
-              role="combobox"
-              aria-expanded={open}
-              aria-controls={listId}
-              aria-label={text.placeholder}
-              placeholder={text.placeholder}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              // 不挂 onBlur：点结果项会先让输入框失焦，在 blur 里关面板等于在
-              // 条目收到点击之前把它拆掉。关闭只有三个来源——Esc、点到外面
-              // （Popover 自己管）、选中一项。
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                // 一次 Esc 收面板、再一次清输入：先收面板保留已敲的词，是因为
-                // "看错了想重新看看结果"比"这一整串都不要了"常见得多。
-                if (open) setDismissed(true);
-                else if (query) onQueryChange("");
-              }}
-              className={cn(
-                "min-w-0 flex-1 bg-transparent text-foreground outline-none",
-                "placeholder:text-muted-foreground",
-                // 原生 search 控件的清除叉与放大镜跟这里的图标重复，且样式不可控。
-                "[&::-webkit-search-cancel-button]:appearance-none",
-              )}
-            />
-            {shortcutKey && !query ? (
-              <Kbd className="shrink-0">
-                {modifier}
-                {shortcutKey.toUpperCase()}
-              </Kbd>
-            ) : null}
-          </div>
-        </PopoverAnchor>
+          />
+          {shortcutKey && !query ? (
+            <Kbd className="shrink-0">
+              {modifier}
+              <span aria-hidden="true"> + </span>
+              {shortcutKey.toUpperCase()}
+            </Kbd>
+          ) : null}
+        </div>
 
         <PopoverContent
           align="start"
           sideOffset={6}
           aria-label={text.resultsLabel}
           // 焦点必须留在输入框里——面板一抢焦点就再也打不了字。
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          className="w-(--radix-popover-trigger-width) p-xs"
+          anchor={inputRef}
+          initialFocus={false}
+          finalFocus={false}
+          className="w-(--anchor-width) p-xs"
         >
           <CommandList id={listId}>
             {loading ? (
@@ -232,7 +231,7 @@ export function ShellSearchBox({
                 className="flex items-center justify-center gap-xs py-md text-body-small text-muted-foreground"
                 role="status"
               >
-                <Spinner size="sm" />
+                <Spinner />
                 <span>{text.loading}</span>
               </div>
             ) : null}
@@ -262,7 +261,7 @@ export function ShellSearchBox({
                         <Icon name={item.icon} size="sm" className="shrink-0" />
                       ) : null}
                       <span className="flex min-w-0 flex-1 flex-col gap-0">
-                        <span className="truncate text-label">
+                        <span className="truncate text-label-lg">
                           {item.label}
                         </span>
                         {item.description ? (

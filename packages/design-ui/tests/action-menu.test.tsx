@@ -47,7 +47,7 @@ describe("ActionMenu · 整页锁死回归", () => {
     ).toBeInTheDocument();
 
     expect(document.body).not.toHaveAttribute("data-scroll-locked");
-    expect(document.body.style.pointerEvents).not.toBe("none");
+    expect(document.body.style.overflowY).not.toBe("hidden");
   });
 
   it("确认框开着时该上锁，关掉后要还回去", async () => {
@@ -75,7 +75,8 @@ describe("ActionMenu · 整页锁死回归", () => {
     await screen.findByRole("alertdialog");
 
     // 模态对话框**应该**锁——它就是要让下层失效
-    expect(document.body.style.pointerEvents).toBe("none");
+    expect(document.querySelector("[data-base-ui-inert]")).not.toBeNull();
+    expect(document.body.style.overflowY).toBe("hidden");
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() =>

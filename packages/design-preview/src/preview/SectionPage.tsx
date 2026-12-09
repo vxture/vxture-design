@@ -137,7 +137,8 @@ function ComponentPage({ layer }: { readonly layer: Layer }) {
    * 件数按**实际展示到的组件**算，不是条目数——一族并在一条里看是对的，
    * 但不能因此少算。此前统计卡给的是条目数，比真实件数少 15 件且看不出来。
    */
-  const shown = mine.reduce((n, e) => n + 1 + (e.covers?.length ?? 0), 0);
+  const shown = new Set(mine.flatMap((e) => [e.name, ...(e.covers ?? [])]))
+    .size;
   const axisTotal = mine.reduce(
     (n, e) => n + (e.axes?.reduce((m, a) => m + a.values.length, 0) ?? 0),
     0,
@@ -165,8 +166,16 @@ function ComponentPage({ layer }: { readonly layer: Layer }) {
 
   return (
     <>
+      <p className="text-body-small text-muted-foreground">
+        交互底座：Base UI 1.9.0。shadcn 标签表示结构来源；Command 使用
+        cmdk，Calendar、OTP、分栏使用专业库。原生展示件不需要交互引擎。
+      </p>
       <Stats>
-        <Stat value={shown} label="件数" note="含并列展示的" />
+        <Stat
+          value={mine.length}
+          label="展示条目"
+          note={`含关联名称 ${shown} 个（去重，非全部导出数）`}
+        />
         {layer === "pending" ? (
           <Stat
             value={shown}
@@ -177,19 +186,19 @@ function ComponentPage({ layer }: { readonly layer: Layer }) {
         ) : (
           <>
             <Stat
-              value={of("shadcn", "origin")}
-              label="纯上游"
-              note={<Tags tags={["shadcn", "origin"]} />}
+              value={of("shadcn", "adapted")}
+              label="上游适配条目"
+              note={<Tags tags={["shadcn", "adapted"]} />}
             />
             <Stat
               value={of("shadcn", "vxture")}
-              label="部分定制"
+              label="上游扩展条目"
               note={<Tags tags={["shadcn", "vxture"]} />}
             />
             <Stat value={axisTotal} label="变体挡位" note="全部轴合计" />
             <Stat
               value={mine.filter((e) => e.tags[0] === "vxture").length}
-              label="完全自建"
+              label="本地组件／配方"
               note={
                 <Tags
                   tags={[
@@ -256,12 +265,11 @@ function Stats({ children }: { readonly children: React.ReactNode }) {
 }
 
 /**
- * 出处标签。来源枚（shadcn / vxture）用中性语气，性质枚（origin / patterns…）
- * 用语气色：`vxture` 走 ai 色，是"我们改过这里"的提示，要比"照抄上游"更容易被扫到。
+ * 来源与适配标签，不承诺逐字上游或不存在等效组件。
  */
 const TAG_TONE: Record<Provenance, "neutral" | "brand" | "info" | "warning"> = {
   shadcn: "neutral",
-  origin: "neutral",
+  adapted: "neutral",
   vxture: "brand",
   component: "info",
   patterns: "info",
@@ -271,9 +279,19 @@ const TAG_TONE: Record<Provenance, "neutral" | "brand" | "info" | "warning"> = {
 function Tags({ tags }: { readonly tags: readonly Provenance[] }) {
   return (
     <>
-      {tags.map((t) => (
-        <StatusBadge key={t} tone={TAG_TONE[t]}>
-          {t}
+      {tags.map((t, index) => (
+        <StatusBadge key={`${index}-${t}`} tone={TAG_TONE[t]}>
+          {t === "adapted"
+            ? "DS 适配"
+            : t === "vxture"
+              ? index === 0
+                ? "Vxture"
+                : "API 扩展"
+              : t === "component"
+                ? "组件配方"
+                : t === "patterns"
+                  ? "组合配方"
+                  : t}
         </StatusBadge>
       ))}
     </>
@@ -302,7 +320,7 @@ function Stat({
       >
         {value}
       </span>
-      <span className="text-label text-foreground">{label}</span>
+      <span className="text-label-lg text-foreground">{label}</span>
       {note ? (
         <span className="flex min-w-0 flex-wrap items-center gap-2xs text-body-small text-muted-foreground">
           {note}

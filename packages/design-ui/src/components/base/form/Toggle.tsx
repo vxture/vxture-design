@@ -16,13 +16,15 @@
  */
 
 import * as React from "react";
-import * as TogglePrimitive from "@radix-ui/react-toggle";
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../utils/cn";
 import {
   controlContent,
   inlineIconBase,
   interactive,
+  invalid,
   radiusClamp,
 } from "../../../styles/recipes";
 
@@ -60,16 +62,17 @@ const toggleVariants = cva(
     "rounded-md text-foreground",
     "hover:bg-accent",
     interactive,
+    invalid,
     inlineIconBase,
-    // ⚠ Toggle 发的是 `data-state="on|off"`，不是 checked——选择器必须写
-    //   `data-[state=on]`，`data-on:` 编译得出但永远匹配不上。
-    "data-[state=on]:bg-accent",
+    // Base UI Toggle exposes data-pressed.
+    "data-pressed:bg-accent data-pressed:text-accent-foreground",
   ),
   {
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-control-border bg-transparent shadow-raised",
+        outline:
+          "border border-stroke-outline hover:border-stroke-emphasis bg-transparent shadow-raised",
       },
       // 档位表与 Button 逐档相同，理由见那边的注释。
       size: {
@@ -118,7 +121,7 @@ export type _ToggleSizeKeysMatch = Expect<
 
 export interface ToggleProps
   extends
-    React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+    DSBaseProps<React.ComponentPropsWithoutRef<typeof TogglePrimitive>>,
     VariantProps<typeof toggleVariants> {}
 
 const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
@@ -126,7 +129,7 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
   ref,
 ) {
   return (
-    <TogglePrimitive.Root
+    <TogglePrimitive
       ref={ref}
       data-slot="toggle"
       data-size={size}
@@ -136,6 +139,6 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
   );
 });
 
-Toggle.displayName = TogglePrimitive.Root.displayName;
+Toggle.displayName = "Toggle";
 
 export { Toggle, toggleVariants };

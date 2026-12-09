@@ -8,7 +8,8 @@
  */
 
 import * as React from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import {
@@ -23,44 +24,49 @@ import {
 } from "../../../styles/recipes";
 import { overlayMinWidthClass, type OverlayWidth } from "../../overlayWidth";
 
-export interface SelectProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Root
+export interface SelectProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>
 > {}
 
-export interface SelectValueProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Value
+export interface SelectValueProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Value>
 > {}
 
-export interface SelectTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Trigger
+export interface SelectTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 > {
   readonly size?: ControlSize;
 }
 
-export interface SelectContentProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Content
+export interface SelectContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Popup>
 > {
   /**
    * 下拉面板的**最小**宽度挡位。选项文字长度不可预知，故是下限不是定宽；
    * `position="popper"` 时还会被触发器宽度顶起来，取两者较大的。
    */
   readonly width?: OverlayWidth;
+  side?: SelectPrimitive.Positioner.Props["side"];
+  sideOffset?: SelectPrimitive.Positioner.Props["sideOffset"];
+  align?: SelectPrimitive.Positioner.Props["align"];
+  alignOffset?: SelectPrimitive.Positioner.Props["alignOffset"];
+  alignItemWithTrigger?: boolean;
 }
 
-export interface SelectLabelProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Label
+export interface SelectLabelProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.GroupLabel>
 > {}
 
-export interface SelectItemProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Item
+export interface SelectItemProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 > {}
 
-export interface SelectSeparatorProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Separator
+export interface SelectSeparatorProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
 > {}
 
-export interface SelectGroupProps extends React.ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Group
+export interface SelectGroupProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Group>
 > {}
 
 const Select = SelectPrimitive.Root;
@@ -75,29 +81,30 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
     return (
       <SelectPrimitive.Trigger
         ref={ref}
+        data-slot="select-trigger"
         data-size={size}
         className={cn(
           // 高度与 Input 对齐到 control-md：同一 size 的单行控件必须完全等高。
-          "flex w-full items-center justify-between gap-xs",
-          "rounded-md border border-control-border",
+          "flex w-full min-w-0 items-center justify-between gap-xs",
+          "rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis",
           "bg-transparent shadow-raised dark:bg-input/30",
           controlHeight[size],
           controlPadding[size],
           controlValue[size],
-          "placeholder:text-muted-foreground",
+          "data-placeholder:text-muted-foreground",
           interactive,
           invalid,
           expandable,
           "disabled:cursor-not-allowed",
-          "[&>span]:line-clamp-1",
+          "[&>span]:min-w-0 [&>span]:line-clamp-1",
           className,
         )}
         {...props}
       >
         {children}
-        <SelectPrimitive.Icon asChild>
-          <Icon name="chevron-down" size={controlIconSize[size]} />
-        </SelectPrimitive.Icon>
+        <SelectPrimitive.Icon
+          render={<Icon name="chevron-down" size={controlIconSize[size]} />}
+        />
       </SelectPrimitive.Trigger>
     );
   },
@@ -105,33 +112,42 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
 
 const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
   function SelectContent(
-    { className, children, position = "popper", width = "xs", ...props },
+    {
+      className,
+      children,
+      width = "xs",
+      side = "bottom",
+      sideOffset = 4,
+      align = "start",
+      alignOffset,
+      alignItemWithTrigger = false,
+      ...props
+    },
     ref,
   ) {
     return (
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content
-          ref={ref}
-          className={cn(
-            overlayMinWidthClass[width],
-            "relative z-dropdown max-h-96 overflow-hidden rounded-md border border-border bg-card text-foreground shadow-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-            position === "popper" &&
-              "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-            className,
-          )}
-          position={position}
-          {...props}
+        <SelectPrimitive.Positioner
+          side={side}
+          sideOffset={sideOffset}
+          align={align}
+          alignOffset={alignOffset}
+          alignItemWithTrigger={alignItemWithTrigger}
+          className="isolate z-dropdown"
         >
-          <SelectPrimitive.Viewport
+          <SelectPrimitive.Popup
+            ref={ref}
+            data-slot="select-content"
             className={cn(
-              "p-2xs",
-              position === "popper" &&
-                "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
+              overlayMinWidthClass[width],
+              "relative z-dropdown max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-border bg-popover text-foreground shadow-overlay p-2xs",
+              className,
             )}
+            {...props}
           >
-            {children}
-          </SelectPrimitive.Viewport>
-        </SelectPrimitive.Content>
+            <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          </SelectPrimitive.Popup>
+        </SelectPrimitive.Positioner>
       </SelectPrimitive.Portal>
     );
   },
@@ -140,9 +156,12 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
 const SelectLabel = React.forwardRef<HTMLDivElement, SelectLabelProps>(
   function SelectLabel({ className, ...props }, ref) {
     return (
-      <SelectPrimitive.Label
+      <SelectPrimitive.GroupLabel
         ref={ref}
-        className={cn("py-xs pl-2xl pr-sm text-label font-semibold", className)}
+        className={cn(
+          "py-xs pl-2xl pr-sm text-label-lg font-semibold",
+          className,
+        )}
         {...props}
       />
     );
@@ -155,7 +174,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
       <SelectPrimitive.Item
         ref={ref}
         className={cn(
-          "relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-2xl pr-sm text-body-small outline-none focus:bg-accent focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled",
+          "relative flex w-full cursor-default select-none items-center rounded-sm py-xs pl-2xl pr-sm text-body-default outline-none data-highlighted:bg-accent focus:bg-accent focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-disabled",
           className,
         )}
         {...props}
@@ -185,11 +204,11 @@ const SelectSeparator = React.forwardRef<HTMLDivElement, SelectSeparatorProps>(
 
 const SelectGroup = SelectPrimitive.Group;
 
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
-SelectContent.displayName = SelectPrimitive.Content.displayName;
-SelectLabel.displayName = SelectPrimitive.Label.displayName;
-SelectItem.displayName = SelectPrimitive.Item.displayName;
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+SelectTrigger.displayName = "SelectTrigger";
+SelectContent.displayName = "SelectContent";
+SelectLabel.displayName = "SelectLabel";
+SelectItem.displayName = "SelectItem";
+SelectSeparator.displayName = "SelectSeparator";
 
 export {
   Select,

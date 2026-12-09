@@ -1,83 +1,147 @@
 /**
- * IdentityInfo.tsx - 可嵌入列表、下拉选择与正文的租户/用户身份摘要。
+ * Two identity recipes: standalone summaries and references embedded in prose.
+ * Images/data/destinations belong to the host; this module owns presentation only.
  * @package @vxture/design-system
  * @layer Presentation
  * @category Components - Shell / Identity
- *
- * 这四个组件对应 05 · Component Groups 的 TenantInfo/UserInfo simple 与
- * oneline 语法。它们只表达身份的排版，不携带选择、导航或业务状态。
  */
-
-import type { ReactNode } from "react";
+import type { ElementType, ReactNode } from "react";
+import { interactive, textRoles } from "@vxture/design-ui/styles";
 import {
   Avatar,
+  AvatarSilhouette,
   AvatarFallback,
   AvatarImage,
   Icon,
-  UserAvatar,
   cn,
 } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
 
-type IdentityInfoBaseProps = {
-  className?: string | undefined;
+type IdentityBaseProps = {
+  name: ReactNode;
+  className?: string;
+  /** Host-owned detail destination; no destination means noninteractive text. */
+  href?: string;
+  linkComponent?: ElementType;
+  /** Image includes the host/default avatar; icon always uses the DS symbol. */
+  markMode?: "image" | "icon";
 };
-
-export interface TenantInfoSimpleProps extends IdentityInfoBaseProps {
-  name: ReactNode;
-  tenantId?: ReactNode | undefined;
-  icon?: IconName | undefined;
+type UserMarkProps = {
+  avatarSrc?: string | null;
+  online?: boolean;
+};
+type TenantMarkProps = {
+  logoSrc?: string | null;
+  kind?: "organization" | "personal";
+};
+export interface UserIdentityProps extends IdentityBaseProps, UserMarkProps {
+  secondary?: ReactNode;
 }
-
-export interface TenantInfoOnelineProps extends IdentityInfoBaseProps {
-  name: ReactNode;
-  icon?: IconName | undefined;
-  /** md 保留 Figma 的 24px 形态；sm 与 20px 正文行高对齐。 */
-  size?: "sm" | "md" | undefined;
+export interface TenantIdentityProps
+  extends IdentityBaseProps, TenantMarkProps {
+  secondary?: ReactNode;
 }
+export interface UserIdentityInlineProps
+  extends IdentityBaseProps, UserMarkProps {}
+export interface TenantIdentityInlineProps
+  extends IdentityBaseProps, TenantMarkProps {}
 
-export interface UserInfoSimpleProps extends IdentityInfoBaseProps {
-  name: ReactNode;
-  phone?: ReactNode | undefined;
-  avatarSrc?: string | null | undefined;
-  avatarAlt?: string | undefined;
-  avatarFallback?: ReactNode | undefined;
-}
+const linkAppearance = `${interactive} rounded-sm no-underline transition-colors hover:bg-accent focus-visible:bg-accent`;
+const inlineAppearance =
+  "inline-block h-[1lh] overflow-hidden whitespace-nowrap px-xs align-[calc((1em-1lh)/2-0.125em)]";
 
-export interface UserInfoOnelineProps extends IdentityInfoBaseProps {
-  name: ReactNode;
-  avatarSrc?: string | null | undefined;
-  avatarAlt?: string | undefined;
-  avatarFallback?: ReactNode | undefined;
-  /** md 保留 Figma 的 24px 形态；sm 与 20px 正文行高对齐。 */
-  size?: "sm" | "md" | undefined;
-}
-
-const onelineSize = {
-  sm: {
-    root: "min-h-badge-sm gap-2xs px-2xs",
-    identity: "size-icon-sm",
-  },
-  md: {
-    root: "h-badge-md gap-xs px-xs",
-    identity: "size-icon-lg",
-  },
-} as const;
-
-function IdentityCopy({
-  name,
-  secondary,
-  className,
+/** Inline mark geometry follows the surrounding line; the root preserves its baseline. */
+function IdentityMark({
+  src,
+  mode,
+  online,
+  icon,
+  inline,
+  tenant,
 }: Readonly<{
-  name: ReactNode;
-  secondary?: ReactNode | undefined;
-  className?: string | undefined;
+  src?: string | null | undefined;
+  mode: "image" | "icon";
+  online?: boolean | undefined;
+  icon: IconName;
+  inline: boolean;
+  tenant: boolean;
 }>) {
   return (
-    <span className={cn("flex min-w-0 flex-col gap-0", className)}>
-      <span className="truncate text-label">{name}</span>
-      {secondary !== undefined && secondary !== null ? (
-        <span className="truncate text-label-micro font-normal text-muted-foreground">
+    <span
+      data-slot="identity-mark"
+      data-mark-mode={mode}
+      aria-hidden="true"
+      className={cn(
+        "relative shrink-0",
+        inline ? "block h-[1lh] w-[1lh]" : "block size-media-sm",
+      )}
+    >
+      <Avatar
+        key={src ?? "fallback"}
+        className={cn(
+          "size-full text-muted-foreground",
+          tenant && "rounded-sm",
+        )}
+      >
+        {mode === "image" && src ? <AvatarImage src={src} alt="" /> : null}
+        <AvatarFallback
+          delay={0}
+          className={cn(
+            "size-full",
+            tenant && "rounded-sm",
+            inline ? "bg-transparent" : "text-display-xs leading-none",
+          )}
+        >
+          {mode === "image" && !tenant ? (
+            <AvatarSilhouette online={online} />
+          ) : (
+            <Icon name={icon} className="size-full" />
+          )}
+        </AvatarFallback>
+      </Avatar>
+    </span>
+  );
+}
+
+/** Shared name/supporting-copy recipe used by summaries and shell panel headers. */
+export function IdentityCopy({
+  name,
+  secondary,
+  nameAside,
+  tone = "default",
+}: Readonly<{
+  name: ReactNode;
+  secondary?: ReactNode;
+  nameAside?: ReactNode;
+  tone?: "default" | "muted";
+}>) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-2xs">
+      <span className="flex min-w-0 items-center justify-between gap-sm">
+        <span
+          data-slot="identity-name"
+          title={
+            typeof name === "string" || typeof name === "number"
+              ? String(name)
+              : undefined
+          }
+          className={cn(
+            "min-w-0 flex-1 truncate",
+            textRoles.panelTitle,
+            tone === "muted" ? "text-muted-foreground" : "text-foreground",
+          )}
+        >
+          {name}
+        </span>
+        {nameAside != null ? (
+          <span className="shrink-0">{nameAside}</span>
+        ) : null}
+      </span>{" "}
+      {secondary != null ? (
+        <span
+          data-slot="identity-secondary"
+          className="flex min-w-0 flex-col gap-2xs text-body-default text-muted-foreground"
+        >
           {secondary}
         </span>
       ) : null}
@@ -85,139 +149,144 @@ function IdentityCopy({
   );
 }
 
-function TenantMark({
-  icon,
-  size,
-}: Readonly<{ icon: IconName; size: "sm" | "md" }>) {
-  return (
-    <span
-      className={cn(
-        "inline-grid shrink-0 place-items-center text-muted-foreground",
-        onelineSize[size].identity,
-      )}
-      aria-hidden="true"
-    >
-      <Icon name={icon} size={size === "sm" ? "sm" : "lg"} />
-    </span>
-  );
-}
-
-function UserMark({
-  src,
-  alt,
-  fallback,
-  size,
-}: Readonly<{
-  src?: string | null | undefined;
-  alt?: string | undefined;
-  fallback?: ReactNode | undefined;
-  size: "sm" | "md";
-}>) {
-  if (fallback === undefined || fallback === null) {
-    return (
-      <UserAvatar
-        className={cn("shrink-0", onelineSize[size].identity)}
-        {...(src !== undefined ? { src } : {})}
-        {...(alt !== undefined ? { alt } : {})}
-      />
-    );
+function Identity({
+  name,
+  secondary,
+  href,
+  linkComponent,
+  className,
+  mark,
+  inline,
+  kind,
+}: Readonly<
+  IdentityBaseProps & {
+    secondary?: ReactNode;
+    mark: ReactNode;
+    inline: boolean;
+    kind: "user" | "tenant";
   }
-
+>) {
+  const Root = href ? (linkComponent ?? "a") : "span";
   return (
-    <Avatar
-      key={src ?? "__default__"}
-      className={cn("shrink-0", onelineSize[size].identity)}
-    >
-      {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
-      <AvatarFallback delayMs={0} aria-label={alt ?? "User avatar"}>
-        {fallback}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
-/** 两行租户摘要：24px 标识 + 名称 + 10px 租户 ID。 */
-export function TenantInfoSimple({
-  name,
-  tenantId,
-  icon = "buildings",
-  className,
-}: Readonly<TenantInfoSimpleProps>) {
-  return (
-    <span className={cn("flex min-w-0 items-center gap-xs px-xs", className)}>
-      <TenantMark icon={icon} size="md" />
-      <IdentityCopy name={name} secondary={tenantId} />
-    </span>
-  );
-}
-
-/** 单行租户摘要；sm 档默认与正文 20px 行高对齐，放大字体时随文字增长。 */
-export function TenantInfoOneline({
-  name,
-  icon = "buildings",
-  size = "md",
-  className,
-}: Readonly<TenantInfoOnelineProps>) {
-  return (
-    <span
+    <Root
+      {...(href ? { href } : {})}
+      data-slot={`${kind}-info-${inline ? "inline" : "standalone"}`}
+      data-identity-mode={inline ? "inline" : "standalone"}
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center",
-        onelineSize[size].root,
+        inline
+          ? inlineAppearance
+          : "inline-flex w-fit max-w-full min-w-0 items-center gap-sm",
+        href && linkAppearance,
+        href && (inline ? "text-primary-text" : "px-xs py-xs"),
         className,
       )}
     >
-      <TenantMark icon={icon} size={size} />
-      <span className="min-w-0 truncate text-label">{name}</span>
-    </span>
-  );
-}
-
-/** 两行用户摘要：24px 头像 + 名称 + 10px 电话/副身份信息。 */
-export function UserInfoSimple({
-  name,
-  phone,
-  avatarSrc,
-  avatarAlt,
-  avatarFallback,
-  className,
-}: Readonly<UserInfoSimpleProps>) {
-  return (
-    <span className={cn("flex min-w-0 items-center gap-xs px-xs", className)}>
-      <UserMark
-        src={avatarSrc}
-        alt={avatarAlt ?? (typeof name === "string" ? name : undefined)}
-        fallback={avatarFallback}
-        size="md"
-      />
-      <IdentityCopy name={name} secondary={phone} />
-    </span>
-  );
-}
-
-/** 单行用户摘要；sm 档默认与正文 20px 行高对齐，放大字体时随文字增长。 */
-export function UserInfoOneline({
-  name,
-  avatarSrc,
-  avatarAlt,
-  avatarFallback,
-  size = "md",
-  className,
-}: Readonly<UserInfoOnelineProps>) {
-  return (
-    <span
-      className={cn(
-        "inline-flex max-w-full min-w-0 items-center",
-        onelineSize[size].root,
-        className,
+      {inline ? (
+        <span className="inline-flex h-full items-center gap-2xs align-top">
+          {mark}
+          <span data-slot="identity-name">{name}</span>
+        </span>
+      ) : (
+        <>
+          {mark}
+          <IdentityCopy name={name} secondary={secondary} />
+        </>
       )}
-    >
-      <UserMark
-        src={avatarSrc}
-        alt={avatarAlt ?? (typeof name === "string" ? name : undefined)}
-        fallback={avatarFallback}
-        size={size}
-      />
-      <span className="min-w-0 truncate text-label">{name}</span>
-    </span>
+    </Root>
+  );
+}
+
+export function UserIdentity({
+  avatarSrc,
+  online,
+  markMode = "image",
+  ...props
+}: Readonly<UserIdentityProps>) {
+  return (
+    <Identity
+      {...props}
+      inline={false}
+      kind="user"
+      mark={
+        <IdentityMark
+          src={avatarSrc}
+          mode={markMode}
+          online={online}
+          icon="user"
+          inline={false}
+          tenant={false}
+        />
+      }
+    />
+  );
+}
+export function TenantIdentity({
+  logoSrc,
+  markMode = "image",
+  kind = "organization",
+  ...props
+}: Readonly<TenantIdentityProps>) {
+  return (
+    <Identity
+      {...props}
+      inline={false}
+      kind="tenant"
+      mark={
+        <IdentityMark
+          src={logoSrc}
+          mode={markMode}
+          icon={kind === "personal" ? "user" : "buildings"}
+          inline={false}
+          tenant
+        />
+      }
+    />
+  );
+}
+export function UserIdentityInline({
+  avatarSrc,
+  online,
+  markMode = "image",
+  ...props
+}: Readonly<UserIdentityInlineProps>) {
+  return (
+    <Identity
+      {...props}
+      inline
+      kind="user"
+      mark={
+        <IdentityMark
+          src={avatarSrc}
+          mode={markMode}
+          online={online}
+          icon="user"
+          inline
+          tenant={false}
+        />
+      }
+    />
+  );
+}
+export function TenantIdentityInline({
+  logoSrc,
+  markMode = "image",
+  kind = "organization",
+  ...props
+}: Readonly<TenantIdentityInlineProps>) {
+  return (
+    <Identity
+      {...props}
+      inline
+      kind="tenant"
+      mark={
+        <IdentityMark
+          src={logoSrc}
+          mode={markMode}
+          icon={kind === "personal" ? "user" : "buildings"}
+          inline
+          tenant
+        />
+      }
+    />
   );
 }

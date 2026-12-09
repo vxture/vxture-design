@@ -34,6 +34,9 @@ jobs:
       # 默认档（guardrails 链条里那次）产物缺失只是 skip + EXIT=0——本地还没
       # build 时不拦人是对的，但 CI 里"没东西可验"本身就是故障。这一步用
       # --require-artifacts 把它变成红灯，且放在这里能直接归因到 build。
+      - name: Dependency security audit
+        run: pnpm audit --audit-level low
+
       - name: Server entry safety (artifacts required)
         run: pnpm lint:server-entry:strict
 
@@ -94,6 +97,9 @@ jobs:
       - name: Install browser for control acceptance
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Controlled shell across density, typography and viewport
+        run: pnpm exec node scripts/acceptance/controlled-shell.mjs
+
       - name: Check controls across density and text preferences
         run: |
           pnpm --filter @vxture/design-preview exec next start -p 3060 > /tmp/design-preview.log 2>&1 &
@@ -104,6 +110,15 @@ jobs:
           pnpm test:controls
           pnpm test:foundations
           pnpm test:foundations:evidence
+          pnpm test:compositions
+          node scripts/acceptance/markers.mjs
+          node scripts/acceptance/menus.mjs
+          node scripts/acceptance/presentation-feedback.mjs
+          node scripts/acceptance/information-controls.mjs
+          node scripts/acceptance/systematic-closeout.mjs
+          node scripts/acceptance/default-usage-source.mjs
+          node scripts/acceptance/default-usage.mjs
+          node scripts/acceptance/finalization.mjs
 
       - name: Upload browser acceptance evidence
         if: always()
@@ -113,4 +128,27 @@ jobs:
           path: |
             output/playwright/controls
             output/playwright/foundations
+            output/playwright/compositions
+            output/playwright/markers
+            output/playwright/menus
+            output/playwright/presentation-feedback
+            output/playwright/information-controls
+            output/playwright/systematic-closeout
+            output/playwright/finalization
+            output/playwright/default-usage
+            output/af03
           if-no-files-found: warn
+
+      # Reuse the verified production portal on memory-constrained developer machines.
+      - name: Upload production preview runtime
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-runtime
+          include-hidden-files: true
+          path: |
+            packages/design-preview/.next/BUILD_ID
+            packages/design-preview/.next/*.json
+            packages/design-preview/.next/server
+            packages/design-preview/.next/static
+          if-no-files-found: error

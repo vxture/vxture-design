@@ -8,22 +8,19 @@
  */
 
 import * as React from "react";
-import * as SeparatorPrimitive from "@radix-ui/react-separator";
+import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 
-export interface SeparatorProps extends React.ComponentPropsWithoutRef<
-  typeof SeparatorPrimitive.Root
+export interface SeparatorProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof SeparatorPrimitive>
 > {}
 
 export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
-  function Separator(
-    { className, orientation = "horizontal", decorative = true, ...props },
-    ref,
-  ) {
+  function Separator({ className, orientation = "horizontal", ...props }, ref) {
     return (
-      <SeparatorPrimitive.Root
+      <SeparatorPrimitive
         ref={ref}
-        decorative={decorative}
         orientation={orientation}
         className={cn(
           "shrink-0 bg-border",
@@ -38,4 +35,4 @@ export const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
   },
 );
 
-Separator.displayName = SeparatorPrimitive.Root.displayName;
+Separator.displayName = "Separator";

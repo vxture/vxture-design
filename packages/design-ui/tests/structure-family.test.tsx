@@ -20,20 +20,46 @@ const LADDER = [
   {
     level: 2,
     tag: "H2",
-    type: "text-heading-2",
-    lead: "gap-x-md",
+    type: "text-heading-lg",
+    lead: "gap-md",
     description: "text-body",
   },
   {
     level: 3,
     tag: "H3",
-    type: "text-heading-3",
-    lead: "gap-x-sm",
+    type: "text-heading-default",
+    lead: "gap-sm",
+    description: "text-body-small",
+  },
+  {
+    level: 4,
+    tag: "H4",
+    type: "text-heading-sm",
+    lead: "gap-sm",
     description: "text-body-small",
   },
 ] as const;
 
 describe("SectionHeader · 语义元素与排版角色不许各说各话", () => {
+  it.each(["sm", "default", "lg"] as const)(
+    "local title %s uses Title while preserving semantic level",
+    (size) => {
+      render(
+        <SectionHeader
+          family="title"
+          size={size}
+          level={4}
+          title="Local title"
+        />,
+      );
+      const heading = screen.getByRole("heading", {
+        name: "Local title",
+        level: 4,
+      });
+      expect(heading).toHaveClass(`text-title-${size}`, "font-sans");
+      expect(heading).not.toHaveAttribute("size");
+    },
+  );
   /**
    * 文件头写死的一条：**层级由 `level` 给出，同时决定语义元素与排版角色，两者
    * 不会各说各话**。分开写就会出现「看着是三级、读屏听着是一级」这种事——而这
@@ -81,7 +107,9 @@ describe("SectionHeader · 语义元素与排版角色不许各说各话", () =>
           description="d"
         />,
       );
-      const root = screen.getByText("t").closest(".grid")!;
+      const root = screen
+        .getByText("t")
+        .closest('[data-slot="header-content"]')!;
       expect(root.className.split(" ")).toContain(lead);
       expect(screen.getByText("d").className).toContain(description);
     },
@@ -121,7 +149,7 @@ describe("SectionHeader · 语义元素与排版角色不许各说各话", () =>
   it("默认层级是 2——板块标题是最常见的那一档", () => {
     render(<SectionHeader title="t" />);
     expect(screen.getByText("t").tagName).toBe("H2");
-    expect(screen.getByText("t").className).toContain("text-heading-2");
+    expect(screen.getByText("t").className).toContain("text-heading-lg");
   });
 });
 
@@ -138,7 +166,7 @@ describe("Section · 标题层级只有一个来源", () => {
     );
     const heading = screen.getByText("危险操作");
     expect(heading.tagName).toBe("H2");
-    expect(heading.className).toContain("text-heading-2");
+    expect(heading.className).toContain("text-heading-lg");
   });
 
   it("不给 title 就不出标题——板块不必都有名字", () => {

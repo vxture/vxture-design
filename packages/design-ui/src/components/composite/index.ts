@@ -11,13 +11,14 @@
  * 两条硬边界：
  * 1. **零业务**。组合件只认形状不认业务含义——`DataTable` 有列定义，没有
  *    "租户列表"。带业务归属的面板（UserPanel / TenantPanel 一类）不进本包，
- *    归 `@vxture/domain-ui`。
+ *    由 Framework 的平台适配层组合；DS 只保留展示结构与数据插槽。
  * 2. **不带产品专名**（D16）。没有 console-* / admin-* / platform-* 前缀。
  */
 
 export * from "./data/ActionMenu";
 export * from "./data/BulkActionBar";
 export * from "./form/Combobox";
+export * from "./form/SearchSelect";
 export * from "./data/DataTable";
 export * from "./form/DatePicker";
 export * from "./form/DialogForm";
@@ -26,7 +27,6 @@ export * from "./overlay/ConfirmDestructive";
 export * from "./form/FieldTier";
 export * from "./data/BarChart";
 export * from "./data/FilterBar";
-export * from "./data/FilterPanel";
 export * from "./data/FilterPopover";
 export * from "./data/ViewModeSwitch";
 export * from "./data/EntryCard";
@@ -45,6 +45,11 @@ export * from "./structure/PanelItem";
 export * from "./structure/Section";
 export * from "./structure/SectionHeader";
 export * from "./structure/SectionNav";
-export * from "./structure/ViewHeader";
+export { ViewHeader } from "./structure/ViewHeader";
+export type { PageHeaderProps } from "./structure/ViewHeader";
 
 export * from "./data/PhoneNumber";
+
+export * from "./data/DataPagination";
+
+export * from "./form/FileTrigger";

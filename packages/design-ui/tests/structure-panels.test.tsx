@@ -28,8 +28,8 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
    * 数字；第 1 级（h1）归 ViewHeader（owner 2026-09-26）。
    */
   it.each([
-    [2, "h2", "text-heading-2"],
-    [3, "h3", "text-heading-3"],
+    [2, "h2", "text-heading-lg"],
+    [3, "h3", "text-heading-default"],
   ] as const)("level=%i → <%s> + %s", (level, tag, type) => {
     const { container } = render(<SectionHeader level={level} title="标题" />);
     const el = container.querySelector(tag) as HTMLElement;
@@ -111,7 +111,9 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
     const root = container.firstElementChild as HTMLElement;
     // 只剩标题块，没有 action 层；标题块里也没有图标层
     expect(root.children).toHaveLength(1);
-    expect(root.firstElementChild!.children).toHaveLength(1);
+    expect(
+      root.querySelector('[data-slot="header-copy"]')!.children,
+    ).toHaveLength(1);
     expect(container.querySelector("p")).toBeNull();
   });
 
@@ -124,7 +126,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.children).toHaveLength(3); // 标题格 + action 格 + 描述行
+    expect(root.children).toHaveLength(2); // content column + actions column
     expect(screen.getByText("一句话说清这一块收了什么")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "详情" })).toBeInTheDocument();
   });
@@ -133,7 +135,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
    * 一行对齐（owner 2026-09-26）：图标 | 标题 | 动作在第一行、垂直居中，动作靠右；
    * 描述是第二行、只在标题列下。
    */
-  it("图标、标题、动作同一行垂直居中，动作靠右", () => {
+  it("桌面动作与标题同行；窄屏动作换行，保持靠右", () => {
     const { container } = render(
       <SectionHeader
         icon="settings"
@@ -143,25 +145,30 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className.split(" ")).toEqual(
-      expect.arrayContaining(["grid", "items-center"]),
+    expect(root).toHaveClass(
+      "grid",
+      "items-end",
+      "grid-cols-1",
+      "sm:grid-cols-[minmax(0,1fr)_auto]",
     );
-    expect(root.style.gridTemplateColumns).toBe("auto minmax(0, 1fr) auto");
-    const icon = root.querySelector("[aria-hidden=true]") as HTMLElement;
-    const heading = screen.getByRole("heading", { name: "标题" });
-    const action = screen.getByRole("button", { name: "详情" }).parentElement!;
-    expect(icon.className).toContain("row-start-1");
-    expect(heading.parentElement!.className).toContain("row-start-1");
-    expect(action.className.split(" ")).toEqual(
-      expect.arrayContaining(["row-start-1", "col-start-3", "justify-end"]),
+    const content = root.querySelector('[data-slot="header-content"]');
+    const action = root.querySelector('[data-slot="header-actions"]');
+    expect(content).toContainElement(
+      screen.getByRole("heading", { name: "标题" }),
     );
+    expect(content).toContainElement(screen.getByText("描述"));
+    expect(action).toContainElement(
+      screen.getByRole("button", { name: "详情" }),
+    );
+    expect(action).toHaveClass("self-end", "justify-end");
   });
 
   it("描述在第二行、标题那一列下", () => {
     render(<SectionHeader icon="settings" title="标题" description="描述" />);
     const desc = screen.getByText("描述");
-    expect(desc.className.split(" ")).toEqual(
-      expect.arrayContaining(["row-start-2", "col-start-2"]),
+    const heading = screen.getByRole("heading", { name: "标题" });
+    expect(desc.parentElement).toBe(
+      heading.closest('[data-slot="header-copy"]'),
     );
   });
 
@@ -189,11 +196,14 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.style.gridTemplateColumns).toBe("minmax(0, 1fr) auto");
+    expect(root).toHaveClass("sm:grid-cols-[minmax(0,1fr)_auto]");
     expect(
-      screen.getByRole("heading", { name: "标题" }).parentElement!.className,
-    ).toContain("col-start-1");
-    expect(screen.getByText("描述").className).toContain("col-start-1");
+      root.querySelector('[data-slot="header-content"]')!.children,
+    ).toHaveLength(1);
+    expect(root.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(screen.getByText("描述").parentElement).toContainElement(
+      screen.getByRole("heading", { name: "标题" }),
+    );
   });
 
   /**
@@ -205,8 +215,10 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
     const { container } = render(
       <SectionHeader title="标题" icon="settings" />,
     );
-    // 根的第一格就是图标层
-    const wrap = container.firstElementChild?.firstElementChild as HTMLElement;
+    // 装饰图标属于左侧内容区，文案与操作区仍可访问。
+    const wrap = container.querySelector(
+      '[data-slot="header-content"] > [aria-hidden="true"]',
+    ) as HTMLElement;
     expect(wrap.querySelector("svg")).not.toBeNull();
     expect(wrap).toHaveAttribute("aria-hidden", "true");
   });
@@ -427,12 +439,12 @@ describe("ViewHeader · 页面级标题", () => {
     ).toBeInTheDocument();
   });
 
-  /** 产品界面标题只用 heading；font-brand 单独挂，避免落回正文体。 */
+  /** 产品界面标题只用 heading；font-sans 单独挂，避免落回正文体。 */
   it("标题用 heading-1 + 品牌体，不用已删除的 title 族", () => {
     render(<ViewHeader title="租户详情" />);
     const cls = screen.getByRole("heading", { level: 1 }).className.split(" ");
     expect(cls).toEqual(
-      expect.arrayContaining(["text-heading-1", "font-brand"]),
+      expect.arrayContaining(["text-heading-xl", "font-sans"]),
     );
     expect(cls.some((c) => c.startsWith("text-title-"))).toBe(false);
   });
@@ -469,7 +481,7 @@ describe("ViewHeader · 页面级标题", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.children).toHaveLength(3); // 图标层 + 标题块 + action 层
+    expect(root.children).toHaveLength(2); // content column + actions column
     expect(screen.getByText("一句话")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "编辑" })).toBeInTheDocument();
     // secondary 与标题同行

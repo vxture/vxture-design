@@ -55,7 +55,7 @@ describe("category series", () => {
     expect(button).toHaveAttribute("type", "button");
     fireEvent.click(button);
     expect(onSelect).toHaveBeenLastCalledWith("a");
-    const plot = container.querySelector('[tabindex="0"]')!;
+    const plot = container.querySelector('[role="group"][tabindex="0"]')!;
     fireEvent.click(plot);
     expect(onSelect).toHaveBeenLastCalledWith(null);
     fireEvent.keyDown(plot, { key: "ArrowRight" });

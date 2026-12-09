@@ -10,7 +10,7 @@
  * Dialog 是可以随手关掉的容器，AlertDialog 要求用户**表态**。两处差别：
  *
  *   · **没有 X 关闭钮**——顺手一点就溜走的出口不该存在
- *   · **点遮罩不关**（Radix AlertDialog 原语自身的行为）——误点不该等于放弃
+ *   · **点遮罩不关**（Base UI AlertDialog 原语自身的行为）——误点不该等于放弃
  *
  * ⚠ **Esc 仍然关得掉**，这是有意的，不是漏网。原注写的「Esc 与点遮罩也不关」
  * 错了一半（2026-08-26 写浮层族回归测试时实测：Esc 触发 onOpenChange，外点不
@@ -23,33 +23,34 @@
  */
 
 import * as React from "react";
-import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
+import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
-import { overlayMotion, panel } from "../../../styles/recipes";
+import { textRoles, overlayMotion, panel } from "../../../styles/recipes";
 import { buttonVariants } from "../form/Button";
 import {
   overlayAnchorClass,
   type OverlayPosition,
 } from "../../overlayPosition";
 
-export interface AlertDialogProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Root
+export interface AlertDialogProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Root>
 > {}
 
-export interface AlertDialogTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Trigger
+export interface AlertDialogTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Trigger>
 > {}
 
-export interface AlertDialogPortalProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Portal
+export interface AlertDialogPortalProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Portal>
 > {}
 
-export interface AlertDialogOverlayProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Overlay
+export interface AlertDialogOverlayProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Backdrop>
 > {}
 
-export interface AlertDialogContentProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Content
+export interface AlertDialogContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Popup>
 > {
   /**
    * 面板钉在视口的哪个位置。默认居中——这是既有行为，不动。
@@ -65,20 +66,20 @@ export interface AlertDialogHeaderProps extends React.HTMLAttributes<HTMLDivElem
 
 export interface AlertDialogFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export interface AlertDialogTitleProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Title
+export interface AlertDialogTitleProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
 > {}
 
-export interface AlertDialogDescriptionProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Description
+export interface AlertDialogDescriptionProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Description>
 > {}
 
-export interface AlertDialogActionProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Action
+export interface AlertDialogActionProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Close>
 > {}
 
-export interface AlertDialogCancelProps extends React.ComponentPropsWithoutRef<
-  typeof AlertDialogPrimitive.Cancel
+export interface AlertDialogCancelProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Close>
 > {}
 
 const AlertDialog = AlertDialogPrimitive.Root;
@@ -92,14 +93,14 @@ const AlertDialogOverlay = React.forwardRef<
   AlertDialogOverlayProps
 >(function AlertDialogOverlay({ className, ...props }, ref) {
   return (
-    <AlertDialogPrimitive.Overlay
+    <AlertDialogPrimitive.Backdrop
       ref={ref}
       className={cn(
         "fixed inset-0 z-modal bg-scrim",
         // 同 Dialog：虚化传达"下层已失效"，不支持的浏览器只是少一层虚化。
         "supports-backdrop-filter:backdrop-blur-xs",
-        "duration-fast data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+        "duration-fast data-open:animate-in data-open:fade-in-0",
+        "data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -117,7 +118,7 @@ const AlertDialogContent = React.forwardRef<
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
+      <AlertDialogPrimitive.Popup
         ref={ref}
         className={cn(
           // 同 Dialog：`max-w-lg` 会命中 --spacing-lg 而非面板宽，必须走 panel 族。
@@ -163,8 +164,8 @@ const AlertDialogTitle = React.forwardRef<
   return (
     <AlertDialogPrimitive.Title
       ref={ref}
-      // Radix Title 渲染为 h2；视觉角色与语义层级保持同号。
-      className={cn("font-brand text-heading-2", className)}
+      // Heading semantics belong to the primitive; the visual default belongs to DS.
+      className={cn(textRoles.panelTitle, className)}
       {...props}
     />
   );
@@ -177,7 +178,7 @@ const AlertDialogDescription = React.forwardRef<
   return (
     <AlertDialogPrimitive.Description
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );
@@ -188,7 +189,7 @@ const AlertDialogAction = React.forwardRef<
   AlertDialogActionProps
 >(function AlertDialogAction({ className, ...props }, ref) {
   return (
-    <AlertDialogPrimitive.Action
+    <AlertDialogPrimitive.Close
       ref={ref}
       className={cn(buttonVariants(), className)}
       {...props}
@@ -201,7 +202,7 @@ const AlertDialogCancel = React.forwardRef<
   AlertDialogCancelProps
 >(function AlertDialogCancel({ className, ...props }, ref) {
   return (
-    <AlertDialogPrimitive.Cancel
+    <AlertDialogPrimitive.Close
       ref={ref}
       className={cn(buttonVariants({ variant: "outline" }), className)}
       {...props}
@@ -209,15 +210,15 @@ const AlertDialogCancel = React.forwardRef<
   );
 });
 
-AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
-AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
+AlertDialogOverlay.displayName = "AlertDialogOverlay";
+AlertDialogContent.displayName = "AlertDialogContent";
 AlertDialogHeader.displayName = "AlertDialogHeader";
 AlertDialogFooter.displayName = "AlertDialogFooter";
-AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName;
+AlertDialogTitle.displayName = "AlertDialogTitle";
 AlertDialogDescription.displayName =
   AlertDialogPrimitive.Description.displayName;
-AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName;
-AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
+AlertDialogAction.displayName = "AlertDialogAction";
+AlertDialogCancel.displayName = "AlertDialogCancel";
 
 export {
   AlertDialog,

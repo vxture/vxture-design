@@ -41,7 +41,7 @@ L0–L5 组件归属与 T1–T4 token 分层的对外定义见包内 `docs/01-us
 
 规格本体见包内 `docs/02-visual-spec.md`。上游取舍留档：
 
-- 组件视觉规格取 shadcn vega，原语基座保持 Radix。实测三个基座（radix / base / aria）的 vega 类名逐字相同——style 与基座正交，换基座不改变任何视觉。
+- 组件视觉规格取 shadcn vega；当前未发布 major 候选的交互基座统一 Base UI 1.9.0，取代已发布版的 Radix。迁移契约与专业依赖例外见085；视觉继续映射DS token，不能将源码原样复用与token适配混为一谈。
 - 危险动作淡底取自 vega，但不照抄它的 `bg-destructive/10`——alpha 不自适应暗色，vega 必须补写 `dark:` 变体，而我们有十档 destructive 阶，实色结果确定。**采纳的是上游的判断，不是它缺 muted 阶时的将就手段。**
 - `destructive-strong` 上游没有，是因为它不发确认对话框图案，从未遇到这个问题。
 - 控件高度是稳定尺寸轴：`xs/sm/md/lg/xl = 24/28/32/40/48px`，不随密度变化；密度只调留白与行距。`2xl/3xl = 56/64px` 只服务特殊页面形态。
@@ -52,18 +52,18 @@ L0–L5 组件归属与 T1–T4 token 分层的对外定义见包内 `docs/01-us
 
 T2 装得下"值"，装不下"规则"。跨组件恒定的类名片段抽到 `design-ui/src/styles/recipes.ts`，所有 cva 引用：
 
-| 配方                       | 管什么                                                                        |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `interactive`              | 焦点环 + 禁用态 + 过渡                                                        |
-| `pressable`                | `active:not-aria-[haspopup]:translate-y-px`（菜单触发器排除，否则面板跟着抖） |
-| `expandable`               | 触发器在面板展开期间保持高亮                                                  |
-| `invalid`                  | `aria-invalid` 驱动的失败态                                                   |
-| `inlineIcon` / `iconInset` | 内联图标的尺寸与单侧内边距收紧                                                |
-| `radiusClamp`              | 小控件圆角封顶                                                                |
-| `panel` / `overlayMotion`  | 叠层面板外观与进出场（必须 `data-[state=*]`，`data-open:` 永远匹配不上）      |
-| `hairline`                 | 发丝线：实线开区块 / 虚线分行分字段                                           |
-| `veil`                     | 透明模式叠层三档（58 / 68 / 72%）                                             |
-| `revealOnHover`            | 次要操作随父容器 hover / focus-within 渐显                                    |
+| 配方                       | 管什么                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| `interactive`              | 焦点环 + 禁用态 + 过渡                                                                 |
+| `pressable`                | `active:not-aria-[haspopup]:translate-y-px`（菜单触发器排除，否则面板跟着抖）          |
+| `expandable`               | 触发器在面板展开期间保持高亮                                                           |
+| `invalid`                  | `aria-invalid` 驱动的失败态                                                            |
+| `inlineIcon` / `iconInset` | 内联图标的尺寸与单侧内边距收紧                                                         |
+| `radiusClamp`              | 小控件圆角封顶                                                                         |
+| `panel` / `overlayMotion`  | 叠层面板外观与进出场（Base UI的 `data-open` / `data-closed`；不能沿用Radix状态选择器） |
+| `hairline`                 | 发丝线：实线开区块 / 虚线分行分字段                                                    |
+| `veil`                     | 透明模式叠层三档（58 / 68 / 72%）                                                      |
+| `revealOnHover`            | 次要操作随父容器 hover / focus-within 渐显                                             |
 
 **只放跨组件恒定的片段**。只有一个组件用到的写在它自己的 cva 里。由 `lint:design-classes` 双向守：清单外的组件手写这些片段报错（挡新增漂移），清单内的组件已经不写了也报错（挡豁免清单腐烂）。
 
@@ -150,3 +150,11 @@ peerDependencies）。入口变化必须先按 `050-design-system-release.md` �
 下一版方向与逐批确认计划见 [080基础组件优化](080-foundation-controls-optimization.md)。default命名与按实际支持档位解析偏好尚未迁入当前发布API，以下仍描述DS16现状。
 
 采用24/28/32/40/48px交互档位，对齐行业常用跨度；密度只调整留白/行高，Small/Default/Large字体偏好维持独立。新增badge只读注记轴16/20/24/28/32px。以三密度×三字号×五尺寸真实浏览器矩阵验证Button/Input/Select/Combobox/InputGroup/Segmented/Tabs的实际高度、同排对齐与文字容纳。此为破坏性主版本迁移；不得只改产品CSS，也不得仅靠class断言发布。
+
+## 通用菜单（2026-12-08 owner批准的候选）
+
+菜单视觉与交互归DS，不因下拉或右键触发而分叉。DropdownMenu与ContextMenu复用同一Item/Group/Separator/Submenu实现；ActionMenu是数据配方，只组合原语。标准行：前导图标或选择指示 → 名称 → 可选真实快捷键 → 可选外部打开标识或子菜单箭头。同菜单名称列对齐，有图标与无图标混排保留空图标槽；不把外链图标做成第二个按钮。图标尺寸及留白用DS token。整行为点击区域，链接使用原生anchor，_blank附noopener noreferrer和无障碍说明。
+
+默认无“操作”总标题、无组名，保留组间分隔线；组名按需显式提供，不能出现首尾或重复分隔线。危险操作末组推荐、以危险色和必要确认表达，不把可撤销归档自动染红。DS尊重调用方顺序，不按中文文案猜测排序。面板依内容确定合理宽度并限制在视口可用空间，超高纵向滚动；测试覆盖字号/密度/主题/窗口组合、键盘、禁用、子菜单和菜单到确认框的焦点恢复。上移/下移是排序，置顶是持续固定，两者语义不得混淆。
+
+常用操作ID/默认名称/图标/推荐组序由App Framework维护（product_260）；产品决定允许出现的操作、授权、路由、回调、真实快捷键及业务确认。前端禁用/隐藏不授予或撤销后端权限。DS中不内置产品默认目的地或业务操作执行，不引入反向依赖。

@@ -53,14 +53,12 @@ DS 的暗色变体定义在 `@vxture/design-tokens/styles/tailwind.css`：
 **后果**：你按常规写了媒体查询暗色块，就会得到「半黑半白」——你自己的面板翻了，DS 的
 token 没翻。同样没有报错，而且要切系统主题才看得见。
 
-**做法**：跟着 `.dark` 走。类由 `themeBootstrapScript` 在首帧前同步打到 `<html>` 上；
-它是纯字符串常量，从 `@vxture/design-system/server` 取，在 server layout 的 `<head>` 里渲染。
+**做法**：跟着 `.dark` 走。DS ControlledThemeProvider 只应用受控视觉值。首帧偏好读取由 Framework `createPreferenceBootstrap` 提供，产品选择存储命名空间和 CSP nonce；DS 不再读写跨子域 cookie 或设置 app-ready。
 
 ## 3. `/server` 子集比主入口小得多，且**只有它**能进 RSC
 
 `@vxture/design-system` 主入口首行是 `"use client"`，是完整客户端面；
-`@vxture/design-system/server` 是 server-safe 子集，运行时 **27 个导出**
-（伞包，含 tokens 与 `themeBootstrapScript`），底层 `@vxture/design-ui/server` 是 **19 个**。
+`@vxture/design-system/server` 是 server-safe 子集；导出数量以当前构建的入口快照为准。它不包含 Button、MetricCard、MetricGrid 或应用 bootstrap。后者由 Framework 的 `./shell/preferences/bootstrap` 提供。
 
 从 6.4.0 起，`/server` 的**类型面等于运行时面**，由 `check-packed-consumability.mjs`
 在发布流水线上强制。6.3.x 及更早不是：`.d.ts` 多转出了整个客户端面，于是

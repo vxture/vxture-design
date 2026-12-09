@@ -15,16 +15,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, useTheme } from "@vxture/design-system";
+import { Icon, SegmentedControl, useTheme } from "@vxture/design-system";
 import { SECTIONS } from "./sections";
 import { ENTRIES, GROUPS } from "./registry";
-import {
-  DENSITIES,
-  FONT_SIZES,
-  useRootClass,
-  type Density,
-  type FontSize,
-} from "./kit";
+import { DENSITIES, FONT_SIZES, type Density, type FontSize } from "./kit";
 
 /** 本大类页内的锚点清单。基础三类没有条目，只有一页内容。 */
 function entriesOf(slug: string) {
@@ -41,9 +35,8 @@ function entriesOf(slug: string) {
 export function Shell({ children }: { readonly children: React.ReactNode }) {
   const pathname = usePathname();
   const active = pathname.split("/")[1] ?? "";
-  const { theme, setTheme } = useTheme();
-  const [density, setDensity] = React.useState<Density>("default");
-  const [fontSize, setFontSize] = React.useState<FontSize>("default");
+  const { theme, setTheme, density, setDensity, fontSize, setFontSize } =
+    useTheme();
   const [collapsed, setCollapsed] = React.useState(false);
 
   /**
@@ -59,15 +52,12 @@ export function Shell({ children }: { readonly children: React.ReactNode }) {
   // 换页即恢复展开——收起只对当前这一眼有效。
   React.useEffect(() => setCollapsed(false), [active]);
 
-  useRootClass("density-", density, DENSITIES);
-  useRootClass("vx-font-", fontSize, FONT_SIZES);
-
   return (
     <div className="flex min-h-screen">
       {/* 透明模式 V2：侧栏与内容同底、零分隔——预览外壳自己就是这条规则的活演示。 */}
       <aside className="sticky top-0 hidden h-screen w-sidebar-expanded shrink-0 flex-col gap-lg overflow-y-auto p-lg lg:flex">
         <div className="flex flex-col gap-2xs">
-          <span className="text-label text-foreground">Design Preview</span>
+          <span className="text-label-lg text-foreground">Design Preview</span>
           <span className="text-body-small text-muted-foreground">
             仅开发用，不发布不部署
           </span>
@@ -95,8 +85,8 @@ export function Shell({ children }: { readonly children: React.ReactNode }) {
                   }}
                   className={
                     here
-                      ? "flex items-center justify-between rounded-md bg-surface-selected px-sm py-xs text-label text-foreground"
-                      : "flex items-center justify-between rounded-md px-sm py-xs text-label text-muted-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-foreground"
+                      ? "flex items-center justify-between rounded-md bg-surface-selected px-sm py-xs text-label-lg text-foreground"
+                      : "flex items-center justify-between rounded-md px-sm py-xs text-label-lg text-muted-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-foreground"
                   }
                 >
                   <span className="flex min-w-0 items-baseline gap-xs">
@@ -117,14 +107,13 @@ export function Shell({ children }: { readonly children: React.ReactNode }) {
             );
           })}
         </nav>
+      </aside>
 
-        {/* 模式轴原先浮在正文右上角，色阶铺满一行之后每滚一屏都压住最右一列色块——
-            一个常驻的全局开关不该跟被观察的内容抢同一块地方。它和导航是同一类东西
-            （切什么、怎么看），归到侧栏底部，正文让回整幅宽度。 */}
-        {/* pb 加在这里而不是靠 aside 的内边距：sticky 贴的是滚动容器的 padding-box
-            底沿，容器自己的 bottom padding 顶不开它。 */}
-        {/* bg-background 而非透明：sticky 块要盖住从它底下滚过的导航项。 */}
-        <div className="sticky bottom-0 mt-auto flex flex-col gap-sm border-t border-dashed border-primary/10 bg-background pb-sm pt-lg dark:border-primary/20">
+      <div className="min-w-0 flex-1">
+        <header
+          aria-label="预览偏好"
+          className="sticky top-0 z-sticky flex flex-wrap items-center justify-end gap-lg border-b border-border bg-background px-xl py-sm"
+        >
           <Axis
             label="主题"
             value={mounted ? (theme ?? "") : ""}
@@ -143,14 +132,11 @@ export function Shell({ children }: { readonly children: React.ReactNode }) {
             options={FONT_SIZES}
             onChange={(v) => setFontSize(v as FontSize)}
           />
-        </div>
-      </aside>
-
-      {/* pb-6xl 不是审美留白，是功能性的：二级导航是锚点跳转，没有这段富余，最后
-          一节永远顶不到视口上沿，点它等于没跳；页底也不该紧贴着最后一行结束。 */}
-      <main className="flex min-w-0 flex-1 flex-col gap-xl p-xl pb-6xl">
-        {children}
-      </main>
+        </header>
+        <main className="flex min-w-0 flex-col gap-xl p-xl pb-6xl [&_section[id]]:scroll-mt-24">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
@@ -203,24 +189,15 @@ function Axis({
   readonly onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2xs">
-      <span className="text-body-small text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2xs">
-        {options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            onClick={() => onChange(o)}
-            className={
-              o === value
-                ? "rounded-md bg-primary px-sm py-2xs text-label-small text-primary-foreground"
-                : "rounded-md px-sm py-2xs text-label-small text-muted-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-foreground"
-            }
-          >
-            {o}
-          </button>
-        ))}
-      </div>
+    <div className="flex items-center gap-xs">
+      <span className="text-body-default text-muted-foreground">{label}</span>
+      <SegmentedControl
+        ariaLabel={label}
+        size="default"
+        value={value}
+        onChange={onChange}
+        items={options.map((option) => ({ value: option, label: option }))}
+      />
     </div>
   );
 }

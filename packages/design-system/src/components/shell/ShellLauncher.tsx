@@ -17,6 +17,8 @@
 import { useState } from "react";
 import {
   Button,
+  RadioGroup,
+  RadioGroupItem,
   Icon,
   Popover,
   PopoverContent,
@@ -56,31 +58,45 @@ export function ShellLauncher({
   return (
     <div className={cn("inline-flex", className)}>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <ShellIconButton icon="app-grid" label={buttonLabel} active={open} />
-        </PopoverTrigger>
+        <PopoverTrigger
+          render={
+            <ShellIconButton
+              icon="app-grid"
+              label={buttonLabel}
+              active={open}
+            />
+          }
+        />
         <PopoverContent
           align={align}
           sideOffset={8}
           aria-label={panelLabel}
           className="w-auto min-w-media-2xl p-xs"
         >
-          <div className="flex flex-col gap-2xs" role="menu">
+          <RadioGroup
+            aria-label={panelLabel}
+            value={items.find((item) => item.active)?.key}
+            onValueChange={(next) => {
+              if (typeof next === "string") {
+                setOpen(false);
+                onSelect(next);
+              }
+            }}
+            className="flex flex-col gap-2xs"
+          >
             {items.map((item) => (
-              <Button
+              <RadioGroupItem
                 key={item.key}
-                variant={item.active ? "secondary" : "ghost"}
-                role="menuitemradio"
-                aria-checked={item.active}
-                className="h-auto w-full justify-start gap-sm px-sm py-xs text-left"
-                onClick={() => {
-                  setOpen(false);
-                  onSelect(item.key);
-                }}
+                value={item.key}
+                nativeButton
+                render={
+                  <Button variant={item.active ? "secondary" : "ghost"} />
+                }
+                className="aspect-auto border-transparent rounded-md shadow-none h-auto w-full justify-start gap-sm px-sm py-xs text-left"
               >
                 <Icon name={item.icon} size="md" />
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-0">
-                  <span className="text-label">{item.label}</span>
+                  <span className="text-label-lg">{item.label}</span>
                   {item.description ? (
                     <span className="text-body-small text-muted-foreground">
                       {item.description}
@@ -88,9 +104,9 @@ export function ShellLauncher({
                   ) : null}
                 </span>
                 {item.active ? <Icon name="check" size="sm" /> : null}
-              </Button>
+              </RadioGroupItem>
             ))}
-          </div>
+          </RadioGroup>
         </PopoverContent>
       </Popover>
     </div>

@@ -11,21 +11,22 @@
  */
 
 import * as React from "react";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../utils/cn";
 import { overlayMotion, panel } from "../../../styles/recipes";
 
-export interface TooltipProps extends React.ComponentPropsWithoutRef<
-  typeof TooltipPrimitive.Root
+export interface TooltipProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>
 > {}
 
-export interface TooltipTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof TooltipPrimitive.Trigger
+export interface TooltipTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>
 > {}
 
-export interface TooltipProviderProps extends React.ComponentPropsWithoutRef<
-  typeof TooltipPrimitive.Provider
+export interface TooltipProviderProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>
 > {}
 
 /**
@@ -77,31 +78,78 @@ export type _TooltipVariantKeysMatch = Expect<
 
 export interface TooltipContentProps
   extends
-    React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>,
-    VariantProps<typeof tooltipVariants> {}
+    DSBaseProps<React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Popup>>,
+    VariantProps<typeof tooltipVariants> {
+  side?: TooltipPrimitive.Positioner.Props["side"];
+  sideOffset?: TooltipPrimitive.Positioner.Props["sideOffset"];
+  align?: TooltipPrimitive.Positioner.Props["align"];
+  alignOffset?: TooltipPrimitive.Positioner.Props["alignOffset"];
+}
 
 const TooltipProvider = TooltipPrimitive.Provider;
-const Tooltip = TooltipPrimitive.Root;
-const TooltipTrigger = TooltipPrimitive.Trigger;
+const TooltipDescriptionContext = React.createContext<string | undefined>(
+  undefined,
+);
+function Tooltip(props: TooltipProps) {
+  const descriptionId = React.useId();
+  return (
+    <TooltipDescriptionContext.Provider value={descriptionId}>
+      <TooltipPrimitive.Root {...props} />
+    </TooltipDescriptionContext.Provider>
+  );
+}
+const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>(
+  function TooltipTrigger(props, ref) {
+    const descriptionId = React.useContext(TooltipDescriptionContext);
+    const describedBy =
+      [props["aria-describedby"], descriptionId].filter(Boolean).join(" ") ||
+      undefined;
+    return (
+      <TooltipPrimitive.Trigger
+        {...props}
+        ref={ref}
+        aria-describedby={describedBy}
+      />
+    );
+  },
+);
 
 const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
   function TooltipContent(
-    { className, sideOffset = 4, variant, ...props },
+    {
+      className,
+      side = "top",
+      sideOffset = 4,
+      align = "center",
+      alignOffset,
+      variant,
+      ...props
+    },
     ref,
   ) {
+    const descriptionId = React.useContext(TooltipDescriptionContext);
     return (
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          ref={ref}
+      <TooltipPrimitive.Portal keepMounted>
+        <TooltipPrimitive.Positioner
+          side={side}
           sideOffset={sideOffset}
-          className={cn(tooltipVariants({ variant }), className)}
-          {...props}
-        />
+          align={align}
+          alignOffset={alignOffset}
+          className="isolate z-tooltip"
+        >
+          <TooltipPrimitive.Popup
+            ref={ref}
+            id={descriptionId}
+            role="tooltip"
+            className={cn(tooltipVariants({ variant }), className)}
+            {...props}
+          />
+        </TooltipPrimitive.Positioner>
       </TooltipPrimitive.Portal>
     );
   },
 );
 
-TooltipContent.displayName = TooltipPrimitive.Content.displayName;
+TooltipContent.displayName = "TooltipContent";
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

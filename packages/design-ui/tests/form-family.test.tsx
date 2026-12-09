@@ -25,7 +25,6 @@ import {
 import {
   InputOTP,
   InputOTPGroup,
-  InputOTPSeparator,
   InputOTPSlot,
 } from "../src/components/base/form/InputOTP";
 import { SegmentedControl } from "../src/components/base/form/SegmentedControl";
@@ -201,8 +200,8 @@ describe("InputGroup · 框身在容器，状态从内部上浮", () => {
   });
 
   it.each([
-    ["start", "pl-sm"],
-    ["end", "pr-sm"],
+    ["inline-start", "pl-sm"],
+    ["inline-end", "pr-sm"],
   ] as const)("前后缀 align=%s → %s", (align, cl) => {
     render(<InputGroupAddon align={align}>￥</InputGroupAddon>);
     const addon = screen.getByText("￥");
@@ -212,7 +211,10 @@ describe("InputGroup · 框身在容器，状态从内部上浮", () => {
 
   it("不给 align 时是 start", () => {
     render(<InputGroupAddon>￥</InputGroupAddon>);
-    expect(screen.getByText("￥")).toHaveAttribute("data-align", "start");
+    expect(screen.getByText("￥")).toHaveAttribute(
+      "data-align",
+      "inline-start",
+    );
   });
 
   /** 前后缀取弱化色——它是单位、图标，不该与输入内容抢重量。 */
@@ -294,86 +296,6 @@ describe("InputOTP · 活动格由上下文下发", () => {
 
 /* ── InputOTP 尺寸档 ──────────────────────────────────────────────────────── */
 
-describe("InputOTP · 尺寸档经上下文下发", () => {
-  function Otp({ size }: { size?: "md" | "lg" }) {
-    return (
-      <InputOTP maxLength={2} aria-label="验证码" {...(size ? { size } : {})}>
-        <InputOTPGroup data-testid="group">
-          <InputOTPSlot index={0} data-testid="slot-0" />
-          <InputOTPSlot index={1} data-testid="slot-1" />
-        </InputOTPGroup>
-      </InputOTP>
-    );
-  }
-
-  /**
-   * 档位**不是**由调用方在每个格子上重复传的——它定在根件上经 context 下发。
-   * 变异「Slot 不读 context、恒取 md」时这条挂：两档的类名会一模一样。
-   */
-  it("根件不传时是 md，且档位标在每一层的 data-size 上", () => {
-    render(<Otp />);
-    expect(screen.getByTestId("group")).toHaveAttribute("data-size", "md");
-    expect(screen.getByTestId("slot-0")).toHaveAttribute("data-size", "md");
-  });
-
-  it("根件传 lg 时，Group 与 Slot 都收到 lg", () => {
-    render(<Otp size="lg" />);
-    expect(screen.getByTestId("group")).toHaveAttribute("data-size", "lg");
-    expect(screen.getByTestId("slot-0")).toHaveAttribute("data-size", "lg");
-    expect(screen.getByTestId("slot-1")).toHaveAttribute("data-size", "lg");
-  });
-
-  /**
-   * 两档是**形态**之别而不只是大小之别，判据落在类名上而不是 data-size 上
-   * ——data-size 只证明"档位传到了"，不证明"传到之后真的画得不一样"。
-   *
-   * md 连体：只画 border-y/border-r，靠 first/last 收圆角。
-   * lg 独立：四边框 + 自带 rounded-xl，且**不能**带 first/last 的连体收边。
-   */
-  it("md 是连体格子：半边框 + first/last 收圆角", () => {
-    render(<Otp />);
-    const c = cls(screen.getByTestId("slot-0")).split(" ");
-    expect(c).toContain("border-y");
-    expect(c).toContain("border-r");
-    expect(c).toContain("first:rounded-l-md");
-    expect(c).toContain("h-control-md");
-    expect(c).not.toContain("rounded-xl");
-  });
-
-  it("lg 是独立方格：四边框 + 自带圆角，且不带连体收边", () => {
-    render(<Otp size="lg" />);
-    const c = cls(screen.getByTestId("slot-0")).split(" ");
-    expect(c).toContain("border");
-    expect(c).toContain("rounded-xl");
-    expect(c).toContain("h-control-xl");
-    expect(c).not.toContain("border-y");
-    expect(c).not.toContain("first:rounded-l-md");
-  });
-
-  /**
-   * 独立方格之间要留白，否则会挤成一条；连体格子组内不能留缝。
-   * 间距 gap-xs（默认密度 8px）照 Figma 2232:10415——lg 此前是 gap-md（16px）。
-   */
-  it("独立方格组内 gap-xs，连体组内不留缝", () => {
-    const { unmount } = render(<Otp size="lg" />);
-    expect(cls(screen.getByTestId("group")).split(" ")).toContain("gap-xs");
-    unmount();
-    render(<Otp />);
-    expect(cls(screen.getByTestId("group")).split(" ")).not.toContain("gap-xs");
-  });
-
-  /** 尺寸走控件刻度，不写裸数值——密度三档要跟着变。 */
-  it("两档尺寸都落在控件刻度上，没有裸像素", () => {
-    const { unmount } = render(<Otp />);
-    expect(cls(screen.getByTestId("slot-0"))).not.toMatch(/\[\d+px\]/);
-    unmount();
-    render(<Otp size="lg" />);
-    expect(cls(screen.getByTestId("slot-0"))).not.toMatch(/\[\d+px\]/);
-  });
-});
-
-/* ── SegmentedControl ─────────────────────────────────────────────────────── */
-
 describe("SegmentedControl · 槽与滑块", () => {
   const ITEMS = [
     { value: "all", label: "全部", count: 128 },
@@ -446,7 +368,7 @@ describe("SegmentedControl · 槽与滑块", () => {
     expect(radios[1]).toHaveFocus();
   });
 
-  it("Home 和 End 定位到首尾可用档", async () => {
+  it("方向键跳过禁用档并支持循环", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -462,11 +384,12 @@ describe("SegmentedControl · 槽与滑块", () => {
     );
     const radios = screen.getAllByRole("radio");
     radios[0]?.focus();
-    await user.keyboard("{End}");
+    await user.keyboard("{ArrowRight}");
     expect(onChange).toHaveBeenCalledWith("last");
     expect(radios[2]).toHaveFocus();
-    await user.keyboard("{Home}");
-    expect(onChange).toHaveBeenCalledWith("first");
+    await user.keyboard("{ArrowRight}");
+    // Controlled value is still first; returning focus must not emit a duplicate change.
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(radios[0]).toHaveFocus();
   });
 
@@ -770,78 +693,51 @@ describe("FieldValue · 只读展示", () => {
   });
 });
 
-describe("InputOTP · 形态轴 variant", () => {
-  function Otp8({
-    size,
-    variant,
-  }: {
-    size?: "md" | "lg";
-    variant?: "joined" | "separate";
-  }) {
-    return (
-      <InputOTP
-        maxLength={8}
-        aria-label="验证码"
-        {...(size ? { size } : {})}
-        {...(variant ? { variant } : {})}
-      >
-        <InputOTPGroup data-testid="g1">
-          {[0, 1, 2, 3].map((i) => (
-            <InputOTPSlot key={i} index={i} data-testid={`s${i}`} />
-          ))}
-        </InputOTPGroup>
-        <InputOTPSeparator data-testid="sep" />
-        <InputOTPGroup data-testid="g2">
-          {[4, 5, 6, 7].map((i) => (
-            <InputOTPSlot key={i} index={i} data-testid={`s${i}`} />
-          ))}
-        </InputOTPGroup>
-      </InputOTP>
+describe("InputOTP unified recipe", () => {
+  it.each([6, 8])(
+    "%s digits use balanced groups and one separator",
+    async (length) => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <InputOTP maxLength={length} aria-label="Code" />,
+      );
+      const groups = [
+        ...container.querySelectorAll('[data-slot="input-otp-group"]'),
+      ];
+      expect(
+        groups.map(
+          (g) => g.querySelectorAll('[data-slot="input-otp-slot"]').length,
+        ),
+      ).toEqual([length / 2, length / 2]);
+      expect(screen.getByRole("separator")).toHaveTextContent("-");
+      await user.type(screen.getByLabelText("Code"), "12345678");
+      expect(screen.getByLabelText("Code")).toHaveValue(
+        "12345678".slice(0, length),
+      );
+    },
+  );
+});
+
+describe("Field display hierarchy", () => {
+  it("keeps readonly facts compact while form values keep the stable target", () => {
+    const { rerender } = render(
+      <FieldGroup presentation="display">
+        <Field>
+          <FieldLabel>Name</FieldLabel>
+          <FieldValue data-testid="compact">Ada</FieldValue>
+        </Field>
+      </FieldGroup>,
     );
-  }
-
-  /** 不传 variant 时按尺寸取缺省：md 连体、lg 独立——两档加入时的原样。 */
-  it("缺省：md 连体、lg 独立", () => {
-    const { unmount } = render(<Otp8 />);
-    expect(screen.getByTestId("s0")).toHaveAttribute("data-variant", "joined");
-    unmount();
-    render(<Otp8 size="lg" />);
-    expect(screen.getByTestId("s0")).toHaveAttribute(
-      "data-variant",
-      "separate",
+    expect(screen.getByTestId("compact")).not.toHaveClass("min-h-control-md");
+    expect(screen.getByText("Name")).toHaveClass(
+      "text-body-default",
+      "text-muted-foreground",
     );
-  });
-
-  /**
-   * 8 位按 4-4 分组、md 档、格子不能连着（owner 2026-09-25）——这是把形态从
-   * 尺寸上拆下来的实据。判据落在类名：四边框、自带 rounded-md、无连体收边。
-   */
-  it("md + separate：独立方格，四边框 + rounded-md，组内 gap-xs", () => {
-    render(<Otp8 variant="separate" />);
-    const c = cls(screen.getByTestId("s0")).split(" ");
-    expect(c).toContain("border");
-    expect(c).toContain("rounded-md");
-    expect(c).toContain("h-control-md");
-    expect(c).not.toContain("border-y");
-    expect(c).not.toContain("first:rounded-l-md");
-    expect(cls(screen.getByTestId("g1")).split(" ")).toContain("gap-xs");
-  });
-
-  it("8 位 4-4：两组各 4 格，中间一个「-」分隔", () => {
-    render(<Otp8 variant="separate" />);
-    expect(screen.getByTestId("g1").children).toHaveLength(4);
-    expect(screen.getByTestId("g2").children).toHaveLength(4);
-    const sep = screen.getByTestId("sep");
-    expect(sep).toHaveAttribute("role", "separator");
-    expect(sep).toHaveTextContent("-");
-  });
-
-  /** 分隔符字号跟随档位：大格数字是 18px，一杠用默认正文字号会细得像没画。 */
-  it("分隔符字号跟随档位", () => {
-    const { unmount } = render(<Otp8 variant="separate" />);
-    expect(cls(screen.getByTestId("sep")).split(" ")).toContain("text-body");
-    unmount();
-    render(<Otp8 size="lg" />);
-    expect(cls(screen.getByTestId("sep")).split(" ")).toContain("text-lg");
+    rerender(
+      <Field>
+        <FieldValue data-testid="form">Ada</FieldValue>
+      </Field>,
+    );
+    expect(screen.getByTestId("form")).toHaveClass("min-h-control-md");
   });
 });

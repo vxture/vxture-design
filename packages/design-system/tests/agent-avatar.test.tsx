@@ -1,6 +1,9 @@
 import { act, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { AgentAvatar } from "../src/components/shell/AgentAvatar";
+import {
+  AgentAvatar,
+  agentAvatarSrc,
+} from "../src/components/shell/AgentAvatar";
 import { ShellAgentButton } from "../src/components/shell/ShellChrome";
 
 it("uses static default, animates only running, and reacts to reduced motion", () => {
@@ -42,4 +45,19 @@ it("ships defaults without host paths and preserves legacy custom button assets"
   );
   expect(view.container.querySelector("img")!.src).toContain("/legacy.gif");
   expect(view.container.querySelector("img")!.width).toBe(48);
+});
+
+it("all default AI-avatar consumers share the canonical resource without old animation fallback", () => {
+  const { container, rerender } = render(<AgentAvatar />);
+  expect(container.querySelector("img")!.getAttribute("src")).toBe(
+    agentAvatarSrc,
+  );
+  rerender(<AgentAvatar running />);
+  expect(container.querySelector("img")!.getAttribute("src")).toBe(
+    agentAvatarSrc,
+  );
+  expect(container.querySelector("img")).toHaveAttribute(
+    "data-agent-state",
+    "idle",
+  );
 });

@@ -9,7 +9,7 @@
  *
  * ── 为什么不把这件事放进 base 的 Button ──
  * 试过，被守卫挡了回来：`Button` 在 server-safe 子集里（`MetricCard` 引它），
- * 让它引 `ConfirmDestructive` 会把 Radix AlertDialog 的 `createContext` 拖进
+ * 让它引 `ConfirmDestructive` 会把 Base UI AlertDialog 的 `createContext` 拖进
  * `/server` 入口，在 react-server 下直接崩（2026-08-25 由
  * check-server-entry-safety 实测抓到）。**一个能弹模态的 base 原语就不是 base
  * 原语。** 所以分工是：

@@ -1,5 +1,5 @@
 /**
- * Combobox 与 DatePicker 的行为回归。
+ * SearchSelect 与 DatePicker 的行为回归。
  *
  * 两个件都是「上游只给组合示例、DS 落成成品」的那一类，所以它们的价值全在
  * **受控语义**上——而受控语义是最容易在重构时被悄悄改掉的东西。
@@ -8,7 +8,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Combobox } from "../src/components/composite/form/Combobox";
+import { SearchSelect } from "../src/components/composite/form/SearchSelect";
 import { DatePicker } from "../src/components/composite/form/DatePicker";
 
 const items = [
@@ -17,14 +17,14 @@ const items = [
   { value: "c", label: "已停用通道", disabled: true },
 ];
 
-describe("Combobox · 受控与回显", () => {
+describe("SearchSelect · 受控与回显", () => {
   it("不给 value 出 placeholder；给了 value 回显对应 label", () => {
     const { rerender } = render(
-      <Combobox items={items} placeholder="请选择" />,
+      <SearchSelect items={items} placeholder="请选择" />,
     );
     expect(screen.getByRole("combobox")).toHaveTextContent("请选择");
 
-    rerender(<Combobox items={items} value="b" placeholder="请选择" />);
+    rerender(<SearchSelect items={items} value="b" placeholder="请选择" />);
     expect(screen.getByRole("combobox")).toHaveTextContent("备用通道");
   });
 
@@ -32,7 +32,7 @@ describe("Combobox · 受控与回显", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
-      <Combobox
+      <SearchSelect
         items={items}
         onValueChange={onValueChange}
         placeholder="请选择"
@@ -50,7 +50,7 @@ describe("Combobox · 受控与回显", () => {
   it("disabled 的条目点不动", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<Combobox items={items} onValueChange={onValueChange} />);
+    render(<SearchSelect items={items} onValueChange={onValueChange} />);
 
     await user.click(screen.getByRole("combobox"));
     const disabled = await screen.findByRole("option", { name: "已停用通道" });
@@ -61,10 +61,10 @@ describe("Combobox · 受控与回显", () => {
 
   it("搜索把不匹配的筛掉；一条都不剩时出 emptyText", async () => {
     const user = userEvent.setup();
-    render(<Combobox items={items} emptyText="没有匹配项" />);
+    render(<SearchSelect items={items} emptyText="没有匹配项" />);
 
     await user.click(screen.getByRole("combobox"));
-    await user.type(screen.getByPlaceholderText("Search…"), "备用");
+    await user.type(await screen.findByPlaceholderText("Search…"), "备用");
     expect(
       screen.getByRole("option", { name: "备用通道" }),
     ).toBeInTheDocument();
@@ -108,5 +108,87 @@ describe("DatePicker · 可清空是契约", () => {
       <DatePicker value={new Date(2026, 7, 20)} placeholder="选择日期" />,
     );
     expect(screen.getByRole("button")).not.toHaveTextContent("选择日期");
+  });
+});
+
+describe("choice trigger width", () => {
+  it("DatePicker keeps content width across sizes", () => {
+    const { rerender } = render(<DatePicker placeholder="Date" />);
+    expect(screen.getByRole("button")).toHaveClass("w-fit");
+    rerender(<DatePicker size="lg" placeholder="Date" />);
+    expect(screen.getByRole("button")).toHaveClass("w-fit", "h-control-lg");
+    expect(screen.getByRole("button")).not.toHaveAttribute("fill");
+  });
+  it("SearchSelect supports natural and form width with truncation", () => {
+    const { rerender } = render(<SearchSelect items={[]} />);
+    expect(screen.getByRole("combobox")).toHaveClass("w-fit", "min-w-0");
+    rerender(<SearchSelect items={[]} fill />);
+    expect(screen.getByRole("combobox")).toHaveClass("w-full");
+  });
+});
+
+describe("DatePicker range draft", () => {
+  it("only commits a complete cross-month draft after Apply", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const value = { from: new Date(2026, 7, 12) };
+    render(<DatePicker mode="range" value={value} onValueChange={change} />);
+    await user.click(screen.getByRole("button"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getAllByRole("grid")).toHaveLength(2);
+    expect(
+      within(dialog).getByRole("button", { name: "Apply" }),
+    ).toBeDisabled();
+    await user.click(
+      within(dialog).getByRole("button", { name: /September 20th/ }),
+    );
+    expect(change).not.toHaveBeenCalled();
+    expect(dialog).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Apply" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith({
+      from: value.from,
+      to: new Date(2026, 8, 20),
+    });
+  });
+  it("allows a same-day draft and never submits the first endpoint", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    render(<DatePicker mode="range" onValueChange={change} />);
+    await user.click(screen.getByRole("button"));
+    const grid = (await screen.findAllByRole("grid"))[0]!;
+    const day = within(grid).getByRole("button", { name: /15th/ });
+    await user.click(day);
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+    await user.click(day);
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    const selected = change.mock.lastCall?.[0];
+    expect(selected.from.getTime()).toBe(selected.to.getTime());
+  });
+  it("Cancel and Escape discard edits, and reopening restores the committed range", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const value = { from: new Date(2026, 0, 13), to: new Date(2026, 1, 5) };
+    render(<DatePicker mode="range" value={value} onValueChange={change} />);
+    const open = () => user.click(screen.getByRole("button"));
+    await open();
+    const dialog = await screen.findByRole("dialog");
+    // Outside dates must not create duplicate endpoints in the other month.
+    expect(
+      within(dialog).getAllByRole("button", { name: /February 5th/ }),
+    ).toHaveLength(1);
+    await user.click(
+      within(dialog).getByRole("button", { name: /January 20th/ }),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(change).not.toHaveBeenCalled();
+    await open();
+    expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: /January 25th/ }));
+    await user.keyboard("{Escape}");
+    expect(change).not.toHaveBeenCalled();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+    expect(change).toHaveBeenCalledExactlyOnceWith(value);
   });
 });

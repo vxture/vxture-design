@@ -18,9 +18,7 @@ import {
   AvatarImage,
   UserAvatar,
 } from "../src/components/base/display/Avatar";
-import { ResultPageTemplate } from "../src/components/templates/ResultPageTemplate";
 import { Progress } from "../src/components/base/feedback/Progress";
-import { TONES, toneIcons } from "../src/components/tone";
 
 /* ── Spinner ──────────────────────────────────────────────────────────────── */
 
@@ -165,140 +163,6 @@ describe("Avatar · 兜底在图片起不来时接管", () => {
   });
 });
 
-/* ── ResultPageTemplate ───────────────────────────────────────────────────── */
-
-describe("ResultPageTemplate · neutral 无缺省图标", () => {
-  /**
-   * 结果页的图标不该让每个调用点自己挑——同一个「成功」在五个门户里挑出五个
-   * 不同的对勾，用户会以为它们是不同的事。缺省从 `toneIcons` 取，一个语气一个图标。
-   */
-  it("neutral 默认不画图标", () => {
-    const { container } = render(
-      <ResultPageTemplate tone="neutral" title="完成" />,
-    );
-    expect(container.querySelector("svg")).toBeNull();
-    expect(toneIcons.neutral).toBe(false);
-  });
-
-  it.each(TONES.filter((tone) => tone !== "neutral"))(
-    "tone=%s 时用该语气的缺省图标",
-    (tone) => {
-      const { container } = render(
-        <ResultPageTemplate tone={tone} title="完成" />,
-      );
-      const svg = container.querySelector("svg");
-      expect(svg).not.toBeNull();
-      expect(toneIcons[tone]).toBeTruthy();
-    },
-  );
-
-  /** 不同语气必须画出不同的图标——否则这个缺省就没有意义。 */
-  it("不同语气画出不同的图标", () => {
-    const ok = render(<ResultPageTemplate tone="success" title="完成" />);
-    const okSvg = (ok.container.querySelector("svg") as SVGElement).innerHTML;
-    ok.unmount();
-
-    const bad = render(<ResultPageTemplate tone="danger" title="失败" />);
-    expect(
-      (bad.container.querySelector("svg") as SVGElement).innerHTML,
-    ).not.toBe(okSvg);
-  });
-
-  it("显式 icon 压过语气缺省", () => {
-    const auto = render(<ResultPageTemplate tone="success" title="完成" />);
-    const autoSvg = (auto.container.querySelector("svg") as SVGElement)
-      .innerHTML;
-    auto.unmount();
-
-    const manual = render(
-      <ResultPageTemplate tone="success" icon="settings" title="完成" />,
-    );
-    expect(
-      (manual.container.querySelector("svg") as SVGElement).innerHTML,
-    ).not.toBe(autoSvg);
-  });
-
-  it("neutral 可显式补充业务图标", () => {
-    const { container } = render(
-      <ResultPageTemplate tone="neutral" icon="settings" title="完成" />,
-    );
-    expect(container.querySelector("svg")).not.toBeNull();
-  });
-
-  it("不给 tone 时是 neutral", () => {
-    const explicit = render(<ResultPageTemplate tone="neutral" title="完成" />);
-    const neutralCls = (
-      explicit.container.firstElementChild?.firstElementChild as HTMLElement
-    ).className;
-    explicit.unmount();
-
-    const implicit = render(<ResultPageTemplate title="完成" />);
-    expect(
-      (implicit.container.firstElementChild?.firstElementChild as HTMLElement)
-        .className,
-    ).toBe(neutralCls);
-  });
-
-  /** 语气只染顶缘，同 `PanelCard` / `MetricCard`。 */
-  it("语气染顶缘，且不同语气染不同的色", () => {
-    const { container } = render(
-      <ResultPageTemplate tone="danger" title="失败" />,
-    );
-    const card = container.firstElementChild?.firstElementChild as HTMLElement;
-    expect(card.className).toContain("border-t-medium");
-    expect(card.className).toContain("max-w-content-narrow-lg");
-
-    // 六档两两不同——只断言「有一条 border-t-medium」的话，把 toneEdgeClasses
-    // 整个拿掉也不变红：加粗的上边还在，只是不再有颜色。
-    const seen = new Set<string>();
-    for (const tone of TONES) {
-      const r = render(<ResultPageTemplate tone={tone} title="x" />);
-      seen.add(
-        (r.container.firstElementChild?.firstElementChild as HTMLElement)
-          .className,
-      );
-      r.unmount();
-    }
-    expect(seen.size).toBe(TONES.length);
-  });
-
-  /**
-   * ⚠ `description` / `actions` 的**条件展开在这里是冗余的**，变异测试对它留绿
-   * 是正常的：`React.ReactNode` 本身就含 `undefined`，写成 `description={description}`
-   * 运行时与类型上都一模一样。
-   *
-   * 那个写法在别处是**必需**的——`MetricGrid.help?: string` 这类 props 的类型不含
-   * undefined，本仓又开了 `exactOptionalPropertyTypes`，显式传 undefined 会编译
-   * 失败。惯用法保持一致有价值，所以这里不为了「消掉一条无用分支」去改源码。
-   */
-  it("description 与 actions 给了才渲染", () => {
-    const bare = render(<ResultPageTemplate title="完成" />);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    const bareText = bare.container.textContent;
-    expect(bareText).toBe("完成");
-    bare.unmount();
-
-    render(
-      <ResultPageTemplate
-        title="完成"
-        description="订单已提交"
-        actions={<button>返回</button>}
-      />,
-    );
-    expect(screen.getByText("订单已提交")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "返回" })).toBeInTheDocument();
-  });
-
-  /** 整页居中：它是一整页而不是页面里的一块。 */
-  it("整页铺满并居中", () => {
-    const { container } = render(<ResultPageTemplate title="完成" />);
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toContain("min-h-full");
-    expect(root.className).toContain("items-center");
-    expect(root.className).toContain("justify-center");
-  });
-});
-
 describe("UserAvatar · 没有头像就出剪影", () => {
   /**
    * ⚠ **`src` 那一支在 jsdom 里观察不到。**
@@ -311,7 +175,7 @@ describe("UserAvatar · 没有头像就出剪影", () => {
    * （070 §3.1）。能钉住的是剪影那一支：可访问名、染色方式、清空 src 之后仍在。
    */
   it("不给 src 时出剪影", async () => {
-    // Radix 的 AvatarFallback 即使 delayMs={0} 也走一拍定时器，要等它出来
+    // Radix 的 AvatarFallback 即使 delay={0} 也走一拍定时器，要等它出来
     const { container } = render(<UserAvatar />);
     await screen.findByLabelText("User avatar");
     expect(container.querySelector("svg")).not.toBeNull();
@@ -328,6 +192,19 @@ describe("UserAvatar · 没有头像就出剪影", () => {
     expect(root.className).toContain("text-muted-foreground");
     const svg = container.querySelector("svg") as SVGElement;
     expect(svg.getAttribute("fill")).toBe("currentColor");
+  });
+
+  it("default artwork changes semantic color with confirmed presence", async () => {
+    const { container, rerender } = render(<UserAvatar online alt="Member" />);
+    await screen.findByLabelText("Member");
+    let artwork = container.querySelector('[data-slot="avatar-default"]');
+    expect(artwork).toHaveAttribute("data-presence", "online");
+    expect(artwork).toHaveClass("size-full", "text-primary-text");
+    expect(artwork?.querySelectorAll("path")).toHaveLength(2);
+    rerender(<UserAvatar online={false} alt="Member" />);
+    artwork = container.querySelector('[data-slot="avatar-default"]');
+    expect(artwork).toHaveAttribute("data-presence", "offline");
+    expect(artwork).toHaveClass("text-muted-foreground");
   });
 
   it("兜底带可访问名，alt 可覆盖", async () => {
@@ -363,7 +240,7 @@ describe("Progress · 取值要同时进语义与位移", () => {
   const bar = (root: ParentNode) =>
     root.querySelector('[role="progressbar"]') as HTMLElement;
   const fill = (root: ParentNode) =>
-    root.querySelector("[data-state] [data-state]") as HTMLElement;
+    root.querySelector('[data-slot="progress-indicator"]') as HTMLElement;
 
   /**
    * **`value` 必须传回 Radix Root。**
@@ -376,33 +253,33 @@ describe("Progress · 取值要同时进语义与位移", () => {
   it("有取值时报出 aria-valuenow，而不是一直「未定」", () => {
     const { container } = render(<Progress value={70} />);
     expect(bar(container)).toHaveAttribute("aria-valuenow", "70");
-    expect(bar(container)).toHaveAttribute("data-state", "loading");
+    expect(bar(container)).toHaveAttribute("data-progressing");
   });
 
   it("满值时状态是「已完成」", () => {
     const { container } = render(<Progress value={100} />);
     expect(bar(container)).toHaveAttribute("aria-valuenow", "100");
-    expect(bar(container)).toHaveAttribute("data-state", "complete");
+    expect(bar(container)).toHaveAttribute("data-complete");
   });
 
   /** 不给取值才是真的「未定」——加载条不知道总量时用得上。 */
   it("不给取值时才是未定态", () => {
-    const { container } = render(<Progress />);
+    const { container } = render(<Progress value={null} />);
     expect(bar(container)).not.toHaveAttribute("aria-valuenow");
-    expect(bar(container)).toHaveAttribute("data-state", "indeterminate");
+    expect(bar(container)).toHaveAttribute("data-indeterminate");
   });
 
   it("位移跟着取值走", () => {
     const a = render(<Progress value={0} />);
-    expect(fill(a.container).style.transform).toBe("translateX(-100%)");
+    expect(fill(a.container).style.width).toBe("0%");
     a.unmount();
 
     const b = render(<Progress value={25} />);
-    expect(fill(b.container).style.transform).toBe("translateX(-75%)");
+    expect(fill(b.container).style.width).toBe("25%");
     b.unmount();
 
     const { container } = render(<Progress value={100} />);
-    expect(fill(container).style.transform).toBe("translateX(-0%)");
+    expect(fill(container).style.width).toBe("100%");
   });
 
   /**
@@ -415,12 +292,14 @@ describe("Progress · 取值要同时进语义与位移", () => {
     const { container } = render(<Progress value={25} max={50} />);
     expect(bar(container)).toHaveAttribute("aria-valuenow", "25");
     expect(bar(container)).toHaveAttribute("aria-valuemax", "50");
-    expect(fill(container).style.transform).toBe("translateX(-50%)");
+    expect(fill(container).style.width).toBe("50%");
   });
 
   /** 认不出的取值画空条，不画越界色带。 */
   it("非有限值当作空条", () => {
     const { container } = render(<Progress value={Number.NaN} />);
-    expect(fill(container).style.transform).toBe("translateX(-100%)");
+    expect(bar(container)).toHaveAttribute("data-indeterminate");
+    expect(bar(container)).not.toHaveAttribute("aria-valuenow");
+    expect(fill(container).style.width).toBe("");
   });
 });

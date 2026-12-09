@@ -106,7 +106,7 @@ describe("ShellHeaderDomain", () => {
   it("label、弱化色", () => {
     render(<ShellHeaderDomain>Domain Name</ShellHeaderDomain>);
     const t = tokens(screen.getByText("Domain Name"));
-    expect(t).toContain("text-label");
+    expect(t).toContain("text-label-lg");
     expect(t).toContain("text-content-tertiary");
     // Figma 09-26：域名不再自带内距，与前面竖线的距离全由槽间距 8px 决定。
     expect(t.some((c) => c.startsWith("px-"))).toBe(false);

@@ -9,12 +9,15 @@
  * 串文字（2026-08-06，admin 经营指标 9 处）。
  */
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
+import { Icon, type IconName } from "../../../icons";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
 
 export interface Fact {
   readonly label: React.ReactNode;
+  readonly icon?: IconName;
   readonly value: React.ReactNode;
   readonly tone?: StatusBadgeTone;
 }
@@ -35,24 +38,40 @@ export interface FactListProps {
 
 function FactList({ facts, className }: FactListProps) {
   return (
-    <dl className={cn("flex flex-col gap-2xs whitespace-nowrap", className)}>
+    <dl className={cn("flex min-w-0 flex-col text-body-default", className)}>
       {facts.map((fact, index) => {
         const tone = fact.tone ?? "neutral";
         return (
           <div
             key={index}
-            className={cn("flex items-center gap-xs", FACT_TONE[tone])}
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline gap-x-md border-b border-dashed border-border py-sm last:border-0"
           >
-            {/* 带语气时键与值同色：语气标的是这条事实整体，只染值会读成两件事。 */}
+            {/* Labels stay neutral; semantic tone highlights only the value. */}
             <dt
               className={cn(
-                "text-body-small",
-                tone === "neutral" && "text-muted-foreground",
+                "flex min-w-0 items-center gap-xs",
+                textRoles.label,
               )}
             >
-              {fact.label}
+              {fact.icon ? (
+                <Icon
+                  name={fact.icon}
+                  size="sm"
+                  className="shrink-0"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="min-w-0 break-words">{fact.label}</span>
             </dt>
-            <dd className="text-body-small">{fact.value}</dd>
+            <dd
+              className={cn(
+                "min-w-0 break-words",
+                textRoles.value,
+                tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
+              )}
+            >
+              {fact.value}
+            </dd>
           </div>
         );
       })}

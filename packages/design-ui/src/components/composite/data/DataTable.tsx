@@ -155,22 +155,12 @@ const ALIGN: Record<DataTableAlign, string> = {
 /** 走定宽块的两个档。加档位时改这里，渲染分支不必跟着散开。 */
 const BLOCK_ALIGNS = new Set<DataTableAlign>(["numeric", "money"]);
 
-/**
- * `money` / `numeric` 列的内层块。宽度按 `ch`：`tabular-nums` 下一个 `ch` 正好是一位数字，
- * 12 位放得下「¥1,234,567.89」这类带符号、带千分位、两位小数的百万级金额
- * （owner 2026-09-07 在预览页实测后由 16 调到 12——16 位在真实表格里明显偏宽，
- * 短值左边空出一大截）。
- *
- * 是 `min-w` 不是 `w`：真有更长的值时**让它左右延伸**，不截断也不换行（owner 认可
- * 这个退化）。代价是那一行的块比别行宽，居中之下左右各外移超出量的一半，个位与别行
- * 错开。所以这个数是**按业务的常见量级取**，不是按上限取：让绝大多数行整齐，少数
- * 超长行退化，好过让所有行都为一个罕见的上限让出空白。截掉金额的位数不可接受。
- *
- * `tabular-nums` 一起给死：数字不等宽就对不齐，这不该由每个调用方各记一次。
- * 货币符号在最左，不影响右缘对齐。
+/** Numeric blocks share the widest rendered formatted value in their column.
+ * Measure text ranges rather than the styled span width, avoiding feedback loops.
+ * Resize/font changes remeasure; pagination/data changes replace the measured set.
+ * Cell layout remains centered and the shared inner block remains right aligned.
  */
-const NUMBER_CELL =
-  "inline-block min-w-[12ch] text-right tabular-nums whitespace-nowrap";
+const NUMBER_CELL = "inline-block text-right tabular-nums whitespace-nowrap";
 
 /** 首列是标题列,居左;其余居中。`align` 显式给了就以显式的为准。 */
 const defaultAlign = (columnIndex: number): DataTableAlign =>
@@ -212,14 +202,15 @@ function SortMarker({
 }
 
 const WIDTH: Record<Exclude<DataTableColumnWidth, "auto">, string> = {
-  xs: "min-w-[120px]", // 短徽标：状态、类型这类二选几枚举
-  sm: "min-w-[140px]", // 数字、日期一类定长信息
-  md: "min-w-[160px]", // 中等信息列，多个短字段并排、或多枚徽标
-  lg: "min-w-[200px]", // 需要比 md 更宽、但仍希望与同档列对齐的列
+  xs: "min-w-table-col-xs", // 短徽标：状态、类型这类二选几枚举
+  sm: "min-w-table-col-sm", // 数字、日期一类定长信息
+  md: "min-w-table-col-md", // 中等信息列，多个短字段并排、或多枚徽标
+  lg: "min-w-table-col-lg", // 需要比 md 更宽、但仍希望与同档列对齐的列
 };
 
 /** 选择列 / 序号列 / 操作列共用：固定 64px（不随密度）、居中，不吃首末列零边距。 */
-const EDGE_COL = "w-table-col-fixed min-w-table-col-fixed px-md text-center";
+const EDGE_COL =
+  "w-table-col-fixed min-w-table-col-fixed px-table-inset text-center";
 
 /**
  * 操作列：与选择列 / 序号列**同一个定宽** `w-table-col-fixed`，三根固定列两端等宽。
@@ -240,7 +231,8 @@ const EDGE_COL = "w-table-col-fixed min-w-table-col-fixed px-md text-center";
  * **看起来仍是居中的**。两个要求由同一条规则满足，调用方不必声明自己是哪种形态；
  * 前提是把汇聚菜单放在最后——这本就是既有惯例。
  */
-const ACTION_COL = "w-table-col-fixed min-w-table-col-fixed px-md text-right";
+const ACTION_COL =
+  "w-table-col-fixed min-w-table-col-fixed px-table-inset text-right";
 
 /**
  * `Checkbox` 自己的命中区外扩默认给的是 `after:-inset-x-lg`（表单场景够宽，
@@ -258,8 +250,7 @@ export interface DataTableColumn<TRow> {
   readonly header: React.ReactNode;
   readonly cell: (row: TRow, rowIndex: number) => React.ReactNode;
   /**
-   * 表头与单元格共用一个轴（见文件头的对齐约定）。默认 `left`。
-   * 状态列一律 `center`；数值列 `right`；其余文本列留默认。
+   * 数据单元格对齐：首业务列默认left，其余默认center；numeric/money使用列内居中、内部右对齐的统一数值块。表头始终居中。
    */
   readonly align?: DataTableAlign;
   /**
@@ -305,7 +296,7 @@ export interface DataTableProps<TRow> {
    */
   readonly isRowSelectable?: (row: TRow, rowIndex: number) => boolean;
   /**
-   * 给了才出序号列（复选框之后、首业务列之前），值为本页首行的序号——
+   * 非选择表给了才出序号列；选择表始终合并序号/复选框，indexStart指定起点（缺省1）。值为本页首行的序号——
    * 翻页时由调用方递进（`(page-1)*pageSize+1`），本件不认分页。
    */
   readonly indexStart?: number;
@@ -314,6 +305,8 @@ export interface DataTableProps<TRow> {
    * 惯例），内容居中——放的是单个图标触发器（`ActionMenu`），不是一排按钮。
    */
   readonly rowActions?: (row: TRow, rowIndex: number) => React.ReactNode;
+  /** Single 32px icon target or externally visible action buttons (128px column). */
+  readonly rowActionsMode?: "icon" | "buttons";
   /**
    * 展开一行时在它**正下方**渲染的内容，占满整行宽度。返回 `null` = 这一行不可
    * 展开，折叠列上不出箭头（而不是给一个点了没反应的箭头）。
@@ -395,6 +388,7 @@ function DataTable<TRow>({
   isRowSelectable,
   indexStart,
   rowActions,
+  rowActionsMode = "icon",
   expandedContent,
   expandedKeys,
   onExpandedChange,
@@ -403,9 +397,60 @@ function DataTable<TRow>({
   labels,
   className,
 }: DataTableProps<TRow>) {
+  const tableRef = React.useRef<HTMLTableElement>(null);
+  const [numericWidths, setNumericWidths] = React.useState<
+    Record<string, number>
+  >({});
+  React.useEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    let frame = 0;
+    const measure = () => {
+      const widths: Record<string, number> = {};
+      for (const cell of table.querySelectorAll<HTMLElement>(
+        "[data-numeric-column]",
+      )) {
+        const range = document.createRange();
+        if (typeof range.getBoundingClientRect !== "function") return;
+        range.selectNodeContents(cell);
+        const id = cell.dataset.numericColumn!;
+        widths[id] = Math.max(
+          widths[id] ?? 0,
+          Math.ceil(range.getBoundingClientRect().width),
+        );
+      }
+      setNumericWidths((previous) =>
+        JSON.stringify(previous) === JSON.stringify(widths) ? previous : widths,
+      );
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    // Typography can change while the table's outer box remains unchanged.
+    const preferences = new MutationObserver(schedule);
+    preferences.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    document.fonts?.addEventListener("loadingdone", schedule);
+    return () => {
+      observer.disconnect();
+      preferences.disconnect();
+      cancelAnimationFrame(frame);
+      document.fonts?.removeEventListener("loadingdone", schedule);
+    };
+  }, [columns, rows, loading]);
   const text = { ...DEFAULT_LABELS, ...labels };
   const selectable = selectedKeys !== undefined;
   const indexed = indexStart !== undefined;
+  const actionColumn =
+    rowActionsMode === "buttons"
+      ? "w-table-col-actions min-w-table-col-actions px-table-inset text-right"
+      : ACTION_COL;
   const expandable =
     expandedContent !== undefined && onExpandedChange !== undefined;
   const expanded = React.useMemo(
@@ -430,7 +475,7 @@ function DataTable<TRow>({
   const colSpan =
     columns.length +
     (selectable ? 1 : 0) +
-    (indexed ? 1 : 0) +
+    (indexed && !selectable ? 1 : 0) +
     (expandable ? 1 : 0) +
     (leadingSpacer ? 1 : 0) +
     (rowActions ? 1 : 0);
@@ -466,13 +511,16 @@ function DataTable<TRow>({
   return (
     <div className={cn("border-t", hairline.block, className)}>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-body-small">
+        <table
+          ref={tableRef}
+          className="group/table w-full border-collapse text-body-default"
+        >
           <thead
             className={cn(
               "border-b",
               hairline.block,
               // 常规字重的正文字号：列名是框架信息，不该比它标注的数据更重。
-              "text-body-small font-normal text-muted-foreground",
+              "text-body-default font-normal text-muted-foreground",
             )}
           >
             <tr>
@@ -488,10 +536,18 @@ function DataTable<TRow>({
               ) : null}
               {selectable ? (
                 <th scope="col" className={cn(EDGE_COL, "py-sm font-normal")}>
-                  <div className="flex items-center justify-center">
+                  <div
+                    data-slot="table-select-all"
+                    className={cn(
+                      "flex items-center justify-center",
+                      selected.size === 0 &&
+                        "opacity-0 group-hover/table:opacity-100 focus-within:opacity-100",
+                    )}
+                  >
                     <Checkbox
                       className={EDGE_CHECKBOX_CLASS}
-                      checked={allSelected || (someSelected && "indeterminate")}
+                      checked={allSelected}
+                      indeterminate={!allSelected && someSelected}
                       onCheckedChange={toggleAll}
                       aria-label={
                         allSelected ? text.deselectAll : text.selectAll
@@ -500,7 +556,7 @@ function DataTable<TRow>({
                   </div>
                 </th>
               ) : null}
-              {indexed ? (
+              {indexed && !selectable ? (
                 <th
                   scope="col"
                   className={cn(
@@ -526,7 +582,7 @@ function DataTable<TRow>({
                     }
                     className={cn(
                       "whitespace-nowrap px-md py-sm font-normal",
-                      "first:pl-0 last:pr-0",
+                      "first:pl-table-inset last:pr-table-inset",
                       // 表头一律居中，与列的 align 无关——align 说的是数据。
                       "text-center",
                       column.width && column.width !== "auto"
@@ -564,7 +620,7 @@ function DataTable<TRow>({
                 <th
                   scope="col"
                   className={cn(
-                    ACTION_COL,
+                    actionColumn,
                     // 表头一律居中(与全表同规则),数据格才右对齐——ACTION_COL 带的是
                     // 数据格要的 text-right,这里覆盖回来。
                     "text-center",
@@ -575,7 +631,15 @@ function DataTable<TRow>({
                     "bg-[var(--vx-table-sticky-bg,var(--background))]",
                   )}
                 >
-                  {text.rowActions}
+                  <span
+                    className="block truncate"
+                    title={text.rowActions}
+                    style={{
+                      width: `calc(var(--spacing-table-col-${rowActionsMode === "buttons" ? "actions" : "fixed"}) - var(--spacing-table-inset) * 2)`,
+                    }}
+                  >
+                    {text.rowActions}
+                  </span>
                 </th>
               ) : null}
             </tr>
@@ -585,7 +649,10 @@ function DataTable<TRow>({
               Array.from({ length: loadingRows }, (_, i) => (
                 <tr key={`skeleton-${i}`} aria-hidden="true">
                   {Array.from({ length: colSpan }, (_, c) => (
-                    <td key={c} className="px-md py-sm first:pl-0 last:pr-0">
+                    <td
+                      key={c}
+                      className="px-md py-sm first:pl-table-inset last:pr-table-inset"
+                    >
                       <Skeleton className="h-control-xs w-full" />
                     </td>
                   ))}
@@ -612,31 +679,41 @@ function DataTable<TRow>({
                   <React.Fragment key={key}>
                     <tr
                       {...(selectable ? { "aria-selected": isSelected } : {})}
-                      {...(sub !== null
+                      onClick={(event) => {
+                        if (
+                          (event.target as Element).closest(
+                            'button,a,input,select,textarea,[role="button"],[role="checkbox"],[role="link"],[role="menuitem"],[contenteditable="true"]',
+                          )
+                        )
+                          return;
+                        if (
+                          selectable &&
+                          (isRowSelectable?.(row, rowIndex) ?? true)
+                        )
+                          toggleRow(key);
+                        else if (sub !== null) toggleExpanded(key);
+                      }}
+                      {...(selectable &&
+                      (isRowSelectable?.(row, rowIndex) ?? true)
                         ? {
-                            /* 整行都是展开热区（owner 2026-08-14）：只有那个小箭头
-                             能点，等于把一个整行宽的动作压进 16px。箭头保留作为
-                             "还有下一层"的标识，但不再是唯一入口。
-                             行内的按钮 / 链接 / 菜单要让路——点标题是进详情、点操作
-                             是执行动作，两者都不该顺手把行展开。 */
-                            onClick: (
-                              e: React.MouseEvent<HTMLTableRowElement>,
+                            tabIndex: 0,
+                            onKeyDown: (
+                              event: React.KeyboardEvent<HTMLTableRowElement>,
                             ) => {
                               if (
-                                (e.target as HTMLElement).closest(
-                                  'button,a,input,select,textarea,[role="menuitem"]',
-                                )
+                                event.target === event.currentTarget &&
+                                event.key === " "
                               ) {
-                                return;
+                                event.preventDefault();
+                                toggleRow(key);
                               }
-                              toggleExpanded(key);
                             },
                           }
                         : {})}
                       className={cn(
                         "group border-b last:border-b-0",
                         hairline.field,
-                        sub !== null && "cursor-pointer",
+                        (selectable || sub !== null) && "cursor-pointer",
                       )}
                     >
                       {expandable ? (
@@ -684,23 +761,44 @@ function DataTable<TRow>({
                         <td
                           className={cn(
                             EDGE_COL,
+                            indexed && "px-xs",
                             "py-md align-middle",
                             cellSurface,
                           )}
                         >
                           {(isRowSelectable?.(row, rowIndex) ?? true) ? (
-                            <div className="flex items-center justify-center">
-                              <Checkbox
-                                className={EDGE_CHECKBOX_CLASS}
-                                checked={isSelected}
-                                onCheckedChange={() => toggleRow(key)}
-                                aria-label={text.selectRow}
-                              />
+                            <div className="relative mx-auto flex size-control-md items-center justify-center">
+                              {!isSelected ? (
+                                <span
+                                  aria-hidden="true"
+                                  className="text-body-sm text-muted-foreground tabular-nums group-hover:opacity-0 group-focus-within:opacity-0 pointer-coarse:opacity-0"
+                                >
+                                  {(indexStart ?? 1) + rowIndex}
+                                </span>
+                              ) : null}
+                              <span
+                                className={cn(
+                                  "absolute inset-0 flex items-center justify-center",
+                                  !isSelected &&
+                                    "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100",
+                                )}
+                              >
+                                <Checkbox
+                                  className={EDGE_CHECKBOX_CLASS}
+                                  checked={isSelected}
+                                  onCheckedChange={() => toggleRow(key)}
+                                  aria-label={text.selectRow}
+                                />
+                              </span>
                             </div>
-                          ) : null}
+                          ) : (
+                            <span className="text-body-sm text-muted-foreground tabular-nums">
+                              {(indexStart ?? 1) + rowIndex}
+                            </span>
+                          )}
                         </td>
                       ) : null}
-                      {indexed ? (
+                      {indexed && !selectable ? (
                         <td
                           className={cn(
                             EDGE_COL,
@@ -716,7 +814,7 @@ function DataTable<TRow>({
                           key={column.id}
                           className={cn(
                             "px-md py-md align-middle text-foreground",
-                            "first:pl-0 last:pr-0",
+                            "first:pl-table-inset last:pr-table-inset",
                             ALIGN[column.align ?? defaultAlign(columnIndex)],
                             column.width && column.width !== "auto"
                               ? WIDTH[column.width]
@@ -731,7 +829,15 @@ function DataTable<TRow>({
                           {BLOCK_ALIGNS.has(
                             column.align ?? defaultAlign(columnIndex),
                           ) ? (
-                            <span className={NUMBER_CELL}>
+                            <span
+                              className={NUMBER_CELL}
+                              data-numeric-column={column.id}
+                              style={
+                                numericWidths[column.id]
+                                  ? { minWidth: numericWidths[column.id] }
+                                  : undefined
+                              }
+                            >
                               {column.cell(row, rowIndex)}
                             </span>
                           ) : (
@@ -756,7 +862,7 @@ function DataTable<TRow>({
                          64px 列宽减去 px-md 后它仍在列中央。 */
                         <td
                           className={cn(
-                            ACTION_COL,
+                            actionColumn,
                             "sticky right-0 whitespace-nowrap align-middle",
                             // 未选中态补一层不透明底：横向滚动时业务列从它下方
                             // 经过，需要遮住。选中态的 surface-selected 本身也是

@@ -23,6 +23,9 @@ export const ICON_GROUPS = [
       "arrow-right",
       "arrow-left-right",
       "arrow-up",
+      "arrow-line-up",
+      "arrow-line-down",
+      "push-pin-slash",
       "arrow-down",
       "arrow-long-right",
       "chevron-left",
@@ -36,6 +39,7 @@ export const ICON_GROUPS = [
       "caret-line-left", // |< 到最前（分页的首页）
       "caret-line-right", // >| 到最后（分页的末页）
       "caret-up-down", // 表头/选择器排序指示
+      "arrows-horizontal", // 内容宽度
       "arrows-down-up", // 纵向交换/排序
       "arrow-bend-up-left", // 回复/返回上级
       "arrow-bend-up-right", // 转发
@@ -85,7 +89,7 @@ export const ICON_GROUPS = [
       "archive",
       "prohibit", // 禁用/封禁
       "pause",
-      "dots-three", // 水平省略号（更多操作）
+      "dots-three", // 水平省略号（内容省略）；更多操作统一 more-vertical
       "drag", // 拖拽手柄
       "printer",
       "power",
@@ -264,6 +268,7 @@ export const ICON_GROUPS = [
       "maximize", // 原生全屏展开（ArrowsOutSimple）
       "minimize", // 原生全屏收起（ArrowsInSimple）
       "list", // 列表视图
+      "list-bullets", // Bulleted list view, distinct from the menu icon
       "rows", // 密度切换
       "device-mobile",
       "desktop",

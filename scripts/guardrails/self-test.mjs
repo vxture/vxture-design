@@ -120,10 +120,10 @@ const CASES = [
     name: "写了一个不存在的类名",
     file: "packages/design-ui/src/components/base/feedback/Banner.tsx",
     mutate: (s) =>
-      s.includes('"flex items-start gap-sm rounded-xl border p-md"')
+      s.includes('"items-start rounded-xl border p-md"')
         ? s.replace(
-            '"flex items-start gap-sm rounded-xl border p-md"',
-            '"flex items-start gap-sm rounded-xl border p-md text-body-xs"',
+            '"items-start rounded-xl border p-md"',
+            '"items-start rounded-xl border p-md text-body-xs"',
           )
         : null,
   },

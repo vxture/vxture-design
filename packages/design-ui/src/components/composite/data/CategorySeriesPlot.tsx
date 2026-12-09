@@ -152,7 +152,7 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
             <Button
               key={s.key}
               variant="ghost"
-              size="sm"
+              size="default"
               aria-pressed={!hidden.includes(s.key)}
               className={cn("gap-xs", hidden.includes(s.key) && "opacity-50")}
               onClick={() =>
@@ -360,17 +360,19 @@ export const CategorySeriesPlot = React.forwardRef<HTMLDivElement, Props>(
             </button>
           ))}
           {point ? (
-            <TooltipProvider delayDuration={0}>
+            <TooltipProvider delay={0}>
               <Tooltip open>
-                <TooltipTrigger asChild>
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute top-0 size-px"
-                    style={{
-                      left: `${((data.indexOf(point) + 0.5) / data.length) * 100}%`,
-                    }}
-                  />
-                </TooltipTrigger>
+                <TooltipTrigger
+                  render={
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute top-0 size-px"
+                      style={{
+                        left: `${((data.indexOf(point) + 0.5) / data.length) * 100}%`,
+                      }}
+                    />
+                  }
+                />
                 <TooltipContent
                   variant="surface"
                   side="top"

@@ -68,6 +68,11 @@ export const INTENT_SLOTS = {
   },
 };
 
+// Brand blue needs a lighter text step on dark cards than the other hue families.
+export const INTENT_SLOT_OVERRIDES = {
+  dark: { primary: { text: 300, "muted-foreground": 200 } },
+};
+
 /**
  * 等级族 L1–L5：序数用明度表达，类别才用色相（owner 2026-08-06）。
  *
@@ -162,23 +167,16 @@ export const STANDALONE_COLORS = [
   ["surface-inverse", "neutral-900", "neutral-100"],
   /* content */
   ["foreground", "neutral-900", "neutral-50"],
-  ["muted-foreground", "neutral-500", "neutral-300"],
-  ["content-tertiary", "neutral-400", "neutral-400"],
+  ["muted-foreground", "neutral-600", "neutral-300"],
+  ["content-tertiary", "neutral-600", "neutral-400"],
   ["content-disabled", "neutral-300", "neutral-600"],
   ["content-on-fill", "white", "white"],
-  ["link", "brand-600", "brand-400"],
-  ["link-hover", "brand-700", "brand-300"],
+  ["link", "brand-600", "brand-300"],
+  ["link-hover", "brand-700", "brand-200"],
   ["content-on-inverse", "neutral-50", "neutral-900"],
   /* stroke */
-  ["border", "neutral-200", "neutral-600"],
-  ["input", "neutral-400", "neutral-500"],
-  // Interactive control boundaries must remain identifiable in both themes.
-  // Keep `input` as the intentionally softer legacy / surface stroke; use this
-  // semantic token for controls whose boundary is the primary affordance.
-  ["control-border", "neutral-600", "neutral-400"],
-  ["stroke-emphasis", "neutral-600", "neutral-400"],
+  // Neutral stroke roles are defined in STROKE_COLORS below.
   ["ring", "brand-600", "brand-400"],
-  ["stroke-disabled", "neutral-200", "neutral-800"],
   /* chart */
   ["chart-other", "neutral-400", "neutral-500"],
   ["chart-grid", "neutral-200", "neutral-800"],
@@ -218,4 +216,42 @@ export const STANDALONE_COLORS = [
   ["gradient-card-to", "brand-50", "brand-950"],
   ["gradient-glow-from", "brand-600-alpha-22", "brand-600-alpha-22"],
   ["gradient-glow-to", "brand-600-alpha-08", "brand-600-alpha-08"],
+];
+
+/** Stroke roles blend existing T1 neutrals with a restrained brand hue.
+ * Ratios are visual policy, not product overrides. All modes derive from T1.
+ * Subtle/outline edges are decorative; control-border remains identifiable.
+ */
+export const STROKE_COLORS = [
+  [
+    "stroke-subtle",
+    ["neutral-200", "brand-100", 90],
+    ["neutral-800", "brand-900", 90],
+  ],
+  [
+    "border",
+    ["neutral-200", "brand-200", 85],
+    ["neutral-700", "brand-800", 85],
+  ],
+  [
+    "stroke-outline",
+    ["neutral-300", "brand-300", 85],
+    ["neutral-600", "brand-600", 85],
+  ],
+  ["input", ["neutral-400", "brand-400", 90], ["neutral-500", "brand-500", 90]],
+  [
+    "control-border",
+    ["neutral-500", "brand-500", 90],
+    ["neutral-400", "brand-400", 90],
+  ],
+  [
+    "stroke-emphasis",
+    ["neutral-600", "brand-600", 85],
+    ["neutral-300", "brand-300", 85],
+  ],
+  [
+    "stroke-disabled",
+    ["neutral-200", "brand-100", 95],
+    ["neutral-800", "brand-900", 95],
+  ],
 ];

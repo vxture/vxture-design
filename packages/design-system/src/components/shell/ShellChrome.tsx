@@ -8,7 +8,7 @@
  * 完全无样式。重写原则：
  * - **能组合 design-ui 现成组件的不自造**：图标按钮走 `Button`（焦点环 / 禁用态 /
  *   aria-expanded 高亮都在配方层里），浮层走 `Popover`（外点关闭 / Escape / portal /
- *   进出场动效由 Radix + overlayMotion 提供，替代原先手写的事件监听），下拉走
+ *   进出场动效由 Base UI + overlayMotion 提供，替代原先手写的事件监听），下拉走
  *   `NativeSelect`，互斥选项走 `SegmentedControl`，认证标走 `StatusBadge`。
  * - 透明模式（design-system/docs/02-visual-spec.md §3）：外壳部件与底同色，hover 用 `bg-accent`（brand 微染），
  *   不动 border / 阴影 / 位置；分隔用发丝线（实线开区块、虚线分行）。
@@ -23,11 +23,11 @@ import { AgentAvatar } from "./AgentAvatar";
 import type { ThemeMode } from "../../theme/theme.types";
 import { useOptionalContentWidth } from "../../theme/contentWidth";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   AvatarSilhouette,
+  UserAvatar,
   Button,
+  RadioGroup,
+  RadioGroupItem,
   Icon,
   PhoneNumber,
   Popover,
@@ -44,6 +44,7 @@ import type {
   PhoneNumberProps,
 } from "@vxture/design-ui";
 import { interactive } from "@vxture/design-ui/styles";
+import { shellToolButton, shellToolGroup } from "./toolbox-styles";
 import type { Density } from "../../density";
 import {
   SHELL_PANEL_HAIRLINE,
@@ -89,6 +90,8 @@ export interface ShellIconButtonProps {
 }
 
 export interface ShellBrandProps {
+  /** Public truncation contract; consumers must not target private brand nodes. */
+  truncate?: boolean;
   href?: string | undefined;
   logoSrc?: string | undefined;
   logoAlt?: string | undefined;
@@ -198,6 +201,18 @@ export interface ShellUserStatusTag {
 
 export interface ShellUserMenuUser {
   displayName: string;
+  /** Current host-provided scope replaces the tertiary contact line; DS owns no switching request. */
+  scope?: {
+    label: string;
+    /** Ignored in this scope status row; identity references own personalized logos. */
+    logoSrc?: string;
+    kind?: "organization" | "personal";
+    icon?: IconName;
+    switchLabel: string;
+    onSwitch?: () => void;
+    /** Host-composed standard popover trigger; replaces the callback-only button. */
+    switchControl?: ReactNode;
+  };
   uniqueLine?: string | undefined;
   /** Structured contact data uses the shared phone renderer without consumer styling. */
   phone?: Pick<PhoneNumberProps, "callingCode" | "number"> | undefined;
@@ -241,6 +256,8 @@ export interface ShellUserMenuPortalReturn {
  * 所以两者的内容字段是同一份。
  */
 export interface ShellUserPanelProps {
+  /** Host-provided presence; default offline/unknown for a standalone panel. */
+  online?: boolean | undefined;
   user: ShellUserMenuUser;
   /**
    * 产品自定义段落，插在头部之后、导航链接之前，自带分隔线。用于放本产品才
@@ -343,12 +360,6 @@ function localeOptionsFor(
   }));
 }
 
-const DEFAULT_LEGAL_LINKS: ShellLegalFooterLink[] = [
-  { href: "/legal/terms", label: "Terms of Service" },
-  { href: "/legal/privacy", label: "Privacy Policy" },
-  { href: "/legal/cookies", label: "Cookie Policy" },
-];
-
 const THEME_OPTIONS: readonly ShellThemePreference[] = [
   "system",
   "light",
@@ -388,7 +399,7 @@ function LocaleOptionContent({
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0">
-        <span className={compact ? "text-label-small" : "text-label"}>
+        <span className={compact ? "text-label-small" : "text-label-lg"}>
           {option.nativeName ?? option.label ?? option.locale}
         </span>
         {!compact &&
@@ -411,63 +422,35 @@ export function LocaleSelectPanel({
   onSelect,
 }: LocaleSelectPanelProps) {
   const options = localeOptionsFor(locales, suppliedOptions);
-  const menuRef = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const menu = menuRef.current;
-    const selected = menu?.querySelector<HTMLButtonElement>(
-      '[aria-checked="true"]',
-    );
-    (selected ?? menu?.querySelector<HTMLButtonElement>("button"))?.focus();
-  }, []);
   return (
-    <div
-      ref={menuRef}
-      className="flex flex-col gap-2xs"
-      role="menu"
-      onKeyDown={(event) => {
-        const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
-        if (!keys.includes(event.key)) return;
-        const items = Array.from(
-          event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
-        );
-        if (!items.length) return;
-        event.preventDefault();
-        const current = items.indexOf(
-          document.activeElement as HTMLButtonElement,
-        );
-        const index =
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? items.length - 1
-              : (current +
-                  (event.key === "ArrowDown" ? 1 : -1) +
-                  items.length) %
-                items.length;
-        items[index]?.focus();
+    <RadioGroup
+      value={activeLocale}
+      onValueChange={(next) => {
+        if (typeof next === "string") onSelect(next);
       }}
+      className="flex flex-col gap-2xs"
     >
       {options.map((option) => {
         const active = option.locale === activeLocale;
         return (
-          <Button
+          <RadioGroupItem
             key={option.locale}
-            variant={active ? "secondary" : "ghost"}
-            role="menuitemradio"
-            aria-checked={active}
-            className="h-auto w-full justify-start gap-sm px-sm py-xs text-left"
-            onClick={() => onSelect(option.locale)}
+            value={option.locale}
+            nativeButton
+            render={<Button variant={active ? "secondary" : "ghost"} />}
+            className="aspect-auto border-transparent rounded-md shadow-none h-auto w-full justify-start gap-sm px-sm py-xs text-left"
           >
             <LocaleOptionContent option={option} />
             {active ? <Icon name="check" size="sm" /> : null}
-          </Button>
+          </RadioGroupItem>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }
 
 export function ShellBrand({
+  truncate = false,
   href = "/",
   logoSrc,
   logoAlt = "",
@@ -482,7 +465,7 @@ export function ShellBrand({
     <a
       href={href}
       // §7 品牌标识组合类：仍在册的 DS 基线（brand.css），非遗留类。
-      className={cn("vx-brand-lockup", className)}
+      className={cn("vx-brand-lockup", truncate && "min-w-0", className)}
       aria-label={typeof label === "string" ? label : undefined}
     >
       {logoSrc ? (
@@ -494,7 +477,7 @@ export function ShellBrand({
           // 防抖动，实际尺寸由 CSS 决定；两处不同步会在图片加载前跳一下。
           width={24}
           height={24}
-          className={cn("vx-brand-mark", logoClassName)}
+          className={cn("vx-brand-mark shrink-0", logoClassName)}
           draggable={false}
         />
       ) : null}
@@ -502,7 +485,15 @@ export function ShellBrand({
           字距五项一起来），只为了收字号却把 .vx-brand-name 的字重 700 压成了
           600，且工具类层压 components 层，压得静默。字号已归到 brand.css 的
           品牌基线里。 */}
-      <span className={cn("vx-brand-name", labelClassName)}>{label}</span>
+      <span
+        className={cn(
+          "vx-brand-name",
+          truncate && "min-w-0 flex-1 truncate",
+          labelClassName,
+        )}
+      >
+        {label}
+      </span>
       {/* §7 品牌锁定式的第二段，样式见 brand.css 的 .vx-brand-local-name：
           浅底 + 淡描边的贴片。**不再画分隔符**——贴片自己的边框已经把它和字标
           分开了，中间再来个"·"是同一件事说两遍。 */}
@@ -512,7 +503,7 @@ export function ShellBrand({
 }
 
 /**
- * forwardRef 是给 Radix Trigger（asChild）用的；同理把未知 props 透传给
+ * forwardRef 是给 Base UI Trigger（render）用的；同理把未知 props 透传给
  * Button，否则 Popover 注入的 onClick / aria 属性会被丢掉，面板永远打不开。
  */
 export const ShellIconButton = React.forwardRef<
@@ -537,21 +528,28 @@ export const ShellIconButton = React.forwardRef<
     <Button
       ref={ref}
       variant="ghost"
-      size="icon-md"
+      size="icon-default"
       title={label}
       aria-label={label}
       aria-pressed={active || undefined}
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "size-icon-xl shrink-0 p-0 text-muted-foreground hover:text-foreground",
+        shellToolButton,
+        "p-0",
         active && "bg-accent text-foreground",
         active && activeClassName,
         className,
       )}
       {...rest}
     >
-      {children ?? <Icon name={icon} size="sm" className={iconClassName} />}
+      {children ?? (
+        <Icon
+          name={icon}
+          size="md"
+          className={cn("size-icon-md", iconClassName)}
+        />
+      )}
     </Button>
   );
 });
@@ -562,6 +560,8 @@ export interface ShellIconGroupProps {
   label: string;
   children: ReactNode;
   className?: string | undefined;
+  /** Stable action-group gap, independent of density. */
+  spacing?: "default" | "actions";
 }
 
 /**
@@ -580,13 +580,15 @@ export function ShellIconGroup({
   label,
   children,
   className,
+  spacing = "default",
 }: ShellIconGroupProps) {
   return (
     <div
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex shrink-0 items-center gap-(--vx-spacing) rounded-lg transition-colors duration-fast hover:bg-accent focus-within:bg-accent",
+        shellToolGroup,
+        spacing === "actions" && "gap-1",
         className,
       )}
     >
@@ -717,33 +719,35 @@ export function ShellLocaleSwitcher({
       )}
     >
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          {variant === "field" ? (
-            <Button
-              variant="outline"
-              size="md"
-              disabled={disabled}
-              aria-label={buttonLabel}
-              className={cn(
-                "h-control-md w-full min-w-0 justify-between gap-sm",
-                buttonClassName,
-                open && activeButtonClassName,
-              )}
-            >
-              <LocaleOptionContent option={currentOption} compact />
-              <Icon name="chevron-down" size="sm" />
-            </Button>
-          ) : (
-            <ShellIconButton
-              icon="globe"
-              label={buttonLabel}
-              active={open}
-              disabled={disabled}
-              className={buttonClassName}
-              activeClassName={activeButtonClassName}
-            />
-          )}
-        </PopoverTrigger>
+        <PopoverTrigger
+          render={
+            variant === "field" ? (
+              <Button
+                variant="outline"
+                size="default"
+                disabled={disabled}
+                aria-label={buttonLabel}
+                className={cn(
+                  "h-control-md w-full min-w-0 justify-between gap-sm",
+                  buttonClassName,
+                  open && activeButtonClassName,
+                )}
+              >
+                <LocaleOptionContent option={currentOption} compact />
+                <Icon name="chevron-down" size="sm" />
+              </Button>
+            ) : (
+              <ShellIconButton
+                icon="globe"
+                label={buttonLabel}
+                active={open}
+                disabled={disabled}
+                className={buttonClassName}
+                activeClassName={activeButtonClassName}
+              />
+            )
+          }
+        />
         <PopoverContent
           align={align}
           sideOffset={8}
@@ -751,7 +755,7 @@ export function ShellLocaleSwitcher({
           className={cn(
             "p-xs",
             variant === "field"
-              ? "w-(--radix-popover-trigger-width)"
+              ? "w-(--anchor-width)"
               : "w-auto min-w-media-2xl",
             popoverClassName,
           )}
@@ -953,7 +957,10 @@ export function ShellPreferencePanel({
         </ShellPanelControlRow>
       ) : null}
       {widthValue !== undefined && changeWidth ? (
-        <ShellPanelControlRow icon="sidebar" label={labels?.contentWidth}>
+        <ShellPanelControlRow
+          icon="arrows-horizontal"
+          label={labels?.contentWidth}
+        >
           <SegmentedControl
             variant="preference"
             fill
@@ -1002,6 +1009,7 @@ export function ShellUserPanel({ className, ...props }: ShellUserPanelProps) {
  */
 function ShellUserPanelSections({
   user,
+  online = false,
   extras,
   settings,
   portalReturn,
@@ -1016,7 +1024,7 @@ function ShellUserPanelSections({
       <ShellPanelHeader
         {...(user.avatarSrc ? { avatarSrc: user.avatarSrc } : {})}
         avatarAlt={user.avatarAlt ?? user.displayName}
-        avatarFallback={<AvatarSilhouette className="size-media-xs" />}
+        avatarFallback={<AvatarSilhouette online={online} />}
         title={user.displayName}
         {...(user.statusTag
           ? {
@@ -1031,12 +1039,65 @@ function ShellUserPanelSections({
           : {})}
         metaRows={[
           ...(user.phone
-            ? [{ key: "phone", content: <PhoneNumber {...user.phone} /> }]
+            ? [
+                {
+                  key: "phone",
+                  content: (
+                    <span className="flex w-full items-center gap-xs">
+                      <Icon
+                        name="phone"
+                        size="sm"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      />
+                      <PhoneNumber {...user.phone} />
+                    </span>
+                  ),
+                },
+              ]
             : []),
           ...(user.uniqueLine
             ? [{ key: "unique", content: user.uniqueLine }]
             : []),
-          ...(user.meta ? [{ key: "meta", content: user.meta }] : []),
+          ...(user.scope
+            ? [
+                {
+                  key: "scope",
+                  content: (
+                    <span
+                      data-slot="user-scope-status"
+                      className="flex w-full items-center justify-between gap-xs"
+                    >
+                      <span className="flex min-w-0 items-center gap-xs">
+                        <Icon
+                          name={
+                            user.scope.kind === "personal"
+                              ? "user"
+                              : "buildings"
+                          }
+                          size="sm"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{user.scope.label}</span>
+                      </span>
+                      {user.scope.switchControl ??
+                        (user.scope.onSwitch ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-default"
+                            aria-label={user.scope.switchLabel}
+                            onClick={user.scope.onSwitch}
+                          >
+                            <Icon name="arrow-left-right" size="sm" />
+                          </Button>
+                        ) : null)}
+                    </span>
+                  ),
+                },
+              ]
+            : user.meta
+              ? [{ key: "meta", content: user.meta }]
+              : []),
         ]}
       />
 
@@ -1057,7 +1118,7 @@ function ShellUserPanelSections({
           <div className="flex items-center gap-2xs">
             <Button
               variant="ghost"
-              size="md"
+              size="default"
               className="flex-1 justify-start gap-sm"
               onClick={() => {
                 onItemSelect?.();
@@ -1150,30 +1211,37 @@ export function ShellUserMenu({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-md"
-          aria-label={openLabel}
-          title={openLabel}
-          className={cn(
-            "relative size-icon-xl shrink-0 rounded-full p-0",
-            triggerClassName,
-          )}
-        >
-          <ShellUserAvatar user={user} />
-          {online ? (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute right-0 bottom-0 size-2xs rounded-full",
-                "bg-success ring-2 ring-background",
-                statusClassName,
-              )}
-            />
-          ) : null}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-default"
+            aria-label={openLabel}
+            title={openLabel}
+            className={cn(
+              "relative size-icon-xl shrink-0 rounded-full p-0",
+              triggerClassName,
+            )}
+          >
+            <ShellUserAvatar user={user} online={online} />
+            {online ? (
+              <span
+                data-slot="user-presence"
+                aria-hidden="true"
+                style={{
+                  width: "calc(var(--spacing-icon-sm) / 2)",
+                  height: "calc(var(--spacing-icon-sm) / 2)",
+                }}
+                className={cn(
+                  "absolute right-0 bottom-0 rounded-full",
+                  "bg-success ring-2 ring-background",
+                  statusClassName,
+                )}
+              />
+            ) : null}
+          </Button>
+        }
+      />
 
       {/* 外壳走 ShellPanelContent：宽度 / 四周留白 / 段间距 / 打开不抢焦点
           全部由它拥有，账户菜单与产品自拼的面板因此是同一个壳。 */}
@@ -1184,6 +1252,7 @@ export function ShellUserMenu({
       >
         <ShellUserPanelSections
           user={user}
+          online={online}
           {...panelProps}
           onItemSelect={() => setOpen(false)}
         />
@@ -1198,6 +1267,9 @@ export interface ShellDockProps {
   mode?: ShellDockMode | undefined;
   className?: string | undefined;
   children: ReactNode;
+  /** Explicit visual geometry for controlled hosts. No overlay or modal behavior. */
+  presentation?: "surface";
+  width?: "narrow" | "wide" | "fill";
 }
 
 /**
@@ -1213,14 +1285,23 @@ export function ShellDock({
   mode = "narrow",
   className,
   children,
+  presentation,
+  width = "narrow",
 }: ShellDockProps) {
   return (
     <aside
       className={cn(
         "flex min-h-0 shrink-0 flex-col border-l border-border bg-card shadow-overlay",
-        mode === "narrow" && "w-[26.25rem]",
-        mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
-        mode === "full" &&
+        presentation === "surface" &&
+          (width === "narrow"
+            ? "w-panel-sm"
+            : width === "wide"
+              ? "w-panel-lg"
+              : "min-w-0 flex-1"),
+        !presentation && mode === "narrow" && "w-[26.25rem]",
+        !presentation && mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
+        !presentation &&
+          mode === "full" &&
           "fixed inset-0 z-modal w-auto border-l-0 shadow-none",
         className,
       )}
@@ -1231,8 +1312,8 @@ export function ShellDock({
 }
 
 export function ShellLegalFooter({
-  copyright = "© 2026 Brand. All rights reserved.",
-  links = DEFAULT_LEGAL_LINKS,
+  copyright,
+  links = [],
   legalLabel = "Legal links",
   className,
   innerClassName,
@@ -1253,7 +1334,7 @@ export function ShellLegalFooter({
           innerClassName,
         )}
       >
-        <span>{copyright}</span>
+        {copyright ? <span>{copyright}</span> : null}
         <nav
           className={cn("flex flex-wrap items-center gap-md", linksClassName)}
           aria-label={legalLabel}
@@ -1288,31 +1369,19 @@ function ShellUserMenuSection({ children }: { children: ReactNode }) {
   );
 }
 
-function ShellUserAvatar({ user }: { user: ShellUserMenuUser }) {
+function ShellUserAvatar({
+  user,
+  online,
+}: {
+  user: ShellUserMenuUser;
+  online: boolean;
+}) {
   return (
-    // 只服务 header 上的触发器（32px）。面板里的大头像已经归 ShellPanelHeader，
-    // 这里不再保留第二个尺寸档——两处各有一套尺寸正是"同一个头像两种大小"的
-    // 由来。
-    // key on src forces a remount when the avatar changes/clears so Radix does
-    // not keep a stale "loaded" status that would hide the silhouette fallback.
-    <Avatar
-      key={user.avatarSrc ?? "__default__"}
-      className="size-icon-xl shrink-0 text-muted-foreground"
-    >
-      {user.avatarSrc ? (
-        <AvatarImage
-          src={user.avatarSrc}
-          alt={user.avatarAlt ?? user.displayName}
-        />
-      ) : null}
-      <AvatarFallback
-        delayMs={0}
-        aria-label={user.avatarAlt ?? user.displayName}
-      >
-        {/* 显式档位：触发器套在 Button 里，inlineIcon 配方会把不带 size-*
-            的 svg 压到 16px，剪影必须自带尺寸类才不被截胖改瘦。 */}
-        <AvatarSilhouette className="size-icon-md" />
-      </AvatarFallback>
-    </Avatar>
+    <UserAvatar
+      src={user.avatarSrc ?? null}
+      alt={user.avatarAlt ?? user.displayName}
+      online={online}
+      className="size-icon-xl"
+    />
   );
 }

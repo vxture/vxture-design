@@ -16,25 +16,26 @@
  */
 
 import * as React from "react";
-import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { hairline, interactive } from "../../../styles/recipes";
 
-export type AccordionProps = React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Root
+export type AccordionProps = DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>
 >;
 
-export interface AccordionItemProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Item
+export interface AccordionItemProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 > {}
 
-export interface AccordionTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Trigger
+export interface AccordionTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 > {}
 
-export interface AccordionContentProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Content
+export interface AccordionContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Panel>
 > {}
 
 const Accordion = AccordionPrimitive.Root;
@@ -61,7 +62,7 @@ const AccordionTrigger = React.forwardRef<
         ref={ref}
         className={cn(
           "group flex flex-1 items-center justify-between gap-md rounded-sm py-md",
-          "text-left text-label",
+          "text-left text-label-lg",
           interactive,
           "hover:underline",
           className,
@@ -76,9 +77,8 @@ const AccordionTrigger = React.forwardRef<
           className={cn(
             "shrink-0 text-muted-foreground",
             "transition-transform duration-fast ease-standard",
-            // ⚠ 用 `group-data-[state=open]`：Radix 发的是 data-state 属性，
-            //   `group-data-open:` 编译得出但永远匹配不上。
-            "group-data-[state=open]:rotate-180",
+            // Base UI exposes the open state through data-open.
+            "group-data-open:rotate-180",
           )}
         />
       </AccordionPrimitive.Trigger>
@@ -91,18 +91,18 @@ const AccordionContent = React.forwardRef<
   AccordionContentProps
 >(function AccordionContent({ className, children, ...props }, ref) {
   return (
-    <AccordionPrimitive.Content
+    <AccordionPrimitive.Panel
       ref={ref}
-      className="overflow-hidden text-body-small"
+      className="overflow-hidden text-body-default"
       {...props}
     >
       <div className={cn("pb-md", className)}>{children}</div>
-    </AccordionPrimitive.Content>
+    </AccordionPrimitive.Panel>
   );
 });
 
-AccordionItem.displayName = AccordionPrimitive.Item.displayName;
-AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
-AccordionContent.displayName = AccordionPrimitive.Content.displayName;
+AccordionItem.displayName = "AccordionItem";
+AccordionTrigger.displayName = "AccordionTrigger";
+AccordionContent.displayName = "AccordionContent";
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

@@ -62,7 +62,8 @@ describe("DataTable · 三根固定列同一个定宽", () => {
       />,
     );
     const ths = [...container.querySelectorAll("thead th")];
-    const fixed = [ths[0]!, ths[1]!, ths[ths.length - 1]!];
+    const fixed = [ths[0]!, ths[ths.length - 1]!];
+    expect(ths).toHaveLength(COLUMNS.length + 2);
     for (const th of fixed) {
       expect(th.className).toContain("w-table-col-fixed");
       expect(th.className).toContain("min-w-table-col-fixed");
@@ -83,7 +84,7 @@ describe("DataTable · 三根固定列同一个定宽", () => {
       />,
     );
     const tds = [...container.querySelectorAll("tbody tr:first-child td")];
-    for (const td of [tds[0]!, tds[1]!, tds[tds.length - 1]!]) {
+    for (const td of [tds[0]!, tds[tds.length - 1]!]) {
       expect(td.className).toContain("w-table-col-fixed");
       expect(td.className).toContain("min-w-table-col-fixed");
     }
@@ -385,7 +386,7 @@ describe("DataTable · isRowSelectable", () => {
       />,
     );
     const head = screen.getAllByRole("checkbox")[0]!;
-    expect(head).toHaveAttribute("data-state", "checked");
+    expect(head).toHaveAttribute("aria-checked", "true");
   });
 
   it("点表头全选只加可选的那些", async () => {
@@ -811,8 +812,8 @@ describe("DataTable · 骨架与空态的 colSpan 要算上所有开出来的列
       />,
     );
     const cell = container.querySelector("tbody td") as HTMLElement;
-    // 2 业务列 + 选择 + 序号 + 折叠 + 行首空位 + 操作
-    expect(cell.getAttribute("colspan")).toBe("7");
+    // 2 business columns + merged selection/index + expansion + spacer + actions
+    expect(cell.getAttribute("colspan")).toBe("6");
   });
 
   it("骨架行的格数与表头列数一致", () => {
@@ -922,5 +923,94 @@ describe("DataTable · 整行是展开热区，但行内控件要让路", () => 
     );
     await user.click(screen.getByText("贝塔")); // kind: child → sub 为 null
     expect(onExpandedChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("DataTable merged edges", () => {
+  it("merges index into selection without losing non-selectable row numbers", () => {
+    const { container } = render(
+      <DataTable
+        columns={COLUMNS}
+        rows={ROWS}
+        rowKey={key}
+        indexStart={1}
+        selectedKeys={[]}
+        isRowSelectable={(row) => row.id !== "r2"}
+      />,
+    );
+    expect(
+      screen.queryByRole("columnheader", { name: "#" }),
+    ).not.toBeInTheDocument();
+    const rows = container.querySelectorAll("tbody tr");
+    expect(rows[0]?.querySelector("td")?.textContent).toBe("1");
+    expect(rows[1]?.querySelector("td")?.textContent).toBe("2");
+    expect(rows[1]?.querySelector("button[role=checkbox]")).toBeNull();
+  });
+  it("offers explicit 128px external action column with shared edge padding", () => {
+    const { container } = render(
+      <DataTable
+        columns={COLUMNS}
+        rows={ROWS}
+        rowKey={key}
+        rowActionsMode="buttons"
+        rowActions={() => <button>Edit</button>}
+      />,
+    );
+    expect(container.querySelector("tbody tr td:last-child")).toHaveClass(
+      "w-table-col-actions",
+      "min-w-table-col-actions",
+      "px-table-inset",
+      "text-right",
+    );
+  });
+});
+
+describe("DataTable row selection surface", () => {
+  it("row text toggles selection while row actions remain independent", async () => {
+    const user = userEvent.setup(),
+      selection = vi.fn(),
+      action = vi.fn();
+    const props = {
+      columns: COLUMNS,
+      rows: ROWS,
+      rowKey: key,
+      onSelectionChange: selection,
+      rowActions: () => <button onClick={action}>Inspect</button>,
+    };
+    const view = render(
+      <DataTable {...props} selectedKeys={[]} indexStart={1} />,
+    );
+    await user.click(screen.getByText(ROWS[0]!.name));
+    expect(selection).toHaveBeenLastCalledWith(["r1"]);
+    selection.mockClear();
+    await user.click(screen.getAllByRole("button", { name: "Inspect" })[0]!);
+    expect(action).toHaveBeenCalledOnce();
+    expect(selection).not.toHaveBeenCalled();
+    view.rerender(
+      <DataTable {...props} selectedKeys={["r1"]} indexStart={1} />,
+    );
+    await user.click(screen.getByText(ROWS[0]!.name));
+    expect(selection).toHaveBeenLastCalledWith([]);
+  });
+
+  it("Space selects the focused row, and unavailable rows remain unselected", async () => {
+    const user = userEvent.setup(),
+      selection = vi.fn();
+    render(
+      <DataTable
+        columns={COLUMNS}
+        rows={ROWS}
+        rowKey={key}
+        selectedKeys={[]}
+        onSelectionChange={selection}
+        isRowSelectable={(row) => row.id !== "r2"}
+      />,
+    );
+    screen.getByText(ROWS[0]!.name).closest("tr")!.focus();
+    await user.keyboard(" ");
+    expect(selection).toHaveBeenLastCalledWith(["r1"]);
+    selection.mockClear();
+    await user.click(screen.getByText(ROWS[1]!.name));
+    expect(selection).not.toHaveBeenCalled();
   });
 });

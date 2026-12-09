@@ -34,7 +34,6 @@ export * from "./components";
 export * from "./theme";
 export {
   CONTENT_WIDTH_LIMITS,
-  CONTENT_WIDTH_STORAGE_KEY,
   ContentWidthProvider,
   ContentWidthContainer,
   useContentWidth,

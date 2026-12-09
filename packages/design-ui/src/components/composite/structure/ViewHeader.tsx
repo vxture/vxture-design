@@ -1,31 +1,10 @@
 /**
- * ViewHeader.tsx - 页头。
+ * ViewHeader - Page heading, description and actions composed with DS layout tokens.
+ * h1 uses heading-xl; SectionHeader completes h2/lg, h3/default and h4/sm.
+ * Ordinary headings use the same sans font family as Title and Body.
  * @package @vxture/design-ui
  * @layer Presentation
  * @category Components - Pattern
- *
- * 收录依据：产品扫描中出现频次最高的一件（console 21 / admin 49 / opera 2 处文件），
- * 且 admin 已经拷了一份自己的实现。上游 shadcn 没有对应件。
- *
- * API 相对原实现收窄了两处，依据是产品的真实用法而非设想：
- * - **删掉 5 个 `*ClassName` 逃生口**（copy / icon / titleRow / description / actions）。
- *   产品一处都没用过——用它们的是 admin 自己那份拷贝。逃生口的代价是页头的内部结构
- *   变成公开契约：一旦有人用了，这里的 DOM 就不能再动。零使用即删。
- * - **删掉 `actions` 别名**，只留 `action`。实测 `action=` 19 处、`actions=` 0 处，
- *   两个名字做同一件事只会让第 20 处不知道该用哪个。
- *
- * `secondary` 保留：它放的是标题旁的状态标一类，位置在标题行内，不是右侧动作区。
- *
- * 视觉语法对齐 admin 页头（workplan §1 V6），2026-08-02 owner 定稿：
- * - icon 裸色无底块、48px（2xl；admin 的 40 不在刻度上，取上档）——顶部与标题
- *   光学对齐（mt-2xs 抵消标题行高的上半距），下部随内容自然。
- * - 标题用 `heading-1`（默认 18px 品牌体）：角色编号与 HTML 层级一致，不再
- *   通过较小的另一套 title 角色补救过大的 heading。
- * - 无 eyebrow：页头只有标题与描述两行（原 eyebrow 行随定稿删除）。
- * - 底部虚线下边框，缺省开、可关（`divider={false}`）——与 `SectionHeader` 每一级
- *   同一条线（owner 2026-09-26：每级都有下划线，可显隐）。
- * - 右侧操作区底沿与描述行对齐（self-end），不与标题顶平——按钮属于"接下来做
- *   什么"，挂在页头的收束线上。
  */
 
 import * as React from "react";
@@ -33,6 +12,51 @@ import { Icon } from "../../../icons";
 import type { IconName, IconSize } from "../../../icons";
 import { hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
+
+export const headerColumns =
+  "grid grid-cols-1 items-end gap-x-md gap-y-md sm:grid-cols-[minmax(0,1fr)_auto]";
+
+export function HeaderContent({
+  icon,
+  children,
+  description,
+  action,
+  leadClassName,
+  copyClassName,
+}: Readonly<{
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  leadClassName?: string;
+  copyClassName?: string;
+}>) {
+  return (
+    <>
+      <div
+        data-slot="header-content"
+        className={cn("flex min-w-0 items-start", leadClassName)}
+      >
+        {icon}
+        <div
+          data-slot="header-copy"
+          className={cn("flex min-w-0 flex-1 flex-col gap-2xs", copyClassName)}
+        >
+          {children}
+          {description}
+        </div>
+      </div>
+      {action ? (
+        <div
+          data-slot="header-actions"
+          className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-end sm:col-start-2 sm:row-start-1"
+        >
+          {action}
+        </div>
+      ) : null}
+    </>
+  );
+}
 
 export interface PageHeaderProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
@@ -70,39 +94,42 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
     return (
       <section
         ref={ref}
+        data-slot="view-header"
         className={cn(
-          "flex flex-wrap items-start gap-xl pb-lg",
+          headerColumns,
+          "pb-lg",
           divider && ["border-b", hairline.field],
           className,
         )}
         {...props}
       >
-        {icon ? (
-          <span
-            className="mt-2xs shrink-0 text-primary-text"
-            aria-hidden="true"
-          >
-            <Icon name={icon} size={iconSize} fallback={iconFallback} />
-          </span>
-        ) : null}
-        <div className="flex min-w-0 flex-1 flex-col gap-sm">
+        <HeaderContent
+          leadClassName="gap-md"
+          copyClassName="gap-sm"
+          icon={
+            icon ? (
+              <span
+                className="mt-2xs shrink-0 text-primary-text"
+                aria-hidden="true"
+              >
+                <Icon name={icon} size={iconSize} fallback={iconFallback} />
+              </span>
+            ) : null
+          }
+          description={
+            description ? (
+              <p className="text-body text-muted-foreground">{description}</p>
+            ) : null
+          }
+          action={action}
+        >
           <div className="flex flex-wrap items-center gap-sm">
-            {/* font-brand 必须单独写：`text-heading-1` 只带字号 / 行高 / 字距 / 字重，
-                不带字体族，漏了就落回正文体（同 ShellHeaderTitle）。 */}
-            <h1 className="font-brand text-heading-1 text-foreground">
+            <h1 className="min-w-0 wrap-anywhere font-sans text-heading-xl text-foreground">
               {title}
             </h1>
             {secondary}
           </div>
-          {description ? (
-            <p className="text-body text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-        {action ? (
-          <div className="flex shrink-0 items-center gap-sm self-end">
-            {action}
-          </div>
-        ) : null}
+        </HeaderContent>
       </section>
     );
   },

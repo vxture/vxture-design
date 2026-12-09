@@ -38,9 +38,11 @@ describe("key action buttons", () => {
   });
   it("supports a real navigation link with the same geometry", () => {
     render(
-      <Button size="action" asChild>
-        <a href="/login">Sign in again</a>
-      </Button>,
+      <Button
+        size="action"
+        nativeButton={false}
+        render={<a href="/login">Sign in again</a>}
+      />,
     );
     expect(screen.getByRole("link")).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link")).toHaveClass(

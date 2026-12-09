@@ -5,12 +5,8 @@
  * @category Components - Display
  *
  * 结构承 shadcn 官方 Card 的六件套。相对上游的定制：
- * - **透明模式**（workplan §1 V1）：卡片不铺实色，走 veil 叠层——页面只有一层
- *   实色底，卡片是叠在其上的半透明表面。`surface` 三档对应叠层透明度，
- *   层级越"实体化"越透（入口卡最实、大面积实体卡最透）。
- * - 无阴影：透明模式的层次由描边 + 透明度表达，阴影会把"贴在同一张纸上"的
- *   错觉打破。要浮起的是浮层（popover/dialog），不是卡片。
- * - 内边距走刻度、标题层次走最小界面标题 `heading-3`；
+ * - 默认采用扁平 card 语义表面；历史 surface 参数保留，已不再增加渐变材质。
+ * - 内边距走刻度、标题层次走内容标题 `title-default`；
  *   上游的 p-6 / text-2xl 是裸数值，不跟随。
  * - 竖向节奏落在 Card 本体（`py-xl` + `gap-xl`），Header / Content 只管横向
  *   `px-xl`——上游现行 Card 即此模型。旧的 `pt-none`（假设内容永远跟在页头后）
@@ -20,7 +16,7 @@
  */
 
 import * as React from "react";
-import { cardVeil, hairline, veil } from "../../../styles/recipes";
+import { textRoles, cardVeil, hairline, veil } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
 export type CardSurface = keyof typeof veil;
@@ -69,8 +65,9 @@ const CardTitle = React.forwardRef<
 >(function CardTitle({ className, ...props }, ref) {
   return (
     <h3
+      data-slot="card-title"
       ref={ref}
-      className={cn("font-brand text-heading-3", className)}
+      className={cn(textRoles.panelTitle, className)}
       {...props}
     />
   );
@@ -82,8 +79,9 @@ const CardDescription = React.forwardRef<
 >(function CardDescription({ className, ...props }, ref) {
   return (
     <p
+      data-slot="card-description"
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

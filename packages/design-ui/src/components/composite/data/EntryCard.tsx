@@ -95,7 +95,9 @@ const EntryCard = React.forwardRef<HTMLAnchorElement, EntryCardProps>(
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-2xs">
           <span className="flex items-baseline justify-between gap-sm">
-            <span className="truncate text-label text-foreground">{title}</span>
+            <span className="truncate text-label-lg text-foreground">
+              {title}
+            </span>
             {meta ? (
               <span className="shrink-0 text-overline text-primary-text">
                 {meta}

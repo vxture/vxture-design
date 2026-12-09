@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { Input } from "../src/components/base/form/Input";
 import { NativeSelect } from "../src/components/base/form/NativeSelect";
@@ -6,7 +7,7 @@ import {
   InputGroup,
   InputGroupInput,
 } from "../src/components/base/form/InputGroup";
-import { Combobox } from "../src/components/composite/form/Combobox";
+import { SearchSelect } from "../src/components/composite/form/SearchSelect";
 import { SegmentedControl } from "../src/components/base/form/SegmentedControl";
 import { Button } from "../src/components/base/form/Button";
 import { Badge } from "../src/components/base/display/Badge";
@@ -24,7 +25,7 @@ describe("common control size contract", () => {
           <InputGroup size={size}>
             <InputGroupInput aria-label="amount" />
           </InputGroup>
-          <Combobox size={size} items={[]} />
+          <SearchSelect size={size} items={[]} />
         </>,
       );
       expect(screen.getByRole("textbox", { name: "value" })).toHaveClass(
@@ -48,7 +49,8 @@ describe("common control size contract", () => {
       ).toHaveAttribute("data-size", size);
     },
   );
-  it("disabled choice cannot change and keyboard selection remains native", () => {
+  it("disabled choice cannot change and keyboard selection remains native", async () => {
+    const user = userEvent.setup();
     const change = vi.fn();
     render(
       <SegmentedControl
@@ -63,9 +65,8 @@ describe("common control size contract", () => {
         ]}
       />,
     );
-    fireEvent.keyDown(screen.getByRole("radio", { name: "One" }), {
-      key: "ArrowRight",
-    });
+    await user.click(screen.getByRole("radio", { name: "One" }));
+    await user.keyboard("{ArrowRight}");
     expect(change).toHaveBeenCalledWith("three");
   });
   it("badge scale is independent; action retains an explicit xl target", () => {

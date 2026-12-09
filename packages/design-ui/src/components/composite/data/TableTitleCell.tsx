@@ -102,8 +102,8 @@ export interface TableTitleCellProps {
  * 几乎读不出主次（owner 2026-09-07 实测）。
  */
 const SIZE: Record<"md" | "lg", { title: string; description: string }> = {
-  md: { title: "text-label font-semibold", description: "text-body-small" },
-  lg: { title: "text-base font-semibold", description: "text-body" },
+  md: { title: "text-label-lg font-semibold", description: "text-body-small" },
+  lg: { title: "text-title-lg", description: "text-body" },
 };
 
 function TableTitleCell({
@@ -122,7 +122,7 @@ function TableTitleCell({
     return (
       <span
         className={cn(
-          "inline-flex min-w-0 flex-col items-center gap-2xs",
+          "inline-flex min-w-0 flex-col items-center gap-0",
           className,
         )}
         {...(tooltip ? { title: tooltip } : {})}
@@ -178,8 +178,8 @@ function TableTitleCell({
           className="shrink-0 text-muted-foreground"
         />
       ) : null}
-      <span className="flex min-w-0 flex-col gap-2xs">
-        <span className="flex min-h-control-sm min-w-0 flex-wrap items-center gap-xs">
+      <span className="flex min-w-0 flex-col gap-0">
+        <span className="flex min-w-0 flex-wrap items-center gap-xs">
           {onTitleClick ? (
             <button
               type="button"
@@ -210,7 +210,7 @@ function TableTitleCell({
         {description ? (
           <span
             className={cn(
-              "flex min-h-control-xs items-center truncate text-muted-foreground",
+              "flex items-center truncate text-muted-foreground",
               type.description,
             )}
           >

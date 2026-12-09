@@ -38,7 +38,8 @@ describe("ShellToolbox · 外观", () => {
     const bar = screen.getByRole("toolbar", { name: "工具" });
     for (const c of [
       "rounded-lg",
-      "gap-(--vx-spacing)",
+      "gap-1",
+      "p-1",
       "hover:bg-accent",
       "focus-within:bg-accent",
     ]) {
@@ -232,9 +233,9 @@ describe("ShellToolbox · 自己组合", () => {
     render(
       <ShellToolbox label="工具">
         <Popover>
-          <PopoverTrigger asChild>
-            <ShellToolboxButton icon="globe" label="语言" />
-          </PopoverTrigger>
+          <PopoverTrigger
+            render={<ShellToolboxButton icon="globe" label="语言" />}
+          />
           <PopoverContent>语言面板</PopoverContent>
         </Popover>
       </ShellToolbox>,

@@ -44,7 +44,10 @@ describe("Tabs · 受控", () => {
       </Tabs>,
     );
     await user.click(screen.getByRole("tab", { name: "乙" }));
-    expect(onValueChange).toHaveBeenCalledWith("b");
+    expect(onValueChange).toHaveBeenCalledWith(
+      "b",
+      expect.objectContaining({ reason: "none" }),
+    );
     // 外部没把 value 传回来，选中项不许自己变
     expect(screen.getByRole("tab", { name: "甲" })).toHaveAttribute(
       "aria-selected",
@@ -75,7 +78,11 @@ describe("Select · 受控", () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
-      <Select value="a" onValueChange={onValueChange}>
+      <Select
+        value="a"
+        onValueChange={onValueChange}
+        items={{ a: "主力", b: "备用" }}
+      >
         <SelectTrigger aria-label="通道">
           <SelectValue />
         </SelectTrigger>
@@ -90,7 +97,10 @@ describe("Select · 受控", () => {
 
     await user.click(trigger);
     await user.click(await screen.findByRole("option", { name: "备用" }));
-    expect(onValueChange).toHaveBeenCalledWith("b");
+    expect(onValueChange).toHaveBeenCalledWith(
+      "b",
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     expect(trigger).toHaveTextContent("主力");
   });
 });
@@ -107,7 +117,7 @@ describe("Accordion · 刻意不做高度动画", () => {
   it("内容区不带 accordion-down / accordion-up 类", async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <Accordion type="single" collapsible>
+      <Accordion>
         <AccordionItem value="one">
           <AccordionTrigger>标题</AccordionTrigger>
           <AccordionContent>内容</AccordionContent>
@@ -126,7 +136,7 @@ describe("Accordion · 刻意不做高度动画", () => {
   it("展开与收起本身照常工作", async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="single" collapsible>
+      <Accordion>
         <AccordionItem value="one">
           <AccordionTrigger>标题</AccordionTrigger>
           <AccordionContent>内容</AccordionContent>
@@ -138,5 +148,28 @@ describe("Accordion · 刻意不做高度动画", () => {
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("内容")).toBeInTheDocument();
+  });
+});
+
+describe("Select empty and constrained trigger", () => {
+  it("uses the Radix empty marker and preserves invalid styling", () => {
+    render(
+      <Select>
+        <SelectTrigger aria-label="Empty choice" aria-invalid>
+          <SelectValue placeholder="Choose" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Empty choice" });
+    expect(trigger).toHaveAttribute("data-placeholder");
+    expect(trigger).toHaveClass(
+      "data-placeholder:text-muted-foreground",
+      "min-w-0",
+    );
+    expect(trigger).toHaveAttribute("aria-invalid", "true");
+    expect(trigger.className).toContain("aria-invalid:border-destructive");
   });
 });

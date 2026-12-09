@@ -69,6 +69,15 @@ export const invalid = [
  */
 export const inlineIconBase = "[&_svg]:pointer-events-none [&_svg]:shrink-0";
 
+/** Menu leading icon/indicator and label share the same spacing in both trigger modes. */
+export const menuItemContent = "gap-md [&>svg]:size-icon-sm [&>svg]:shrink-0";
+
+/** Align a text-only row with the icon/indicator label column. */
+export const menuItemInset: import("react").CSSProperties = {
+  paddingInlineStart:
+    "calc(var(--spacing-sm) + var(--spacing-icon-sm) + var(--spacing-md))",
+};
+
 export const inlineIcon = `${inlineIconBase} [&_svg:not([class*='size-'])]:size-icon-sm`;
 
 /**
@@ -78,9 +87,10 @@ export const inlineIcon = `${inlineIconBase} [&_svg:not([class*='size-'])]:size-
 export const controlContent = {
   xs: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-small [&_svg:not([class*='size-'])]:size-icon-xs",
-  default: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
-  lg: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
-  md: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  default:
+    "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
+  lg: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
+  md: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
   xl: "text-body-large font-medium [&_svg:not([class*='size-'])]:size-icon-md",
 } as const;
 
@@ -136,8 +146,8 @@ export const badgeContent = {
   xs: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   sm: "text-label-micro [&_svg:not([class*='size-'])]:size-icon-xs",
   md: "text-label-small [&_svg:not([class*='size-'])]:size-icon-sm",
-  lg: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
-  xl: "text-label [&_svg:not([class*='size-'])]:size-icon-sm",
+  lg: "text-body-default font-medium [&_svg:not([class*='size-'])]:size-icon-sm",
+  xl: "text-label-lg [&_svg:not([class*='size-'])]:size-icon-sm",
 } as const;
 
 /**
@@ -171,7 +181,7 @@ export const radiusClamp = "rounded-[min(var(--radius-md),8px)]";
  * 这属于"描边用 alpha"那一条判据。
  */
 export const panel = {
-  base: "bg-popover text-foreground ring-1 ring-foreground/10",
+  base: "bg-popover text-body-default font-normal text-foreground ring-1 ring-border",
   /** 悬浮小面板：下拉、气泡、选择器。 */
   popover: "rounded-md shadow-overlay",
   /** 模态面板：对话框。 */
@@ -182,7 +192,7 @@ export const panel = {
  * 发丝线：品牌微染的分隔描边，线型语义分工为**实线开区块，虚线分行 / 分字段**
  * （workplan §1 V4）。
  *
- * 颜色不新增 token：`primary/10` 即 brand-600 @10%，对齐 admin 的
+ * 分隔颜色统一由 border / stroke-subtle 语义角色控制；旧 primary/10 对齐 admin 的
  * `--vx-color-auth-border`（brand 12% alpha）。暗色抬到 /20——同一浓度在
  * 暗底上远不如亮底可见。
  *
@@ -191,15 +201,15 @@ export const panel = {
  */
 export const hairline = {
   /** 区块起始：表格顶边、工具栏与内容的分界。 */
-  block: "border-primary/10 dark:border-primary/20",
+  block: "border-border",
   /** 行 / 字段 / footer 分隔。 */
-  field: "border-dashed border-primary/10 dark:border-primary/20",
+  field: "border-dashed border-stroke-subtle",
   /**
    * 同上，但配 `divide-y` 用。必须另给一份：`divide-*` 生成的是**子项**的边框，
    * 容器上的 `border-*` 颜色够不着它，而 v4 里边框默认色是 `currentColor`——
    * 漏了这一档，分隔线就取正文前景色，一条条发黑（2026-08-06 owner 实测）。
    */
-  divide: "divide-dashed divide-primary/10 dark:divide-primary/20",
+  divide: "divide-dashed divide-stroke-subtle",
 } as const;
 
 /**
@@ -240,43 +250,29 @@ export const revealOnHover = [
 ].join(" ");
 
 /**
- * 进出场动效。**必须用 `data-[state=*]`**：上游 radix 模板写的是 `data-open:` /
- * `data-closed:`，但 Radix 发的属性是 `data-state="open"`——那些类编译得出来、
- * 永远匹配不上，结果是整个叠层族没有任何动效，且不报错。
+ * Base UI popup states use data-open/data-closed; motion follows those attributes.
  */
 export const overlayMotion = [
   "duration-fast ease-standard",
-  "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-  "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+  "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
   "data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
   "data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2",
 ].join(" ");
 
-/**
- * 卡面：上白下蓝，180deg 直上直下。**这就是叠层的表面本身**，`veil` 只出骨架。
- *
- * **它是背景不是前景，要的是似有似无。** 两端浓淡由 alpha 决定，不是靠把色阶
- * 调深——色阶一深就成了色块，会跟卡里的读数抢注意力。端点色与六个透明度都在
- * T2：亮色 white → brand-50，暗色由 token 自己重定向（neutral-800 → brand-950），
- * 组件不必知道主题。
- *
- * 三档对应 `veil` 的三档，整体加实而不是加深：
- *   soft   56 / 36   大面积实体卡、列表卡
- *   base   66 / 46   面板、统计卡
- *   strong 72 / 52   入口卡、重点卡
- *
- * 是 style 对象而不是类名片段（本文件里唯一的例外）：渐变函数带逗号与空格，
- * 写成 Tailwind arbitrary value 要把空格全换成下划线，读起来不像 CSS 也不像
- * 别的什么。它仍然属于这里——"跨组件恒定的规则"正是本文件的收录判据。
- */
+/** Shared flat card surface. Legacy surface names no longer add gradients. */
 export function cardVeil(
-  surface: VeilSurface = "base",
+  _surface: VeilSurface = "base",
 ): import("react").CSSProperties {
-  return {
-    backgroundImage: [
-      "linear-gradient(180deg,",
-      `color-mix(in srgb, var(--gradient-card-from) calc(var(--opacity-veil-${surface}-top) * 100%), transparent),`,
-      `color-mix(in srgb, var(--gradient-card-to) calc(var(--opacity-veil-${surface}-bottom) * 100%), transparent))`,
-    ].join(" "),
-  };
+  // Flat semantic surface is shared by every card recipe. The legacy surface
+  // parameter remains internal while callers converge; it no longer adds texture.
+  return { backgroundColor: "var(--card)" };
 }
+
+/** Component-owned default text roles; visual policy belongs to DS, not an interaction engine. */
+export const textRoles = {
+  panelTitle: "font-sans text-title-default",
+  description: "text-body-small text-muted-foreground",
+  label: "text-body-default font-normal text-muted-foreground",
+  value: "text-body-default font-medium",
+} as const;

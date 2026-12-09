@@ -57,7 +57,8 @@ export const SECTIONS: readonly Section[] = [
     realm: "基础",
     kind: "component",
     layer: "atom",
-    summary: "一个控件、一个交互单元、没有子件 API。取值全部绑 T2。",
+    summary:
+      "基础控件与视觉原语，可包含必要子件。来源、DS 适配和 API 扩展分别标注。",
   },
   {
     slug: "pattern",

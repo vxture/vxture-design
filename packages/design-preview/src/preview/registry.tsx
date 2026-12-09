@@ -1,50 +1,57 @@
 "use client";
 
 /**
- * registry.tsx - 组件清单与出处标注。
- * @package @vxture/design-preview
- *
- * 每件恰好两枚标签，组合起来分三类：
- *
- *   {shadcn}{origin}            纯上游——照上游结构，只把取值换成 T2，未改 API。
- *   {shadcn}{vxture}            部分定制——占上游的位置，但 prop、变体或整套 API 有我们的改动。
- *   {vxture}{component|patterns} 完全自建——上游没有这个件；第二枚说明它落在哪一层。
- *
- * 两枚一起看才说得清来历。Button 是纯上游；Toast 占的是上游的通知位，但 API
- * 整套是我们的（上游现行方案是 sonner，换过去要动产品侧 16 处）；ViewHeader
- * 则上游根本没有，是从产品重复里提炼出来的图案。
- *
- * 这份清单同时是统计卡的数据源——数字不手写，从这里算。
+ * 组件清单。来源与适配、展示粒度分别记录，不承诺与最新上游逐字一致。
+ * shadcn/adapted：保留上游原语或结构，适配 token/图标/样式。
+ * shadcn/vxture：对应上游组件，但本地 API、变体或行为有扩展。
+ * vxture/component|patterns：本地维护的组件或组合配方，不表示上游没有等效能力。
+ * 逐项复核与未决事项见 docs/084-component-provenance-audit.md。
  */
 
 import * as React from "react";
+import markerPng from "./assets/marker-example.png";
+import markerJpg from "./assets/marker-example.jpg";
+import badgeArtwork1 from "@vxture/design-system/assets/icons/levels/01.svg";
+import badgeArtwork2 from "@vxture/design-system/assets/icons/levels/02.svg";
+import badgeArtwork3 from "@vxture/design-system/assets/icons/levels/03.svg";
+import badgeArtwork4 from "@vxture/design-system/assets/icons/levels/04.svg";
+import badgeArtwork5 from "@vxture/design-system/assets/icons/levels/05.svg";
 import brandMark from "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg";
-import productLogo from "@vxture/design-system/assets/examples/product-logo.png";
 import {
   AgentAvatar,
+  agentAvatarSrc,
   PhoneNumber,
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AspectRatio,
   Avatar,
-  buttonVariants,
+  AvatarImage,
+  UserAvatar,
   Calendar,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  SearchSelect,
   Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxEmpty,
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
   ConfirmDestructive,
   DestructiveButton,
   CommandDialog,
@@ -58,12 +65,12 @@ import {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
@@ -121,22 +128,13 @@ import {
   Dialog,
   Drawer,
   BulkActionBar,
-  DashboardTemplate,
   DataTable,
-  DetailPageTemplate,
   DialogForm,
   FieldTier,
-  FormPageTemplate,
-  ListPageTemplate,
-  ResultPageTemplate,
   EmptyState,
   EntryCard,
   FilterBar,
-  FilterPanel,
-  FilterPanelTrigger,
   FilterPopover,
-  countFilterPanelValue,
-  type FilterPanelValue,
   type FilterValue,
   ListCard,
   ListCardGrid,
@@ -164,6 +162,7 @@ import {
   DatePicker,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -171,7 +170,7 @@ import {
   Icon,
   Input,
   Label,
-  Pagination,
+  DataPagination,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -221,13 +220,14 @@ import {
   FieldLabel,
   FieldValue,
   INPUT_GROUP_ALIGNS,
+  useInputSuggestion,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupTextarea,
   InputGroupInput,
   InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
   Kbd,
   KbdGroup,
   ResizableHandle,
@@ -241,7 +241,6 @@ import {
   ActionButton,
   FactList,
   LabeledValue,
-  LevelMarker,
   MetricListCard,
   PanelCard,
   PanelItem,
@@ -251,39 +250,39 @@ import {
   ShellHeaderActions,
   ShellLauncher,
   ShellPageContainer,
-  ShellPanelHeader,
-  ShellPanelMeterRow,
+  ShellResourcePanel,
+  ShellResourceMenu,
   ShellPanelRow,
   ShellPanelSection,
   ShellPanelSlots,
   ShellPanelSurface,
   ShellScopePanel,
-  ShellAgentButton,
   ShellHeaderDivider,
   ShellHeaderDomain,
   ShellHeaderMark,
   ShellHeaderTitle,
-  ShellHeaderTools,
   ShellProductTitle,
-  ShellScopeButton,
   ShellSearchBox,
+  ShellSearchField,
+  ShellSearchResults,
+  ShellScrollFeedback,
   ShellToolbox,
   ShellToolboxButton,
   ShellToolboxLink,
   ShellSidebarFrame,
   ShellSidebarNav,
   ShellViewport,
-  TenantInfoOneline,
-  TenantInfoSimple,
-  UserInfoOneline,
-  UserInfoSimple,
+  TenantIdentityInline,
+  TenantIdentity,
+  UserIdentityInline,
+  UserIdentity,
   ViewModeSwitch,
 } from "@vxture/design-system";
 import { Row } from "./kit";
 
 export type Provenance =
   | "shadcn"
-  | "origin"
+  | "adapted"
   | "vxture"
   | "component"
   | "patterns"
@@ -292,10 +291,9 @@ export type Provenance =
 
 /**
  * 粒度，决定进哪个大类页面。**显式标注，不从出处标签推**——标签说的是"谁做的"
- * （上游 / 我们改的 / 我们建的），跟"它是不是原子件"是两回事：`NativeSelect` 是我们
- * 建的，但它就是一个控件；`Card` 来自上游，却是一组部件。
+ * （上游 / 我们改的 / 我们建的），跟"它是不是原子件"是两回事：`NativeSelect` 有官方对应，但它仍是一个控件；`Card` 来自上游，却是一组部件。
  *
- * 判据：`atom` = 一个控件、一个交互单元、没有子件 API；`pattern` = 由多个部件或多个
+ * 判据：`atom` = 基础控件或视觉原语（可以包含必要子件 API）；`pattern` = 由多个部件或多个
  * 控件拼成（含所有 `X.Part` 形态的件）；`pending` = 尚未重写。
  */
 export type Layer = "atom" | "pattern" | "pending";
@@ -347,12 +345,96 @@ export const GROUPS = [
 ] as const;
 
 export const ENTRIES: readonly Entry[] = [
+  {
+    name: "Combobox",
+    layer: "pattern",
+    group: "表单",
+    tags: ["shadcn", "adapted"],
+    deviation: "Base UI Combobox 官方组合式 API，DS token 和图标适配。",
+    render: () => (
+      <Combobox items={["React", "Vue", "Svelte"]}>
+        <ComboboxInput aria-label="选择技术" placeholder="搜索技术" />
+        <ComboboxContent>
+          <ComboboxEmpty>无匹配结果</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ),
+  },
+  {
+    name: "Empty",
+    layer: "pattern",
+    group: "反馈",
+    tags: ["shadcn", "adapted"],
+    render: () => (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>暂无内容</EmptyTitle>
+          <EmptyDescription>创建第一项后将在此显示。</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button>创建</Button>
+        </EmptyContent>
+      </Empty>
+    ),
+  },
+  {
+    name: "Pagination",
+    layer: "pattern",
+    group: "导航",
+    tags: ["shadcn", "adapted"],
+    render: () => (
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#c-Pagination" />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#c-Pagination" isActive>
+              1
+            </PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#c-Pagination">2</PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#c-Pagination" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    ),
+  },
+  {
+    name: "ShellHeaderParts",
+    layer: "pattern",
+    group: "图案",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "纯展示标识零件，不含平台路由、账号状态或固定工具顺序；应用配方属于 Framework。",
+    render: () => (
+      <div className="flex flex-wrap items-center gap-md">
+        <ShellHeaderMark src={brandMark.src} />
+        <ShellHeaderTitle>Vxture</ShellHeaderTitle>
+        <ShellHeaderDivider />
+        <ShellHeaderDomain>example.test</ShellHeaderDomain>
+        <ShellProductTitle name="示例产品" type="工作空间" />
+      </div>
+    ),
+  },
   /* ── 表单 ───────────────────────────────────────────────── */
   {
     name: "Button",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 shadcn Base UI Button/render/cva 结构；扩展 DS 五档尺寸、destructive-strong 及 confirmExempt 类型契约。不是未修改 API 的上游原版。",
     axes: [
       { name: "variant", values: [...BUTTON_VARIANTS] },
       { name: "size", values: [...BUTTON_SIZES] },
@@ -360,7 +442,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <>
         {BUTTON_VARIANTS.map((v) => (
-          <Row key={v} label={v}>
+          <Row specification key={v} label={v}>
             {/* 档位由数组驱动：声明了几档就摆几个，样例数不会再和轴对不上。 */}
             {BUTTON_SIZES.map((size) =>
               size.startsWith("icon") ? (
@@ -396,14 +478,19 @@ export const ENTRIES: readonly Entry[] = [
     name: "Input",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
         <Input placeholder="默认" />
-        <Input defaultValue="有值" />
-        <Input aria-invalid defaultValue="失效态（aria-invalid 驱动）" />
-        <Input disabled defaultValue="禁用" />
-        <Input type="file" />
+        <Input defaultValue="如影工作空间" aria-label="实际默认名称" />
+        <InputSuggestionDemo kind="input" />
+        <Input
+          aria-label="输入失效示例"
+          aria-invalid
+          defaultValue="失效态（aria-invalid 驱动）"
+        />
+        <Input aria-label="禁用输入示例" disabled defaultValue="禁用" />
+        <Input aria-label="选择文件" type="file" />
       </div>
     ),
   },
@@ -411,12 +498,22 @@ export const ENTRIES: readonly Entry[] = [
     name: "Textarea",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用原生 textarea，扩展 DS size 与内容自适应样式，和 Input 共用配方。",
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
-        <Textarea placeholder="默认（field-sizing 随内容增高）" />
-        <Textarea aria-invalid defaultValue="失效态" />
-        <Textarea disabled defaultValue="禁用" />
+        <Textarea
+          defaultValue="这是可直接提交的默认说明。"
+          aria-label="实际默认说明"
+        />
+        <InputSuggestionDemo kind="textarea" />
+        <Textarea
+          aria-label="多行失效示例"
+          aria-invalid
+          defaultValue="失效态"
+        />
+        <Textarea aria-label="禁用多行示例" disabled defaultValue="禁用" />
       </div>
     ),
   },
@@ -424,7 +521,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "Label",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <Row>
         <Label htmlFor="r-label">字段名</Label>
@@ -440,7 +537,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "Checkbox",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <Row>
         <span className="flex items-center gap-xs">
@@ -452,7 +549,7 @@ export const ENTRIES: readonly Entry[] = [
           <Label htmlFor="r-cb2">未选中</Label>
         </span>
         <span className="flex items-center gap-xs">
-          <Checkbox id="r-cb4" checked="indeterminate" />
+          <Checkbox id="r-cb4" indeterminate />
           <Label htmlFor="r-cb4">半选</Label>
         </span>
         <span className="flex items-center gap-xs">
@@ -464,10 +561,12 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "FileTrigger",
-    layer: "atom",
+    layer: "pattern",
     group: "表单",
-    /* origin = 本仓自造(上游 shadcn 没有对应件);component = 它是一个可直接消费的件。 */
-    tags: ["origin", "component"],
+    /* 本地文件选择配方，来源与粒度分开记录。 */
+    tags: ["vxture", "patterns"],
+    deviation:
+      "本地 Button + 原生文件 input 的薄封装，统一 accept/multiple、回调及重复选择同一文件；不承接上传、鉴权或业务校验。",
     render: () => (
       <Row>
         <FileTrigger accept="image/*" onSelect={() => undefined}>
@@ -476,8 +575,8 @@ export const ENTRIES: readonly Entry[] = [
         <FileTrigger variant="default" onSelect={() => undefined}>
           主按钮档
         </FileTrigger>
-        <FileTrigger multiple size="sm" onSelect={() => undefined}>
-          多选 · 小档
+        <FileTrigger multiple size="default" onSelect={() => undefined}>
+          多选 · 默认规格
         </FileTrigger>
         <FileTrigger disabled onSelect={() => undefined}>
           禁用
@@ -491,14 +590,14 @@ export const ENTRIES: readonly Entry[] = [
     group: "表单",
     tags: ["vxture", "component"],
     deviation:
-      "上游无此件。一个件管两态(readOnly 切只读呈现/可交互输入);语义走 radiogroup 而非一排按钮;整组只占一个 Tab 位;再点当前分即清空(调用方的分数常常可空);不做半星——半星要么把量表变成 10 档,要么在写入时悄悄取整",
+      "本次核查的官方目录未发现同名 Rating。一个件管两态(readOnly 切只读呈现/可交互输入);语义走 radiogroup 而非一排按钮;整组只占一个 Tab 位;再点当前分即清空(调用方的分数常常可空);不做半星——半星要么把量表变成 10 档,要么在写入时悄悄取整",
     render: () => <RatingDemo />,
   },
   {
     name: "Switch",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <Row>
         <span className="flex items-center gap-xs">
@@ -520,11 +619,13 @@ export const ENTRIES: readonly Entry[] = [
     name: "Select",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI Select 的组合与交互，扩展 DS size/width；样式、图标、浮层使用 DS token。",
     render: () => (
       <Row>
         <Select>
-          <SelectTrigger className="w-media-2xl">
+          <SelectTrigger className="w-media-2xl" aria-label="选择选项">
             <SelectValue placeholder="请选择" />
           </SelectTrigger>
           <SelectContent>
@@ -534,7 +635,7 @@ export const ENTRIES: readonly Entry[] = [
           </SelectContent>
         </Select>
         <Select disabled>
-          <SelectTrigger className="w-media-2xl">
+          <SelectTrigger className="w-media-2xl" aria-label="选择选项">
             <SelectValue placeholder="禁用" />
           </SelectTrigger>
           <SelectContent />
@@ -547,20 +648,20 @@ export const ENTRIES: readonly Entry[] = [
     name: "NativeSelect",
     layer: "atom",
     group: "表单",
-    tags: ["vxture", "component"],
+    tags: ["shadcn", "vxture"],
     deviation:
-      "与 Radix 的 Select 并存：那件把列表渲染进 portal，拿不到移动端系统选择器与表单原生提交。尺度与焦点表现对齐 Input，箭头自绘（原生箭头不跟随主题）",
+      "shadcn 已提供 NativeSelect；本地同为原生 select + 包装层 + 箭头，保留 DS 尺寸、htmlSize 和 wrapperClassName。与 Base UI Select 并存，不是上游缺件。",
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
-        <NativeSelect defaultValue="b">
+        <NativeSelect aria-label="原生选项" defaultValue="b">
           <option value="a">选项 A</option>
           <option value="b">选项 B</option>
           <option value="c">选项 C</option>
         </NativeSelect>
-        <NativeSelect aria-invalid defaultValue="a">
+        <NativeSelect aria-label="失效原生选项" aria-invalid defaultValue="a">
           <option value="a">失效态</option>
         </NativeSelect>
-        <NativeSelect disabled defaultValue="a">
+        <NativeSelect aria-label="禁用原生选项" disabled defaultValue="a">
           <option value="a">禁用</option>
         </NativeSelect>
       </div>
@@ -580,7 +681,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "RadioGroup",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     deviation:
       "指示点用 rounded-full 的 span 而非上游的 Circle 图标——本仓图标字典没有 circle，纯色圆点也不值得为此扩字典",
     render: () => (
@@ -604,14 +705,20 @@ export const ENTRIES: readonly Entry[] = [
     name: "Slider",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-lg">
         <Row label="单值" stack>
-          <Slider defaultValue={[40]} max={100} step={1} />
+          <Slider aria-label="音量" defaultValue={[40]} max={100} step={1} />
         </Row>
         <Row label="禁用" stack>
-          <Slider defaultValue={[65]} max={100} step={1} disabled />
+          <Slider
+            aria-label="禁用音量"
+            defaultValue={[65]}
+            max={100}
+            step={1}
+            disabled
+          />
         </Row>
       </div>
     ),
@@ -620,7 +727,9 @@ export const ENTRIES: readonly Entry[] = [
     name: "Toggle",
     layer: "atom",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI Toggle；扩展 DS 五档尺寸及兼容别名，选中态使用统一语义色。",
     axes: [
       { name: "variant", values: [...TOGGLE_VARIANTS] },
       { name: "size", values: [...TOGGLE_SIZES] },
@@ -628,18 +737,28 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <>
         {TOGGLE_VARIANTS.map((variant) => (
-          <Row key={variant} label={variant}>
+          <Row specification key={variant} label={variant}>
             {TOGGLE_SIZES.map((size) => (
-              <Toggle
+              <div
                 key={size}
-                variant={variant}
-                size={size}
-                defaultPressed={size === "md"}
-                title={size}
+                className="flex shrink-0 flex-col items-center gap-xs"
               >
-                <Icon name="star" />
-                {size}
-              </Toggle>
+                <span className="text-label-small text-muted-foreground">
+                  {size}
+                </span>
+                <Toggle
+                  variant={variant}
+                  size={size}
+                  defaultPressed={size === "default" || size === "icon-default"}
+                  aria-label={
+                    size.startsWith("icon-") ? `Star ${size}` : undefined
+                  }
+                  title={size}
+                >
+                  <Icon name="star" />
+                  {size.startsWith("icon-") ? null : "切换"}
+                </Toggle>
+              </div>
             ))}
             <Toggle variant={variant} disabled title="disabled">
               禁用
@@ -653,7 +772,9 @@ export const ENTRIES: readonly Entry[] = [
     name: "ToggleGroup",
     layer: "pattern",
     group: "表单",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI ToggleGroup，复用 Toggle 的 DS 尺寸/变体并由 Root 下发；不重写单选/多选交互。",
     axes: [
       { name: "variant", values: [...TOGGLE_VARIANTS] },
       { name: "size", values: [...TOGGLE_SIZES] },
@@ -661,7 +782,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <>
         <Row label="multiple · variant=default">
-          <ToggleGroup type="multiple" defaultValue={["bold"]}>
+          <ToggleGroup multiple defaultValue={["bold"]}>
             <ToggleGroupItem value="bold" aria-label="加粗">
               加粗
             </ToggleGroupItem>
@@ -674,36 +795,67 @@ export const ENTRIES: readonly Entry[] = [
           </ToggleGroup>
         </Row>
         <Row label="single · variant=outline（variant / size 定在 Root，经 context 下发）">
-          <ToggleGroup type="single" variant="outline" defaultValue="week">
+          <ToggleGroup variant="outline" defaultValue={["week"]}>
             <ToggleGroupItem value="day">日</ToggleGroupItem>
             <ToggleGroupItem value="week">周</ToggleGroupItem>
             <ToggleGroupItem value="month">月</ToggleGroupItem>
           </ToggleGroup>
         </Row>
-        <Row label="size 三档（同样定在 Root）">
+        <Row label="周期选择 · 组合模式（日 / 周 / 月 / 季 / 年）">
+          <PeriodSelectionDemo />
+        </Row>
+        <Row
+          specification
+          label="尺寸档位（Root 统一下发；纯图标规格名置于控件外）"
+        >
           {TOGGLE_SIZES.map((size) => (
-            <ToggleGroup
+            <div
               key={size}
-              type="single"
-              variant="outline"
-              size={size}
-              defaultValue="a"
+              className="flex shrink-0 flex-col items-center gap-xs"
             >
-              <ToggleGroupItem value="a">{size}</ToggleGroupItem>
-              <ToggleGroupItem value="b">对照</ToggleGroupItem>
-            </ToggleGroup>
+              <span className="text-label-small text-muted-foreground">
+                {size}
+              </span>
+              <ToggleGroup
+                variant="outline"
+                size={size}
+                defaultValue={["a"]}
+                aria-label={`Toggle group ${size}`}
+              >
+                <ToggleGroupItem
+                  value="a"
+                  aria-label={size.startsWith("icon-") ? "列表" : undefined}
+                >
+                  {size.startsWith("icon-") ? (
+                    <Icon name="list-bullets" />
+                  ) : (
+                    "选项"
+                  )}
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="b"
+                  aria-label={size.startsWith("icon-") ? "卡片" : undefined}
+                >
+                  {size.startsWith("icon-") ? (
+                    <Icon name="squares-four" />
+                  ) : (
+                    "对照"
+                  )}
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
           ))}
         </Row>
       </>
     ),
   },
   {
-    name: "Combobox",
+    name: "SearchSelect",
     layer: "pattern",
     group: "表单",
     tags: ["vxture", "patterns"],
     deviation:
-      "上游只给组合示例（Button + Popover + Command），这里落成 pattern：items 零业务（value/label/disabled），value/onValueChange 受控，浮层宽度经 --radix-popover-trigger-width 跟触发器对齐",
+      "基于同一 Base UI Combobox 的数据式便利配方；底层过滤、选择、键盘与弹层复用 Combobox，不保留旧 Command 引擎。",
     render: () => <ComboboxDemo />,
   },
   {
@@ -723,15 +875,16 @@ export const ENTRIES: readonly Entry[] = [
     group: "展示",
     tags: ["shadcn", "vxture"],
     deviation:
-      "增 asChild（可渲染为 <a>）；保留 forwardRef，上游面向 React 19 已去掉；增 size（sm 为挂在标题上的角标）",
+      "基于 shadcn Badge 的 render API；扩展 DS 注记尺寸、中性 outline 默认和 circle 圆形外观。替代 LevelMarker；数字、图标及业务颜色由调用方提供，不内置五级映射。",
     axes: [
       { name: "variant", values: [...BADGE_VARIANTS] },
       { name: "size", values: [...BADGE_SIZES] },
+      { name: "shape", values: ["pill", "circle"] },
     ],
     render: () => (
       <div className="flex flex-col gap-md">
         {BADGE_SIZES.map((s) => (
-          <Row key={s} label={`size=${s}`}>
+          <Row specification key={s} label={`size=${s}`}>
             {BADGE_VARIANTS.map((v) => (
               <Badge key={v} variant={v} size={s}>
                 {v}
@@ -742,10 +895,23 @@ export const ENTRIES: readonly Entry[] = [
             </StatusBadge>
           </Row>
         ))}
-        <Row>
-          <Badge asChild>
-            <a href="#badge">asChild 链接</a>
+        <Row specification label="圆形标记 · 不内置等级映射">
+          {BADGE_SIZES.map((size) => (
+            <Badge key={size} shape="circle" size={size} aria-label="第 1 项">
+              1
+            </Badge>
+          ))}
+          <Badge
+            shape="circle"
+            variant="secondary"
+            role="img"
+            aria-label="已完成"
+          >
+            <Icon name="check" size="xs" />
           </Badge>
+        </Row>
+        <Row>
+          <Badge render={<a href="#badge">链接徽标</a>} />
         </Row>
       </div>
     ),
@@ -754,23 +920,22 @@ export const ENTRIES: readonly Entry[] = [
     name: "Card",
     layer: "pattern",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
     deviation:
-      "透明模式：veil 叠层三档（surface prop）取代实色底与阴影，footer 虚线分隔",
+      "扩展 surface 参数；默认表面已改为扁平 card 语义底色，不再叠渐变，footer 使用统一分隔配方",
     axes: [{ name: "surface", values: ["soft", "base", "strong"] }],
     render: () => (
       <div className="flex w-full flex-col gap-md">
         <Card className="w-full max-w-content-base-xl">
           <CardHeader>
-            <CardTitle>卡片标题（surface=base 68%）</CardTitle>
+            <CardTitle>卡片标题（默认扁平表面）</CardTitle>
             <CardDescription>
               描述文字，用 body-small 与弱化前景色。
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-body-small text-muted-foreground">
-              透明模式：卡片是叠在页面唯一实色底上的半透明表面，层次由发丝线
-              描边与透明度表达，无阴影。
+              默认扁平表面：使用 card 语义底色与统一描边，不叠加渐变材质。
             </p>
           </CardContent>
           <CardFooter>
@@ -778,20 +943,26 @@ export const ENTRIES: readonly Entry[] = [
             <Button>确定</Button>
           </CardFooter>
         </Card>
-        <div className="grid w-full gap-md sm:grid-cols-2">
-          <Card surface="soft">
-            <CardHeader>
-              <CardTitle>surface=soft（58%）</CardTitle>
-              <CardDescription>大面积实体卡、列表卡。</CardDescription>
-            </CardHeader>
-          </Card>
-          <Card surface="strong">
-            <CardHeader>
-              <CardTitle>surface=strong（72%）</CardTitle>
-              <CardDescription>入口卡、重点卡。</CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
+        <Row specification label="Card surface 兼容参数（默认视觉相同）" stack>
+          <div className="grid w-full gap-md sm:grid-cols-2">
+            <Card surface="soft">
+              <CardHeader>
+                <CardTitle>
+                  surface=soft（兼容参数，当前同为扁平表面）
+                </CardTitle>
+                <CardDescription>大面积实体卡、列表卡。</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card surface="strong">
+              <CardHeader>
+                <CardTitle>
+                  surface=strong（兼容参数，当前同为扁平表面）
+                </CardTitle>
+                <CardDescription>入口卡、重点卡。</CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </Row>
       </div>
     ),
   },
@@ -800,23 +971,39 @@ export const ENTRIES: readonly Entry[] = [
     layer: "atom",
     group: "展示",
     tags: ["shadcn", "vxture"],
-    deviation: "增 AvatarSilhouette 与 UserAvatar 两件（平台头像的兜底形态）",
+    deviation:
+      "Avatar/Image/Fallback 沿用 Base UI 与 shadcn 结构；本地扩展 AvatarSilhouette/UserAvatar 兜底组合，不将基础三件宣称为原创。",
     render: () => (
-      <Row>
-        <Avatar>
-          <AvatarFallback>VX</AvatarFallback>
-        </Avatar>
-        <Avatar>
-          <AvatarFallback>运维</AvatarFallback>
-        </Avatar>
-      </Row>
+      <div className="flex flex-col gap-md">
+        <Row>
+          <Avatar>
+            <AvatarFallback>VX</AvatarFallback>
+          </Avatar>
+          <Avatar>
+            <AvatarFallback>运维</AvatarFallback>
+          </Avatar>
+        </Row>
+        <Row label="用户默认头像 · 在线品牌蓝 / 离线中性灰；上传头像保留原图">
+          <UserAvatar online alt="在线用户默认头像" />
+          <UserAvatar online={false} alt="离线用户默认头像" />
+          <UserAvatar src={markerJpg.src} online alt="用户上传头像" />
+        </Row>
+        <Row label="图片标记 · PNG / JPG / SVG 满铺，无内边距">
+          {[markerPng.src, markerJpg.src, brandMark.src].map((src, index) => (
+            <Avatar key={src} data-slot="marker-image-example">
+              <AvatarImage src={src} alt={`图片标记 ${index + 1}`} />
+              <AvatarFallback>{index + 1}</AvatarFallback>
+            </Avatar>
+          ))}
+        </Row>
+      </div>
     ),
   },
   {
     name: "Separator",
     layer: "atom",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-md">
         <Separator />
@@ -854,16 +1041,11 @@ export const ENTRIES: readonly Entry[] = [
     name: "Accordion",
     layer: "pattern",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     deviation:
       "条目分隔走虚线发丝线（分行语义）；上游的展开高度动画依赖本仓未注册的 accordion keyframes，刻意省略，箭头旋转保留",
     render: () => (
-      <Accordion
-        type="single"
-        collapsible
-        defaultValue="a"
-        className="w-full max-w-content-base-xl"
-      >
+      <Accordion defaultValue={["a"]} className="w-full max-w-content-base-xl">
         <AccordionItem value="a">
           <AccordionTrigger>配额是怎么计算的？</AccordionTrigger>
           <AccordionContent>
@@ -885,14 +1067,14 @@ export const ENTRIES: readonly Entry[] = [
     name: "Collapsible",
     layer: "atom",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => <CollapsibleDemo />,
   },
   {
     name: "ScrollArea",
     layer: "atom",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     deviation:
       "Viewport 不挂上游的 rounded-[inherit]（任意值语法被禁），圆角裁切由 Root 的 overflow-hidden 承担",
     render: () => (
@@ -911,7 +1093,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "AspectRatio",
     layer: "atom",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <div className="w-full max-w-content-base-xl">
         <AspectRatio
@@ -927,7 +1109,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "Table",
     layer: "pattern",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
     covers: [
       "TableHeader",
       "TableBody",
@@ -938,7 +1120,7 @@ export const ENTRIES: readonly Entry[] = [
       "TableCaption",
     ],
     deviation:
-      "视觉语法对齐 DataTable 的透明模式：无容器卡、表头下实线、行间虚线、首末列内边距归零；footer 用虚线上边框替换上游的 bg-muted/50。与 DataTable 分工：那件管三态/排序/选择，本族只管 markup",
+      "表头居中、内容按类型对齐，金额使用 numeric；固定功能列通过 columnRole 复用 64/128px token。视觉语法对齐 DataTable 的透明模式：无容器卡、表头下实线、行间虚线、首末列内边距归零；footer 用虚线上边框替换上游的 bg-muted/50。与 DataTable 分工：那件管三态/排序/选择，本族只管 markup",
     render: () => (
       <Table className="max-w-content-base-xl">
         <TableCaption>近期发票（data-state=selected 行为选中态）</TableCaption>
@@ -946,30 +1128,36 @@ export const ENTRIES: readonly Entry[] = [
           <TableRow>
             <TableHead>发票号</TableHead>
             <TableHead>状态</TableHead>
-            <TableHead className="text-right">金额</TableHead>
+            <TableHead>金额</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
             <TableCell>INV-0301</TableCell>
-            <TableCell>已支付</TableCell>
-            <TableCell className="text-right">¥ 2,500</TableCell>
+            <TableCell align="center">
+              <StatusBadge tone="success">已支付</StatusBadge>
+            </TableCell>
+            <TableCell align="numeric">¥ 2,500</TableCell>
           </TableRow>
           <TableRow data-state="selected">
             <TableCell>INV-0302</TableCell>
-            <TableCell>已支付</TableCell>
-            <TableCell className="text-right">¥ 1,800</TableCell>
+            <TableCell align="center">
+              <StatusBadge tone="success">已支付</StatusBadge>
+            </TableCell>
+            <TableCell align="numeric">¥ 1,800</TableCell>
           </TableRow>
           <TableRow>
             <TableCell>INV-0303</TableCell>
-            <TableCell>待支付</TableCell>
-            <TableCell className="text-right">¥ 950</TableCell>
+            <TableCell align="center">
+              <StatusBadge tone="warning">待支付</StatusBadge>
+            </TableCell>
+            <TableCell align="numeric">¥ 950</TableCell>
           </TableRow>
         </TableBody>
         <TableFooter>
           <TableRow>
             <TableCell colSpan={2}>合计</TableCell>
-            <TableCell className="text-right">¥ 5,250</TableCell>
+            <TableCell align="numeric">¥ 5,250</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -977,12 +1165,12 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "Calendar",
-    layer: "pattern",
+    layer: "atom",
     group: "展示",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     axes: [{ name: "mode", values: ["single", "range"] }],
     deviation:
-      "classNames key 逐个对过 react-day-picker v10 枚举；选中态不走 selected/range_* 的 classNames（同格双 key 会赌 CSS 顺序），改自定义 DayButton 读 modifiers 按条件拼类；箭头换本仓 Icon",
+      "基础日历部件：复用 react-day-picker v10，提供单日与区间选择；DS 适配 token、图标与状态。DatePicker 只组合此日历，不实现第二套日历。",
     render: () => <CalendarDemo />,
   },
 
@@ -991,7 +1179,8 @@ export const ENTRIES: readonly Entry[] = [
     name: "Tabs",
     layer: "pattern",
     group: "导航",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation: "沿用 Base UI Tabs 的选项卡交互与部件，扩展 DS 尺寸上下文。",
     render: () => (
       <Tabs defaultValue="a" className="w-full max-w-content-base-xl">
         <TabsList>
@@ -1014,7 +1203,7 @@ export const ENTRIES: readonly Entry[] = [
     name: "Breadcrumb",
     layer: "pattern",
     group: "导航",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <Breadcrumb>
         <BreadcrumbList>
@@ -1034,7 +1223,7 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
-    name: "Pagination",
+    name: "DataPagination",
     layer: "pattern",
     group: "导航",
     tags: ["shadcn", "vxture"],
@@ -1048,13 +1237,15 @@ export const ENTRIES: readonly Entry[] = [
     name: "Dialog",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI Dialog 的模态、焦点和关闭机制；Content 扩展 width/position。",
     render: () => (
       <Row>
         <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">打开 Dialog</Button>
-          </DialogTrigger>
+          <DialogTrigger
+            render={<Button variant="outline">打开 Dialog</Button>}
+          />
           <DialogContent>
             <DialogHeader>
               <DialogTitle>确认操作</DialogTitle>
@@ -1079,7 +1270,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "浮层",
     tags: ["shadcn", "vxture"],
     deviation:
-      "对应上游 Sheet（非其 vaul 版 Drawer）；受控便捷式 API 而非组合式——页眉页脚结构固定",
+      "对应上游Sheet；默认panel-md512px，紧凑panel-sm448px、宽内容panel-lg672px，均受视口宽度限制。受控API，页眉页脚结构固定。",
     axes: [{ name: "side", values: ["right", "left"] }],
     render: () => <DrawerDemo />,
   },
@@ -1087,38 +1278,24 @@ export const ENTRIES: readonly Entry[] = [
     name: "DropdownMenu",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
-    render: () => (
-      <Row>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">下拉菜单</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>操作</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>编辑</DropdownMenuItem>
-            <DropdownMenuItem>复制</DropdownMenuItem>
-            <DropdownMenuItem disabled>禁用项</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </Row>
-    ),
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI DropdownMenu；扩展浮层宽度、统一菜单条目配方与图标间距。",
+    render: () => <DropdownMenuDemo />,
   },
   {
     name: "Popover",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation: "沿用 Base UI Popover；扩展 DS 宽度档，焦点与关闭交给原语。",
     render: () => (
       <Row>
         <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline">Popover</Button>
-          </PopoverTrigger>
+          <PopoverTrigger render={<Button variant="outline">Popover</Button>} />
           <PopoverContent>
             <p className="text-body-small text-foreground">
-              定位与碰撞处理由 Radix 承担。
+              定位与碰撞处理由 Base UI 承担。
             </p>
           </PopoverContent>
         </Popover>
@@ -1129,15 +1306,17 @@ export const ENTRIES: readonly Entry[] = [
     name: "Tooltip",
     layer: "atom",
     group: "浮层",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI Tooltip；保留 DS 自有 variant/surface，非仅替换 token。",
     axes: [{ name: "variant", values: [...TOOLTIP_VARIANTS] }],
     render: () => (
-      <Row>
+      <Row specification label="Tooltip variant">
         {TOOLTIP_VARIANTS.map((v) => (
           <Tooltip key={v}>
-            <TooltipTrigger asChild>
-              <Button variant="outline">悬停看提示（{v}）</Button>
-            </TooltipTrigger>
+            <TooltipTrigger
+              render={<Button variant="outline">悬停看提示（{v}）</Button>}
+            />
             <TooltipContent variant={v}>variant={v} 的提示文本</TooltipContent>
           </Tooltip>
         ))}
@@ -1148,39 +1327,10 @@ export const ENTRIES: readonly Entry[] = [
     name: "AlertDialog",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
-    render: () => (
-      <Row>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="destructive"
-              confirmExempt="本条演示的就是手工组合 AlertDialog，确认由它承担；且 asChild 与 confirm 互斥"
-            >
-              删除工作空间
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>确定要删除吗？</AlertDialogTitle>
-              <AlertDialogDescription>
-                工作空间及其全部成员授权将立即失效，且不可恢复。没有 X
-                关闭钮：必须在两个按钮之间表态。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>取消</AlertDialogCancel>
-              {/* 不可撤销的落锤动作换到实心红档，样式函数与 Button 共用。 */}
-              <AlertDialogAction
-                className={buttonVariants({ variant: "destructive-strong" })}
-              >
-                确认删除
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </Row>
-    ),
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI AlertDialog 的确认语义；扩展位置参数，按钮复用 DS 配方。",
+    render: () => <WorkspaceDeletionDemo />,
   },
   {
     name: "ConfirmDestructive",
@@ -1198,7 +1348,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["vxture", "patterns"],
     covers: ["ConfirmDestructive"],
     deviation:
-      "「Button + ConfirmDestructive」的固定组合。为什么不把弹框放进 base 的 Button：Button 在 server-safe 子集里（MetricCard 引它），引 ConfirmDestructive 会把 Radix AlertDialog 的 createContext 拖进 /server 入口、在 react-server 下直接崩（由 check-server-entry-safety 实测抓到）——能弹模态的 base 原语就不是 base 原语。故分工：Button 只承担类型义务（destructive 必须写 confirmExempt），本件承担拦截。不开 variant（按定义就是 destructive 入口档），不开 asChild（渲染两个节点，塞不进 Slot）",
+      "Button + ConfirmDestructive 的固定组合；Button 使用 Base UI，确认生命周期由此配方管理。异步失败不关闭，pending 时拒绝重复提交与关闭。",
     render: () => <ConfirmDestructiveDemo />,
   },
   {
@@ -1215,16 +1365,14 @@ export const ENTRIES: readonly Entry[] = [
     name: "HoverCard",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     render: () => (
       <Row>
         <HoverCard>
-          <HoverCardTrigger asChild>
-            <Button variant="link">@vxture</Button>
-          </HoverCardTrigger>
+          <HoverCardTrigger render={<Button variant="link">@vxture</Button>} />
           <HoverCardContent>
             <div className="flex flex-col gap-2xs">
-              <span className="text-label">Vxture 平台</span>
+              <span className="text-label-lg">Vxture 平台</span>
               <span className="text-body-small text-muted-foreground">
                 悬停出预览面。只对指针设备生效，关键信息不能只放这里。
               </span>
@@ -1238,46 +1386,19 @@ export const ENTRIES: readonly Entry[] = [
     name: "ContextMenu",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
-    render: () => (
-      <ContextMenu>
-        <ContextMenuTrigger className="flex h-media-lg w-full max-w-content-base-xl items-center justify-center rounded-md border border-dashed border-border text-body-small text-muted-foreground">
-          在这块区域里右键
-        </ContextMenuTrigger>
-        <ContextMenuContent className="w-56">
-          <ContextMenuLabel>操作</ContextMenuLabel>
-          <ContextMenuSeparator />
-          <ContextMenuItem>
-            重命名
-            <ContextMenuShortcut>F2</ContextMenuShortcut>
-          </ContextMenuItem>
-          <ContextMenuItem disabled>移动（禁用）</ContextMenuItem>
-          <ContextMenuCheckboxItem checked>显示已归档</ContextMenuCheckboxItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>排序方式</ContextMenuSubTrigger>
-            <ContextMenuSubContent>
-              <ContextMenuRadioGroup value="name">
-                <ContextMenuRadioItem value="name">按名称</ContextMenuRadioItem>
-                <ContextMenuRadioItem value="time">按时间</ContextMenuRadioItem>
-              </ContextMenuRadioGroup>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
-          <ContextMenuSeparator />
-          <ContextMenuItem className="text-destructive-muted-foreground">
-            删除
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-    ),
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "沿用 Base UI ContextMenu；扩展浮层宽度，与 DropdownMenu 共用条目配方。",
+    render: () => <ContextMenuDemo />,
   },
   {
     name: "Command",
     layer: "pattern",
     group: "浮层",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "vxture"],
     covers: ["CommandDialog"],
     deviation:
-      "CommandDialog 复用本仓 Dialog（遮罩/动效/Esc 不重写）；条目状态属性是 cmdk 的 data-selected/data-disabled 带值形态，非 Radix 的 data-state",
+      "CommandDialog 复用本仓 Dialog（遮罩/动效/Esc 不重写）；条目状态属性是 cmdk 的 data-selected/data-disabled 带值形态，非 Base UI 的 data-state",
     render: () => <CommandDemo />,
   },
 
@@ -1307,14 +1428,14 @@ export const ENTRIES: readonly Entry[] = [
     name: "Progress",
     layer: "atom",
     group: "反馈",
-    tags: ["shadcn", "origin"],
+    tags: ["shadcn", "adapted"],
     deviation:
       "轨道语法对齐 TokenCounter（bg-accent 轨道 + rounded-4xl），不用上游的 bg-primary/20——同一形状在 DS 内只有一套画法",
     render: () => (
       <div className="flex w-full max-w-content-base-xl flex-col gap-lg">
         {[13, 66, 88].map((value) => (
           <Row key={value} label={`value=${value}`} stack>
-            <Progress value={value} />
+            <Progress value={value} aria-label={`进度 ${value}%`} />
           </Row>
         ))}
       </div>
@@ -1369,13 +1490,15 @@ export const ENTRIES: readonly Entry[] = [
           }
           actions={
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-md" aria-label="操作">
-                  <Icon name="more-vertical" size="sm" />
-                </Button>
-              </DropdownMenuTrigger>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon-default" aria-label="操作">
+                    <Icon name="more-vertical" size="sm" />
+                  </Button>
+                }
+              />
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>编辑</DropdownMenuItem>
+                <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           }
@@ -1433,6 +1556,7 @@ export const ENTRIES: readonly Entry[] = [
     render: () => (
       <DetailList className="w-full">
         <EditableRow
+          icon="user"
           label="Display name"
           value="Zhang San"
           editing={false}
@@ -1442,20 +1566,26 @@ export const ENTRIES: readonly Entry[] = [
           <Input defaultValue="Zhang San" className="w-full max-w-overlay-lg" />
         </EditableRow>
         <EditableRow
+          icon="building"
           label="Industry"
           value=""
           editing
           labels={{ edit: "Edit", cancel: "Cancel" }}
         >
-          <Input defaultValue="" className="w-full max-w-overlay-lg" />
+          <Input
+            aria-label="Industry"
+            defaultValue=""
+            className="w-full max-w-overlay-lg"
+          />
         </EditableRow>
         <EditableRow
+          icon="building"
           label="Registered name"
           value="Vxture Ltd."
           editing={false}
           labels={{ edit: "Edit", cancel: "Cancel" }}
           action={
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="default">
               Re-verify
             </Button>
           }
@@ -1464,6 +1594,7 @@ export const ENTRIES: readonly Entry[] = [
           <Input defaultValue="Vxture Ltd." />
         </EditableRow>
         <EditableRow
+          icon="key"
           label="Tenant ID"
           value="T-2765001234"
           editing={false}
@@ -1486,11 +1617,14 @@ export const ENTRIES: readonly Entry[] = [
     axes: [{ name: "actions", values: ["with", "without"] }],
     render: () => (
       <DetailList className="w-full">
-        <DetailRow label="显示名称">Zhang San</DetailRow>
+        <DetailRow icon="user" label="显示名称">
+          Zhang San
+        </DetailRow>
         <DetailRow
+          icon="phone"
           label="手机号"
           actions={
-            <Button variant="ghost" size="md">
+            <Button variant="ghost" size="default">
               更换
             </Button>
           }
@@ -1499,13 +1633,14 @@ export const ENTRIES: readonly Entry[] = [
           <StatusBadge tone="success">已验证</StatusBadge>
         </DetailRow>
         <DetailRow
+          icon="mail"
           label="邮箱"
           actions={
             <>
-              <Button variant="ghost" size="md">
+              <Button variant="ghost" size="default">
                 验证
               </Button>
-              <Button variant="ghost" size="md">
+              <Button variant="ghost" size="default">
                 更换
               </Button>
             </>
@@ -1514,13 +1649,15 @@ export const ENTRIES: readonly Entry[] = [
           zhangsan@example.com
           <StatusBadge tone="warning">未验证</StatusBadge>
         </DetailRow>
-        <DetailRow label="注册时间">2026-08-04 01:33</DetailRow>
+        <DetailRow icon="calendar" label="注册时间">
+          2026-08-04 01:33
+        </DetailRow>
       </DetailList>
     ),
   },
   {
     name: "StatusBadge",
-    layer: "atom",
+    layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
@@ -1551,7 +1688,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "只加了 icon——空态图标是固定构成，不给就等于让每个产品在外面套一层自己的 div",
+      "title/description/icon/action 数据式配方；内部仅组合公开 Empty 部件，与组合式 API 共用一个实现。",
     render: () => (
       <>
         <EmptyState
@@ -1571,42 +1708,50 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "ViewHeader / SectionHeader(level 2–3) / Section / ViewLayout 是一族。产品界面只保留 heading-1/2/3，对应 h1/h2/h3；display 只服务营销与首屏，title 家族已删除。图标 48 / 32 / 24，间距与描述字级随档收；每一级都带可关闭的虚线下边框。",
+      "ViewHeader / SectionHeader(level 2–4) / Section / ViewLayout 是一族。Heading 表达结构层级，Title 表达局部重点，Body 表达正文；三者统一 sans 字族。Title 默认16px、Body 默认14px，分别使用600 / 400字重；组件按各自角色引用默认配方；display 服务营销与首屏。图标 48 / 32 / 24 / 20，间距与描述字级随档收；每一级都带可关闭的虚线下边框。",
     axes: [
-      { name: "level", values: ["1(ViewHeader)", "2", "3"] },
+      { name: "level", values: ["1(ViewHeader)", "2", "3", "4"] },
       { name: "divider", values: ["on(缺省)", "off"] },
       { name: "tone", values: ["default", "raised", "glass"] },
     ],
     render: () => (
       <div className="flex w-full flex-col gap-xl">
         <Row
-          label="整页阶梯：level 1（页头）→ 2 → 3，数字即 h 的数字，逐级递减"
+          label="Heading 四级：h1 / h2 / h3 / h4 → xl / lg / default / sm"
           stack
         >
           <ViewLayout className="w-full rounded-lg border border-dashed border-border p-lg">
             <ViewHeader
               icon="squares-four"
-              title="level 1 · 页头 ViewHeader（h1 · heading-1 18 · 图标 48）"
+              title="一级标题 · Heading xl"
               description="一页一个，页面的路标。"
-              action={<Button>页面动作</Button>}
+              action={<PreviewHeaderActions label="页面动作" />}
             />
             <SectionHeader
               level={2}
               icon="database"
-              title="level 2 · 大板块（h2 · heading-2 16 · 图标 32）"
+              title="二级标题 · Heading lg"
               description="页头之下的大板块，SectionHeader / Section 的缺省。描述 body。"
+              action={<PreviewHeaderActions label="区域动作" />}
             />
             <SectionHeader
               level={3}
               icon="stack"
-              title="level 3 · 板块（h3 · heading-3 14 · 图标 24）"
+              title="三级标题 · Heading default"
               description="板块。描述 body-small。"
-              action={<Button variant="outline">板块动作</Button>}
+              action={<PreviewHeaderActions label="板块动作" />}
+            />
+            <SectionHeader
+              level={4}
+              icon="stack"
+              title="四级标题 · Heading sm"
+              description="最小结构标题。"
+              action={<PreviewHeaderActions label="分组动作" />}
             />
           </ViewLayout>
         </Row>
         <Row
-          label="一行对齐：图标 | 标题 | 动作同一行垂直居中；描述可省，省了不占空间"
+          label="标题操作区下对齐；有描述时对齐内容底部，窄屏换行；更多操作使用三点按钮"
           stack
         >
           <div className="flex w-full flex-col gap-md">
@@ -1615,33 +1760,51 @@ export const ENTRIES: readonly Entry[] = [
               icon="stack"
               title="有描述"
               description="描述在第二行，只在标题列下。"
-              action={<Button variant="outline">动作</Button>}
+              action={<PreviewHeaderActions label="动作" />}
             />
             <SectionHeader
               level={3}
               icon="stack"
               title="无描述"
-              action={<Button variant="outline">动作</Button>}
+              action={<PreviewHeaderActions label="动作" />}
             />
             <SectionHeader
               level={3}
               title="无图标、无描述"
-              action={
-                <Button variant="outline" size="sm">
-                  动作
-                </Button>
-              }
+              action={<PreviewHeaderActions label="动作" />}
             />
           </div>
         </Row>
-        <Row label="无图标：每级缺省带虚线，divider={false} 关掉" stack>
+        <Row
+          specification
+          label="Title 三级：sm14 / default16 / lg18px（默认字体偏好）"
+          stack
+        >
           <div className="flex w-full flex-col gap-md">
-            <SectionHeader level={2} title="level 2 标题" />
-            <SectionHeader level={3} title="level 3 标题" />
             <SectionHeader
+              family="title"
+              size="lg"
+              level={2}
+              title="局部标题 · Title lg"
+            />
+            <SectionHeader
+              family="title"
+              size="default"
               level={3}
+              title="局部标题 · Title default"
+            />
+            <SectionHeader
+              family="title"
+              size="sm"
+              level={4}
+              title="局部标题 · Title sm"
+            />
+            <SectionHeader
+              family="title"
+              size="sm"
+              level={4}
               divider={false}
-              title="level 3 标题（divider=false）"
+              title="Title sm（divider=false）"
             />
           </div>
         </Row>
@@ -1751,7 +1914,7 @@ export const ENTRIES: readonly Entry[] = [
       >
         <Input className="w-56" placeholder="搜索名称…" />
         <Select defaultValue="all">
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40" aria-label="状态筛选">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -1773,61 +1936,13 @@ export const ENTRIES: readonly Entry[] = [
     render: () => <FilterPopoverDemo />,
   },
   {
-    name: "FilterPanel",
-    layer: "pattern",
-    group: "图案",
-    tags: ["vxture", "patterns"],
-    covers: ["FilterPanelTrigger"],
-    pending: true,
-    deviation:
-      "形态定死：左侧抽屉 sm 挡，不开 side / width。勾选落草稿，应用才交出、关闭即丢弃——每勾一下就重查会让服务端分页的表来回跳。维度内任一、维度间都要",
-    render: () => <FilterPanelDemo />,
-  },
-  {
     name: "ActionMenu",
     layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
       "数据驱动，只收 items。icon 收为 IconName 而非 ReactNode——传 node 等于把图标尺寸与颜色的决定权交回调用方。danger 项是判别联合：必须给 confirm（本件自弹 ConfirmDestructive）或写明 confirmExempt 理由，「染红」与「拦一下」是同一个决定",
-    render: () => (
-      <Row label="危险项必须二选一：删除带 confirm（前置条件有一条没过，确认钮灰着），归档写了 confirmExempt 理由">
-        <ActionMenu
-          items={[
-            { id: "edit", label: "编辑", icon: "edit" },
-            { id: "copy", label: "复制", icon: "copy" },
-            { id: "lock", label: "已锁定", icon: "key", disabled: true },
-            {
-              id: "archive",
-              label: "归档",
-              icon: "archive",
-              danger: true,
-              separatorBefore: true,
-              // 豁免要写理由，且理由是可 grep 的字符串。归档可撤销，所以不拦。
-              confirmExempt: "归档可在回收站原样还原，不构成不可逆操作",
-              onSelect: () => {},
-            },
-            {
-              id: "delete",
-              label: "删除",
-              icon: "trash",
-              danger: true,
-              confirm: {
-                verb: "删除",
-                target: "模型服务 gpt-4o-mini",
-                consequence:
-                  "删除后不可恢复，已签发给该服务的密钥同时失效，正在进行的请求会立刻中断。",
-                preconditions: [
-                  { label: "服务已下线", met: true },
-                  { label: "没有入口或授权还在引用它", met: false },
-                ],
-                onConfirm: () => {},
-              },
-            },
-          ]}
-        />
-      </Row>
-    ),
+    render: () => <StandardActionMenuDemo />,
   },
   {
     name: "BulkActionBar",
@@ -1895,250 +2010,10 @@ export const ENTRIES: readonly Entry[] = [
   },
 
   /* ── 模板（页面级骨架，只定结构与区块占位）───────────────── */
-  {
-    name: "ListPageTemplate",
-    layer: "pattern",
-    group: "模板",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "只定结构：页头 / 筛选行 / 批量条 / 表格四槽自上而下，页头与列表区 gap-xl、列表区三段 gap-sm；样例数据为演示填充",
-    render: () => (
-      <ListPageTemplate
-        className="w-full rounded-lg border border-dashed border-border p-lg"
-        header={
-          <ViewHeader
-            icon="list"
-            title="对象列表"
-            description="header 槽放 ViewHeader，filters / bulkBar / table 各占一槽。"
-            action={<Button>新建</Button>}
-          />
-        }
-        filters={
-          <FilterBar actions={<Button variant="outline">导出</Button>}>
-            <Input className="w-56" placeholder="搜索记录…" />
-            <Select defaultValue="all">
-              <SelectTrigger className="w-40" aria-label="类型">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">全部类型</SelectItem>
-                <SelectItem value="a">类型甲</SelectItem>
-                <SelectItem value="b">类型乙</SelectItem>
-              </SelectContent>
-            </Select>
-          </FilterBar>
-        }
-        bulkBar={
-          <BulkActionBar
-            count={2}
-            onClear={() => undefined}
-            actions={[
-              { id: "export", label: "导出", icon: "arrow-down" },
-              {
-                id: "delete",
-                label: "删除",
-                icon: "trash",
-                danger: true,
-                confirm: {
-                  verb: "删除",
-                  target: "选中的 2 条记录",
-                  consequence: "删除后不可恢复。",
-                  onConfirm: () => undefined,
-                },
-              },
-            ]}
-          />
-        }
-        table={<TemplateTableDemo />}
-      />
-    ),
-  },
-  {
-    name: "DetailPageTemplate",
-    layer: "pattern",
-    group: "模板",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "只定结构：页头 + 主列（Section 阶梯自组）+ 可选右栏摘要（max-w-panel-sm）；窄屏 aside 塌到主列之下——摘要是主体字段的快照，塌上会把主体挤出首屏；样例数据为演示填充",
-    render: () => (
-      <DetailPageTemplate
-        className="w-full rounded-lg border border-dashed border-border p-lg"
-        header={
-          <ViewHeader
-            icon="cube"
-            title="对象详情"
-            secondary={<StatusBadge tone="success">正常</StatusBadge>}
-            description="header 槽 + children（板块阶梯）+ aside 槽。"
-            action={<Button variant="outline">编辑</Button>}
-          />
-        }
-        aside={
-          <Section tone="raised" level={3} title="摘要">
-            <div className="flex flex-col gap-xs text-body-small">
-              <div className="flex justify-between gap-sm">
-                <span className="text-muted-foreground">编号</span>
-                <span className="text-foreground">A-0001</span>
-              </div>
-              <div className="flex justify-between gap-sm">
-                <span className="text-muted-foreground">创建时间</span>
-                <span className="text-foreground">2026-08-01</span>
-              </div>
-              <div className="flex justify-between gap-sm">
-                <span className="text-muted-foreground">负责人</span>
-                <span className="text-foreground">示例成员</span>
-              </div>
-            </div>
-          </Section>
-        }
-      >
-        <Section title="基本信息" description="主列由 Section 阶梯自组。">
-          <p className="text-body-small text-muted-foreground">
-            这里是对象的基本属性区。
-          </p>
-        </Section>
-        <Section title="变更历史">
-          <p className="text-body-small text-muted-foreground">
-            这里是对象的历史记录区。
-          </p>
-        </Section>
-      </DetailPageTemplate>
-    ),
-  },
-  {
-    name: "FormPageTemplate",
-    layer: "pattern",
-    group: "模板",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "只定结构：表单区限宽 max-w-content-narrow-lg 保证行长可读，动作条虚线上边框（hairline.field），sticky 打开时粘底并垫回页面底色；样例数据为演示填充",
-    render: () => (
-      <FormPageTemplate
-        className="w-full rounded-lg border border-dashed border-border p-lg"
-        header={
-          <ViewHeader
-            icon="edit"
-            title="编辑对象"
-            description="header 槽 + 表单区 children（建议每组 Section）+ footer 动作条。"
-          />
-        }
-        footer={
-          <>
-            <Button variant="outline">取消</Button>
-            <Button>保存</Button>
-          </>
-        }
-      >
-        <Section title="基本信息">
-          <div className="flex flex-col gap-2xs">
-            <Label htmlFor="tpl-form-name">名称</Label>
-            <Input id="tpl-form-name" placeholder="示例名称" />
-          </div>
-          <div className="flex flex-col gap-2xs">
-            <Label htmlFor="tpl-form-note">备注</Label>
-            <Textarea id="tpl-form-note" rows={3} />
-          </div>
-        </Section>
-      </FormPageTemplate>
-    ),
-  },
-  {
-    name: "DashboardTemplate",
-    layer: "pattern",
-    group: "模板",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "只定结构与阅读顺序：指标区 → 入口区 → 其余板块；指标降列由 MetricGrid 自带，入口栅格由调用方声明；样例数据为演示填充",
-    render: () => (
-      <DashboardTemplate
-        className="w-full rounded-lg border border-dashed border-border p-lg"
-        header={
-          <ViewHeader
-            icon="squares-four"
-            title="工作台"
-            description="metrics 槽放 MetricGrid，entries 槽放入口卡栅格，其余板块走 children。"
-          />
-        }
-        metrics={
-          <MetricGrid
-            columns={3}
-            items={[
-              { id: "total", label: "对象总数", value: "1,284" },
-              {
-                id: "active",
-                label: "活跃记录",
-                value: "312",
-                tone: "success",
-              },
-              {
-                id: "pending",
-                label: "待处理",
-                value: "6",
-                tone: "warning",
-              },
-            ]}
-          />
-        }
-        entries={
-          <div className="grid gap-md sm:grid-cols-2">
-            <EntryCard
-              href="#dashboard-template-demo"
-              icon="cube"
-              title="对象管理"
-              meta="1,284 条记录"
-              description="查看与维护全部对象。"
-            />
-            <EntryCard
-              href="#dashboard-template-demo"
-              icon="users"
-              title="成员管理"
-              description="邀请成员、分配角色。"
-            />
-          </div>
-        }
-      >
-        <Section title="最近动态">
-          <p className="text-body-small text-muted-foreground">
-            其余板块经 children 排在入口区之后。
-          </p>
-        </Section>
-      </DashboardTemplate>
-    ),
-  },
-  {
-    name: "ResultPageTemplate",
-    layer: "pattern",
-    group: "模板",
-    tags: ["vxture", "patterns"],
-    axes: [{ name: "tone", values: [...TONES] }],
-    deviation:
-      "只定结构：EmptyState 的整页形态，直接组合不重写；tone 走 tone.ts 六档，语义色只走顶缘色条；样例数据为演示填充",
-    render: () => (
-      <div className="grid w-full gap-md lg:grid-cols-2">
-        {TONES.map((tone) => (
-          <div
-            key={tone}
-            className="rounded-lg border border-dashed border-border"
-          >
-            <ResultPageTemplate
-              tone={tone}
-              title={`${tone} 语气的结果页`}
-              description="neutral 默认无图标，其余五档随语气取图标；动作区放返回 / 重试一类按钮。"
-              actions={
-                <>
-                  <Button variant="outline">返回</Button>
-                  <Button>继续</Button>
-                </>
-              }
-            />
-          </div>
-        ))}
-      </div>
-    ),
-  },
 
   {
     name: "Stack",
-    layer: "atom",
+    layer: "pattern",
     group: "布局",
     tags: ["vxture", "component"],
     covers: ["Grid", "Container"],
@@ -2186,7 +2061,7 @@ export const ENTRIES: readonly Entry[] = [
           </Row>
         ))}
         {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (
-          <Row key={size} label={`Container size=${size}`}>
+          <Row specification key={size} label={`Container size=${size}`}>
             <Container
               size={size}
               className="w-full rounded-md border border-dashed border-border p-sm text-body"
@@ -2203,7 +2078,7 @@ export const ENTRIES: readonly Entry[] = [
     // （2026-08-18 owner 批，全仓零消费）。全屏系统的存活开关是伞包的
     // ShellFullscreenToggle（website 头部在用），条目随之改摆它。
     name: "ShellFullscreenToggle",
-    layer: "atom",
+    layer: "pattern",
     group: "布局",
     tags: ["vxture", "component"],
     axes: [{ name: "mode", values: ["pseudo", "native"] }],
@@ -2253,12 +2128,14 @@ export const ENTRIES: readonly Entry[] = [
     layer: "pattern",
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
+    deviation:
+      "本地智能体展示配方，接收宿主数据；图形与状态展示不意味着 DS 拥有身份、授权或产品策略。",
     render: () => (
-      <div className="flex items-center gap-md">
+      <Row specification label="AgentAvatar 尺寸与运行状态">
         <AgentAvatar size="sm" />
         <AgentAvatar size="lg" />
         <AgentAvatar size="xl" running />
-      </div>
+      </Row>
     ),
   },
   {
@@ -2267,7 +2144,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "批 O 重写：图标按钮复用 Button（ghost/icon-sm，焦点环与 aria-expanded 高亮在配方层），语言面板与用户菜单改走 Popover（外点/Escape/动效由 Radix 提供，替代手写监听），偏好面板的下拉与互斥选项复用 NativeSelect / SegmentedControl，认证标与徽章复用 StatusBadge；品牌标识走 §7 的 .vx-brand-* 基线，默认 label 为中性占位 Brand（真名不入仓）",
+      "批 O 重写：图标按钮复用 Button（ghost/icon-sm，焦点环与 aria-expanded 高亮在配方层），语言面板与用户菜单改走 Popover（外点/Escape/动效由 Base UI 提供，替代手写监听），偏好面板的下拉与互斥选项复用 NativeSelect / SegmentedControl，认证标与徽章复用 StatusBadge；品牌标识走 §7 的 .vx-brand-* 基线，默认 label 为中性占位 Brand（真名不入仓）",
     render: () => <ShellChromeDemo />,
   },
   {
@@ -2305,17 +2182,17 @@ export const ENTRIES: readonly Entry[] = [
     group: "反馈",
     tags: ["shadcn", "vxture"],
     deviation:
-      "与 Skeleton 分工：Skeleton 占位、Spinner 等待。图标取本仓单一来源 Phosphor 的 spinner（CircleNotch），不引上游的 lucide Loader2；尺寸档与图标刻度逐档同值",
+      "官方已有 Spinner。本地使用统一 Phosphor 图标和 DS 尺寸；label 控制播报或装饰语义，不引第二套图标库。",
     axes: [{ name: "size", values: SPINNER_SIZES }],
     render: () => (
       <div className="flex flex-col gap-md">
-        <Row label="全部尺寸档">
+        <Row specification label="全部尺寸档">
           {SPINNER_SIZES.map((size) => (
             <Spinner key={size} size={size} />
           ))}
         </Row>
         <Row label="带播报文案（sr-only）">
-          <Spinner size="sm" label="正在提交" />
+          <Spinner size="md" label="正在提交" />
           <span className="text-body-small text-muted-foreground">
             role=status，读屏播报“正在提交”
           </span>
@@ -2327,10 +2204,10 @@ export const ENTRIES: readonly Entry[] = [
     name: "Kbd",
     layer: "atom",
     group: "展示",
-    tags: ["shadcn", "vxture"],
+    tags: ["shadcn", "adapted"],
     covers: ["KbdGroup"],
     deviation:
-      "上游的 text-[0.7rem] / px-1.5 裸数值不跟随，改绑 T2（text-code / px-2xs），走 code 族等宽字体",
+      "沿用官方 Kbd/KbdGroup 结构，字体映射 DS code 等宽字族，尺寸和间距使用语义 token。",
     render: () => (
       <div className="flex flex-col gap-md">
         <Row label="单键">
@@ -2362,7 +2239,7 @@ export const ENTRIES: readonly Entry[] = [
         <Row label="horizontal（分裂按钮）">
           <ButtonGroup>
             <Button variant="outline">保存</Button>
-            <Button variant="outline" size="icon-md">
+            <Button variant="outline" size="icon-default" aria-label="更多操作">
               <Icon name="chevron-down" size="sm" />
             </Button>
           </ButtonGroup>
@@ -2389,7 +2266,13 @@ export const ENTRIES: readonly Entry[] = [
     layer: "pattern",
     group: "表单",
     tags: ["shadcn", "vxture"],
-    covers: ["InputGroupAddon", "InputGroupInput"],
+    covers: [
+      "InputGroupAddon",
+      "InputGroupInput",
+      "InputGroupButton",
+      "InputGroupText",
+      "InputGroupTextarea",
+    ],
     deviation:
       "框身（描边/圆角/焦点环/失效态）整体上移到容器，经 has-[] 从内部控件上浮，焦点环包住整组；与 ButtonGroup 分工：一个输入带附属物 vs 多个动作并排",
     axes: [{ name: "align", values: INPUT_GROUP_ALIGNS }],
@@ -2403,11 +2286,29 @@ export const ENTRIES: readonly Entry[] = [
             <InputGroupInput placeholder="搜索…" />
           </InputGroup>
         </Row>
-        <Row label="前后缀（单位）" stack>
+        <Row label="真实默认金额 · 数字为正文，单位弱化" stack>
           <InputGroup>
             <InputGroupAddon>￥</InputGroupAddon>
-            <InputGroupInput placeholder="0.00" />
-            <InputGroupAddon align="end">CNY</InputGroupAddon>
+            <InputGroupInput
+              type="number"
+              inputMode="decimal"
+              name="amount"
+              defaultValue="1280.00"
+              aria-label="金额"
+            />
+            <InputGroupAddon align="inline-end">CNY</InputGroupAddon>
+          </InputGroup>
+        </Row>
+        <InputSuggestionDemo kind="group" />
+        <Row label="上下附属区" stack>
+          <InputGroup>
+            <InputGroupAddon align="block-start">
+              <InputGroupText>说明</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupTextarea aria-label="附加说明" placeholder="填写说明" />
+            <InputGroupAddon align="block-end">
+              <InputGroupButton>提交</InputGroupButton>
+            </InputGroupAddon>
           </InputGroup>
         </Row>
         <Row label="失效态（aria-invalid 上浮到框身）" stack>
@@ -2415,7 +2316,11 @@ export const ENTRIES: readonly Entry[] = [
             <InputGroupAddon>
               <Icon name="mail" size="sm" />
             </InputGroupAddon>
-            <InputGroupInput aria-invalid defaultValue="not-an-email" />
+            <InputGroupInput
+              aria-label="邮箱格式错误示例"
+              aria-invalid
+              defaultValue="not-an-email"
+            />
           </InputGroup>
         </Row>
       </div>
@@ -2434,7 +2339,7 @@ export const ENTRIES: readonly Entry[] = [
       "FieldValue",
     ],
     deviation:
-      "取上游核心子集（Set/Legend/responsive 等无实据未收）；刻意不引 react-hook-form——UI 层零表单框架绑定，错误经 FieldError 或 aria-invalid 进来",
+      "取上游核心子集（Set/Legend 等无实据未收；labeled 窄屏堆叠）；刻意不引 react-hook-form——UI 层零表单框架绑定，错误经 FieldError 或 aria-invalid 进来",
     axes: [{ name: "orientation", values: FIELD_ORIENTATIONS }],
     render: () => (
       <div className="flex flex-col gap-xl">
@@ -2490,7 +2395,7 @@ export const ENTRIES: readonly Entry[] = [
             <FieldError>邮箱格式不正确</FieldError>
           </Field>
           <Field orientation="horizontal">
-            <Switch id="fld-notify" />
+            <Switch id="fld-notify" aria-label="接收通知" />
             <FieldLabel htmlFor="fld-notify">接收通知</FieldLabel>
           </Field>
         </FieldGroup>
@@ -2499,8 +2404,25 @@ export const ENTRIES: readonly Entry[] = [
          * FieldLabel / FieldGroup，控件换成 FieldValue。方向（上下 / 左右）与
          * 一行几项（2 / 3）是两个独立参数，四种组合都能搭。
          */}
+        <Row label="编辑 · 标签在左，内容在右（labeled，复用现有方向）" stack>
+          <FieldGroup className="w-full max-w-panel-lg">
+            <Field orientation="labeled" labelWidth="sm">
+              <FieldLabel htmlFor="horizontal-name">名称</FieldLabel>
+              <Input id="horizontal-name" defaultValue="平台运维" />
+              <FieldDescription>填写对外展示的名称。</FieldDescription>
+            </Field>
+            <Field orientation="labeled" labelWidth="sm">
+              <FieldLabel htmlFor="horizontal-note">备注</FieldLabel>
+              <Textarea id="horizontal-note" placeholder="补充说明" />
+            </Field>
+          </FieldGroup>
+        </Row>
         <Row label="展示 · 上下 · 一行两项" stack>
-          <FieldGroup columns={2} className="max-w-panel-lg">
+          <FieldGroup
+            presentation="display"
+            columns={2}
+            className="max-w-panel-lg"
+          >
             {FIELD_VALUE_SAMPLE.slice(0, 4).map(([label, value]) => (
               <Field key={label}>
                 <FieldLabel>{label}</FieldLabel>
@@ -2510,7 +2432,7 @@ export const ENTRIES: readonly Entry[] = [
           </FieldGroup>
         </Row>
         <Row label="展示 · 上下 · 一行三项" stack>
-          <FieldGroup columns={3}>
+          <FieldGroup presentation="display" columns={3}>
             {FIELD_VALUE_SAMPLE.map(([label, value]) => (
               <Field key={label}>
                 <FieldLabel>{label}</FieldLabel>
@@ -2520,7 +2442,7 @@ export const ENTRIES: readonly Entry[] = [
           </FieldGroup>
         </Row>
         <Row label="展示 · 左右 · 一行两项" stack>
-          <FieldGroup columns={2}>
+          <FieldGroup presentation="display" columns={2}>
             {FIELD_VALUE_SAMPLE.slice(0, 4).map(([label, value]) => (
               <Field key={label} orientation="labeled" labelWidth="sm">
                 <FieldLabel>{label}</FieldLabel>
@@ -2530,7 +2452,7 @@ export const ENTRIES: readonly Entry[] = [
           </FieldGroup>
         </Row>
         <Row label="展示 · 左右 · 一行三项" stack>
-          <FieldGroup columns={3}>
+          <FieldGroup presentation="display" columns={3}>
             {FIELD_VALUE_SAMPLE.map(([label, value]) => (
               <Field key={label} orientation="labeled" labelWidth="sm">
                 <FieldLabel>{label}</FieldLabel>
@@ -2543,7 +2465,7 @@ export const ENTRIES: readonly Entry[] = [
           label="展示 · 左右 · 长文本占满整行（span=full）、空值显示 —"
           stack
         >
-          <FieldGroup columns={2}>
+          <FieldGroup presentation="display" columns={2}>
             <Field orientation="labeled" labelWidth="sm">
               <FieldLabel>负责人</FieldLabel>
               <FieldValue>{""}</FieldValue>
@@ -2561,7 +2483,7 @@ export const ENTRIES: readonly Entry[] = [
           </FieldGroup>
         </Row>
         <Row label="编辑与展示混排 · 左右：只读行与输入行对齐" stack>
-          <FieldGroup className="max-w-panel-md">
+          <FieldGroup presentation="display" className="max-w-panel-md">
             <Field orientation="labeled" labelWidth="sm">
               <FieldLabel>标识</FieldLabel>
               <FieldValue>ws-ops-001</FieldValue>
@@ -2586,7 +2508,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["shadcn", "vxture"],
     covers: ["InputOTPGroup", "InputOTPSlot", "InputOTPSeparator"],
     deviation:
-      "槽位绑稳定控件刻度（md 档 control-md、lg 档 control-3xl）；假光标用 animate-pulse——不为单组件开全局 keyframes；激活槽高亮与 interactive 同款 ring。尺寸 size（md / lg）与形态 variant（joined 连体 / separate 独立方格）是两根轴，不传 variant 时 md 连体、lg 独立；独立方格格间 gap-xs 照 Figma 2232:10415。档位定在根件经 context 下发。数字不是结构标题；需要 24px 时直接使用 2xl 原子字号，不借 heading 角色。",
+      "统一验证码配方：只传maxLength，6位自动3–3、8位自动4–4。独立方格最大48px并按空间等比缩小，数字display-xs；不再开放md/lg和joined/separate产品样式轴。Group/Slot/Separator保留底层组合能力。",
     render: () => <InputOTPDemo />,
   },
   {
@@ -2620,21 +2542,12 @@ export const ENTRIES: readonly Entry[] = [
    * 没回来登记，于是"改了也没人看得见"。这一批一次补齐。 */
   {
     name: "ActionButton",
-    layer: "atom",
+    layer: "pattern",
     group: "表单",
     tags: ["vxture", "component"],
     deviation:
       "Button 的固定形状之一：图标 + 文字。单独成件是因为表格行动作区几十处都在重复同一串 <Icon/> + 文案，抄漏一次就少个图标；iconFallback 兜住图标名拼错的情况，不至于渲染出一个空格",
     render: () => <ActionButtonDemo />,
-  },
-  {
-    name: "LevelMarker",
-    layer: "atom",
-    group: "展示",
-    tags: ["vxture", "component"],
-    deviation:
-      "等级是 1–5 的定序刻度，不是状态，所以不复用 StatusBadge 的色调族——五档各有自己的深浅，靠色阶读出高低。方形而非胶囊：与同排的 StatusBadge 形状区分，一眼分得清哪个是等级哪个是状态",
-    render: () => <LevelMarkerDemo />,
   },
   {
     name: "FactList",
@@ -2643,7 +2556,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["vxture", "patterns"],
     covers: ["LabeledValue"],
     deviation:
-      "LabeledValue 是一条「标签 + 值」，FactList 是若干条排成一列。值可带色调，但色调取自 StatusBadgeTone 这一套语义色，不另开一份——同一个「危险」在徽章和事实行里必须是同一个红",
+      "紧凑事实行：标签和值使用同档正文，标签弱化、值强调；固定列对齐与轻分隔，可选图标。LabeledValue 是上下排列的单条事实，不使用指标大字。",
     render: () => <FactListDemo />,
   },
   {
@@ -2667,11 +2580,11 @@ export const ENTRIES: readonly Entry[] = [
   },
   {
     name: "ViewModeSwitch",
-    layer: "atom",
+    layer: "pattern",
     group: "导航",
     tags: ["vxture", "component"],
     deviation:
-      "列表/卡片切换。cardsDisabledReason 传了就把卡片档禁用并给出理由——卡片视图退役期间入口要保留可见（否则用户以为功能没了），但点不动且说得出为什么",
+      "列表/卡片便捷接口，内部复用 SegmentedControl，统一joined直角接缝。cardsDisabledReason 传了就把卡片档禁用并给出理由——卡片视图退役期间入口要保留可见（否则用户以为功能没了），但点不动且说得出为什么",
     render: () => <ViewModeSwitchDemo />,
   },
   {
@@ -2679,6 +2592,8 @@ export const ENTRIES: readonly Entry[] = [
     layer: "pattern",
     group: "数据展示",
     tags: ["vxture", "component"],
+    deviation:
+      "本地电话号码展示与格式化组件，接收区号/号码；不负责验证手机号、查询账户或发起平台请求。",
     render: () => (
       <Row>
         <PhoneNumber callingCode="+86" number="188 8888 8888" />
@@ -2733,7 +2648,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "ShellScopeButton 点开后的那一层：两级（组 / 项），DS 只认识「若干组、每组若干项、全局选中其中一项」，不认识租户与工作区。语义照 ShellLauncher / LocaleSelectPanel：role=menu + menuitemradio + aria-checked，选中项尾部补对勾——没改用 listbox，那套要求方向键在选项间移动，而这里每项都是原生按钮靠 Tab 走。非当前组标题整体降调（tone=muted），否则「我在哪」只能靠找那个可能在一屏之外的对勾",
+      "同一 ShellScopePanel 支持平铺与 trigger 弹出，共用同一个两级组/项主体；数据、选中值和回调由宿主提供。选择主体使用 Base UI RadioGroup，箭头键切换选项，弹层由同一组件的 trigger 模式提供。",
     render: () => <ShellScopePanelDemo />,
   },
   {
@@ -2742,16 +2657,22 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "列表、下拉选择和正文中的身份摘要。simple 显示名称 + 副身份信息；oneline 只显示名称。oneline 的 sm 为 20px 正文行高、16px 身份图形，md 保留 24px Figma 形态。组件不携带选择或导航行为。",
+      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称与辅助说明；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套布局；markMode=image显示上传/默认头像与Logo，markMode=icon固定DS图标，不使用文字缩写；链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
     render: () => <IdentityInfoDemo />,
   },
   {
     name: "ShellPanel",
+    covers: [
+      "ShellPanelHeader",
+      "ShellPanelMeterRow",
+      "ShellResourcePanel",
+      "ShellResourceMenu",
+    ],
     layer: "pattern",
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "header 各类浮层面板的公共骨架：Content（定宽/留白/打开时不抢焦点）+ Header + Section + 四种行（信息行 / 控件行 / 计量行 / 可进入行）。四种行共用同一套列与行高，所以图标严格同列——这件事由组件保证，不靠调用方拼 flex 时自觉对齐。左侧租户面板是由 design-system 原语整块组装的验收面；Figma 应按这里的组件契约和示例同步。面板本身没做成组件——额度/存储/余额/账单是产品信息架构，DS 收了它，每个门户改一次账单口径就要发一次 DS 版本",
+      "header 各类浮层面板的公共骨架：Content（定宽/留白/打开时不抢焦点）+ Header + Section + 四种行（信息行 / 控件行 / 计量行 / 可进入行）。四种行共用同一套列与行高，所以图标严格同列——这件事由组件保证，不靠调用方拼 flex 时自觉对齐。左侧租户面板是由 design-system 原语整块组装的验收面；Figma 应按这里的组件契约和示例同步。ShellResourcePanel / ShellResourceMenu 共用头部、资源、可选摘要和操作槽；管理/产品为样例组合，数据、文案、账单内容与路由均由调用方提供",
     render: () => <ShellPanelDemo />,
   },
   {
@@ -2760,26 +2681,19 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "照 Figma HeaderToolbar（123:43）：圆角胶囊、20px 图标、间距 16px。常态透明，悬停 / 键盘焦点时整组亮底、指针所在的工具再亮一层。两种用法可混用：items 按定义导入（href 链接 / onClick 回调 / hidden 显隐 / active / disabled / badge），children 自己组合 ShellToolboxButton（转发 ref，可做 PopoverTrigger asChild）。不绑定弹层。全部隐藏时整只胶囊不渲染。与 Figma 的图形差异：全屏 / 通知 / 设置用字典现有的 corners-out / bell / settings，Figma 画的是 FrameCorners / BellSimple / GearSix",
+      "照 Figma HeaderToolbar（123:43）：圆角胶囊、20px 图标、固定控件间距。常态透明，悬停 / 键盘焦点时整组亮底、指针所在的工具再亮一层。两种用法可混用：items 按定义导入（href 链接 / onClick 回调 / hidden 显隐 / active / disabled / badge），children 自己组合 ShellToolboxButton（转发 ref，可做 PopoverTrigger render）。不绑定弹层。全部隐藏时整只胶囊不渲染。与 Figma 的图形差异：全屏 / 通知 / 设置用字典现有的 corners-out / bell / settings，Figma 画的是 FrameCorners / BellSimple / GearSix",
     render: () => <ShellToolboxDemo />,
   },
+
   {
-    name: "PageHeader",
+    name: "ShellControlled",
+    covers: ["ShellSearchField", "ShellSearchResults", "ShellScrollFeedback"],
     layer: "pattern",
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
-    covers: [
-      "ShellHeaderParts",
-      "ShellHeaderMark",
-      "ShellHeaderTitle",
-      "ShellHeaderDivider",
-      "ShellHeaderDomain",
-      "ShellProductTitle",
-      "ShellHeaderTools",
-    ],
     deviation:
-      "四种页面视角的顶栏（owner 2026-09-25，09-26 重排；Figma Header_website 2226:10298 / Header_console_tenant 682:2224 / Header_console_workforce 682:2225 / Header_product 682:2226）。不做成四个写死的组件：都是 ShellHeader 三槽里拼零件，区别在放哪些零件。官网 layout=centered + surface=transparent + 64px；三种工作台全宽 + surface=background + 48px。右侧工具用 ShellHeaderTools：主题 语言 全屏 帮助 消息 配置，顺序与交互固定，访客只给前三件。与 Figma 的偏差：官网内容宽取 max-w-page-2xl（1536px，Figma 1600 不在容器刻度上）；搜索框用 ShellSearchBox（32px）而非 20px 的 Legacy Search；产品标识用 DS 示例图 assets/examples/product-logo.png，智能体图标是 Varda 的 32px 动图，均由产品侧换成自己的",
-    render: () => <PageHeadersDemo />,
+      "Controlled search and viewport feedback. Host owns query transport, scope and scroll detection.",
+    render: () => <ControlledShellDemo />,
   },
   {
     name: "ShellSearchBox",
@@ -2796,7 +2710,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "分组可折叠的侧栏导航，收起态只剩图标轨。linkComponent 让组件不依赖任何路由实现（opera 传 next/link，console 传 next-intl 的 locale 感知 Link）；分组展开状态按 storageKeyPrefix 各自持久化，两个门户互不覆盖",
+      "分组可折叠的侧栏导航，收起态只剩图标轨。linkComponent 让组件不依赖任何路由实现（opera 传 next/link，console 传 next-intl 的 locale 感知 Link）；分组展开状态受 closedGroupIds 控制，持久化由 Framework 按产品命名空间适配",
     render: () => <ShellSidebarNavDemo />,
   },
 ];
@@ -2812,12 +2726,14 @@ function CollapsibleDemo() {
       className="flex w-full max-w-content-base-xl flex-col gap-xs"
     >
       <div className="flex items-center justify-between">
-        <span className="text-label">已挂载能力（3）</span>
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-md" aria-label="展开或收起">
-            <Icon name={open ? "chevron-up" : "chevron-down"} />
-          </Button>
-        </CollapsibleTrigger>
+        <span className="text-label-lg">已挂载能力（3）</span>
+        <CollapsibleTrigger
+          render={
+            <Button variant="ghost" size="icon-default" aria-label="展开或收起">
+              <Icon name={open ? "chevron-up" : "chevron-down"} />
+            </Button>
+          }
+        />
       </div>
       <CollapsibleContent className="flex flex-col gap-xs">
         {["模型接入", "调用审计", "配额管理"].map((item) => (
@@ -2918,9 +2834,8 @@ function RatingDemo() {
 function ComboboxDemo() {
   const [value, setValue] = React.useState("beta");
   return (
-    <Row label="可搜索单选；触发器宽度由调用方给">
-      <Combobox
-        className="w-media-3xl"
+    <Row label="可搜索单选 · 默认按内容收缩，表单场景可 fill">
+      <SearchSelect
         value={value}
         onValueChange={setValue}
         placeholder="选择发布通道"
@@ -2973,18 +2888,51 @@ function CalendarDemo() {
 }
 
 function DatePickerDemo() {
+  const [range, setRange] = React.useState<
+    import("@vxture/design-system").DateRange | undefined
+  >();
+  const [end, setEnd] = React.useState<Date | undefined>(new Date(2026, 7, 20));
   const [date, setDate] = React.useState<Date | undefined>(
     new Date(2026, 7, 12),
   );
   return (
-    <Row label="再点选中日即清空">
-      <DatePicker
-        className="w-media-3xl"
-        {...(date !== undefined ? { value: date } : {})}
-        onValueChange={setDate}
-        placeholder="选择生效日期"
-      />
-    </Row>
+    <div className="flex w-full min-w-0 flex-col gap-md">
+      <Row label="按内容收缩 · 再点选中日即清空">
+        <DatePicker
+          {...(date !== undefined ? { value: date } : {})}
+          onValueChange={setDate}
+          placeholder="选择生效日期"
+        />
+      </Row>
+      <Row label="日期范围 · 双月选择起止日期（宽屏并排，窄屏纵排）">
+        <DatePicker
+          mode="range"
+          cancelLabel="放弃"
+          confirmLabel="确认"
+          {...(range ? { value: range } : {})}
+          onValueChange={setRange}
+          placeholder="选择日期范围"
+        />
+      </Row>
+      <Row label="起止组合 · 各自选择，控件始终按内容收缩">
+        <DatePicker
+          {...(date ? { value: date } : {})}
+          onValueChange={setDate}
+          placeholder="开始日期"
+        />
+        <span
+          className="text-body-default text-muted-foreground"
+          aria-hidden="true"
+        >
+          –
+        </span>
+        <DatePicker
+          {...(end ? { value: end } : {})}
+          onValueChange={setEnd}
+          placeholder="结束日期"
+        />
+      </Row>
+    </div>
   );
 }
 
@@ -2994,85 +2942,44 @@ function DatePickerDemo() {
  * 选项是空数组——不传就是一个空下拉，所以预览必须自己给。
  */
 const PREVIEW_LOCALES = [
-  { locale: "zh-CN", nativeName: "简体中文" },
-  { locale: "en-US", nativeName: "English" },
+  { locale: "zh-CN", nativeName: "简体中文", flag: "CN" },
+  { locale: "en-US", nativeName: "English", flag: "EN" },
 ];
 
 /** n 个格子（从 start 起），InputOTP 演示用。 */
-function OtpSlots({ start, count }: { start: number; count: number }) {
-  return (
-    <InputOTPGroup>
-      {Array.from({ length: count }, (_, i) => (
-        <InputOTPSlot key={start + i} index={start + i} />
-      ))}
-    </InputOTPGroup>
-  );
-}
-
-/**
- * 验证码输入的四种标准形态（owner 2026-09-25）：
- * - 6 位：不分组，md / lg
- * - 8 位：4-4 分组，**独立方格**（不能连着），组间「-」，md / lg
- * 以及照 Figma 2232:10415 / 2232:10450 拼的两张验证弹窗。
- */
 function InputOTPDemo() {
   return (
     <div className="flex flex-col gap-lg">
-      <Row label="6 位 · md · 不分组（连体，缺省）" stack>
-        <InputOTP maxLength={6}>
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
+      <Row label="6 位 · 统一3–3分组，默认配方" stack>
+        <InputOTP maxLength={6} aria-label="六位验证码" />
       </Row>
-      <Row label="6 位 · md · 不分组 · variant=separate（独立方格）" stack>
-        <InputOTP maxLength={6} variant="separate">
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
+      <Row label="8 位 · 同一配方4–4分组，只传长度" stack>
+        <InputOTP maxLength={8} aria-label="八位验证码" />
       </Row>
-      <Row label="6 位 · lg · 不分组（独立方格，验证弹窗用）" stack>
-        <InputOTP maxLength={6} size="lg">
-          <OtpSlots start={0} count={6} />
-        </InputOTP>
-      </Row>
-      <Row label="8 位 · md · 4-4 分组 · 独立方格 + 「-」" stack>
-        <InputOTP maxLength={8} variant="separate">
-          <OtpSlots start={0} count={4} />
-          <InputOTPSeparator />
-          <OtpSlots start={4} count={4} />
-        </InputOTP>
-      </Row>
-      <Row label="8 位 · lg · 4-4 分组 · 独立方格 + 「-」" stack>
-        <InputOTP maxLength={8} size="lg">
-          <OtpSlots start={0} count={4} />
-          <InputOTPSeparator />
-          <OtpSlots start={4} count={4} />
-        </InputOTP>
-      </Row>
-      <Row label="验证弹窗 · 照 Figma 2232:10415 / 2232:10450" stack>
-        <div className="flex flex-wrap items-start gap-lg">
+      <Row
+        label="6位 / 8位面板 · 同宽默认容器，格子自适应；仅展示，不执行身份校验"
+        stack
+      >
+        <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-lg lg:grid-cols-2">
           {OTP_DIALOGS.map((d) => (
-            <div
+            <Card
               key={d.title}
-              className="flex w-full max-w-panel-sm flex-col gap-xl rounded-xl border border-border bg-popover p-xl shadow-dialog"
+              className="min-w-0 w-full max-w-panel-sm"
+              data-slot="otp-example-card"
+              data-otp-length={d.length}
             >
-              <div className="flex flex-col gap-xs">
-                <p className="text-heading-3 text-foreground">{d.title}</p>
-                <p className="text-body-small text-muted-foreground">
-                  {d.description}
-                </p>
-              </div>
-              <div className="flex justify-center">
-                <InputOTP maxLength={6} size="lg" aria-label={d.title}>
-                  <OtpSlots start={0} count={6} />
-                </InputOTP>
-              </div>
-              <Button size="xl" className="w-full">
-                验证
-              </Button>
-              <Separator />
-              <p className="flex items-center justify-center gap-2xs text-body-small text-muted-foreground">
-                {d.footer}
-              </p>
-            </div>
+              <CardHeader>
+                <CardTitle>{d.title}</CardTitle>
+                <CardDescription>{d.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex min-w-0 flex-col gap-lg">
+                <InputOTP maxLength={d.length} aria-label={d.title} />
+                <Button className="w-full">验证</Button>
+              </CardContent>
+              <CardFooter className="justify-center">
+                <CardDescription>{d.footer}</CardDescription>
+              </CardFooter>
+            </Card>
           ))}
         </div>
       </Row>
@@ -3083,20 +2990,22 @@ function InputOTPDemo() {
 const OTP_DIALOGS = [
   {
     title: "手机邮箱验证码",
+    length: 6,
     description: "请输入发送到您手机或邮箱的 6 位验证码",
     footer: (
       <>
-        没有收到验证码？
-        <a href="#resend" className="text-label text-primary-text">
+        <span>没有收到验证码？</span>
+        <a href="#resend" className="text-primary-text">
           重新发送
         </a>
       </>
     ),
   },
   {
-    title: "验证器应用验证",
-    description: "请输入验证器应用生成的验证码",
-    footer: <a href="#recover">丢失所有双重验证设备和备份码？尝试恢复</a>,
+    title: "八位验证码",
+    length: 8,
+    description: "请输入发送给您的 8 位验证码",
+    footer: <a href="#recover">无法完成验证？尝试恢复</a>,
   },
 ];
 
@@ -3140,9 +3049,9 @@ function ShellToolboxDemo() {
           ) : null}
           {on("locale") ? (
             <Popover>
-              <PopoverTrigger asChild>
-                <ShellToolboxButton icon="globe" label="语言" />
-              </PopoverTrigger>
+              <PopoverTrigger
+                render={<ShellToolboxButton icon="globe" label="语言" />}
+              />
               <PopoverContent align="end" className="w-auto">
                 <LocaleSelectPanel
                   activeLocale="zh-CN"
@@ -3177,16 +3086,17 @@ function ShellToolboxDemo() {
       >
         <div className="flex flex-wrap gap-md">
           {TOOLBOX_TOOLS.map((t) => (
-            <label
+            <div
               key={t.key}
               className="flex items-center gap-xs text-body-small text-foreground"
             >
               <Switch
+                aria-label={t.label}
                 checked={shown[t.key] ?? false}
                 onCheckedChange={(v) => setShown((s) => ({ ...s, [t.key]: v }))}
               />
               {t.label}
-            </label>
+            </div>
           ))}
         </div>
       </Row>
@@ -3199,78 +3109,10 @@ function ShellToolboxDemo() {
  * 顺序与交互由 ShellHeaderTools 固定）。访客（官网未登录 / 产品页）只给前三件；
  * 登录后给全部六件。
  */
-function useHeaderTools(scope: "visitor" | "account") {
-  const [theme, setTheme] = React.useState<"light" | "dark">("light");
-  const [locale, setLocale] = React.useState("zh-CN");
-  const visitor = {
-    theme: {
-      current: theme,
-      onChange: setTheme,
-      toDarkLabel: "切到暗色",
-      toLightLabel: "切到亮色",
-    },
-    locale: {
-      current: locale,
-      options: PREVIEW_LOCALES,
-      onChange: setLocale,
-      label: "语言",
-    },
-    fullscreen: { enterLabel: "全屏", exitLabel: "退出全屏" },
-  };
-  if (scope === "visitor") return visitor;
-  return {
-    ...visitor,
-    // 帮助去向按当前页算：这里演示「订单列表页」对应的帮助主题。
-    help: { label: "帮助", href: "#help/orders" },
-    notifications: {
-      label: "消息",
-      unread: true,
-      children: (
-        <p className="text-body-small text-muted-foreground">
-          消息列表由产品给，这里只演示抽屉。
-        </p>
-      ),
-    },
-    settings: { label: "配置", href: "#admin/settings" },
-  };
-}
-
-const HEADER_LAUNCHER_ITEMS = [
-  { key: "ops", icon: "workspace" as const, label: "运营业务域", active: true },
-  { key: "platform", icon: "settings" as const, label: "平台自治域" },
-];
 
 /** 三种工作台共用的右侧：搜索、智能体、工具箱、头像。 */
-function ConsoleHeaderTrailing({
-  userPanel,
-}: {
-  userPanel: React.ComponentProps<typeof ShellUserMenu>;
-}) {
-  const [query, setQuery] = React.useState("");
-  const tools = useHeaderTools("account");
-  return (
-    <>
-      <div className="w-media-3xl">
-        <ShellSearchBox
-          query={query}
-          onQueryChange={setQuery}
-          groups={[]}
-          labels={{ placeholder: "搜索" }}
-          shortcutKey={null}
-        />
-      </div>
-      {/* DS default artwork and explicit execution state. */}
-      <ShellAgentButton label="智能助手" running />
-      <ShellHeaderTools label="工具" {...tools} />
-      <ShellUserMenu {...userPanel} />
-    </>
-  );
-}
 
 /** 当前租户：无图标的范围按钮，点开切换租户（Figma Header_Tenant_Select）。 */
-function TenantScope() {
-  return <ShellScopeButton label="Tenant Name" ariaLabel="切换租户" />;
-}
 
 /**
  * 四种页面视角的顶栏（owner 2026-09-25，09-26 重排）。每一种都只用 DS 零件拼，
@@ -3278,171 +3120,6 @@ function TenantScope() {
  *
  * 高度：工作台三种用缺省 `md`（48px），官网 `xl`（64px）。
  */
-function PageHeadersDemo() {
-  const { userPanel } = useFigmaUserPanel();
-  const visitorTools = useHeaderTools("visitor");
-  const accountTools = useHeaderTools("account");
-  return (
-    <FullscreenProvider>
-      <div className="flex w-full flex-col gap-xl">
-        <Row
-          label="1 · 官网（64px）：内容居中限宽、无底色；未登录（注册 / 登录）"
-          stack
-        >
-          <ShellHeader
-            layout="centered"
-            surface="transparent"
-            height="xl"
-            leading={
-              <>
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderTitle>vxture.ai</ShellHeaderTitle>
-              </>
-            }
-            trailing={
-              <>
-                <ShellHeaderTools label="工具" {...visitorTools} />
-                <Button variant="ghost" size="sm">
-                  注册
-                </Button>
-                <Button size="sm">登录</Button>
-              </>
-            }
-          />
-        </Row>
-        <Row
-          label="1 · 官网：产品页（站名后接产品标识 / 名称 / 类型，右侧回官网）"
-          stack
-        >
-          <ShellHeader
-            layout="centered"
-            surface="transparent"
-            height="xl"
-            leading={
-              <>
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderTitle>vxture.ai</ShellHeaderTitle>
-                <ShellHeaderDivider />
-                <ShellProductTitle
-                  logoSrc={productLogo.src}
-                  name="产品"
-                  type="产品类型"
-                />
-              </>
-            }
-            trailing={
-              <>
-                <ShellHeaderTools label="工具" {...visitorTools} />
-                <Button size="sm">官网</Button>
-              </>
-            }
-          />
-        </Row>
-        <Row label="1 · 官网：已登录（帮助 / 通知 / 设置 + 头像）" stack>
-          <ShellHeader
-            layout="centered"
-            surface="transparent"
-            height="xl"
-            leading={
-              <>
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderTitle>vxture.ai</ShellHeaderTitle>
-              </>
-            }
-            trailing={
-              <>
-                <ShellHeaderTools label="工具" {...accountTools} />
-                <ShellUserMenu {...userPanel} />
-              </>
-            }
-          />
-        </Row>
-
-        <Row label="2 · 租户用户工作台（48px）：全宽；平台名 + 当前租户" stack>
-          <ShellHeader
-            surface="background"
-            leading={
-              <>
-                <ShellLauncher
-                  items={HEADER_LAUNCHER_ITEMS}
-                  onSelect={() => {}}
-                  buttonLabel="切换业务域"
-                />
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderTitle>vxture.ai</ShellHeaderTitle>
-                <ShellHeaderDivider />
-                <TenantScope />
-              </>
-            }
-            trailing={<ConsoleHeaderTrailing userPanel={userPanel} />}
-          />
-        </Row>
-
-        <Row
-          label="3 · 平台管理工作台（48px）：平台名 + 管理员徽标 + 域名（员工视角）"
-          stack
-        >
-          <ShellHeader
-            surface="background"
-            leading={
-              <>
-                <ShellLauncher
-                  items={HEADER_LAUNCHER_ITEMS}
-                  onSelect={() => {}}
-                  buttonLabel="切换业务域"
-                />
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderTitle
-                  badge={<Badge variant="default">平台管理员</Badge>}
-                >
-                  vxture.ai
-                </ShellHeaderTitle>
-                <ShellHeaderDivider />
-                <ShellHeaderDomain>租户管理</ShellHeaderDomain>
-              </>
-            }
-            trailing={<ConsoleHeaderTrailing userPanel={userPanel} />}
-          />
-        </Row>
-
-        <Row
-          label="4 · 单产品视角（48px）：侧栏开关 + 产品标题组（标识 / 名称 / 类型 / 上标等级）+ 当前租户"
-          stack
-        >
-          <ShellHeader
-            surface="background"
-            leading={
-              <>
-                <ShellIconButton icon="sidebar" label="收起侧栏" />
-                <ShellLauncher
-                  items={HEADER_LAUNCHER_ITEMS}
-                  onSelect={() => {}}
-                  buttonLabel="切换业务域"
-                />
-                <ShellHeaderMark src={brandMark.src} href="#home" />
-                <ShellHeaderDivider />
-                {/* 示例产品标识（DS assets/examples），各产品换成自己的。 */}
-                <ShellProductTitle
-                  logoSrc={productLogo.src}
-                  name="产品"
-                  type="产品类型"
-                  tier={
-                    <StatusBadge tone="brand" size="sm">
-                      Pro
-                    </StatusBadge>
-                  }
-                />
-                <ShellHeaderDivider />
-                <TenantScope />
-              </>
-            }
-            trailing={<ConsoleHeaderTrailing userPanel={userPanel} />}
-          />
-        </Row>
-      </div>
-    </FullscreenProvider>
-  );
-}
 
 /** Field 只读展示的示例数据（6 条，够排两行三列）。 */
 const FIELD_VALUE_SAMPLE: ReadonlyArray<readonly [string, string]> = [
@@ -3458,7 +3135,55 @@ const FIELD_VALUE_SAMPLE: ReadonlyArray<readonly [string, string]> = [
  * 照 Figma 的 UserPanel（190:603）配的整块内容，ShellChrome 与 ShellPanel 两页
  * 共用同一份——各写一份，两页的用户面板迟早对不上。
  */
+const PREVIEW_SCOPE_GROUPS: React.ComponentProps<
+  typeof ShellScopePanel
+>["groups"] = [
+  {
+    key: "ruyin",
+    logoSrc: brandMark.src,
+    title: "如影智能科技有限公司",
+    titleAside: <Badge>组织</Badge>,
+    icon: "buildings",
+    options: [
+      {
+        key: "ruyin-default",
+        label: "默认工作区",
+        description: "默认工作空间",
+        icon: "workspace",
+      },
+    ],
+  },
+  {
+    key: "personal",
+    title: "个人租户",
+    titleAside: <Badge>个人</Badge>,
+    icon: "building-office",
+    options: [
+      {
+        key: "personal-default",
+        label: "个人工作区",
+        description: "默认工作空间",
+        icon: "workspace",
+      },
+    ],
+  },
+];
+
 function useFigmaUserPanel() {
+  const [scopeKey, setScopeKey] = React.useState("ruyin-default");
+  const scopeSwitcher = (trigger: React.ReactElement) => (
+    <ShellScopePanel
+      ariaLabel="切换租户与工作空间"
+      value={scopeKey}
+      onSelect={setScopeKey}
+      trigger={trigger}
+      groups={PREVIEW_SCOPE_GROUPS}
+    />
+  );
+  const switchScopeEntry = scopeSwitcher(
+    <ShellPanelRow icon="arrow-left-right" label="切换租户" chevron />,
+  );
+
   const [locale, setLocale] = React.useState<"zh-CN" | "en-US">("zh-CN");
   const [theme, setTheme] = React.useState<"light" | "dark" | "system">(
     "light",
@@ -3481,22 +3206,38 @@ function useFigmaUserPanel() {
   const userPanel = {
     user: {
       displayName: "User Name",
-      uniqueLine: "18022228888",
-      meta: "abcdefg@gmail.com",
+      phone: { callingCode: "+86", number: "18022228888" },
+      scope: {
+        label: scopeKey === "ruyin-default" ? "如影" : "个人租户",
+        logoSrc: brandMark.src,
+        switchLabel: "切换租户与工作空间",
+        switchControl: scopeSwitcher(
+          <Button
+            variant="ghost"
+            size="icon-default"
+            aria-label="切换租户与工作空间"
+          >
+            <Icon name="arrow-left-right" size="sm" />
+          </Button>,
+        ),
+      },
       avatarFallback: "U",
       statusTag: { label: "个人认证", verified: true },
     },
     extras: (
       <ShellPanelSlots
         label="账户标识"
-        lead="identity"
-        leadIcon="seal-check"
         slots={[
-          { key: "s1", icon: "seal-check", label: "实名", earned: true },
-          { key: "s2", icon: "shield", label: "安全", earned: true },
-          { key: "s3", icon: "star", label: "会员" },
-          { key: "s4", icon: "medal", label: "贡献" },
-          { key: "s5", icon: "gift", label: "权益" },
+          { key: "s1", src: badgeArtwork1.src, label: "徽章图片 · 银色等级" },
+          { key: "s2", src: badgeArtwork2.src, label: "徽章图片 · 金色等级" },
+          { key: "s3", src: badgeArtwork3.src, label: "徽章图片 · 蓝色等级" },
+          { key: "s4", src: badgeArtwork4.src, label: "徽章图片 · 紫色等级" },
+          {
+            key: "s5",
+            src: badgeArtwork5.src,
+            label: "徽章图片 · 特别等级",
+            earned: false,
+          },
         ]}
       />
     ),
@@ -3555,12 +3296,28 @@ function useFigmaUserPanel() {
       },
     ],
   } satisfies React.ComponentProps<typeof ShellUserPanel>;
-  return { userPanel, locale, setLocale, theme, setTheme };
+  return {
+    userPanel,
+    locale,
+    setLocale,
+    theme,
+    setTheme,
+    switchScopeEntry,
+  };
 }
 
 function ShellChromeDemo() {
   const { userPanel, locale, setLocale, theme, setTheme } = useFigmaUserPanel();
 
+  const [density, setDensity] = React.useState<
+    "compact" | "default" | "comfortable"
+  >("default");
+  const [fontSize, setFontSize] = React.useState<"small" | "default" | "large">(
+    "default",
+  );
+  const [contentWidth, setContentWidth] = React.useState<
+    "narrow" | "default" | "wide"
+  >("default");
   return (
     <div className="flex w-full flex-col gap-md">
       <Row label="ShellBrand">
@@ -3572,15 +3329,17 @@ function ShellChromeDemo() {
         <ShellIconButton icon="settings" label="设置" disabled />
       </Row>
       <Row label="ShellThemeToggle / ShellLocaleSwitcher">
-        <ShellThemeToggle
-          currentTheme={theme === "dark" ? "dark" : "light"}
-          onThemeChange={(next) => setTheme(next)}
-        />
-        <ShellLocaleSwitcher
-          options={PREVIEW_LOCALES}
-          currentLocale={locale}
-          onLocaleChange={(next) => setLocale(next as "zh-CN" | "en-US")}
-        />
+        <ShellToolbox label="主题与语言工具">
+          <ShellThemeToggle
+            currentTheme={theme === "dark" ? "dark" : "light"}
+            onThemeChange={(next) => setTheme(next)}
+          />
+          <ShellLocaleSwitcher
+            options={PREVIEW_LOCALES}
+            currentLocale={locale}
+            onLocaleChange={(next) => setLocale(next as "zh-CN" | "en-US")}
+          />
+        </ShellToolbox>
       </Row>
       {/*
        * 两件组合使用：`ShellUserMenu` 是 header 上的头像按钮 + 弹层，弹层里装的
@@ -3595,10 +3354,15 @@ function ShellChromeDemo() {
           localeOptions={PREVIEW_LOCALES}
           locale={locale}
           theme={theme}
-          density="default"
-          fontSize="default"
+          density={density}
+          fontSize={fontSize}
           onLocaleChange={(next) => setLocale(next as "zh-CN" | "en-US")}
           onThemeChange={(next) => setTheme(next)}
+          onDensityChange={setDensity}
+          onFontSizeChange={setFontSize}
+          contentWidth={contentWidth}
+          onContentWidthChange={setContentWidth}
+          showContentWidth
         />
       </Row>
       <Row label="ShellLegalFooter" stack>
@@ -3634,7 +3398,11 @@ function BannerDemo() {
         {...(dismissed ? {} : { onDismiss: () => setDismissed(true) })}
       />
       {dismissed ? (
-        <Button variant="ghost" size="md" onClick={() => setDismissed(false)}>
+        <Button
+          variant="ghost"
+          size="default"
+          onClick={() => setDismissed(false)}
+        >
           恢复关闭按钮
         </Button>
       ) : null}
@@ -3684,11 +3452,14 @@ const DEMO_ROWS: readonly DemoRow[] = [
 ];
 
 function DataTableDemo() {
+  const [actionMode, setActionMode] = React.useState<"icon" | "buttons">(
+    "icon",
+  );
   const [sort, setSort] = React.useState({
     columnId: "calls",
     direction: "desc" as "asc" | "desc",
   });
-  const [selected, setSelected] = React.useState<readonly string[]>(["r1"]);
+  const [selected, setSelected] = React.useState<readonly string[]>([]);
   const [state, setState] = React.useState<"data" | "loading" | "empty">(
     "data",
   );
@@ -3706,7 +3477,7 @@ function DataTableDemo() {
   return (
     <div className="flex w-full flex-col gap-sm">
       <SegmentedControl
-        size="sm"
+        size="default"
         ariaLabel="表格状态"
         value={state}
         onChange={setState}
@@ -3735,6 +3506,16 @@ function DataTableDemo() {
           },
         ]}
       />
+      <SegmentedControl
+        size="default"
+        ariaLabel="表格操作模式"
+        value={actionMode}
+        onChange={setActionMode}
+        items={[
+          { value: "icon", label: "单图标 · 64px" },
+          { value: "buttons", label: "外放按钮 · 128px" },
+        ]}
+      />
       <DataTable<DemoRow>
         rows={rows}
         rowKey={(row) => row.id}
@@ -3761,32 +3542,38 @@ function DataTableDemo() {
         selectedKeys={selected}
         onSelectionChange={setSelected}
         indexStart={1}
+        rowActionsMode={actionMode}
         rowActions={(row) => (
-          <ActionMenu
-            items={[
-              { id: "edit", label: "编辑", icon: "edit" },
-              {
-                id: "delete",
-                label: "删除",
-                icon: "trash",
-                danger: true,
-                separatorBefore: true,
-                confirm: {
-                  verb: "删除",
-                  target: `通道 ${row.name}`,
-                  consequence: "删除后不可恢复，该通道的调用记录一并清除。",
-                  // 前置条件是判据不是提示语：运行中的通道点删除，确认钮就是灰的。
-                  preconditions: [
-                    { label: "通道已停用", met: row.status === "已暂停" },
-                  ],
-                  onConfirm: () => undefined,
+          <span className="inline-flex items-center justify-end gap-2xs">
+            {actionMode === "buttons" ? (
+              <Button variant="ghost">编辑</Button>
+            ) : null}
+            <ActionMenu
+              items={[
+                { id: "edit", label: "编辑", icon: "edit" },
+                {
+                  id: "delete",
+                  label: "删除",
+                  icon: "trash",
+                  danger: true,
+                  separatorBefore: true,
+                  confirm: {
+                    verb: "删除",
+                    target: `通道 ${row.name}`,
+                    consequence: "删除后不可恢复，该通道的调用记录一并清除。",
+                    // 前置条件是判据不是提示语：运行中的通道点删除，确认钮就是灰的。
+                    preconditions: [
+                      { label: "通道已停用", met: row.status === "已暂停" },
+                    ],
+                    onConfirm: () => undefined,
+                  },
                 },
-              },
-            ]}
-          />
+              ]}
+            />
+          </span>
         )}
         footer={
-          <Pagination
+          <DataPagination
             className="w-full"
             page={1}
             pageCount={3}
@@ -3813,7 +3600,8 @@ function DataTableDemo() {
           {
             id: "calls",
             header: "调用量",
-            // 纯计数：走默认的居中，不套金额块（owner 2026-09-07）。
+            // Formatted counts share a measured block; preserve thousands separators.
+            align: "numeric",
             sortable: true,
             cell: (row) => row.calls.toLocaleString("zh-CN"),
           },
@@ -3846,66 +3634,119 @@ function DataTableDemo() {
   );
 }
 
-/** 模板样例里的表格：中性假数据，只为把 table 槽填上。 */
-interface TemplateRow {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: string;
-  readonly updated: string;
-  readonly tone: (typeof TONES)[number];
-  readonly status: string;
+function PreviewHeaderActions({ label }: { label: string }) {
+  return (
+    <>
+      <Button variant="outline">{label}</Button>
+      <ActionMenu
+        label={`${label}：更多操作`}
+        items={[
+          { id: "edit", label: "编辑", icon: "edit" },
+          { id: "copy", label: "复制", icon: "copy" },
+        ]}
+      />
+    </>
+  );
 }
 
-const TEMPLATE_ROWS: readonly TemplateRow[] = [
-  {
-    id: "t1",
-    name: "对象甲",
-    kind: "类型甲",
-    updated: "2026-08-01",
-    tone: "success",
-    status: "正常",
-  },
-  {
-    id: "t2",
-    name: "对象乙",
-    kind: "类型乙",
-    updated: "2026-07-28",
-    tone: "warning",
-    status: "待处理",
-  },
-  {
-    id: "t3",
-    name: "对象丙",
-    kind: "类型甲",
-    updated: "2026-07-12",
-    tone: "neutral",
-    status: "已归档",
-  },
-];
-
-function TemplateTableDemo() {
+function DropdownMenuDemo() {
   return (
-    <DataTable<TemplateRow>
-      rows={TEMPLATE_ROWS}
-      rowKey={(row) => row.id}
-      columns={[
-        { id: "name", header: "名称", cell: (row) => row.name },
-        { id: "kind", header: "类型", cell: (row) => row.kind },
-        {
-          id: "updated",
-          header: "更新时间",
-          align: "right",
-          cell: (row) => row.updated,
-        },
-        {
-          id: "status",
-          header: "状态",
-          cell: (row) => (
-            <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
-          ),
-        },
-      ]}
-    />
+    <div className="flex w-full flex-col gap-md">
+      {[false, true].map((named) => (
+        <Row
+          key={String(named)}
+          label={
+            named ? "可选：多类别显示组名" : "默认：无组名，保留组间分隔线"
+          }
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="outline">
+                  {named ? "有组名菜单" : "下拉菜单"}
+                </Button>
+              }
+            />
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                {named ? <DropdownMenuLabel>编辑操作</DropdownMenuLabel> : null}
+                <DropdownMenuItem icon="edit">编辑</DropdownMenuItem>
+                <DropdownMenuItem icon="copy">复制</DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {named ? <DropdownMenuLabel>其他操作</DropdownMenuLabel> : null}
+                <DropdownMenuItem icon="archive" disabled>
+                  禁用项
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </Row>
+      ))}
+    </div>
+  );
+}
+
+function ContextMenuDemo() {
+  return (
+    <div className="flex w-full flex-col gap-md">
+      {[false, true].map((named) => (
+        <Row
+          key={String(named)}
+          label={
+            named
+              ? "可选：多类别显示组名"
+              : "默认：无组名，保留状态、快捷键与子菜单指示"
+          }
+          stack
+        >
+          <ContextMenu>
+            <ContextMenuTrigger className="flex h-media-lg w-full max-w-content-base-xl items-center justify-center rounded-md border border-dashed border-border text-body-small text-muted-foreground">
+              {named ? "右键查看有组名菜单" : "在这块区域里右键"}
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuGroup>
+                {named ? <ContextMenuLabel>文件操作</ContextMenuLabel> : null}
+                <ContextMenuItem icon="edit">重命名</ContextMenuItem>
+                <ContextMenuItem icon="folder" disabled>
+                  移动（禁用）
+                </ContextMenuItem>
+              </ContextMenuGroup>
+              <ContextMenuSeparator />
+              <ContextMenuGroup>
+                {named ? <ContextMenuLabel>视图设置</ContextMenuLabel> : null}
+                <ContextMenuCheckboxItem checked>
+                  显示已归档
+                </ContextMenuCheckboxItem>
+                <ContextMenuSub>
+                  <ContextMenuSubTrigger icon="sort-ascending">
+                    排序方式
+                  </ContextMenuSubTrigger>
+                  <ContextMenuSubContent>
+                    <ContextMenuRadioGroup value="name">
+                      <ContextMenuRadioItem value="name">
+                        按名称
+                      </ContextMenuRadioItem>
+                      <ContextMenuRadioItem value="time">
+                        按时间
+                      </ContextMenuRadioItem>
+                    </ContextMenuRadioGroup>
+                  </ContextMenuSubContent>
+                </ContextMenuSub>
+              </ContextMenuGroup>
+              <ContextMenuSeparator />
+              <ContextMenuGroup>
+                {named ? <ContextMenuLabel>危险操作</ContextMenuLabel> : null}
+                <ContextMenuItem icon="trash" danger>
+                  删除
+                </ContextMenuItem>
+              </ContextMenuGroup>
+            </ContextMenuContent>
+          </ContextMenu>
+        </Row>
+      ))}
+    </div>
   );
 }
 
@@ -3915,9 +3756,9 @@ function SegmentedControlDemo() {
   const [view, setView] = React.useState<"list" | "cards" | "table">("cards");
   return (
     <>
-      <Row label="size=sm · 每页条数（原 PageSizePicker）">
+      <Row label="默认规格 · 每页条数（原 PageSizePicker）">
         <SegmentedControl
-          size="sm"
+          size="default"
           ariaLabel="每页条数"
           value={size}
           onChange={setSize}
@@ -3928,13 +3769,25 @@ function SegmentedControlDemo() {
           }))}
         />
       </Row>
-      <Row label="size=md（默认）· 展示方式（原 ViewModeSwitch）——只有图标时必须给 ariaLabel">
+      <Row label="纯图标 · rounded · 圆角分段（32px，必须给 ariaLabel）">
         <SegmentedControl
           ariaLabel="展示方式"
           value={mode}
           onChange={setMode}
           items={[
-            { value: "list", icon: "list", ariaLabel: "列表" },
+            { value: "list", icon: "list-bullets", ariaLabel: "列表" },
+            { value: "cards", icon: "squares-four", ariaLabel: "卡片" },
+          ]}
+        />
+      </Row>
+      <Row label="纯图标 · joined · 直角接缝（32px，柔和选中态）">
+        <SegmentedControl
+          appearance="joined"
+          ariaLabel="衔接图标视图"
+          value={mode}
+          onChange={setMode}
+          items={[
+            { value: "list", icon: "list-bullets", ariaLabel: "列表" },
             { value: "cards", icon: "squares-four", ariaLabel: "卡片" },
           ]}
         />
@@ -3944,7 +3797,20 @@ function SegmentedControlDemo() {
           value={view}
           onChange={setView}
           items={[
-            { value: "list", icon: "list", label: "列表" },
+            { value: "list", icon: "list-bullets", label: "列表" },
+            { value: "cards", icon: "squares-four", label: "卡片" },
+            { value: "table", icon: "table", label: "表格", disabled: true },
+          ]}
+        />
+      </Row>
+      <Row label="appearance=joined · 直角接缝，柔和选中态">
+        <SegmentedControl
+          appearance="joined"
+          ariaLabel="衔接文字视图"
+          value={view}
+          onChange={setView}
+          items={[
+            { value: "list", icon: "list-bullets", label: "列表" },
             { value: "cards", icon: "squares-four", label: "卡片" },
             { value: "table", icon: "table", label: "表格", disabled: true },
           ]}
@@ -4018,7 +3884,6 @@ function ConfirmStepUpDemo() {
         }}
         title="二次验证"
         description="删除角色需要再验证一次身份。"
-        size="sm"
         danger
         submitLabel="验证并删除"
         onSubmit={(event) => {
@@ -4128,10 +3993,10 @@ function BulkActionBarDemo() {
   return (
     <div className="flex w-full flex-col gap-sm">
       <Row label="count 归零后整条消失">
-        <Button variant="outline" size="md" onClick={() => setCount(3)}>
+        <Button variant="outline" size="default" onClick={() => setCount(3)}>
           选中 3 项
         </Button>
-        <Button variant="outline" size="md" onClick={() => setCount(0)}>
+        <Button variant="outline" size="default" onClick={() => setCount(0)}>
           清空选中
         </Button>
       </Row>
@@ -4163,7 +4028,7 @@ function BulkActionBarDemo() {
 function FieldTierDemo() {
   return (
     <Row label="三档并排：identity / details 默认展开，advanced 默认折叠">
-      <div className="flex w-full max-w-xl flex-col gap-md">
+      <div className="flex w-full max-w-content-narrow-lg flex-col gap-md">
         <FieldTier tier="identity" hint="决定这条记录是什么，创建后多半改不了">
           <div className="flex flex-col gap-2xs">
             <Label htmlFor="preview-ft-code">接入代号</Label>
@@ -4197,7 +4062,7 @@ function DialogFormDemo() {
     setOpen(true);
   };
   return (
-    <Row label="三档宽度 × 两种提交语气；提交中两侧按钮同时禁用">
+    <Row specification label="三档宽度 × 两种提交语气；提交中两侧按钮同时禁用">
       {(["sm", "md", "lg"] as const).map((s) => (
         <Button key={s} variant="outline" onClick={() => openWith(s, false)}>
           size={s}
@@ -4239,7 +4104,7 @@ function DialogFormDemo() {
 function PaginationDemo() {
   const [page, setPage] = React.useState(3);
   return (
-    <Pagination
+    <DataPagination
       className="w-full max-w-content-base-xl"
       page={page}
       pageCount={9}
@@ -4369,60 +4234,6 @@ function FilterPopoverDemo() {
   );
 }
 
-function FilterPanelDemo() {
-  const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState<FilterPanelValue>({
-    providerId: ["github"],
-  });
-  return (
-    <Row label="工具行：搜索 + 筛选钮（带已选数）；面板在左">
-      <FilterBar
-        className="w-full"
-        search={<Input className="w-56" placeholder="搜索能力…" />}
-        onReset={() => setValue({})}
-      >
-        <FilterPanelTrigger
-          label="筛选"
-          activeCount={countFilterPanelValue(value)}
-          onClick={() => setOpen(true)}
-        />
-      </FilterBar>
-      <FilterPanel
-        open={open}
-        onClose={() => setOpen(false)}
-        title="筛选能力"
-        applyLabel="应用"
-        clearLabel="清空"
-        closeLabel="关闭"
-        emptyLabel="暂无可选值"
-        value={value}
-        onApply={setValue}
-        facets={[
-          {
-            id: "primitiveType",
-            label: "类型",
-            options: [
-              { value: "connector", label: "连接器", count: 612 },
-              { value: "executor", label: "执行器", count: 41 },
-              { value: "skill", label: "技能", count: 233 },
-            ],
-          },
-          {
-            id: "providerId",
-            label: "来源",
-            options: [
-              { value: "github", label: "github", count: 88 },
-              { value: "slack", label: "slack", count: 31 },
-              { value: "notion", label: "notion", count: 17 },
-            ],
-          },
-          { id: "ownerRef", label: "Owner", options: [] },
-        ]}
-      />
-    </Row>
-  );
-}
-
 function DrawerDemo() {
   const [side, setSide] = React.useState<"right" | "left" | null>(null);
   const open = side !== null;
@@ -4468,7 +4279,13 @@ function ToastDemo() {
           key={tone}
           variant="outline"
           onClick={() =>
-            toast({ tone, title: `${tone} 通知`, description: "示例通知。" })
+            toast({
+              tone,
+              title: `${tone} 通知`,
+              description: "示例通知。",
+              duration: 0,
+              actionProps: { children: "查看", onClick: () => undefined },
+            })
           }
         >
           {tone}
@@ -4501,7 +4318,6 @@ function BarChartDemo() {
             aria-label={variant}
             data={data.slice(0, 5)}
             variant={variant}
-            plotHeight="large"
             series={[
               {
                 key: "actual",
@@ -4661,46 +4477,26 @@ function MetricGridDemo() {
 function ActionButtonDemo() {
   return (
     <div className="flex flex-col gap-md">
-      <Row label="ghost / outline / 危险">
-        <ActionButton icon="edit" variant="ghost" size="sm">
+      <Row label="默认32px / body-default14px · 表格及页面直接操作">
+        <ActionButton icon="edit" variant="ghost">
           编辑
         </ActionButton>
-        <ActionButton icon="download" variant="outline" size="sm">
+        <ActionButton icon="download" variant="outline">
           导出
         </ActionButton>
         <ActionButton
           icon="trash"
           variant="destructive"
-          size="sm"
+
           confirmExempt="预览面示例，不接真实动作"
         >
           删除
         </ActionButton>
       </Row>
       <Row label="禁用">
-        <ActionButton icon="edit" variant="ghost" size="sm" disabled>
+        <ActionButton icon="edit" variant="ghost" disabled>
           编辑
         </ActionButton>
-      </Row>
-    </div>
-  );
-}
-
-function LevelMarkerDemo() {
-  return (
-    <div className="flex flex-col gap-md">
-      <Row label="五档（md）">
-        {([1, 2, 3, 4, 5] as const).map((level) => (
-          <LevelMarker key={level} level={level} />
-        ))}
-      </Row>
-      <Row label="sm 档 / 自带内容">
-        {([1, 3, 5] as const).map((level) => (
-          <LevelMarker key={level} level={level} size="sm" />
-        ))}
-        <LevelMarker level={4} aria-label="第 4 级">
-          IV
-        </LevelMarker>
       </Row>
     </div>
   );
@@ -4710,13 +4506,23 @@ function FactListDemo() {
   return (
     <div className="flex flex-col gap-md">
       <Row label="FactList（若干条，值可带色调）" stack>
-        <div className="w-overlay-lg">
+        <div className="w-full max-w-panel-sm">
           <FactList
             facts={[
-              { label: "订阅套餐", value: "专业版" },
-              { label: "本期用量", value: "82%", tone: "warning" },
-              { label: "欠费金额", value: "¥1,240.00", tone: "danger" },
-              { label: "下次续费", value: "2026-09-01" },
+              { label: "订阅套餐", value: "专业版", icon: "squares-four" },
+              {
+                label: "本期用量",
+                value: "82%",
+                tone: "warning",
+                icon: "chart-bar",
+              },
+              {
+                label: "欠费金额",
+                value: "¥1,240.00",
+                tone: "danger",
+                icon: "receipt",
+              },
+              { label: "下次续费", value: "2026-09-01", icon: "calendar" },
             ]}
           />
         </div>
@@ -4747,11 +4553,8 @@ function MetricListCardDemo() {
           { key: "incidents", value: "2", label: "事件" },
           { key: "mttr", value: "18m", label: "平均恢复" },
         ]}
-        footer={
-          <Button variant="ghost" size="sm">
-            查看明细
-          </Button>
-        }
+        footer="更新于 5 分钟前"
+        footerActions={<Button variant="ghost">查看明细</Button>}
       />
       <MetricListCard
         title="计量与结算"
@@ -4762,6 +4565,17 @@ function MetricListCardDemo() {
           { key: "usage", value: "1.2M", label: "调用次数" },
           { key: "amount", value: "¥8,430", label: "本期应付" },
         ]}
+      />
+      <MetricListCard
+        title="无图标长标题与常驻操作"
+        description="标题、读数、底部信息保持同一左边缘"
+        actions={<Button variant="outline">查看明细</Button>}
+        metrics={[
+          { key: "requests", value: "12,480", label: "调用次数" },
+          { key: "success", value: "99.9%", label: "成功率" },
+        ]}
+        footer="更新于 5 分钟前"
+        footerActions={<Button variant="ghost">更多操作</Button>}
       />
     </div>
   );
@@ -4775,14 +4589,18 @@ function PanelCardDemo() {
         description="仅显示影响生产的条目"
         icon="clock-counter-clockwise"
         action={
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="default">
             全部
           </Button>
         }
       >
         <PanelList>
           <PanelItem
-            lead={<LevelMarker level={2} size="sm" />}
+            lead={
+              <Badge shape="circle" size="default" aria-label="记录 1">
+                1
+              </Badge>
+            }
             main="调整网关限流阈值"
             trail={
               <span className="text-body-small text-muted-foreground">
@@ -4791,7 +4609,11 @@ function PanelCardDemo() {
             }
           />
           <PanelItem
-            lead={<LevelMarker level={4} size="sm" />}
+            lead={
+              <Badge shape="circle" size="default" aria-label="记录 2">
+                2
+              </Badge>
+            }
             main="主库只读演练"
             trail={
               <span className="text-body-small text-muted-foreground">
@@ -4812,10 +4634,14 @@ function ViewModeSwitchDemo() {
   const [mode, setMode] = React.useState<"list" | "cards">("list");
   return (
     <div className="flex flex-col gap-md">
-      <Row label={"可切换（当前 " + mode + "）"}>
-        <ViewModeSwitch value={mode} onChange={setMode} />
+      <Row label="统一直角接缝视图">
+        <ViewModeSwitch
+          value={mode}
+          onChange={setMode}
+          ariaLabel="直角接缝视图"
+        />
       </Row>
-      <Row label="卡片档禁用并说明原因">
+      <Row label="接缝直角 · 卡片档禁用并说明原因">
         <ViewModeSwitch
           value="list"
           onChange={() => {}}
@@ -4834,13 +4660,13 @@ function ShellLayoutDemo() {
         header={
           <ShellHeader
             height="xl"
-            leading={<span className="text-label">标识区</span>}
+            leading={<span className="text-label-lg">标识区</span>}
             center={
               <span className="text-body-small text-muted-foreground">
                 中槽
               </span>
             }
-            trailing={<span className="text-label">工具区</span>}
+            trailing={<span className="text-label-lg">工具区</span>}
           />
         }
         sidebar={
@@ -4851,7 +4677,7 @@ function ShellLayoutDemo() {
           </ShellSidebarFrame>
         }
       >
-        <ShellPageContainer width="wide-2xl">
+        <ShellPageContainer>
           <div className="rounded-md border border-dashed border-border p-lg text-body-small text-muted-foreground">
             内容区：封顶行宽 + clamp 留白
           </div>
@@ -4902,46 +4728,14 @@ function ShellLauncherDemo() {
 }
 
 function ShellScopePanelDemo() {
-  const [scope, setScope] = React.useState("ws-default");
+  const [scope, setScope] = React.useState("ruyin-default");
   return (
     <ShellPanelSurface>
       <ShellScopePanel
-        ariaLabel="切换租户与工作区"
+        ariaLabel="切换租户与工作空间"
         value={scope}
         onSelect={setScope}
-        groups={[
-          {
-            key: "t-1",
-            icon: "buildings",
-            title: "Tenant Name",
-            titleAside: <Badge>组织租户</Badge>,
-            meta: "T-2222888885",
-            options: [
-              {
-                key: "ws-default",
-                icon: "workspace",
-                label: "Default Workspace",
-                description: "默认工作空间",
-              },
-              { key: "ws-2", icon: "workspace", label: "Another Workspace" },
-            ],
-          },
-          {
-            key: "t-2",
-            icon: "building-office",
-            title: "Tenant Name",
-            titleAside: <Badge>个人租户</Badge>,
-            meta: "T-2222888885",
-            options: [
-              {
-                key: "ws-3",
-                icon: "workspace",
-                label: "Default Workspace",
-                description: "默认工作空间",
-              },
-            ],
-          },
-        ]}
+        groups={PREVIEW_SCOPE_GROUPS}
       />
     </ShellPanelSurface>
   );
@@ -4955,99 +4749,126 @@ function ShellScopePanelDemo() {
 const TENANT_CONSOLE = "#/console/tenant";
 
 function ShellPanelDemo() {
-  const { userPanel } = useFigmaUserPanel();
-  /*
-   * 这不是零件抽样，而是由 design-system 原语整块搭出的验收面——
-   * 面板原语的验收面：搭不出来就说明零件还缺一块，而不是"示例写得简单些"。
-   *
-   * 面板本身没有做成组件：额度、存储、余额、账单是产品信息架构，DS 收了它，
-   * 每个门户改一次账单口径就要发一次 DS 版本（分工见 ShellUserMenu 的头注释）。
-   */
+  const { userPanel, switchScopeEntry } = useFigmaUserPanel();
+  const organization = userPanel.user.scope.label === "如影";
+  const workspaceName = organization ? "默认工作区" : "个人工作区";
+  const shared = {
+    header: {
+      lead: organization ? "logo" : "icon",
+      ...(organization
+        ? { avatarSrc: brandMark.src, avatarAlt: "如影组织Logo" }
+        : {}),
+      icon: organization ? "buildings" : "building-office",
+      title: organization ? "如影智能科技有限公司" : "个人租户",
+      titleAside: <Badge>{organization ? "组织" : "个人"}</Badge>,
+      metaRows: [{ key: "workspace", content: workspaceName }],
+    },
+    resourcesTitle: "资源",
+    resources: [
+      {
+        icon: "sparkles",
+        label: "AI 点数",
+        description: "工作区共享额度",
+        value: "1,000",
+        unit: "分",
+        percent: 30,
+        valueLabel: "已用 300 分 · 30% · 2 个应用",
+        href: `${TENANT_CONSOLE}/credits`,
+        chevron: false,
+      },
+      {
+        icon: "database",
+        label: "存储容量",
+        description: "工作区共享存储",
+        value: "1,000",
+        unit: "MB",
+        percent: 30,
+        valueLabel: "已用 300 MB · 30% · 2 个应用",
+        href: `${TENANT_CONSOLE}/storage`,
+        chevron: false,
+      },
+    ],
+  } satisfies React.ComponentProps<typeof ShellResourcePanel>;
   return (
     <div className="flex flex-wrap items-start gap-lg">
-      {/* 外壳走 ShellPanelSurface：与弹层同宽、同留白、同表面，与旁边的
-          ShellUserPanel 同一个外壳组件，不再手写。 */}
-      <ShellPanelSurface>
-        {/* 主体是租户不是人，所以 lead="icon" 不画头像圈。租户图标按类型：
-            个人租户 building-office，组织租户 buildings。 */}
-        <ShellPanelHeader
-          lead="icon"
-          icon="building-office"
-          title="Tenant Name"
-          titleAside={<Badge>个人租户</Badge>}
-          metaRows={[
-            { key: "ws", content: "default workspace" },
-            { key: "code", content: "T-2222888885" },
-          ]}
-        />
-        <ShellPanelSection title="资源" divided={false}>
-          <ShellPanelMeterRow
-            icon="sparkles"
-            label="AI Credits"
-            href={`${TENANT_CONSOLE}/credits`}
-            chevron={false}
-            description="workspace"
-            value="300"
-            unit="分"
-            valueLabel="已用 30% · 共 1000 分"
-            percent={30}
-          />
-          <ShellPanelMeterRow
-            icon="database"
-            label="Storage"
-            href={`${TENANT_CONSOLE}/storage`}
-            chevron={false}
-            description="workspace"
-            value="300"
-            unit="MB"
-            valueLabel="已用 30% · 共 1000 MB"
-            percent={30}
-          />
-        </ShellPanelSection>
-        <ShellPanelSection title="账单">
-          <ShellPanelRow
-            icon="wallet"
-            label="账户余额"
-            href={`${TENANT_CONSOLE}/billing/balance`}
-            chevron={false}
-            description="不含平台卡券"
-            value="200.00"
-            unit="RMB"
-            valueTone="strong"
-          />
-          <ShellPanelRow
-            icon="receipt"
-            label="本月账单"
-            href={`${TENANT_CONSOLE}/billing/invoices`}
-            chevron={false}
-            description="2026/09"
-            value="100.00"
-            unit="RMB"
-            valueTone="strong"
-          />
-        </ShellPanelSection>
-        <ShellPanelSection>
-          <ShellPanelRow
-            icon="buildings"
-            label="租户信息"
-            href={`${TENANT_CONSOLE}/profile`}
-            description="查看资料与认证"
-          />
-          <ShellPanelRow
-            icon="arrow-left-right"
-            label="切换租户"
-            href={`${TENANT_CONSOLE}/switch`}
-            description="切换租户、工作空间"
-          />
-        </ShellPanelSection>
-      </ShellPanelSurface>
-
-      {/*
-       * 与 TenantPanel 并排的 UserPanel（Figma 190:603）：直接用 DS 的
-       * `ShellUserPanel` 组件，内容与 ShellChrome 页同一份（useFigmaUserPanel）。
-       * 两块对照看，面板原语在两种主体（组织 / 人）上是否一致一眼可见。
-       */}
-      <ShellUserPanel {...userPanel} />
+      {(["management", "product"] as const).map((mode) => {
+        const props = {
+          ...shared,
+          summary:
+            mode === "management" ? (
+              <ShellPanelSection title="账单">
+                <ShellPanelRow
+                  icon="wallet"
+                  label="账户余额"
+                  description="不含平台卡券"
+                  value="200.00"
+                  unit="RMB"
+                  valueTone="strong"
+                  href={`${TENANT_CONSOLE}/billing/balance`}
+                  chevron={false}
+                />
+                <ShellPanelRow
+                  icon="receipt"
+                  label="本月账单"
+                  description="2026/12"
+                  value="100.00"
+                  unit="RMB"
+                  valueTone="strong"
+                  href={`${TENANT_CONSOLE}/billing/invoices`}
+                  chevron={false}
+                />
+              </ShellPanelSection>
+            ) : undefined,
+          actions: (
+            <>
+              {mode === "product" ? (
+                <ShellPanelRow
+                  icon="squares-four"
+                  label="应用中心"
+                  href="#applications"
+                />
+              ) : null}
+              <ShellPanelRow
+                icon="buildings"
+                label="租户信息"
+                href={`${TENANT_CONSOLE}/profile`}
+              />
+              {switchScopeEntry}
+            </>
+          ),
+        };
+        return (
+          <div
+            key={mode}
+            className="flex min-w-0 flex-col items-start gap-md"
+            data-resource-panel-mode={mode}
+          >
+            <p className="text-title-default">
+              {mode === "management"
+                ? "管理版 · 资源与账单"
+                : "产品版 · 资源与自定义入口"}
+            </p>
+            <ShellResourceMenu
+              {...props}
+              trigger={{
+                icon: "buildings",
+                ...(organization ? { logoSrc: brandMark.src } : {}),
+                label: userPanel.user.scope.label,
+                contextLabel: workspaceName,
+                ariaLabel:
+                  mode === "management"
+                    ? "打开管理租户面板"
+                    : "打开产品租户面板",
+              }}
+            />
+            <ShellResourcePanel {...props} />
+          </div>
+        );
+      })}
+      <div className="flex min-w-0 flex-col gap-md">
+        <p className="text-title-default">用户面板</p>
+        <ShellUserPanel {...userPanel} />
+      </div>
     </div>
   );
 }
@@ -5055,33 +4876,66 @@ function ShellPanelDemo() {
 function IdentityInfoDemo() {
   return (
     <div className="flex flex-col gap-lg">
-      <div className="grid gap-sm sm:grid-cols-2">
-        <div className="flex flex-col gap-xs">
+      <div className="grid grid-cols-1 gap-sm sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
-            TenantInfo_simple
+            独立模式 · 租户
           </span>
-          <TenantInfoSimple name="Tenant Name" tenantId="T-2222888885" />
+          <TenantIdentity
+            name="Tenant Name"
+            logoSrc={brandMark.src}
+            secondary="组织 · 默认工作区"
+            href="#tenant-details"
+          />
         </div>
-        <div className="flex flex-col gap-xs">
+        <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
-            UserInfo_simple
+            独立模式 · 用户
           </span>
-          <UserInfoSimple name="User Name" phone="18022228888" />
+          <UserIdentity
+            name="Stone"
+            online
+            secondary="默认头像 · 在线"
+            href="#user-details"
+          />
+          <UserIdentity
+            name="小影"
+            secondary="设计协作"
+            avatarSrc={agentAvatarSrc}
+            href="#user-xiaoying"
+          />
+          <UserIdentity
+            name="离线用户"
+            secondary="默认头像 · 离线"
+            online={false}
+            href="#user-offline"
+          />
         </div>
       </div>
       <div className="flex flex-col gap-sm">
         <span className="text-label-small text-muted-foreground">
-          Oneline · md / sm
+          嵌入行模式 · 上行：上传／默认头像与Logo；下行：DS系统图标；整体链接
         </span>
         <p className="text-body">
-          Tenant <TenantInfoOneline name="Tenant Name" /> and User{" "}
-          <UserInfoOneline name="User Name" /> remain available in the 24px
-          identity row.
+          Tenant{" "}
+          <TenantIdentityInline
+            name="Tenant Name"
+            logoSrc={brandMark.src}
+            href="#tenant-details"
+          />{" "}
+          and User{" "}
+          <UserIdentityInline name="Stone" online href="#user-details" /> and{" "}
+          <UserIdentityInline
+            name="小影"
+            avatarSrc={agentAvatarSrc}
+            href="#user-xiaoying"
+          />{" "}
+          keep the avatar within one text line.
         </p>
         <p className="text-body">
-          Tenant <TenantInfoOneline name="Tenant Name" size="sm" /> and User{" "}
-          <UserInfoOneline name="User Name" size="sm" /> stay aligned with body
-          text.
+          Tenant <TenantIdentityInline name="Tenant Name" markMode="icon" /> and
+          User <UserIdentityInline name="小影" markMode="icon" /> stay aligned
+          with body text.
         </p>
       </div>
     </div>
@@ -5140,7 +4994,6 @@ function ShellSidebarNavDemo() {
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
           isActive={(href) => href === "/service-monitor"}
-          storageKeyPrefix="preview"
           sections={[
             {
               title: "运行保障",
@@ -5166,5 +5019,322 @@ function ShellSidebarNavDemo() {
         />
       </ShellSidebarFrame>
     </div>
+  );
+}
+
+function ControlledShellDemo() {
+  const [query, setQuery] = React.useState("");
+  const [selected, setSelected] = React.useState("");
+  return (
+    <div className="flex w-full flex-col gap-md">
+      <ShellSearchField
+        value={query}
+        label="Find"
+        closeLabel="Close"
+        onChange={setQuery}
+        onClose={() => setQuery("")}
+        onSubmit={() => setSelected(query)}
+      />
+      <ShellSearchResults
+        title="Results"
+        items={query ? [{ id: "result", label: query }] : []}
+        onSelect={() => setSelected(query)}
+      />
+      <p className="text-body-small">{selected || "No selection"}</p>
+      <ShellScrollFeedback
+        visible={false}
+        atEnd={false}
+        endLabel="End"
+        scrollLabel="Down"
+        onScroll={() => {}}
+      />
+      <p className="text-body-small">
+        Viewport feedback is exercised in the controlled-shell browser fixture;
+        hidden here to avoid overlaying the preview page.
+      </p>
+    </div>
+  );
+}
+
+function StandardActionMenuDemo() {
+  const [lastAction, setLastAction] = React.useState("尚未操作");
+  const items = [
+    {
+      id: "view",
+      label: "查看详情",
+      icon: "eye" as const,
+      group: "access",
+      href: "#c-ActionMenu",
+    },
+    {
+      id: "open",
+      label: "在新窗口打开",
+      icon: "external-link" as const,
+      group: "access",
+      href: "https://base-ui.com/react/components/menu",
+      target: "_blank" as const,
+    },
+    {
+      id: "edit",
+      label: "编辑",
+      icon: "edit" as const,
+      group: "modify",
+      onSelect: () => setLastAction("编辑"),
+    },
+    {
+      id: "rename",
+      label: "重命名",
+      icon: "text-t" as const,
+      group: "modify",
+      onSelect: () => setLastAction("重命名"),
+    },
+    {
+      id: "copy",
+      label: "复制",
+      icon: "copy" as const,
+      group: "share",
+      onSelect: () => setLastAction("复制"),
+    },
+    {
+      id: "duplicate",
+      label: "创建副本",
+      icon: "copy" as const,
+      group: "share",
+      onSelect: () => setLastAction("创建副本"),
+    },
+    {
+      id: "copy-link",
+      label: "复制链接",
+      icon: "link" as const,
+      group: "share",
+      onSelect: () => setLastAction("复制链接"),
+    },
+    {
+      id: "up",
+      label: "上移",
+      icon: "arrow-up" as const,
+      group: "order",
+      onSelect: () => setLastAction("上移"),
+    },
+    {
+      id: "down",
+      label: "下移",
+      icon: "arrow-down" as const,
+      group: "order",
+      disabled: true,
+      hint: "已位于末尾",
+    },
+    {
+      id: "top",
+      label: "移至顶部",
+      icon: "arrow-line-up" as const,
+      group: "order",
+      onSelect: () => setLastAction("移至顶部"),
+    },
+    {
+      id: "bottom",
+      label: "移至底部",
+      icon: "arrow-line-down" as const,
+      group: "order",
+      onSelect: () => setLastAction("移至底部"),
+    },
+    {
+      id: "pin",
+      label: "置顶",
+      icon: "push-pin" as const,
+      group: "pin",
+      onSelect: () => setLastAction("置顶"),
+    },
+    {
+      id: "archive",
+      label: "归档",
+      icon: "archive" as const,
+      group: "lifecycle",
+      onSelect: () => setLastAction("归档"),
+    },
+    {
+      id: "delete",
+      label: "删除",
+      icon: "trash" as const,
+      group: "danger",
+      danger: true as const,
+      confirm: {
+        verb: "删除",
+        target: "示例条目",
+        consequence: "删除后无法恢复。",
+        onConfirm: () => {
+          setLastAction("删除");
+        },
+      },
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-md">
+      <Row label="标准操作 · 默认无组名，保留组间分隔线">
+        <ActionMenu
+          label="标准操作菜单"
+          externalLabel="在新窗口打开"
+          items={items}
+        />
+      </Row>
+      <Row label="可选组名 · 相同条目、顺序和图标">
+        <ActionMenu
+          label="有组名的标准操作菜单"
+          externalLabel="在新窗口打开"
+          groupLabels={{
+            access: "访问",
+            modify: "修改",
+            share: "复制与共享",
+            order: "排序",
+            pin: "固定",
+            lifecycle: "生命周期",
+            danger: "危险操作",
+          }}
+          items={items}
+        />
+      </Row>
+      <p role="status" className="text-body-small text-muted-foreground">
+        最近操作：{lastAction}
+      </p>
+    </div>
+  );
+}
+
+function PeriodSelectionDemo() {
+  const [period, setPeriod] = React.useState("month");
+  return (
+    <SegmentedControl
+      appearance="joined"
+      ariaLabel="周期"
+      value={period}
+      onChange={setPeriod}
+      items={[
+        { value: "day", label: "日" },
+        { value: "week", label: "周" },
+        { value: "month", label: "月" },
+        { value: "quarter", label: "季" },
+        { value: "year", label: "年" },
+      ]}
+    />
+  );
+}
+function WorkspaceDeletionDemo() {
+  return (
+    <DestructiveButton
+      confirm={{
+        verb: "删除",
+        target: "工作空间 demo-workspace",
+        titleTemplate: "{verb}{target}？",
+        consequence: "工作空间及其全部成员授权将立即失效，且不可恢复。",
+        confirmation: {
+          value: "demo-workspace",
+          label: "输入工作空间 code 以确认",
+          description: "请输入 demo-workspace，区分大小写。",
+        },
+        cancelLabel: "取消",
+        blockedHint: "请准确输入工作空间 code",
+        onConfirm: () => undefined,
+      }}
+    >
+      删除工作空间
+    </DestructiveButton>
+  );
+}
+
+function InputSuggestionDemo({
+  kind,
+}: {
+  kind: "input" | "group" | "textarea";
+}) {
+  const [value, setValue] = React.useState("");
+  const [submitted, setSubmitted] = React.useState<string | null>(null);
+  const suggestion =
+    kind === "group"
+      ? "1280.00"
+      : kind === "textarea"
+        ? "本工作空间用于团队协作与资料管理。"
+        : "如影工作空间";
+  const field = useInputSuggestion({
+    value,
+    onValueChange: setValue,
+    suggestion,
+  });
+  const id = `suggestion-${kind}`;
+  return (
+    <form
+      data-slot="input-suggestion-demo"
+      data-kind={kind}
+      className="flex w-full min-w-0 flex-col gap-xs"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setSubmitted(String(data.get("suggested") ?? ""));
+      }}
+    >
+      <Label htmlFor={id}>
+        待接纳建议 ·{" "}
+        {kind === "textarea"
+          ? "多行"
+          : kind === "group"
+            ? "金额输入组"
+            : "单行"}
+      </Label>
+      <InputGroup>
+        {kind === "textarea" ? (
+          <InputGroupTextarea
+            id={id}
+            name="suggested"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+          />
+        ) : kind === "group" ? (
+          <InputGroupInput
+            id={id}
+            name="suggested"
+            type="number"
+            inputMode="decimal"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+          />
+        ) : (
+          <Input
+            id={id}
+            name="suggested"
+            {...field.inputProps}
+            aria-describedby={`${id}-hint`}
+            className="min-w-0 flex-1 border-0 shadow-none focus-visible:ring-0"
+          />
+        )}
+        <InputGroupAddon
+          align={kind === "textarea" ? "block-end" : "inline-end"}
+        >
+          <InputGroupButton
+            type="button"
+            disabled={!field.canAccept}
+            aria-label="接纳建议"
+            onClick={field.acceptSuggestion}
+          >
+            <Icon name="arrow-right" size="sm" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+      <p id={`${id}-hint`} className="text-body-small text-muted-foreground">
+        {value
+          ? "已填入，可修改或直接提交。"
+          : "建议尚未写入；按 → 或点击箭头接纳，也可直接输入。"}
+      </p>
+      <div className="flex items-center gap-sm">
+        <Button type="submit" variant="outline">
+          验证提交值
+        </Button>
+        <output className="text-body-small" aria-live="polite">
+          {submitted === null
+            ? "尚未提交"
+            : submitted === ""
+              ? "提交值为空，建议未自动提交"
+              : `提交值：${submitted}`}
+        </output>
+      </div>
+    </form>
   );
 }

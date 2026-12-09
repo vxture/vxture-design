@@ -13,6 +13,8 @@
  */
 
 import * as React from "react";
+import { Input as InputPrimitive } from "@base-ui/react/input";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import {
   controlHeight,
@@ -25,7 +27,7 @@ import {
 } from "../../../styles/recipes";
 
 export interface InputProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
+  DSBaseProps<InputPrimitive.Props>,
   "size"
 > {
   readonly size?: ControlSize;
@@ -38,14 +40,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) {
     return (
-      <input
+      <InputPrimitive
         ref={ref}
         type={type}
         size={htmlSize}
         data-size={size}
         data-slot="input"
         className={cn(
-          "flex w-full min-w-0 rounded-md border border-control-border",
+          "flex w-full min-w-0 rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis",
           // 底色透明：输入框要贴着所在表面（卡片上是卡片色，页面上是页面色）。
           // 暗色下给一层浅填充，否则纯描边框在深底上几乎看不见。
           "bg-transparent shadow-raised dark:bg-input/30",
@@ -54,7 +56,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           controlValue[size],
           controlMobileValue[size],
           "max-md:leading-tight text-foreground placeholder:text-muted-foreground",
-          "file:inline-flex file:border-0 file:bg-transparent file:text-label file:text-foreground",
+          "file:inline-flex file:border-0 file:bg-transparent file:text-label-lg file:text-foreground",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

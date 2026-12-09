@@ -27,11 +27,12 @@
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
-import { buttonVariants } from "../../base/form/Button";
+import { Button, buttonVariants } from "../../base/form/Button";
+import { Input } from "../../base/form/Input";
+import { Field, FieldLabel, FieldDescription } from "../../base/form/Field";
 import { Banner } from "../../base/feedback/Banner";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -89,6 +90,12 @@ export interface DestructiveConfirm {
   readonly consequence: string;
   /** 前置条件。任一条 `met: false` 则确认按钮禁用，并在列表里标出是哪条。 */
   readonly preconditions?: readonly DestructivePrecondition[];
+  /** Optional exact target/code confirmation, selected by product risk policy. */
+  readonly confirmation?: {
+    readonly value: string;
+    readonly label: string;
+    readonly description?: string;
+  };
   /**
    * 标题拼法。默认 `"{verb}{target}？"`，即 05 §46 的中文句式。
    *
@@ -131,12 +138,18 @@ function ConfirmDestructive({
   target,
   consequence,
   preconditions,
+  confirmation,
   titleTemplate = "{verb} {target}?",
   cancelLabel = "Cancel",
   pendingLabel = "Working…",
   blockedHint = "Preconditions not met — resolve the items marked above first.",
   onConfirm,
 }: ConfirmDestructiveProps) {
+  const [typed, setTyped] = React.useState("");
+  const confirmationId = React.useId();
+  React.useEffect(() => {
+    setTyped("");
+  }, [open, confirmation?.value, target]);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const running = React.useRef(false);
@@ -144,7 +157,10 @@ function ConfirmDestructive({
     if (!open) setError(null);
   }, [open]);
 
-  const blocked = preconditions?.some((item) => !item.met) ?? false;
+  const blocked =
+    (preconditions?.some((item) => !item.met) ?? false) ||
+    (confirmation !== undefined &&
+      (!confirmation.value || typed !== confirmation.value));
 
   /* 只替换这两个槽位，不引模板引擎：多出来的花括号原样留着，调用方看得见自己
      写错了。静默吞掉未知槽位会让 "{verb} {targt}?" 这种笔误变成没有对象的标题。 */
@@ -154,7 +170,7 @@ function ConfirmDestructive({
 
   const handleConfirm = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      /* Radix 的 Action 默认是关闭触发器。异步落锤要等结果才能决定关不关，
+      /* Base UI 的 Action 默认是关闭触发器。异步落锤要等结果才能决定关不关，
          所以拦掉它的默认关闭，开合完全由本件的 open 受控。 */
       event.preventDefault();
       if (blocked || running.current) return;
@@ -182,11 +198,14 @@ function ConfirmDestructive({
   return (
     <AlertDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
         /* 处理中不许关：落锤已经发出去了，这时候关掉对话框等于让用户以为
            自己取消了。Esc 与遮罩在 AlertDialog 上本来就不关，这里挡的是
            取消钮与程序化关闭。 */
-        if (pending) return;
+        if (running.current) {
+          details.cancel();
+          return;
+        }
         onOpenChange(next);
       }}
     >
@@ -230,12 +249,38 @@ function ConfirmDestructive({
             ))}
           </ul>
         ) : null}
+        {confirmation ? (
+          <Field>
+            <FieldLabel htmlFor={confirmationId}>
+              {confirmation.label}
+            </FieldLabel>
+            <Input
+              id={confirmationId}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              disabled={pending}
+              autoComplete="off"
+              spellCheck={false}
+              aria-describedby={
+                confirmation.description
+                  ? `${confirmationId}-description`
+                  : undefined
+              }
+            />
+            {confirmation.description ? (
+              <FieldDescription id={`${confirmationId}-description`}>
+                {confirmation.description}
+              </FieldDescription>
+            ) : null}
+          </Field>
+        ) : null}
         {error ? <Banner tone="danger" title={error} /> : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>
             {cancelLabel}
           </AlertDialogCancel>
-          <AlertDialogAction
+          <Button
+            variant="destructive-strong"
             className={buttonVariants({ variant: "destructive-strong" })}
             disabled={blocked || pending}
             /* 禁用态说清楚为什么——一个灰着的确认钮不给理由，用户只会反复点它。 */
@@ -243,7 +288,7 @@ function ConfirmDestructive({
             onClick={handleConfirm}
           >
             {pending ? pendingLabel : verb}
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -17,7 +17,7 @@
  */
 
 import { useMemo, useState } from "react";
-import type { PageSizeChoice } from "../components/base/navigation/Pagination";
+import type { PageSizeChoice } from "../components/composite/data/DataPagination";
 
 /** 缺省每页条数（owner 2026-09-25）。 */
 const DEFAULT_PAGE_SIZE = 20;

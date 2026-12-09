@@ -4,10 +4,17 @@
     "noEmit": true,
     "jsx": "preserve",
     "lib": ["DOM", "DOM.Iterable", "ES2023"],
-    "plugins": [{ "name": "next" }],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "paths": {
       "@/*": ["./src/*"],
-      "@vxture/design-system": ["../design-system/src/client.ts"]
+      "@vxture/design-system": ["../design-system/src/client.ts"],
+      "@vxture/design-ui": ["../design-ui/src/index.ts"],
+      "@vxture/design-ui/styles": ["../design-ui/src/styles/recipes.ts"],
+      "@vxture/design-tokens": ["../design-tokens/src/index.ts"]
     },
     "allowJs": true,
     "incremental": true,

@@ -28,6 +28,7 @@
 
 "use client";
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
@@ -64,8 +65,13 @@ export function FieldTier({
   const [open, setOpen] = React.useState(defaultOpen ?? tier !== "advanced");
 
   const header = (
-    <div className="flex flex-col gap-2xs text-left">
-      <span className="flex items-center gap-2xs text-label text-foreground">
+    <div className="flex min-w-0 flex-col gap-2xs text-left">
+      <span
+        className={cn(
+          "flex items-center gap-2xs text-foreground",
+          textRoles.panelTitle,
+        )}
+      >
         {collapsible ? (
           <Icon
             name={open ? "chevron-down" : "chevron-right"}
@@ -75,14 +81,12 @@ export function FieldTier({
         ) : null}
         {title ?? TIER_LABEL[tier]}
       </span>
-      {hint ? (
-        <span className="text-body-small text-muted-foreground">{hint}</span>
-      ) : null}
+      {hint ? <span className={textRoles.description}>{hint}</span> : null}
     </div>
   );
 
   return (
-    <section className={cn("flex flex-col gap-md", className)}>
+    <section className={cn("flex w-full min-w-0 flex-col gap-md", className)}>
       {collapsible ? (
         /* `type="button"`：这一件基本只出现在 `<form>` 里，不写死类型的话点一下
            就是提交——一个展开动作把表单交了出去。 */

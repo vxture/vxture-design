@@ -4,16 +4,16 @@
  * @layer Presentation
  * @category Components - Pattern
  *
- * 读数固定取原子字号 xl（20px），不占用 heading / title 语义角色——指标卡成排
+ * Values use semantic heading-lg (20px in default preference); cards align consistently.
+ * 指标卡成排
  * 出现，大展示字会让四张卡各自都在喊。读数不是标题，落在 `<span>` 上。
  *
  * **尺寸按头部统计定**（owner 2026-08-06，取自 service-monitor 的既有实现）：
  * 内边距 16/24 而非 32/32。这类卡永远是"页头下面那一排"，占地小才排得开；
  * 此前的大内边距没有任何调用点真正需要，留着只会让一排卡把首屏吃掉。
  *
- * **图标纵向居中**，不是顶对齐。卡是两行且两行不等高（标签 14 / 读数 20），
- * 顶对齐时图标咬住第一行、重心压在上半部；居中之后图标中线与两行整体的中线
- * 重合。**这个平衡只在两行时成立**——再加第三行就要重新判断。
+ * 功能图标与标签区域顶部对齐；读数和增量优先同行、底部对齐，空间不足时自然换行。
+ * 装饰底纹独立居中，不参与内容布局。
  *
  * 右侧一枚极浅的柱状图底纹，说明"这里是统计数字"。装饰而已：`aria-hidden`、
  * 不接指针事件。带图标的卡用静图，不带图标的卡用动图——底纹与图标是同一个
@@ -103,6 +103,7 @@ function MetricCard({
 }: MetricCardProps) {
   return (
     <Card
+      data-slot="metric-card"
       className={cn(
         "relative overflow-hidden border-t-medium py-md",
         toneEdgeClasses[tone],
@@ -121,7 +122,7 @@ function MetricCard({
         )}
       />
       <CardContent className="relative flex flex-col px-lg">
-        <div className="flex items-center gap-md">
+        <div className="flex items-start gap-md">
           {/* 图标在左、不套填充块：右侧的填充图标块会和读数抢视觉重心，
               而一排卡片并列时，左侧对齐的图标本身就是分组线索。 */}
           {icon ? (
@@ -132,42 +133,47 @@ function MetricCard({
               className="shrink-0"
             />
           ) : null}
-          <div className="flex min-w-0 flex-col gap-xs">
-            <span className="flex min-w-0 items-center gap-xs text-label text-muted-foreground">
+          <div className="flex min-w-0 flex-1 flex-col gap-xs">
+            <span className="flex min-w-0 items-center gap-xs text-label-lg text-muted-foreground">
               <span className="truncate">{label}</span>
               {help ? (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-default"
                   aria-label={help}
                   title={help}
                   className="shrink-0"
                 >
-                  <Icon name="help" size="xs" aria-hidden="true" />
+                  <Icon name="help" size="sm" aria-hidden="true" />
                 </Button>
               ) : null}
             </span>
-            <div className="flex flex-wrap items-center gap-sm">
-              {/* 读数继承整卡语气色（admin 的读数即语气色本体）；neutral 档的
-                  继承色是 muted-foreground，读数会跟标签一个灰，退回 foreground。 */}
-              <span
-                className={cn(
-                  "text-xl font-bold",
-                  tone === "neutral" && "text-foreground",
-                )}
+            <div className="flex min-w-0 flex-col items-start gap-xs">
+              <div
+                className="flex min-w-0 flex-wrap items-end gap-xs"
+                data-slot="metric-value-row"
               >
-                {value}
-              </span>
-              {trend ? (
-                <StatusBadge tone={trendTone}>{trend}</StatusBadge>
-              ) : null}
-              {/* 标跟随整卡语气：一排卡片里，标的颜色是"属于哪张卡"的线索，
+                {/* 读数继承整卡语气色（admin 的读数即语气色本体）；neutral 档的
+                  继承色是 muted-foreground，读数会跟标签一个灰，退回 foreground。 */}
+                <span
+                  className={cn(
+                    "text-heading-lg break-words",
+                    tone === "neutral" && "text-foreground",
+                  )}
+                >
+                  {value}
+                </span>
+                {trend ? (
+                  <StatusBadge tone={trendTone}>{trend}</StatusBadge>
+                ) : null}
+                {/* 标跟随整卡语气：一排卡片里，标的颜色是"属于哪张卡"的线索，
                   各自独立着色会把这条线索打散。 */}
-              {tags?.map((tag, index) => (
-                <StatusBadge key={index} tone={tone}>
-                  {tag}
-                </StatusBadge>
-              ))}
+                {tags?.map((tag, index) => (
+                  <StatusBadge key={index} tone={tone}>
+                    {tag}
+                  </StatusBadge>
+                ))}
+              </div>
               {description ? (
                 <span className="min-w-0 text-body-small text-muted-foreground">
                   {description}

@@ -54,18 +54,22 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 
 ## 3. 排版角色
 
-六族十五个角色，每个角色包含 family / size / weight / line-height / letter-spacing 五项属性。字号三档如下：
+六族二十一个主角色，每个角色包含 family / size / weight / line-height / letter-spacing。各档按从小到大列出；每个三元组对应 Small / Default / Large 字号偏好（px）。
 
-| 族       | 角色                                    | Small / Default / Large（px）             |
-| -------- | --------------------------------------- | ----------------------------------------- |
-| display  | `xs` / `sm` / `md` / `lg`               | 24/30/36 · 36/48/60 · 48/60/72 · 60/72/96 |
-| heading  | `1` / `2` / `3`                         | 16/18/20 · 14/16/18 · 12/14/16            |
-| body     | `body-large` / `body` / `body-small`    | 14/16/18 · 12/14/16 · 10/12/14            |
-| label    | `label` / `label-small` / `label-micro` | 12/14/16 · 10/12/14 · 10/10/12            |
-| code     | `code`                                  | 10/12/14                                  |
-| overline | `overline`                              | 9/10/12                                   |
+| 族      | 角色（从小到大）            | Small / Default / Large 字号                         |
+| ------- | --------------------------- | ---------------------------------------------------- |
+| display | xs / sm / default / lg / xl | 24/30/36 · 30/36/48 · 36/48/60 · 48/60/72 · 60/72/96 |
+| heading | sm / default / lg / xl      | 14/16/18 · 16/18/20 · 18/20/24 · 20/24/30            |
+| title   | sm / default / lg           | 12/12/14 · 12/14/16 · 14/16/18                       |
+| body    | sm / default / lg           | 12/12/14 · 12/14/16 · 14/16/18                       |
+| label   | sm / default / lg           | 12/12/12 · 12/12/14 · 12/14/16                       |
+| code    | sm / default / lg           | 12/12/12 · 12/12/14 · 12/14/16                       |
 
-字号模式由 `vx-font-small/default/large` 控制。`label-micro` 在 Small 模式下锁在 10px，供 16px 高的极小控件；9px 只用于眉标等短信息，正文与结构标题不进入 9–10px。
+字号模式由 `vx-font-small/default/large` 控制，独立于密度。Heading/Title/Body/Label 同用 sans；Code 使用 mono。Title/Body 同档字号与行高相同，字重分别 600/400。Heading 和 Title 使用 600；Label 使用 500。
+
+默认偏好行高：Display xs/sm/default/lg/xl = 40/44/56/72/84；Heading sm/default/lg/xl = 24/26/28/32；Title、Body sm/default/lg = 20/22/24；Label sm/default/lg = 16/16/20；Code sm/default/lg = 20/20/22。其余偏好完整映射由 typography-policy.mjs 生成，不额外叠加 CJK 行高。
+
+旧角色保留兼容别名，不是第二套规格：heading-1→heading-default、heading-2→heading-sm、heading-3→title-default；body/body-large/body-small→body-default/lg/sm；label→label-default，label-small→label-default，label-micro→label-sm；code→code-default；overline→label-sm。新引用使用完整新角色名。普通控件显式引用 label-lg，默认偏好仍为 14px；label-default 是 12px 元信息。
 
 ## 4. 间距与控件高度
 
@@ -77,7 +81,7 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 | row `space-row-*`         | `sm` 48 / `md` 56 / `lg` 64 / `xl` 80 / `2xl` 96 / `3xl` 112 / `4xl` 128                                                               |
 | control `space-control-*` | `xs` 24 / `sm` 28 / `md` 32 / `lg` 40 / `xl` 48 / `2xl` 56 / `3xl` 64                                                                  |
 
-只读注记使用独立badge族：xs/sm/md/lg/xl=16/20/24/28/32px。通用单行交互控件的默认内容映射为：`xs/sm=label-small/12px/icon-12`、`md/lg=label/14px/icon-16`、`xl=body-large/16px/icon-20`；字号仍随Small/Default/Large偏好变化。
+只读注记使用独立badge族：xs/sm/md/lg/xl=16/20/24/28/32px。通用单行交互控件的默认内容映射为：`xs/sm=label-small/12px/icon-12`、`default(md)/lg=label-lg/14px/icon-16`、`xl=body-large/16px/icon-20`；字号仍随Small/Default/Large偏好变化。
 
 密度三档（`.density-compact/default/comfortable`）只作用于 inset 与 row，按档位平移而非等比缩放；控件高度是独立尺寸轴：
 
@@ -159,3 +163,13 @@ T2 是唯一公开 token 契约（T1 禁引，见 [`01-usage.md`](./01-usage.md)
 | `max-w-panel-*`   | `sm` 448（确认框）/ `md` 512（默认对话框）/ `lg` 672（宽对话框）（px）                                                                     |
 
 断点用 Tailwind 变体（`sm:`…`2xl:`）与 DS 扩展档（`xs:` / `3xl:` / `4xl:` / `5xl:`）；业务 CSS 不得在 media query 中复制 `640px` 等断点值。
+
+表格列宽属于稳定布局轴，不随密度变：table-col-fixed/actions = 64/128px，内容下限 table-col-xs/sm/md/lg = 120/140/160/200px。table-inset固定16px，保证32px操作目标与64px功能列在所有密度下兼容。数字块以当前加载行的最大格式化文本实测宽度统一，数据、字体加载和字号偏好变化时重新测量；不是固定像素规格，也不改变调用方提供的千分位/币种格式。
+
+### 描边角色修订（2026-12-03，本地候选）
+
+描边不再统一使用深中性轮廓。stroke-subtle为弱分隔（虚线行/字段）；border为容器标准边线；stroke-outline为按钮与分段组轻轮廓；control-border为输入/选择/勾选的可辨识边界；stroke-emphasis为hover强调；ring为品牌焦点；destructive等状态保持独立。明暗主题以各自T1中性阶与10–15%品牌阶在sRGB混合，只有低饱和蓝灰倾向，不把常态边框变成品牌蓝。
+
+Button outline/Toggle outline/偏好分段采用stroke-outline；输入/选择继续control-border，hover仅在非disabled、非focus-within、非invalid时加强，焦点与错误不被hover覆盖。panel与hairline引用共享角色。颜色来源为color-policy.mjs，禁止手改生成CSS。色彩门户#stroke-specimens提供用途和真实控件对照。当前内存压力下未完成浏览器对比度与视觉验收，不能据生成成功声称视觉通过。
+
+2026-12-08对比度审计：文字不得借意图fill充当text。浅色muted-foreground/content-tertiary用neutral600；暗色品牌text/link用brand300、品牌muted-foreground用brand200，避免neutral800卡片和微染背景对比不足。其他意图族沿用默认阶型，品牌作为基于实际色板对比度的明确例外。生成器从color-policy唯一输入派生，不在主题CSS手改。

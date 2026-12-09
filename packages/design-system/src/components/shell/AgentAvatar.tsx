@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@vxture/design-ui";
-import { agentStaticSrc, agentAnimatedSrc } from "./agent-assets";
+import { agentStaticSrc } from "./agent-assets";
 
 export type AgentAvatarSize = "sm" | "md" | "lg" | "xl";
 export interface AgentAvatarProps {
@@ -28,7 +28,7 @@ export function AgentAvatar({
   size = "lg",
   running = false,
   staticSrc = agentStaticSrc,
-  animatedSrc = agentAnimatedSrc,
+  animatedSrc,
   alt = "",
   className,
 }: AgentAvatarProps) {
@@ -40,10 +40,10 @@ export function AgentAvatar({
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
-  const animated = running && motionAllowed;
+  const animated = running && motionAllowed && Boolean(animatedSrc);
   return (
     <img
-      src={animated ? animatedSrc : staticSrc}
+      src={animated && animatedSrc ? animatedSrc : staticSrc}
       alt={alt}
       aria-hidden={alt ? undefined : true}
       width={sizes[size]}
@@ -58,3 +58,6 @@ export function AgentAvatar({
     />
   );
 }
+
+/** Shared personalized AI-avatar source for image-based identity components. */
+export { agentStaticSrc as agentAvatarSrc } from "./agent-assets";

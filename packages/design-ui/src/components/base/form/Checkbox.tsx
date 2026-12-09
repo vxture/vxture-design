@@ -15,16 +15,17 @@
  */
 
 import * as React from "react";
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { interactive, invalid } from "../../../styles/recipes";
 
-export interface CheckboxProps extends React.ComponentPropsWithoutRef<
-  typeof CheckboxPrimitive.Root
+export interface CheckboxProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
 > {}
 
-export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
+export const Checkbox = React.forwardRef<HTMLElement, CheckboxProps>(
   function Checkbox({ className, ...props }, ref) {
     return (
       <CheckboxPrimitive.Root
@@ -38,11 +39,9 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
           interactive,
           invalid,
           "disabled:cursor-not-allowed",
-          // ⚠ 用 `data-[state=checked]` 而非上游 radix 模板里的 `data-checked`：
-          //   Radix 实际发的属性是 `data-state="checked"`，`data-checked` 编译得出
-          //   类名但永远匹配不上——勾选后没有填充色，且不报错。
-          "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-          "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
+          // Base UI checked and indeterminate states have separate attributes.
+          "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground",
+          "data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground",
           className,
         )}
         {...props}
@@ -55,12 +54,12 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
           <Icon
             name="check"
             size={12}
-            className="group-data-[state=indeterminate]:hidden"
+            className="group-data-indeterminate:hidden"
           />
           <Icon
             name="minus"
             size={12}
-            className="hidden group-data-[state=indeterminate]:block"
+            className="hidden group-data-indeterminate:block"
           />
         </CheckboxPrimitive.Indicator>
       </CheckboxPrimitive.Root>
@@ -68,4 +67,4 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(
   },
 );
 
-Checkbox.displayName = CheckboxPrimitive.Root.displayName;
+Checkbox.displayName = "Checkbox";

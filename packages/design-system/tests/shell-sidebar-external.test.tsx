@@ -51,7 +51,6 @@ function renderNav(
       collapsed={collapsed}
       onToggleCollapsed={() => {}}
       isActive={() => false}
-      storageKeyPrefix="test-nav"
     />,
   );
 }
