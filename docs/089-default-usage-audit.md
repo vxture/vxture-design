@@ -111,3 +111,7 @@ BI01宽松密度复核：移除图片之间强制最小gap，仅用justify-betwe
 ## HL01 标题族统一左右分栏（2026-12-09）
 
 用户要求1–4级标题及有描述/无描述/无图标三个示例统一布局与操作区。ViewHeader与SectionHeader改为共同HeaderContent私有底座：外层先分左侧内容与右侧操作，左侧内部再排装饰图标与标题/描述，右侧始终与左侧内容底部对齐；窄屏操作换行并靠右。描述不再跨外层grid独立占行，不再按是否有描述切换操作区对齐规则。标题family/level、默认图标尺寸及文字配方保持组件自身定义，无调用方尺寸例外。补齐二级、四级预览的操作按钮与竖三点入口；七个示例纳入54组组合验收，检查左右列不重叠、宽屏底部对齐、窄屏操作位于内容下方。新增例外0。最终同SHA构建和预览证据另验。
+
+## FC01 Framework消费标准配方（2026-12-09）
+
+Framework展示站验证发现自建Launcher与Header视觉覆盖未消费DS标准。Framework迁用ShellHeader/ShellLauncher/ShellResourceMenu默认组件，DS资源面板在resources为空时不输出空资源Section，允许宿主在summary提供unknown/unlimited等受控资源状态；避免空段留白，新增回归验证。无字号/图标/宽度例外。最终构建与Framework交互证据另验。

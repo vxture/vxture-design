@@ -1303,3 +1303,16 @@ it("panel identity copy shares title-default and body-default typography", () =>
     container.querySelector('[data-slot="identity-secondary"]'),
   ).toHaveClass("text-body-default");
 });
+
+it("resource summaries omit the resource section when the host supplies only summary content", () => {
+  render(
+    <ShellResourcePanel
+      header={{ title: "Scope", lead: "icon", icon: "buildings" }}
+      resources={[]}
+      resourcesTitle="Empty resources"
+      summary={<p>Host resource state</p>}
+    />,
+  );
+  expect(screen.queryByText("Empty resources")).not.toBeInTheDocument();
+  expect(screen.getByText("Host resource state")).toBeInTheDocument();
+});

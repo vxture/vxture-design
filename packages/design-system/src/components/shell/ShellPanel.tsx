@@ -1275,15 +1275,17 @@ function ShellResourcePanelBody({
   return (
     <>
       <ShellPanelHeader {...header} />
-      <ShellPanelSection title={resourcesTitle}>
-        {resources.map((resource, index) => (
-          <ShellPanelMeterRow
-            key={index}
-            {...resource}
-            detailsMode={resource.detailsMode ?? "tooltip"}
-          />
-        ))}
-      </ShellPanelSection>
+      {resources.length > 0 ? (
+        <ShellPanelSection title={resourcesTitle}>
+          {resources.map((resource, index) => (
+            <ShellPanelMeterRow
+              key={index}
+              {...resource}
+              detailsMode={resource.detailsMode ?? "tooltip"}
+            />
+          ))}
+        </ShellPanelSection>
+      ) : null}
       {summary}
       {actions ? <ShellPanelSection>{actions}</ShellPanelSection> : null}
     </>
