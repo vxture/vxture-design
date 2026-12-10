@@ -32,7 +32,10 @@ export interface AccordionItemProps extends DSBaseProps<
 
 export interface AccordionTriggerProps extends DSBaseProps<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
-> {}
+> {
+  /** Independent controls before the trailing expand indicator. Never nested in the trigger. */
+  readonly actions?: React.ReactNode;
+}
 
 export interface AccordionContentProps extends DSBaseProps<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Panel>
@@ -55,27 +58,30 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
 const AccordionTrigger = React.forwardRef<
   HTMLButtonElement,
   AccordionTriggerProps
->(function AccordionTrigger({ className, children, ...props }, ref) {
+>(function AccordionTrigger({ className, children, actions, ...props }, ref) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <div className={cn("grid min-w-0 flex-1 items-center gap-x-md", actions ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]")}>
+    <AccordionPrimitive.Header className="col-span-full row-start-1 grid grid-cols-subgrid">
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          "group flex flex-1 items-center justify-between gap-md rounded-sm py-md",
+          "group col-span-full grid grid-cols-subgrid items-center gap-x-md rounded-sm py-md",
           "text-left text-label-lg",
           interactive,
-          "hover:underline",
+          "hover:[&_[data-slot=accordion-title]]:text-primary-text",
           className,
         )}
         {...props}
       >
-        {children}
+        <span className="col-start-1 min-w-0">{typeof children === "string" || typeof children === "number" ? (
+          <span data-slot="accordion-title">{children}</span>
+        ) : children}</span>
         <Icon
           name="chevron-down"
           size={16}
           aria-hidden="true"
           className={cn(
-            "shrink-0 text-muted-foreground",
+            "col-start-[-2] shrink-0 text-muted-foreground",
             "transition-transform duration-fast ease-standard",
             // Base UI exposes the open state through data-open.
             "group-data-open:rotate-180",
@@ -83,6 +89,8 @@ const AccordionTrigger = React.forwardRef<
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
+    {actions && <div className="relative z-10 col-start-2 row-start-1 flex items-center gap-md">{actions}</div>}
+    </div>
   );
 });
 

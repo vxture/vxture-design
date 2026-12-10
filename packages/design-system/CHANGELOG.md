@@ -232,7 +232,7 @@ Header_website（2226:10298）/ Header_console（682:2224）/ Header_admin
   03-patterns-guide §7.1，preview 新增「PageHeader」四种示例。
 - 两种管理工作台以名称区分：租户用户工作台 Workspace Console（当前租户），平台
   管理工作台 Admin Console（管理员徽标 + 当前域）。
-- 新增示例资源 `assets/examples/product-logo.png`：单产品视角演示用的产品标识，
+- 新增示例资源 `assets/examples/product-mark.png`：单产品视角演示用的产品标识，
   **只是示例**，各产品换成自己的。
 - 与 Figma 的偏差：槽内间距沿用 `ShellHeader` 既有值（Figma 统一 8px）；示例里的
   智能体图标暂用平台标识占位。
@@ -468,10 +468,10 @@ prop，缺省即原行为）。来自 karda（#47）。
 
 - `exports` 新增 `./assets/*` 子路径。`files` 里一直有 `assets`，但 `exports` 没列它
   ——Node 的 exports 一旦声明，未列出的子路径就被封死。实测过：改之前
-  `require.resolve("@vxture/design-system/assets/icons/tenant-default.png")` 是
+  `require.resolve("@vxture/design-system/assets/identity/tenant/default.png")` 是
   `MODULE_NOT_FOUND`，改之后解析得到。**资产随包发出去不等于消费方取得到**，
   monorepo 里读文件系统看得见，装完就断。
-- `assets/icons/tenant-default.png` 换成 512×512（原 128×128）。详情页要按原图看——
+- `assets/identity/tenant/default.png` 换成 512×512（原 128×128）。详情页要按原图看——
   运营得看清用户传的到底是什么（违规图片审核），128 在那个位置会糊。
 
 默认标识由 DS 统一供图（owner 2026-09-16）：全平台与智能体用同一份，不各门户

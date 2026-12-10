@@ -1,3 +1,4 @@
+import { tenantDefaultLogoSrc } from "./tenant-assets";
 /**
  * Two identity recipes: standalone summaries and references embedded in prose.
  * Images/data/destinations belong to the host; this module owns presentation only.
@@ -58,6 +59,7 @@ function IdentityMark({
   icon,
   inline,
   tenant,
+  compact = false,
 }: Readonly<{
   src?: string | null | undefined;
   mode: "image" | "icon";
@@ -65,6 +67,7 @@ function IdentityMark({
   icon: IconName;
   inline: boolean;
   tenant: boolean;
+  compact?: boolean;
 }>) {
   return (
     <span
@@ -73,7 +76,7 @@ function IdentityMark({
       aria-hidden="true"
       className={cn(
         "relative shrink-0",
-        inline ? "block h-[1lh] w-[1lh]" : "block size-media-sm",
+        inline ? "block h-[1lh] w-[1lh]" : compact ? "block size-control-md" : "block size-media-sm",
       )}
     >
       <Avatar
@@ -94,8 +97,10 @@ function IdentityMark({
         >
           {mode === "image" && !tenant ? (
             <AvatarSilhouette online={online} />
+          ) : mode === "image" && tenant ? (
+            <img src={tenantDefaultLogoSrc} alt="" className="size-full object-cover" />
           ) : (
-            <Icon name={icon} className="size-full" />
+            <Icon name={icon} className={compact ? "size-icon-sm" : "size-full"} />
           )}
         </AvatarFallback>
       </Avatar>
@@ -140,7 +145,7 @@ export function IdentityCopy({
       {secondary != null ? (
         <span
           data-slot="identity-secondary"
-          className="flex min-w-0 flex-col gap-2xs text-body-default text-muted-foreground"
+          className="flex min-w-0 flex-col gap-2xs text-body-small text-muted-foreground"
         >
           {secondary}
         </span>
@@ -158,20 +163,22 @@ function Identity({
   mark,
   inline,
   kind,
+  compact = false,
 }: Readonly<
   IdentityBaseProps & {
     secondary?: ReactNode;
     mark: ReactNode;
     inline: boolean;
     kind: "user" | "tenant";
+    compact?: boolean;
   }
 >) {
   const Root = href ? (linkComponent ?? "a") : "span";
   return (
     <Root
       {...(href ? { href } : {})}
-      data-slot={`${kind}-info-${inline ? "inline" : "standalone"}`}
-      data-identity-mode={inline ? "inline" : "standalone"}
+      data-slot={`${kind}-info-${inline ? "inline" : compact ? "compact" : "standalone"}`}
+      data-identity-mode={inline ? "inline" : compact ? "compact" : "standalone"}
       className={cn(
         inline
           ? inlineAppearance
@@ -233,7 +240,7 @@ export function TenantIdentity({
       kind="tenant"
       mark={
         <IdentityMark
-          src={logoSrc}
+          src={logoSrc || tenantDefaultLogoSrc}
           mode={markMode}
           icon={kind === "personal" ? "user" : "buildings"}
           inline={false}
@@ -280,7 +287,7 @@ export function TenantIdentityInline({
       kind="tenant"
       mark={
         <IdentityMark
-          src={logoSrc}
+          src={logoSrc || tenantDefaultLogoSrc}
           mode={markMode}
           icon={kind === "personal" ? "user" : "buildings"}
           inline
@@ -289,4 +296,18 @@ export function TenantIdentityInline({
       }
     />
   );
+}
+
+
+/** Approved compact summary: 32px mark, Title default name and Body small copy. */
+export function UserIdentityCompact({ avatarSrc, online, markMode = "image", ...props }: Readonly<UserIdentityProps>) {
+  return <Identity {...props} inline={false} compact kind="user" mark={
+    <IdentityMark src={avatarSrc} online={online} mode={markMode} icon="user" inline={false} compact tenant={false} />
+  } />;
+}
+
+export function TenantIdentityCompact({ logoSrc, kind = "organization", markMode = "image", ...props }: Readonly<TenantIdentityProps>) {
+  return <Identity {...props} inline={false} compact kind="tenant" mark={
+    <IdentityMark src={logoSrc || tenantDefaultLogoSrc} mode={markMode} icon={kind === "personal" ? "user" : "buildings"} inline={false} compact tenant />
+  } />;
 }

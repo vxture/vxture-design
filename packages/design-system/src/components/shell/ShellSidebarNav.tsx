@@ -319,7 +319,7 @@ function NavItemRow({
         "text-label-lg transition-colors duration-fast ease-standard",
         active
           ? "bg-surface-selected text-primary-text"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          : "text-muted-foreground hover:bg-accent hover:text-primary-text",
       )}
     >
       <NavRail>
@@ -393,7 +393,7 @@ function NavItemRow({
             "absolute right-2xs top-1/2 -translate-y-1/2",
             "inline-flex size-icon-lg items-center justify-center rounded-sm",
             "text-muted-foreground transition-colors duration-fast ease-standard",
-            "hover:bg-accent hover:text-foreground",
+            "hover:bg-accent hover:text-primary-text",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
           )}
         >
@@ -494,7 +494,7 @@ function NavGroupHeader({
         // 焦点环与 outline-none 不在此重复：Button 基类已含配方 `interactive`。
         "flex h-sidebar-group w-full items-center justify-start gap-sidebar px-0 border-none",
         "text-label-small transition-colors duration-fast ease-standard",
-        "text-muted-foreground hover:bg-accent hover:text-foreground",
+        "text-muted-foreground hover:bg-accent hover:text-primary-text",
         "aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
       )}
     >

@@ -1,0 +1,6 @@
+<!-- Export variant of default.svg; runtime colors are owned by DS avatar.css. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <circle cx="50" cy="50" r="50" fill="#EEF3FF" />
+  <circle cx="50" cy="36.7" r="14.9" fill="#4169D8" />
+  <rect x="22.9" y="56.7" width="54.2" height="20.4" rx="10.2" fill="#4169D8" />
+</svg>

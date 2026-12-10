@@ -16,7 +16,7 @@
  */
 
 import * as React from "react";
-import { textRoles, cardVeil, hairline, veil } from "../../../styles/recipes";
+import { textRoles, cardVeil, hairline, veil, type CardAppearance } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
 export type CardSurface = keyof typeof veil;
@@ -24,10 +24,12 @@ export type CardSurface = keyof typeof veil;
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 叠层档位：soft 大面积实体卡 / base 默认 / strong 入口卡。浓淡见 cardVeil。 */
   readonly surface?: CardSurface;
+  /** Brand surface or stronger data surface; colors follow the active DS theme. */
+  readonly appearance?: CardAppearance;
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
-  { className, style, surface = "base", ...props },
+  { className, style, surface = "base", appearance = "default", ...props },
   ref,
 ) {
   return (
@@ -35,7 +37,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(
       ref={ref}
       // 底纹在基座上，基于 Card 的卡片全都继承——卡面不该各长各的。
       // 调用方的 style 后写，需要盖掉底纹时仍然盖得掉。
-      style={{ ...cardVeil(surface), ...style }}
+      style={{ ...cardVeil(surface, appearance), ...style }}
       className={cn(
         "flex flex-col gap-xl py-xl text-foreground",
         veil[surface],

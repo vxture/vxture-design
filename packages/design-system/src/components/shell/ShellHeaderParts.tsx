@@ -53,7 +53,7 @@ export function ShellHeaderMark({
       width={24}
       height={24}
       draggable={false}
-      className="size-icon-lg"
+      className="size-icon-lg object-contain"
     />
   );
   const box = cn(
@@ -219,14 +219,14 @@ export function ShellProductTitle({
           width={24}
           height={24}
           draggable={false}
-          className="size-icon-lg shrink-0"
+          className="size-icon-lg shrink-0 object-contain"
         />
       ) : null}
-      <span className="truncate whitespace-nowrap font-brand text-xl font-semibold text-foreground">
+      <span className="truncate whitespace-nowrap font-brand text-heading-lg font-semibold text-foreground">
         {name}
       </span>
       {type ? (
-        <span className="truncate whitespace-nowrap text-xl font-semibold text-muted-foreground">
+        <span className="truncate whitespace-nowrap text-heading-lg font-semibold text-muted-foreground">
           {type}
         </span>
       ) : null}

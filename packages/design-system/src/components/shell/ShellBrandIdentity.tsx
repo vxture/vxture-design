@@ -1,0 +1,42 @@
+import { platformBrandMarkSrc } from "./platform-brand-assets";
+
+export type ShellBrandRecipe = "public" | "application";
+
+/** Platform identity is owned by DS, never by individual product configuration. */
+export function ShellPlatformBrand({ recipe = "application" }: { readonly recipe?: ShellBrandRecipe } = {}) {
+  return <a data-brand-recipe={recipe} className="vx-identity-brand vx-identity-platform" href="https://ruyin.work" aria-label="Ruyin"><img src={platformBrandMarkSrc} width={24} height={24} alt="" aria-hidden="true" draggable={false} /><span>Ruyin</span></a>;
+}
+
+export interface ShellProductBrandProps {
+  readonly label: string;
+  readonly logoSrc: string;
+  readonly href: string;
+  readonly tag?: string;
+  readonly recipe?: ShellBrandRecipe;
+}
+
+function safeHref(value: string): string {
+  if (!value || value !== value.trim() || /[\s\\\u0000-\u001f\u007f]/.test(value)) throw new Error("Invalid product brand destination");
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid product brand destination");
+  return value;
+}
+
+/** Product supplies identity data only. Geometry, color and typography stay in DS. */
+export function ShellProductBrand({ label, logoSrc, href, tag, recipe = "application" }: ShellProductBrandProps) {
+  if (!label?.trim() || !logoSrc || /[\u0000-\u001f\\]/.test(logoSrc)) throw new Error("Invalid product brand identity");
+  const image = new URL(logoSrc, "https://product.invalid");
+  if (!["https:", "data:"].includes(image.protocol) || image.username || image.password || image.protocol === "data:" && !/^data:image\/(?:svg\+xml|png|webp);/.test(logoSrc)) throw new Error("Invalid product brand image");
+  return <a data-brand-recipe={recipe} className="vx-identity-brand vx-identity-product" href={safeHref(href)} title={label}><img src={logoSrc} width={24} height={24} alt="" aria-hidden="true" draggable={false} /><span>{label}</span>{tag && <span className="vx-brand-local-name">{tag}</span>}</a>;
+}
+
+export interface ShellBrandIdentityProps {
+  readonly product: Omit<ShellProductBrandProps, "recipe">;
+  readonly recipe?: ShellBrandRecipe;
+}
+
+/** One platform/product lockup. Semantic public/application recipes own typography; no arbitrary size overrides. */
+export function ShellBrandIdentity({ product, recipe = "application" }: ShellBrandIdentityProps) {
+  return <div className="vx-brand-identity"><ShellPlatformBrand recipe={recipe} /><span className="vx-identity-divider" aria-hidden="true" /><ShellProductBrand {...product} recipe={recipe} /></div>;
+}

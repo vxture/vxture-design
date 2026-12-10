@@ -48,7 +48,7 @@
     "directory": "packages/design-system"
   },
   "scripts": {
-    "build": "node scripts/generate-agent-assets.mjs && rimraf dist && node scripts/generate-reexports.mjs && tsup",
+    "build": "node scripts/generate-shared-assets.mjs && rimraf dist && node scripts/generate-reexports.mjs && tsup",
     "dev": "tsup --watch",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",

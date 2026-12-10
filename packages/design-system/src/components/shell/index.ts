@@ -9,3 +9,8 @@ export * from "./ShellToolbox";
 export * from "./IdentityInfo";
 export * from "./AgentAvatar";
 export * from "./ShellControlled";
+
+export { tenantDefaultLogoSrc } from "./tenant-assets";
+
+export * from "./HotFire";
+export * from "./ShellBrandIdentity";
