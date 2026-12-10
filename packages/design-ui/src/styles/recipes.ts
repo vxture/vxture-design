@@ -260,10 +260,27 @@ export const overlayMotion = [
   "data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2",
 ].join(" ");
 
-/** Shared flat card surface. Legacy surface names no longer add gradients. */
+/** Card appearance is independent of surface structure and uses theme tokens. */
+export type CardAppearance = "default" | "brand" | "data";
 export function cardVeil(
   _surface: VeilSurface = "base",
+  appearance: CardAppearance = "default",
 ): import("react").CSSProperties {
+  if (appearance === "data") {
+    return {
+      backgroundColor: "var(--card)",
+      backgroundImage: "radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--info) 8%, transparent), transparent 70%), linear-gradient(125deg, color-mix(in srgb, var(--primary) 6%, var(--card)), color-mix(in srgb, var(--info) 2%, var(--card)))",
+      borderColor: "color-mix(in srgb, var(--primary) 14%, var(--border))",
+      boxShadow: "inset 0 1px 0 color-mix(in srgb, var(--info) 20%, transparent)",
+    };
+  }
+  if (appearance === "brand") {
+    return {
+      backgroundColor: "var(--card)",
+      backgroundImage: "radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--info) 4%, transparent), transparent 65%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 3%, var(--card)), var(--card) 75%)",
+      borderColor: "color-mix(in srgb, var(--primary) 14%, var(--border))",
+    };
+  }
   // Flat semantic surface is shared by every card recipe. The legacy surface
   // parameter remains internal while callers converge; it no longer adds texture.
   return { backgroundColor: "var(--card)" };

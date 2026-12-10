@@ -1,3 +1,4 @@
+import { tenantDefaultLogoSrc } from "./tenant-assets";
 /**
  * ShellPanel.tsx - 外壳弹层面板的**结构语法**（零业务语义）。
  * @package @vxture/design-system
@@ -29,6 +30,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  AvatarSilhouette,
   Button,
   RadioGroup,
   RadioGroupItem,
@@ -90,7 +92,7 @@ function RowReadout({
   return (
     /* 底对齐：读数比单位高一截，顶对齐会让单位浮在半空。 */
     <span className="flex shrink-0 items-end gap-2xs">
-      <span className="text-lg font-medium tabular-nums">{value}</span>
+      <span className="text-title-lg font-medium tabular-nums">{value}</span>
       {unit !== undefined && unit !== null ? (
         <span className="text-label-small text-muted-foreground">{unit}</span>
       ) : null}
@@ -120,7 +122,7 @@ function RowLead({
       )}
       aria-hidden="true"
     >
-      {icon ? <Icon name={icon} size="sm" /> : null}
+      {icon ? <Icon name={icon} size="sm" weight="regular" className="size-icon-sm" /> : null}
     </span>
   );
 }
@@ -147,7 +149,7 @@ export const ShellPanelContent = React.forwardRef<
   React.ComponentRef<typeof PopoverContent>,
   Readonly<ShellPanelContentProps>
 >(function ShellPanelContent(
-  { className, sideOffset = 8, initialFocus = false, ...props },
+  { className, sideOffset = 16, initialFocus = false, ...props },
   ref,
 ) {
   return (
@@ -315,6 +317,7 @@ export function ShellPanelHeader({
   metaRows = [],
   className,
 }: Readonly<ShellPanelHeaderProps>) {
+  avatarSrc = lead === "logo" ? avatarSrc || tenantDefaultLogoSrc : avatarSrc;
   /* 只放图标时也占满标识列宽——否则同一面板里两种头部会错开一格。
      紧凑档例外：列表里的组标题不与面板顶部的头部同列，不必占这一列。 */
   const bareIcon =
@@ -336,7 +339,7 @@ export function ShellPanelHeader({
       className={cn("flex items-center", ROW_INSET, ROW_GAP, className)}
     >
       {bareIcon}
-      {lead !== "icon" && (avatarSrc || icon || avatarFallback) ? (
+      {lead !== "icon" ? (
         <Avatar
           // key on src：头像换/清空时强制重挂，否则 Base UI 会留着上一次的
           // "已加载"状态，占位内容再也不显示。
@@ -361,7 +364,7 @@ export function ShellPanelHeader({
             }
           >
             {avatarFallback ??
-              (icon ? <Icon name={icon} className="size-icon-xl" /> : null)}
+              (lead === "avatar" ? <AvatarSilhouette /> : <img src={tenantDefaultLogoSrc} alt="" className="size-full object-cover" />)}
           </AvatarFallback>
         </Avatar>
       ) : null}
@@ -872,7 +875,7 @@ export function ShellPanelSlots({
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center justify-between"
+        className="flex min-w-0 flex-1 items-center justify-center gap-icon-sm px-sm"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -991,7 +994,7 @@ export function ShellScopePanel({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
-      <ShellPanelContent aria-label={props.ariaLabel} align="end">
+      <ShellPanelContent aria-label={props.ariaLabel} side="right" align="start" sideOffset={8} collisionPadding={8}>
         <ScopePanelBody
           {...props}
           onSelect={(key) => {
@@ -1298,7 +1301,14 @@ export function ShellResourceMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<ShellScopeButton {...trigger} active={open} />}
+        render={
+          <ShellScopeButton
+            {...trigger}
+            logoSrc={undefined}
+            icon={trigger.icon ?? "buildings"}
+            active={open}
+          />
+        }
       />
       <ShellPanelContent
         aria-label={trigger.ariaLabel}

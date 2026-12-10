@@ -54,17 +54,19 @@ const AvatarImage = React.forwardRef<HTMLImageElement, AvatarImageProps>(
 );
 
 const AvatarFallback = React.forwardRef<HTMLSpanElement, AvatarFallbackProps>(
-  function AvatarFallback({ className, ...props }, ref) {
+  function AvatarFallback({ className, children, ...props }, ref) {
     return (
       <AvatarPrimitive.Fallback
         ref={ref}
         role={props["aria-label"] ? "img" : undefined}
         className={cn(
-          "flex h-full w-full items-center justify-center rounded-full bg-accent",
+          "flex h-full w-full items-center justify-center rounded-full bg-transparent",
           className,
         )}
         {...props}
-      />
+      >
+        {children ?? <AvatarSilhouette />}
+      </AvatarPrimitive.Fallback>
     );
   },
 );
@@ -72,34 +74,32 @@ const AvatarFallback = React.forwardRef<HTMLSpanElement, AvatarFallbackProps>(
 /** Canonical user artwork; online/offline colors are semantic, not hardcoded. */
 export interface AvatarSilhouetteProps extends React.SVGProps<SVGSVGElement> {
   online?: boolean | undefined;
+  /** Optional DS palette; presence selects brand/neutral when omitted. */
+  tone?: "neutral" | "brand" | "info" | "success" | "warning" | "danger";
 }
 const AvatarSilhouette = React.forwardRef<SVGSVGElement, AvatarSilhouetteProps>(
-  function AvatarSilhouette({ className, online = false, ...props }, ref) {
+  function AvatarSilhouette({ className, online = false, tone, ...props }, ref) {
     return (
       <svg
         ref={ref}
         viewBox={defaultAvatarArtwork.viewBox}
         fill="currentColor"
-        stroke="var(--background)"
+        stroke="none"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
         focusable="false"
         data-slot="avatar-default"
         data-presence={online ? "online" : "offline"}
-        className={cn(
-          "size-full",
-          online ? "text-primary-text" : "text-muted-foreground",
-          className,
-        )}
+        data-tone={tone ?? (online ? "brand" : "neutral")}
+        className={cn("size-full", className)}
         {...props}
       >
-        <g transform={defaultAvatarArtwork.transforms[0]}>
-          <g transform={defaultAvatarArtwork.transforms[1]}>
-            {defaultAvatarArtwork.paths.map((path, index) => (
-              <path key={index} {...path} />
-            ))}
-          </g>
-        </g>
+        {defaultAvatarArtwork.circles.map((circle, index) => (
+          <circle key={index} {...circle} />
+        ))}
+        {defaultAvatarArtwork.rectangles.map((rectangle, index) => (
+          <rect key={index} {...rectangle} />
+        ))}
       </svg>
     );
   },
@@ -112,6 +112,7 @@ export interface UserAvatarProps extends AvatarProps {
   online?: boolean | undefined;
   /** Accessible label / image alt (e.g. the user's name). */
   alt?: string;
+  tone?: AvatarSilhouetteProps["tone"];
 }
 
 /**
@@ -120,7 +121,7 @@ export interface UserAvatarProps extends AvatarProps {
  * `picture ? <img> : <DefaultAvatar/>` rule so RPs never render an empty <img>.
  */
 const UserAvatar = React.forwardRef<HTMLSpanElement, UserAvatarProps>(
-  function UserAvatar({ src, alt, online = false, className, ...props }, ref) {
+  function UserAvatar({ src, alt, online = false, tone, className, ...props }, ref) {
     return (
       // key on src forces a remount when the avatar changes/clears — Base UI Avatar
       // otherwise keeps a stale "loaded" status after the image unmounts, which
@@ -133,7 +134,7 @@ const UserAvatar = React.forwardRef<HTMLSpanElement, UserAvatarProps>(
       >
         {src ? <AvatarImage src={src} alt={alt ?? ""} /> : null}
         <AvatarFallback delay={0} aria-label={alt ?? "User avatar"}>
-          <AvatarSilhouette online={online} />
+          <AvatarSilhouette online={online} {...(tone ? { tone } : {})} />
         </AvatarFallback>
       </Avatar>
     );

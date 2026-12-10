@@ -270,7 +270,7 @@ function ActionMenu({
                 lastInputRef.current = "keyboard";
               }}
             >
-              <Icon name="more-vertical" size="md" aria-hidden="true" />
+              <Icon name="more-vertical" size="lg" aria-hidden="true" />
             </Button>
           }
         />

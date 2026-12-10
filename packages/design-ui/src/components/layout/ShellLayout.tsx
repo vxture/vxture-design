@@ -72,8 +72,8 @@ export interface ShellHeaderProps {
 }
 
 const HEADER_SURFACE_CLASS: Record<ShellHeaderSurface, string> = {
-  card: "bg-card shadow-sticky",
-  background: "bg-background shadow-sticky",
+  card: "relative z-10 border-b border-border bg-card shadow-sticky",
+  background: "relative z-10 border-b border-border bg-background shadow-sticky",
   transparent: "bg-transparent shadow-none border-0",
 };
 
@@ -97,7 +97,7 @@ export function ShellHeader({
   // Header slot spacing is shared across portals and independent of content density.
   const slots = (
     <>
-      <div className="flex min-w-0 items-center gap-(--spacing-icon-sm)">
+      <div data-slot="shell-header-leading" className="flex min-w-0 items-center gap-(--spacing-icon-sm) max-sm:shrink-0">
         {leading}
       </div>
       {center ? (
@@ -419,7 +419,7 @@ export function ShellFooter({
     >
       <div
         className={cn(
-          "flex min-h-12 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-xs",
+          "flex min-h-12 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-body-small",
           !legal && "max-sm:justify-center",
           layout === "centered"
             ? "mx-auto max-w-page-2xl px-4 sm:px-6 lg:px-8"

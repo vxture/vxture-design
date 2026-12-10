@@ -14,7 +14,7 @@ import { hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
 export const headerColumns =
-  "grid grid-cols-1 items-end gap-x-md gap-y-md sm:grid-cols-[minmax(0,1fr)_auto]";
+  "flex flex-wrap items-end gap-x-md gap-y-md";
 
 export function HeaderContent({
   icon,
@@ -35,7 +35,7 @@ export function HeaderContent({
     <>
       <div
         data-slot="header-content"
-        className={cn("flex min-w-0 items-start", leadClassName)}
+        className={cn("flex min-w-0 flex-[1_1_16rem] items-start", leadClassName)}
       >
         {icon}
         <div
@@ -49,7 +49,7 @@ export function HeaderContent({
       {action ? (
         <div
           data-slot="header-actions"
-          className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-end sm:col-start-2 sm:row-start-1"
+          className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-end"
         >
           {action}
         </div>
@@ -62,6 +62,8 @@ export interface PageHeaderProps extends Omit<
   React.HTMLAttributes<HTMLElement>,
   "title"
 > {
+  /** Command recipe compacts spacing and metadata; h1 keeps the page-heading scale. */
+  readonly layout?: "default" | "command";
   readonly icon?: IconName;
   readonly iconFallback?: IconName;
   readonly iconSize?: IconSize | number;
@@ -81,7 +83,8 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       className,
       icon,
       iconFallback = "placeholder",
-      iconSize = "2xl",
+      iconSize,
+      layout = "default",
       title,
       description,
       action,
@@ -97,7 +100,7 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         data-slot="view-header"
         className={cn(
           headerColumns,
-          "pb-lg",
+          layout === "command" ? "pb-md" : "pb-lg",
           divider && ["border-b", hairline.field],
           className,
         )}
@@ -105,20 +108,20 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
       >
         <HeaderContent
           leadClassName="gap-md"
-          copyClassName="gap-sm"
+          copyClassName={layout === "command" ? "gap-2xs" : "gap-sm"}
           icon={
             icon ? (
               <span
                 className="mt-2xs shrink-0 text-primary-text"
                 aria-hidden="true"
               >
-                <Icon name={icon} size={iconSize} fallback={iconFallback} />
+                <Icon name={icon} size={iconSize ?? "2xl"} fallback={iconFallback} />
               </span>
             ) : null
           }
           description={
             description ? (
-              <p className="text-body text-muted-foreground">{description}</p>
+              <p className={cn(layout === "command" ? "text-body-small" : "text-body", "text-muted-foreground")}>{description}</p>
             ) : null
           }
           action={action}

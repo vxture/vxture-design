@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "naming": "category/subject/role[-state][@density].extension",
+  "assets": [
+    {
+      "id": "brand.platform.ruyin",
+      "kind": "platform-brand",
+      "master": "brand/platform/ruyin-mark.svg",
+      "component": "ShellPlatformBrand",
+      "fixed": {
+        "label": "Ruyin",
+        "href": "https://ruyin.work"
+      },
+      "generated": "src/components/shell/platform-brand-assets.ts"
+    },
+    {
+      "id": "identity.tenant.default",
+      "kind": "default-identity",
+      "master": "identity/tenant/default.png",
+      "export": "tenantDefaultLogoSrc",
+      "generated": "src/components/shell/tenant-assets.ts"
+    },
+    {
+      "id": "identity.agent.default",
+      "kind": "default-identity",
+      "variants": {
+        "static": "identity/agent/default-static.png",
+        "animated": "identity/agent/default-animated.gif"
+      },
+      "component": "AgentAvatar",
+      "exports": [
+        "agentStaticSrc",
+        "agentAnimatedSrc"
+      ],
+      "generated": "src/components/shell/agent-assets.ts"
+    },
+    {
+      "id": "marker.hot",
+      "kind": "status-marker",
+      "master": "markers/hot/source.png",
+      "variants": {
+        "1x": "markers/hot/hot.png",
+        "2x": "markers/hot/hot@2x.png",
+        "3x": "markers/hot/hot@3x.png"
+      },
+      "component": "HotFire",
+      "generated": "src/components/shell/hot-fire-assets.ts"
+    },
+    {
+      "id": "identity.user.default",
+      "kind": "default-identity",
+      "owner": "design-ui",
+      "master": "identity/user/default.svg",
+      "component": "AvatarSilhouette/UserAvatar",
+      "colorSource": "src/styles/avatar.css",
+      "exportOnlyVariants": [
+        "identity/user/default-neutral.svg",
+        "identity/user/default-online.svg",
+        "identity/user/default-offline.svg"
+      ],
+      "generated": "src/components/base/display/default-avatar.generated.ts",
+      "generator": "scripts/generate-default-avatar.mjs"
+    },
+    {
+      "id": "brand.social",
+      "kind": "third-party-brand",
+      "files": [
+        "brand/social/feishu-mark.svg",
+        "brand/social/dingtalk-mark.svg",
+        "brand/social/google-mark.svg",
+        "brand/social/wechat-mark.svg"
+      ]
+    },
+    {
+      "id": "badge.level",
+      "kind": "badge-image",
+      "files": [
+        "badges/levels/level-01.svg",
+        "badges/levels/level-02.svg",
+        "badges/levels/level-03.svg",
+        "badges/levels/level-04.svg",
+        "badges/levels/level-05.svg"
+      ],
+      "component": "image slots; product owns level semantics"
+    },
+    {
+      "id": "example.product",
+      "kind": "example-only",
+      "master": "examples/product-mark.png",
+      "productionDefault": false
+    },
+    {
+      "id": "favicon.platform",
+      "kind": "favicon",
+      "files": [
+        "brand/platform/favicon-platform.ico",
+        "brand/platform/favicon-admin.ico",
+        "brand/platform/favicon-products.ico"
+      ]
+    },
+    {
+      "id": "archive",
+      "kind": "not-for-runtime",
+      "files": [
+        "archive/brand/ruyin-mark-v1.svg",
+        "archive/agent/default-static-v1.png",
+        "archive/hot/source-v1.png"
+      ]
+    }
+  ],
+  "generator": "scripts/generate-assets.mjs (repository root)",
+  "migration": "naming-migration.json",
+  "pathBase": "Each asset path is relative to its owner package assets directory; default owner is design-system."
+}

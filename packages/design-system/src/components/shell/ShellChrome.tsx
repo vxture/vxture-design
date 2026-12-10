@@ -537,7 +537,7 @@ export const ShellIconButton = React.forwardRef<
       className={cn(
         shellToolButton,
         "p-0",
-        active && "bg-accent text-foreground",
+        active && "bg-primary-muted-hover text-primary-text",
         active && activeClassName,
         className,
       )}
@@ -546,8 +546,8 @@ export const ShellIconButton = React.forwardRef<
       {children ?? (
         <Icon
           name={icon}
-          size="md"
-          className={cn("size-icon-md", iconClassName)}
+          size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"}
+          className={iconClassName}
         />
       )}
     </Button>
@@ -633,14 +633,13 @@ export interface ShellAgentButtonProps {
 /**
  * header 里的 AI 助手入口——跟 `ShellIconButton` 分开建是因为素材不同：这里
  * Uses the bundled generic AgentAvatar unless legacy iconSrc is supplied.
- * running opts into animation, honoring reduced motion; custom paired sources
+ * Header artwork stays animated, honoring reduced motion; custom paired sources
  * override artwork. The default image never exceeds its native 32px resolution.
  */
 export function ShellAgentButton({
   iconSrc,
   staticSrc,
   animatedSrc,
-  running = false,
   label,
   active = false,
   disabled = false,
@@ -678,7 +677,7 @@ export function ShellAgentButton({
       ) : (
         <AgentAvatar
           size={size === "2xl" ? "xl" : size}
-          running={running}
+          state="header"
           staticSrc={staticSrc}
           animatedSrc={animatedSrc}
         />
@@ -958,7 +957,7 @@ export function ShellPreferencePanel({
       ) : null}
       {widthValue !== undefined && changeWidth ? (
         <ShellPanelControlRow
-          icon="arrows-horizontal"
+          icon="content-width"
           label={labels?.contentWidth}
         >
           <SegmentedControl
@@ -1048,7 +1047,8 @@ function ShellUserPanelSections({
                         name="phone"
                         size="sm"
                         aria-hidden="true"
-                        className="shrink-0"
+                        className="shrink-0 text-muted-foreground"
+                        weight="regular"
                       />
                       <PhoneNumber {...user.phone} />
                     </span>
@@ -1088,7 +1088,7 @@ function ShellUserPanelSections({
                             aria-label={user.scope.switchLabel}
                             onClick={user.scope.onSwitch}
                           >
-                            <Icon name="arrow-left-right" size="sm" />
+                            <Icon name="arrow-left-right" size="sm" weight="regular" className="text-muted-foreground" />
                           </Button>
                         ) : null)}
                     </span>
@@ -1204,7 +1204,7 @@ export function ShellUserMenu({
   contentClassName,
   statusClassName,
   align = "end",
-  sideOffset = 10,
+  sideOffset = 16,
   ...panelProps
 }: ShellUserMenuProps) {
   const [open, setOpen] = useState(false);
@@ -1219,7 +1219,7 @@ export function ShellUserMenu({
             aria-label={openLabel}
             title={openLabel}
             className={cn(
-              "relative size-icon-xl shrink-0 rounded-full p-0",
+              "relative size-control-md min-h-0 shrink-0 rounded-full border-0 p-0 hover:bg-accent",
               triggerClassName,
             )}
           >
@@ -1381,7 +1381,7 @@ function ShellUserAvatar({
       src={user.avatarSrc ?? null}
       alt={user.avatarAlt ?? user.displayName}
       online={online}
-      className="size-icon-xl"
+      className="size-full"
     />
   );
 }

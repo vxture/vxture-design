@@ -3,7 +3,7 @@ import process from "node:process";
 import { URL } from "node:url";
 import { format } from "prettier";
 import { readFile, writeFile } from "node:fs/promises";
-const asset = new URL("../assets/avatar-default.svg", import.meta.url);
+const asset = new URL("../assets/identity/user/default.svg", import.meta.url);
 const output = new URL(
   "../src/components/base/display/default-avatar.generated.ts",
   import.meta.url,
@@ -12,22 +12,17 @@ const source = await readFile(asset, "utf8");
 const attribute = (tag, name) =>
   tag.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1];
 const root = source.match(/<svg\b[^>]*>/)[0];
-const transforms = [...source.matchAll(/<g\b[^>]*>/g)].map(([tag]) =>
-  attribute(tag, "transform"),
-);
-const paths = [...source.matchAll(/<path\b[^>]*>/g)].map(([tag]) => ({
-  d: attribute(tag, "d"),
-  transform: attribute(tag, "transform"),
-  strokeWidth: Number(attribute(tag, "stroke-width")),
+const circles = [...source.matchAll(/<circle\b[^>]*>/g)].map(([tag]) => ({
+  cx: Number(attribute(tag, "cx")), cy: Number(attribute(tag, "cy")),
+  r: Number(attribute(tag, "r")), fill: attribute(tag, "fill"),
 }));
-if (
-  transforms.length !== 2 ||
-  paths.length !== 2 ||
-  paths.some((p) => !p.d || !p.transform || !p.strokeWidth)
-)
-  throw new Error("Invalid canonical avatar artwork");
+const rectangles = [...source.matchAll(/<rect\b[^>]*>/g)].map(([tag]) => ({
+  x: Number(attribute(tag, "x")), y: Number(attribute(tag, "y")),
+  width: Number(attribute(tag, "width")), height: Number(attribute(tag, "height")),
+  rx: Number(attribute(tag, "rx")), fill: attribute(tag, "fill"),
+}));
 const generated = await format(
-  `// Generated from assets/avatar-default.svg; edit the SVG and regenerate.\nexport const defaultAvatarArtwork = ${JSON.stringify({ viewBox: attribute(root, "viewBox"), transforms, paths }, null, 2)} as const;\n`,
+  `// Generated from assets/identity/user/default.svg; edit the SVG and regenerate.\nexport const defaultAvatarArtwork = ${JSON.stringify({ viewBox: attribute(root, "viewBox"), circles, rectangles }, null, 2)} as const;\n`,
   { parser: "typescript" },
 );
 if (process.argv.includes("--check")) {

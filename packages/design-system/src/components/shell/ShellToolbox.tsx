@@ -5,14 +5,14 @@
  * @layer Presentation
  * @category Components - Shell
  *
- * 外观照 Figma HeaderToolbar（123:43）：圆角胶囊，图标 20px、控件 32px、控件间距 4px。
+ * 外观照 Figma HeaderToolbar（123:43）：圆角胶囊，图标 16px、控件 32px、控件间距 4px。
  *
  * **常态透明**（owner 2026-09-26 定，此前常驻 `bg-background` 底是 bug）：
  * 顶栏上常驻一条灰底会把工具箱读成一个输入框或分段控件，抢了标题的注意力。
  * 只在交互时出底，两层叠加：
  * - 整组：指针进入或键盘焦点落进组内（`:hover` / `:focus-within`），胶囊点亮
  *   `bg-accent`，标示「这几个是一组」——与 `ShellIconGroup` 同一套做法；
- * - 单个工具：指针所在的那一个再亮一层 `bg-card`，标示「点的是这个」。
+ * - 单个工具：指针所在的那一个以更明显的品牌浅色 `bg-primary-muted-hover` 高亮，标示「点的是这个」。
  * 两层都是纯 CSS 伪类，不是受控状态。
  *
  * 两种用法，可以混用（owner 2026-09-25：「支持显示 / 隐藏，链接导入定义」）：
@@ -69,7 +69,7 @@ export interface ShellToolboxProps {
 }
 
 /**
- * 单个工具使用固定 32px 交互区域、20px 图标，常态无底色。
+ * 单个工具使用固定 32px 交互区域、16px 图标，常态无底色。
  * 悬停时点亮背景，布局尺寸保持不变，不再用负外边距扩展命中区域。
  */
 const TOOL_CLASS = shellToolButton;
@@ -113,7 +113,7 @@ export const ShellToolboxButton = React.forwardRef<
       className={cn(TOOL_CLASS, className)}
       {...rest}
     >
-      <Icon name={icon} size="md" aria-hidden="true" />
+      <Icon name={icon} size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"} aria-hidden="true" />
       {badge ? <ToolBadge /> : null}
     </button>
   );
@@ -154,7 +154,7 @@ export function ShellToolboxLink({
       className={cn(TOOL_CLASS, className)}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      <Icon name={icon} size="md" aria-hidden="true" />
+      <Icon name={icon} size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"} aria-hidden="true" />
       {badge ? <ToolBadge /> : null}
     </Link>
   );

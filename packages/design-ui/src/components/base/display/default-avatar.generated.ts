@@ -1,20 +1,28 @@
-// Generated from assets/avatar-default.svg; edit the SVG and regenerate.
+// Generated from assets/identity/user/default.svg; edit the SVG and regenerate.
 export const defaultAvatarArtwork = {
-  viewBox: "0 0 549.62 605.05",
-  transforms: [
-    "translate(-91.414 -149.93)",
-    "matrix(11.705 0 0 11.705 -1944.4 1569.9)",
-  ],
-  paths: [
+  viewBox: "0 0 100 100",
+  circles: [
     {
-      d: "m978.4 31.352c0 2.9887-2.4228 5.4115-5.4115 5.4115s-5.4115-2.4228-5.4115-5.4115h5.4115z",
-      transform: "matrix(3.8528 0 0 -3.8528 -3551.4 48.489)",
-      strokeWidth: 1.3707,
+      cx: 50,
+      cy: 50,
+      r: 50,
+      fill: "currentColor",
     },
     {
-      d: "m978.4 31.352c0 2.9887-2.4228 5.4115-5.4115 5.4115s-5.4115-2.4228-5.4115-5.4115 2.4228-5.4115 5.4115-5.4115 5.4115 2.4228 5.4115 5.4115z",
-      transform: "matrix(2.5762 0 0 2.5762 -2309.2 -185.48)",
-      strokeWidth: 2.05,
+      cx: 50,
+      cy: 36.7,
+      r: 14.9,
+      fill: "var(--avatar-glyph, #fff)",
+    },
+  ],
+  rectangles: [
+    {
+      x: 22.9,
+      y: 56.7,
+      width: 54.2,
+      height: 20.4,
+      rx: 10.2,
+      fill: "var(--avatar-glyph, #fff)",
     },
   ],
 } as const;

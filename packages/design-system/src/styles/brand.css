@@ -32,6 +32,14 @@
  * （`text-lg` 而不是语义标题类）。
  */
 @layer components {
+  .vx-brand-identity { display: inline-flex; align-items: center; min-inline-size: 0; }
+  .vx-identity-brand { display: inline-flex; align-items: center; gap: calc(var(--vx-spacing) * 2); block-size: var(--spacing-control-md, 32px); min-inline-size: 0; text-decoration: none; font-family: var(--font-brand); font-size: var(--heading-default-font-size); font-weight: var(--heading-default-font-weight); line-height: var(--heading-default-line-height); letter-spacing: var(--heading-default-letter-spacing); }
+  .vx-identity-brand img { display: block; flex: none; inline-size: var(--spacing-icon-lg, 24px); block-size: var(--spacing-icon-lg, 24px); object-fit: contain; padding: 0; }
+  .vx-identity-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vx-identity-platform { flex: none; color: var(--primary-text, var(--primary)); }
+  .vx-identity-product { color: var(--foreground); }
+  .vx-identity-divider { flex: none; inline-size: 1px; block-size: var(--spacing-icon-md, 20px); margin-inline: var(--space-md, 16px); background: color-mix(in srgb, var(--muted-foreground) 55%, var(--border)); }
+  .vx-identity-brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: var(--radius-sm); }
   .vx-brand-lockup {
     display: inline-flex;
     align-items: center;
@@ -43,68 +51,46 @@
     text-decoration: none;
   }
 
-  /* 尺寸走**图标刻度**而非留白刻度。原取值 `--space-xl` 挂在密度轴上：默认
-     密度 32px，紧凑密度直接掉到 16px——同一个品牌标识会因为用户的密度偏好
-     变成两个大小，而 console 恰好默认 compact、opera 默认 default，两个门户
-     的 logo 因此差了一倍。标识是图形不是留白，跟 `size-icon-*` 同理"密度收紧
-     应体现在留白而非图形本身"（size-semantic.css 文件头），故绑图标刻度
-     （恒定值，不随密度变）。取 lg=24px 而非 xl=32px：32px 与 64px 高的
-     header 只差一倍，标识压过了它旁边的字标与相邻工具图标。 */
+  /* Header brand controls are 32px; artwork is 24px, centered by the lockup. */
   .vx-brand-mark {
-    width: var(--spacing-icon-lg);
-    height: var(--spacing-icon-lg);
+    width: var(--spacing-icon-lg, 24px);
+    height: var(--spacing-icon-lg, 24px);
     flex: 0 0 auto;
     display: block;
     object-fit: contain;
+    padding: 0;
   }
 
-  /* Brand typography stays fixed across portal font and density preferences. */
+  /* Product brand name follows Heading default (18px), in the brand family. */
   .vx-brand-name {
     flex: 0 0 auto;
     font-family: var(--font-brand);
-    font-size: var(--vx-text-2xl);
-    font-weight: var(--vx-font-weight-bold);
-    line-height: 1;
-    letter-spacing: var(--vx-tracking-tight);
+    font-size: var(--heading-default-font-size);
+    font-weight: var(--heading-default-font-weight);
+    line-height: var(--heading-default-line-height);
+    letter-spacing: var(--heading-default-letter-spacing);
     color: var(--foreground);
   }
 
-  /* Keep secondary brand labels at 16px below the shared 24px wordmark. */
+  /* Supporting type remains 16px and muted beside the Heading brand name. */
   .vx-brand-local-name,
   .vx-brand-separator {
     flex: 0 0 auto;
     font-family: var(--font-sans);
-    font-size: var(--vx-text-base);
+    font-size: var(--title-default-font-size);
     font-weight: 500;
-    line-height: 1;
+    line-height: var(--title-default-line-height);
     color: var(--muted-foreground);
   }
 
-  /* 子名做成**贴片**：浅底 + 淡描边，与字标划清边界。裸文字的问题是它跟字标
-     只差字重和一档字号，读起来像品牌名的后半截（"Vxture Platform opera"）；
-     围起来之后一眼看出是挂在标识上的一个标签。
-     取值全部走既有 token：底 surface-3（浅色档 neutral-50，同 SegmentedControl
-     的槽底）、描边 border、圆角 md。 */
+  /* Secondary product description is plain text, without a badge shell. */
   .vx-brand-local-name {
-    padding: var(--space-2xs) var(--space-xs);
-    border: var(--border-width-thin) solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-3);
-    /* 文字上品牌色而不是继续用 muted-foreground（中性 500，太闷）。往"更浅的
-       灰"走是走不通的：贴片底本身就是 neutral-50，再浅一档（content-tertiary
-       = neutral-400）对比度只剩 2.5:1，会读成禁用态。品牌色在同一块底上是
-       5.2:1，既更亮也仍然可读——而且这个贴片装的就是产品代号，用品牌色说的
-       正是"这是哪个产品"。 */
-    color: var(--primary-text);
-    /* 字族与字重跟**字标**同源：品牌字体 + 700。不是正文族的 medium——贴片
-       装的是产品代号，属于标识的一部分，用正文字体会让它读成字标旁边的一句
-       说明；也不是 heading 角色自带的 semibold(600)，那比字标的 700 细一档，
-       并排时贴片会显得发虚。上面那条基础规则的 font-sans / 500 是给分隔符
-       用的，这里整体覆盖。
-
-       字号**不跟** heading 角色：heading-3 是页面标题语义，不适合品牌贴片。
-       贴片仍取 base（16px），比字标小一档。 */
-    font-family: var(--heading-3-font-family);
-    font-weight: var(--vx-font-weight-bold);
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-weight: var(--vx-font-weight-semibold);
   }
+  /* Public chrome: 24px; application chrome: 18px, following font preferences. */
+  .vx-identity-brand[data-brand-recipe="public"] { font-size: var(--heading-xl-font-size); line-height: var(--heading-xl-line-height); }
+  .vx-identity-brand .vx-brand-local-name { font-family: var(--font-brand); font-size: var(--heading-sm-font-size); line-height: var(--heading-sm-line-height); font-weight: var(--heading-sm-font-weight); letter-spacing: var(--heading-sm-letter-spacing); color: var(--muted-foreground); }
+
 }
