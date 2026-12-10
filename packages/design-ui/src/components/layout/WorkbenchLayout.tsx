@@ -13,8 +13,9 @@ export function WorkbenchLayout({main,inspector,mainLabel,inspectorLabel,inspect
   <header className="flex h-header-lg shrink-0 items-center border-b border-border px-xl"><h2 className="text-title-sm">{inspectorLabel}</h2></header>
   <ScrollArea scrollbarAppearance="hint" className="min-h-0 flex-1" tabIndex={0} aria-label={inspectorLabel}><div className="p-xl">{inspector}</div></ScrollArea>
  </aside>;
- if(inspectorTarget!==undefined)return <><section aria-label={mainLabel} className={cn("min-w-0",className)}>{main}</section>{inspectorTarget&&createPortal(panel,inspectorTarget)}</>;
- return <div className={cn("grid min-h-0 grid-cols-1 gap-lg lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",className)}>
- <ScrollArea role="region" aria-label={mainLabel} tabIndex={0} className="h-[68dvh] min-w-0 rounded-md border border-border bg-card"><div className="p-xl">{main}</div></ScrollArea>
- <div className="h-[68dvh] min-w-0 rounded-md border border-border bg-card">{panel}</div>
+ const standalone=inspectorTarget===undefined;
+ // Keep the main subtree mounted when the shell changes dock mode on resize.
+ return <div className={cn(standalone?"grid min-h-0 grid-cols-1 gap-lg lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]":"min-w-0",className)}>
+ <ScrollArea role="region" aria-label={mainLabel} tabIndex={0} scrollbarAppearance="hint" className={cn("min-w-0",standalone&&"h-[68dvh] rounded-md border border-border bg-card")}><div className={standalone?"p-xl":undefined}>{main}</div></ScrollArea>
+ {standalone?<div className="h-[68dvh] min-w-0 rounded-md border border-border bg-card">{panel}</div>:inspectorTarget&&createPortal(panel,inspectorTarget)}
  </div>;}
