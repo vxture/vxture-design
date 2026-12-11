@@ -280,7 +280,7 @@ describe("分组开合", () => {
 
   /**
    * 收起的组用**网格行高**收，不是 `display:none`——0fr→1fr 可以过渡，
-   * `hidden` 不能。导航项因此始终在 DOM 里（键盘搜索仍找得到）。
+   * `hidden` 不能。导航项留在 DOM 支持过渡，收起后 inert/aria-hidden 禁止键盘与读屏访问。
    */
   it("收起用行高而不是从 DOM 里拿掉", async () => {
     const user = userEvent.setup();
@@ -292,7 +292,11 @@ describe("分组开合", () => {
     expect(hasClass(grid() ?? null, "grid-rows-[1fr]")).toBe(true);
     await user.click(groupBtn("概览"));
     expect(hasClass(grid() ?? null, "grid-rows-[0fr]")).toBe(true);
-    expect(screen.getByRole("link", { name: /首页/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /首页/ }),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('a[href="/"]')).toBeInTheDocument();
+    expect(grid()).toHaveAttribute("inert");
   });
 
   /** 开合状态存进 localStorage，key 带调用方给的前缀——两个产品不串状态。 */
