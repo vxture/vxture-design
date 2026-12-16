@@ -171,9 +171,9 @@ const CASES = [
     name: "伞包发了新版而文档没跟",
     file: "packages/design-system/package.json",
     mutate: (s) => {
-      const m = s.match(/"version": "(\d+)\.(\d+)\.(\d+)"/);
+      const m = s.match(/"version": "(\d+)\.(\d+)\.(\d+)(-[^"]+)?"/);
       if (!m) return null;
-      const bumped = `"version": "${m[1]}.${m[2]}.${Number(m[3]) + 1}"`;
+      const bumped = `"version": "${m[1]}.${m[2]}.${Number(m[3]) + 1}${m[4] ?? ""}"`;
       return s.replace(m[0], bumped);
     },
   },

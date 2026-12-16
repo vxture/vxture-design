@@ -158,15 +158,28 @@ try {
   assert.equal(await page.locator("[data-count]").textContent(), "0");
   await page.getByRole("textbox", { name: "Find", exact: true }).press("Enter");
   assert.equal(await page.locator("[data-count]").textContent(), "1");
-  await page.getByLabel("Toggle bottom", { exact: true }).click();
   const bottom = await page
     .locator('[data-slot="shell-scroll-feedback"]')
     .evaluate((e) => ({
       bottom: innerHeight - e.getBoundingClientRect().bottom,
-      lines: e.querySelectorAll('span[aria-hidden="true"]').length,
+      icons: e.querySelectorAll('svg[aria-hidden="true"]').length,
+      pointerEvents: getComputedStyle(e).pointerEvents,
+      buttons: e.querySelectorAll("button").length,
     }));
   assert.equal(bottom.bottom, 8);
-  assert.equal(bottom.lines, 2);
+  assert.equal(bottom.icons, 1);
+  assert.equal(bottom.pointerEvents, "none");
+  assert.equal(bottom.buttons, 0);
+  await page.getByLabel("Toggle bottom", { exact: true }).click();
+  assert.equal(
+    await page.locator('[data-slot="shell-scroll-feedback"]').count(),
+    0,
+  );
+  await page.getByLabel("Toggle bottom", { exact: true }).click();
+  assert.equal(
+    await page.locator('[data-slot="shell-scroll-feedback"]').count(),
+    1,
+  );
   const wrong = await page.addStyleTag({
     content: '[aria-label="Actions"]{gap:17px!important}',
   });
