@@ -323,11 +323,15 @@ try {
         result.breadcrumbGeometry = breadcrumbGeometry;
         const launcher = page
           .locator("#c-ShellLauncher")
-          .getByRole("button", { name: "Sections", exact: true });
+          .getByRole("button", { name: "功能域", exact: true });
         const icon = await launcher
           .locator("svg")
           .evaluate((e) => e.getBoundingClientRect().width);
-        assert.equal(icon, 20, "Launcher uses a 20px icon");
+        assert.equal(
+          icon,
+          24,
+          "Launcher uses the shared large navigation icon",
+        );
         for (const name of ["工具", "主题与语言工具"]) {
           const group = page.getByRole("toolbar", { name, exact: true });
           await group.hover();
