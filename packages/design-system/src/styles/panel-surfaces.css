@@ -1,0 +1,22 @@
+/* Shared panel chrome and docking motion. No product or task semantics. */
+.vx-panel-toolbar{display:flex;align-items:center;flex:none;min-width:0;height:var(--spacing-header-lg);gap:var(--space-xs);padding-inline:var(--space-sm);border-bottom:1px solid var(--stroke-subtle);background:linear-gradient(110deg,color-mix(in oklab,var(--primary) 5%,var(--card)),var(--card))}
+.vx-panel-toolbar :is(h1,h2,h3){margin:0;flex:none;max-width:30%}
+.vx-panel-toolbar-aside{display:flex;align-items:center;min-width:0;overflow:hidden}
+.vx-panel-toolbar-actions{display:flex;align-items:center;flex:none;gap:var(--space-2xs);margin-inline-start:auto}
+.vx-panel-toolbar[data-variant=workspace]{--vx-toolbar-inset:var(--space-lg);position:relative;padding-inline:var(--vx-toolbar-inset);border-bottom-color:transparent;background:transparent}
+.vx-panel-toolbar[data-variant=workspace]::after{content:"";position:absolute;inset-inline:var(--vx-toolbar-inset);inset-block-end:0;border-block-end:var(--border-width-thin) dashed var(--stroke-subtle);pointer-events:none}
+@media(max-width:639px){.vx-panel-toolbar[data-variant=workspace]{--vx-toolbar-inset:var(--space-md)}}
+/* The shared page container owns the inset when toolbar and body form one page. */
+.vx-content-page .vx-panel-toolbar[data-variant=workspace]{--vx-toolbar-inset:0px}
+.vx-panel-context{display:flex;align-items:center;flex:none;min-width:0;gap:var(--space-xs);padding:var(--space-xs) var(--space-md);border-bottom:var(--border-width-thin) solid transparent;color:var(--muted-foreground);background:var(--card)}
+.vx-panel-context-actions{display:flex;align-items:center;flex:none;gap:var(--space-xs)}
+.vx-panel-dock{--vx-panel-target:var(--container-panel-sm);display:flex;flex:none;min-width:0;min-height:0;width:var(--vx-panel-target);max-width:100%;overflow:hidden;border-inline-start:1px solid var(--stroke-subtle);background:var(--card);transition:width var(--transition-duration-base) var(--ease-standard),border-color var(--transition-duration-base) var(--ease-standard)}
+.vx-panel-dock[data-panel-width=lg]{--vx-panel-target:var(--container-panel-lg)}
+.vx-panel-dock[data-panel-width=full]{--vx-panel-target:100%}
+.vx-panel-dock[hidden]{display:none}
+.vx-panel-dock-inner{display:flex;flex-direction:column;flex:none;min-height:0;min-width:0;width:calc(var(--vx-panel-target) - var(--border-width-thin));max-width:none;opacity:1;transition:width var(--transition-duration-base) var(--ease-standard),opacity var(--transition-duration-fast) var(--ease-enter)}
+.vx-panel-dock[data-panel-width=full]>.vx-panel-dock-inner{width:100%}
+.vx-panel-dock[data-open=false]{width:0;border-inline-start-width:0;pointer-events:none}
+.vx-panel-dock[data-open=false]>.vx-panel-dock-inner{opacity:0;transition:opacity var(--transition-duration-fast) var(--ease-exit)}
+@starting-style{.vx-panel-dock[data-open=true]{width:0}.vx-panel-dock[data-open=true]>.vx-panel-dock-inner{opacity:0}}
+@media(prefers-reduced-motion:reduce){.vx-panel-dock,.vx-panel-dock-inner,.vx-panel-dock[data-open=false]>.vx-panel-dock-inner{transition:none}}

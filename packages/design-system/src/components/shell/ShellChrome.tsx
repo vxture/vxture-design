@@ -17,8 +17,9 @@
  *   默认 label 用中性占位 "Brand"，真实品牌名由调用方传入（真名不入仓）。
  */
 
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import * as React from "react";
+import { useShellPanelControl, type ShellPanelControl } from "./panel-control";
 import { AgentAvatar } from "./AgentAvatar";
 import type { ThemeMode } from "../../theme/theme.types";
 import { useOptionalContentWidth } from "../../theme/contentWidth";
@@ -106,7 +107,7 @@ export interface ShellBrandProps {
   labelClassName?: string | undefined;
 }
 
-export interface ShellLocaleSwitcherProps {
+export interface ShellLocaleSwitcherProps extends ShellPanelControl {
   /** Globe toolbar button or full-width current-language field. */
   variant?: "icon" | "field" | undefined;
   disabled?: boolean | undefined;
@@ -201,18 +202,6 @@ export interface ShellUserStatusTag {
 
 export interface ShellUserMenuUser {
   displayName: string;
-  /** Current host-provided scope replaces the tertiary contact line; DS owns no switching request. */
-  scope?: {
-    label: string;
-    /** Ignored in this scope status row; identity references own personalized logos. */
-    logoSrc?: string;
-    kind?: "organization" | "personal";
-    icon?: IconName;
-    switchLabel: string;
-    onSwitch?: () => void;
-    /** Host-composed standard popover trigger; replaces the callback-only button. */
-    switchControl?: ReactNode;
-  };
   uniqueLine?: string | undefined;
   /** Structured contact data uses the shared phone renderer without consumer styling. */
   phone?: Pick<PhoneNumberProps, "callingCode" | "number"> | undefined;
@@ -296,6 +285,10 @@ export interface ShellUserMenuProps extends Omit<
   statusClassName?: string | undefined;
   align?: "start" | "center" | "end" | undefined;
   sideOffset?: number | undefined;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  /** Replace the body with a standard inline subpage, retaining the same anchor. */
+  panelPage?: ReactNode | undefined;
 }
 
 export interface ShellLegalFooterLink {
@@ -537,7 +530,7 @@ export const ShellIconButton = React.forwardRef<
       className={cn(
         shellToolButton,
         "p-0",
-        active && "bg-accent text-foreground",
+        active && "bg-primary-muted-hover text-primary-text",
         active && activeClassName,
         className,
       )}
@@ -546,8 +539,8 @@ export const ShellIconButton = React.forwardRef<
       {children ?? (
         <Icon
           name={icon}
-          size="md"
-          className={cn("size-icon-md", iconClassName)}
+          size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"}
+          className={iconClassName}
         />
       )}
     </Button>
@@ -633,14 +626,13 @@ export interface ShellAgentButtonProps {
 /**
  * header 里的 AI 助手入口——跟 `ShellIconButton` 分开建是因为素材不同：这里
  * Uses the bundled generic AgentAvatar unless legacy iconSrc is supplied.
- * running opts into animation, honoring reduced motion; custom paired sources
+ * Header artwork stays animated, honoring reduced motion; custom paired sources
  * override artwork. The default image never exceeds its native 32px resolution.
  */
 export function ShellAgentButton({
   iconSrc,
   staticSrc,
   animatedSrc,
-  running = false,
   label,
   active = false,
   disabled = false,
@@ -654,14 +646,13 @@ export function ShellAgentButton({
       type="button"
       title={label}
       aria-label={label}
-      aria-pressed={active || undefined}
+      aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
       className={cn(
         interactive,
-        "inline-grid shrink-0 place-items-center overflow-hidden rounded-full hover:bg-accent",
+        "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-transparent",
         AGENT_BUTTON_SIZE_CLASS[size],
-        active && "bg-accent",
         className,
       )}
     >
@@ -678,7 +669,7 @@ export function ShellAgentButton({
       ) : (
         <AgentAvatar
           size={size === "2xl" ? "xl" : size}
-          running={running}
+          state="header"
           staticSrc={staticSrc}
           animatedSrc={animatedSrc}
         />
@@ -701,9 +692,10 @@ export function ShellLocaleSwitcher({
   activeButtonClassName,
   popoverClassName,
   onLocaleChange,
+  ...control
 }: ShellLocaleSwitcherProps) {
   const options = localeOptionsFor(locales, suppliedOptions);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useShellPanelControl(control);
   const currentOption = options.find(
     (option) => option.locale === currentLocale,
   ) ?? {
@@ -957,10 +949,7 @@ export function ShellPreferencePanel({
         </ShellPanelControlRow>
       ) : null}
       {widthValue !== undefined && changeWidth ? (
-        <ShellPanelControlRow
-          icon="arrows-horizontal"
-          label={labels?.contentWidth}
-        >
+        <ShellPanelControlRow icon="content-width" label={labels?.contentWidth}>
           <SegmentedControl
             variant="preference"
             fill
@@ -1048,7 +1037,8 @@ function ShellUserPanelSections({
                         name="phone"
                         size="sm"
                         aria-hidden="true"
-                        className="shrink-0"
+                        className="shrink-0 text-muted-foreground"
+                        weight="regular"
                       />
                       <PhoneNumber {...user.phone} />
                     </span>
@@ -1059,45 +1049,7 @@ function ShellUserPanelSections({
           ...(user.uniqueLine
             ? [{ key: "unique", content: user.uniqueLine }]
             : []),
-          ...(user.scope
-            ? [
-                {
-                  key: "scope",
-                  content: (
-                    <span
-                      data-slot="user-scope-status"
-                      className="flex w-full items-center justify-between gap-xs"
-                    >
-                      <span className="flex min-w-0 items-center gap-xs">
-                        <Icon
-                          name={
-                            user.scope.kind === "personal"
-                              ? "user"
-                              : "buildings"
-                          }
-                          size="sm"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{user.scope.label}</span>
-                      </span>
-                      {user.scope.switchControl ??
-                        (user.scope.onSwitch ? (
-                          <Button
-                            variant="ghost"
-                            size="icon-default"
-                            aria-label={user.scope.switchLabel}
-                            onClick={user.scope.onSwitch}
-                          >
-                            <Icon name="arrow-left-right" size="sm" />
-                          </Button>
-                        ) : null)}
-                    </span>
-                  ),
-                },
-              ]
-            : user.meta
-              ? [{ key: "meta", content: user.meta }]
-              : []),
+          ...(user.meta ? [{ key: "meta", content: user.meta }] : []),
         ]}
       />
 
@@ -1204,10 +1156,16 @@ export function ShellUserMenu({
   contentClassName,
   statusClassName,
   align = "end",
-  sideOffset = 10,
+  sideOffset = 16,
+  open: controlledOpen,
+  onOpenChange,
+  panelPage,
   ...panelProps
 }: ShellUserMenuProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useShellPanelControl({
+    open: controlledOpen,
+    onOpenChange,
+  });
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -1219,7 +1177,7 @@ export function ShellUserMenu({
             aria-label={openLabel}
             title={openLabel}
             className={cn(
-              "relative size-icon-xl shrink-0 rounded-full p-0",
+              "relative size-control-md min-h-0 shrink-0 rounded-full border-0 p-0 hover:bg-accent",
               triggerClassName,
             )}
           >
@@ -1250,12 +1208,14 @@ export function ShellUserMenu({
         sideOffset={sideOffset}
         {...(contentClassName ? { className: contentClassName } : {})}
       >
-        <ShellUserPanelSections
-          user={user}
-          online={online}
-          {...panelProps}
-          onItemSelect={() => setOpen(false)}
-        />
+        {panelPage ?? (
+          <ShellUserPanelSections
+            user={user}
+            online={online}
+            {...panelProps}
+            onItemSelect={() => setOpen(false)}
+          />
+        )}
       </ShellPanelContent>
     </Popover>
   );
@@ -1381,7 +1341,7 @@ function ShellUserAvatar({
       src={user.avatarSrc ?? null}
       alt={user.avatarAlt ?? user.displayName}
       online={online}
-      className="size-icon-xl"
+      className="size-full"
     />
   );
 }

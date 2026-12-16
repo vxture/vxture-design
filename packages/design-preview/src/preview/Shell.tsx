@@ -15,7 +15,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, SegmentedControl, useTheme } from "@vxture/design-system";
+import {
+  Icon,
+  SegmentedControl,
+  useTheme,
+  ContentWidthContainer,
+} from "@vxture/design-system";
 import { SECTIONS } from "./sections";
 import { ENTRIES, GROUPS } from "./registry";
 import { DENSITIES, FONT_SIZES, type Density, type FontSize } from "./kit";
@@ -134,7 +139,7 @@ export function Shell({ children }: { readonly children: React.ReactNode }) {
           />
         </header>
         <main className="flex min-w-0 flex-col gap-xl p-xl pb-6xl [&_section[id]]:scroll-mt-24">
-          {children}
+          <ContentWidthContainer>{children}</ContentWidthContainer>
         </main>
       </div>
     </div>

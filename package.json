@@ -7,6 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "release:prepare": "node scripts/release/package.mjs",
+    "test:release": "node --test scripts/release/*.test.mjs",
     "prepare": "husky || true",
     "build": "pnpm --filter @vxture/design-tokens build && pnpm --filter @vxture/design-ui build && pnpm --filter @vxture/design-system build",
     "build:preview": "pnpm --filter @vxture/design-preview build",
@@ -35,7 +37,8 @@
     "test:foundations:evidence": "node scripts/acceptance/check-foundation-evidence.mjs",
     "test:foundations": "node scripts/acceptance/foundations.mjs",
     "test:controls": "node scripts/acceptance/controls.mjs",
-    "test:compositions": "node scripts/acceptance/compositions.mjs"
+    "test:compositions": "node scripts/acceptance/compositions.mjs",
+    "assets:generate": "node scripts/generate-assets.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2",
@@ -66,7 +69,9 @@
       "cross-spawn": "7.1.1",
       "esbuild": "0.28.1",
       "minimatch@10": "11.0.10",
-      "glob@13": "14.0.6"
+      "glob@13": "14.0.6",
+      "semver@6": "6.3.2",
+      "semver@7": "7.8.6"
     }
   },
   "lint-staged": {

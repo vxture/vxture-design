@@ -46,6 +46,7 @@ export interface FileTriggerProps {
   readonly size?: ButtonSize;
   readonly disabled?: boolean;
   readonly className?: string;
+  readonly title?: string;
   /** 接受的 MIME / 扩展名，直接落到原生 `accept`。 */
   readonly accept?: string;
   /** 允许多选。回调随之拿到多个文件。 */
@@ -63,6 +64,7 @@ function FileTrigger({
   disabled,
   children,
   className,
+  title,
   variant,
   size,
 }: FileTriggerProps) {
@@ -94,6 +96,7 @@ function FileTrigger({
         size={size ?? "default"}
         disabled={disabled ?? false}
         className={cn(disabled ? undefined : "cursor-pointer", className)}
+        title={title}
         type="button"
         onClick={() => inputRef.current?.click()}
       >

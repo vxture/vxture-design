@@ -1,0 +1,27 @@
+/* Default user artwork palettes. Shared semantic colors adapt to light/dark themes. */
+@layer components {
+  [data-slot="avatar-default"] {
+    color: var(--muted);
+    --avatar-glyph: var(--muted-foreground);
+  }
+  [data-slot="avatar-default"][data-tone="brand"] {
+    color: var(--primary-muted);
+    --avatar-glyph: var(--primary-text);
+  }
+  [data-slot="avatar-default"][data-tone="info"] {
+    color: var(--info-muted);
+    --avatar-glyph: var(--info-muted-foreground);
+  }
+  [data-slot="avatar-default"][data-tone="success"] {
+    color: var(--success-muted);
+    --avatar-glyph: var(--success-muted-foreground);
+  }
+  [data-slot="avatar-default"][data-tone="warning"] {
+    color: var(--warning-muted);
+    --avatar-glyph: var(--warning-muted-foreground);
+  }
+  [data-slot="avatar-default"][data-tone="danger"] {
+    color: var(--destructive-muted);
+    --avatar-glyph: var(--destructive-muted-foreground);
+  }
+}

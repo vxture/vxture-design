@@ -145,12 +145,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root).toHaveClass(
-      "grid",
-      "items-end",
-      "grid-cols-1",
-      "sm:grid-cols-[minmax(0,1fr)_auto]",
-    );
+    expect(root).toHaveClass("flex", "flex-wrap");
     const content = root.querySelector('[data-slot="header-content"]');
     const action = root.querySelector('[data-slot="header-actions"]');
     expect(content).toContainElement(
@@ -196,7 +191,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root).toHaveClass("sm:grid-cols-[minmax(0,1fr)_auto]");
+    expect(root).toHaveClass("flex", "flex-wrap");
     expect(
       root.querySelector('[data-slot="header-content"]')!.children,
     ).toHaveLength(1);

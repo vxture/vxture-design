@@ -119,11 +119,11 @@ describe("ShellProductTitle", () => {
     const name = tokens(screen.getByText("产品"));
     const type = tokens(screen.getByText("产品类型"));
     expect(name).toContain("font-brand");
-    expect(name).toContain("text-xl");
-    expect(type).toContain("text-xl");
-    expect(type.some((c) => c.startsWith("text-heading-"))).toBe(false);
+    expect(name).toContain("text-heading-default");
+    expect(type).toContain("text-heading-default");
+    expect(type).not.toContain("font-semibold");
     expect(type).toContain("text-muted-foreground");
-    expect(type).not.toContain("font-brand");
+    expect(type).toContain("font-brand");
   });
 
   it("标识、类型、等级都可省", () => {

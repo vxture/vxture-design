@@ -23,6 +23,7 @@
  */
 
 @import "./primitive/animate-primitive.css";
+@import "./semantic/workspace-semantic.css";
 @import "./primitive/aspect-primitive.css";
 @import "./primitive/blur-primitive.css";
 @import "./primitive/breakpoint-primitive.css";

@@ -1,6 +1,6 @@
 # DS 预览默认规格审计
 
-适用版本：**DS 17.1.0**（未发布major候选）。日期：2026-12-08。批次DF01。
+适用版本：**DS 18.0.0-rc.0**（未发布major候选）。日期：2026-12-08。批次DF01。
 
 ## 用户确认的口径
 
@@ -119,3 +119,7 @@ Framework展示站验证发现自建Launcher与Header视觉覆盖未消费DS标�
 ## BA01 徽章独占行（2026-12-09）
 
 按用户批注，ShellPanelSlots 删除 lead/leadIcon 与引导占位列。图片徽章独占整行、两端均分，左右只使用与其他 ShellPanel 条目一致的 ROW_INSET；不增加额外内层 padding。保留 32px 满铺图片、无边框和五个稳定位置。预览与 Framework 消费一起移除旧参数，几何验收增加无前导列、整行对称留白断言。此为默认组件修正，无新增尺寸例外。
+
+## 2026-12-10：三档默认尺寸收敛
+
+用户批准Header/紧凑工具栏32/32、32/24、32/16三档，取代此前Shell工具20px描述。AI默认32px；Logo/Launcher/更多操作24px图形；普通图标按钮16px。独立身份摘要保持48px头像和Title default16px名称，说明由此前Body default14px改为Body small12px；共享IdentityCopy同步ShellPanel身份头部。完整规则见包内02-visual-spec末节。现阶段仅实施源代码与文档修正，按用户要求未执行测试、类型检查或浏览器验收；历史验收记录不代表本轮结果。

@@ -1,6 +1,6 @@
 # 02 视觉规格
 
-适用版本：**DS 17.1.0** ｜ 更新：2026-11-10
+适用版本：**DS 18.0.0-rc.0** ｜ 更新：2026-11-10
 
 组件视觉规格取 shadcn vega，原语基座为 Base UI 1.9.0；style 与基座正交，换基座不改变视觉。
 
@@ -161,7 +161,7 @@ Textarea公开sm/default/lg的最小高度64/80/96px，md兼容default；内容�
 
 `UserInfoOneline` 用于正文、负责人和列表行：继承所在行的字体与行高，组件与头像均为 `1lh`，头像不得撑高文字行。名称截断，默认无背景、外框或额外内边距。`default` 为常规入口，`md` / `sm` 保留兼容；均遵守所在行的排版。
 
-`UserInfoSimple` 用于紧凑双行身份摘要：32px 头像、姓名 `title-default`、辅助信息 `body-sm`，没有大面板的背景、边框与内边距。`secondary` 可表达职务等辅助信息，旧 `phone` 字段保留兼容；两者同时存在时以 `secondary` 为准。真人与拟人化助手使用相同结构。
+`UserIdentity` / `TenantIdentity` 独立摘要使用48px满铺头像/Logo、名称Title default（默认偏好16px）、辅助说明Body small（默认偏好12px）。共用IdentityCopy，ShellPanel身份头部同步消费。嵌入行模式继承周围正文规格。
 
 两者属于 DS 展示组件，只接收数据，不请求账号、租户或权限接口。Framework 提供数据适配、权限判断与导航；产品决定实际内容。
 
@@ -206,7 +206,7 @@ MetricCard功能图标靠顶部标签区域对齐，数值和trend优先同行�
 
 ShellResourcePanel与ShellResourceMenu共享头部、资源、可选summary和操作插槽。头部下方虚线分隔；资源常驻总量与进度，用量/百分比/应用数量由host提供成品文案，在hover/focus提示中展示。底层ShellPanelMeterRow保留detailsMode=inline兼容，资源面板默认tooltip。管理示例通过summary插账单；产品示例不传summary，提供应用中心/租户信息/切换租户三个单行入口，不加描述。DS不持有这些业务文案、账单逻辑或默认平台路由。
 
-ShellUserPanel的scope由host传入Logo/简称/切换回调，替代原第三行meta；电话补右侧图标，scope行尾使用小型切换按钮。旧user.meta在没有scope时保持兼容。四个偏好分段以control-border描绘外轮廓，不依赖低对比底色。
+ShellUserPanel的身份区仅显示用户头像、名称、认证状态、联系方式和个人meta，不承载租户身份或切换入口。租户切换由业务侧在用户信息区之外组合独立入口；不得覆盖user.meta。四个偏好分段以control-border描绘外轮廓，不依赖低对比底色。
 
 DataTable表头全选：支持选择时保留控件与64px列布局，无任何选中行的常态透明；鼠标hover表格、控件键盘focus或受控selectedKeys存在选中项时显示。取消全部选择且移出鼠标/焦点后恢复隐藏；不通过display:none/卸载破坏键盘可达与列宽。
 
@@ -248,7 +248,7 @@ Toast/Banner共用内部notification-layout配方。首行min-h-control-md（32p
 
 本节替代VF04“编辑标签仍保持小字号”以及早期FilterBar隐式缩字、Table小字号、CardTitle title-default的旧描述：Label/FieldLabel编辑与只读全部使用body-default，弱化颜色保留；默认控件标签/值、表格内容与表头、筛选主信息使用body-default，默认14px。body偏好small/default/large为12/14/16，手机输入16px下限例外。Dialog/Drawer/Card面板标题统一title-lg默认16；panel基底body-default。辅助说明、徽章、计数、单位、code快捷键保留各自语义刻度，详见087例外表。
 
-ShellIconButton明确20px图标/32px按钮；Toolbox/IconGroup同一配方加4px留白和gap，hover/focus-within底色实际可见。搜索快捷键显示Ctrl + K；宽度偏好使用ArrowsHorizontal。scope分组头与选项间gap-sm。用户面板当前scope状态行仅kind默认组织/个人icon，不绘制个性logo；正文TenantInfoOneline/UserInfoOneline为两个独立可链接引用，接收宿主logoSrc/avatarSrc并fallback，保持一行行高与满铺标识。
+ShellIconButton默认16px图标/32px按钮；Launcher及更多操作默认24px图形/32px按钮；Toolbox/IconGroup同一配方加4px留白和gap，hover/focus-within底色实际可见。搜索快捷键显示Ctrl + K；宽度偏好使用ArrowsHorizontal。scope分组头与选项间gap-sm。用户面板当前scope状态行仅kind默认组织/个人icon，不绘制个性logo；正文TenantInfoOneline/UserInfoOneline为两个独立可链接引用，接收宿主logoSrc/avatarSrc并fallback，保持一行行高与满铺标识。
 
 ### 日期范围的提交边界（DR01）
 
@@ -257,3 +257,19 @@ ShellIconButton明确20px图标/32px按钮；Toolbox/IconGroup同一配方加4px
 ### SR01 组件简化（覆盖前述OTP历史多规格）
 
 InputOTP统一一个独立方格/分组配方，maxLength决定3–3或4–4，默认最大48px/正方形/等比缩小，不再公开size/variant。ViewModeSwitch只采用joined；基础SegmentedControl的托盘圆角仍供偏好等原语使用。Calendar属于基础组件浏览，DatePicker复用唯一日历引擎。ActionButton默认正文14，面包屑主导航同正文14并使用inline-flex居中。Drawer默认panel-md512px（sm448/lg672），max-width不超过视口；不再默认672。验证码面板CardTitle同其他面板title-lg默认16。
+
+## Header与紧凑工具栏默认尺寸（2026-12-10用户批准）
+
+容器统一32px，图形按组件语义分三档，调用方直接使用组件默认值：
+
+| 容器 / 图形 | 组件                                   | 图片规则                           |
+| ----------- | -------------------------------------- | ---------------------------------- |
+| 32 / 32px   | AI、头像、图片徽章                     | 满铺零内边距，素材自身控制视觉留白 |
+| 32 / 24px   | 品牌Logo、Launcher、更多操作（三竖点） | 居中，Logo保持比例contain          |
+| 32 / 16px   | 普通图标按钮、带文字按钮内图标         | 居中                               |
+
+不新增32/20px通用档。文字Badge、独立48px身份摘要、Calendar、OTP不套用Header尺寸；已批准的规格枚举及四类24px嵌入控件保持原审批范围。新增例外先报告用户审批。辅助说明使用Body small语义类型，随全局字体偏好缩放，不写死12px。
+
+### 紧凑身份摘要（用户批准）
+
+UserIdentityCompact / TenantIdentityCompact：32px标识容器，上传与默认图片满铺；系统icon模式为32px容器内16px图标。复用IdentityCopy，名称Title default16px、说明Body small12px，随字体偏好变化；整体居中对齐。不向调用方开放任意size；独立摘要48px和正文嵌入模式保持。门禁登录前使用系统icon与账号说明，认证后才展示真实姓名/组织信息。

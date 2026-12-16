@@ -31,8 +31,11 @@ import { Card, CardContent } from "../../base/display/Card";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
 import { toneEdgeClasses } from "../../tone";
 import { SectionHeader } from "./SectionHeader";
+import type { SectionHeaderLevel } from "./SectionHeader";
 
 export interface PanelCardProps {
+  readonly level?: SectionHeaderLevel;
+  readonly appearance?: "default" | "data" | "brand";
   readonly title: React.ReactNode;
   /** 标题行内的挂件：口径说明的 `?`、跳去图表的图标一类。 */
   readonly titleSuffix?: React.ReactNode;
@@ -47,6 +50,8 @@ export interface PanelCardProps {
 }
 
 function PanelCard({
+  level = 3,
+  appearance = "brand",
   title,
   titleSuffix,
   description,
@@ -58,6 +63,7 @@ function PanelCard({
 }: PanelCardProps) {
   return (
     <Card
+      appearance={appearance}
       className={cn(
         "gap-md border-t-medium",
         toneEdgeClasses[tone],
@@ -67,8 +73,10 @@ function PanelCard({
     >
       <CardContent>
         <SectionHeader
-          level={3}
+          level={level}
           family="title"
+          size="default"
+          iconSize="md"
           title={title}
           {...(titleSuffix !== undefined ? { titleSuffix } : {})}
           {...(description !== undefined ? { description } : {})}
@@ -77,7 +85,9 @@ function PanelCard({
           divider
         />
       </CardContent>
-      <CardContent className="flex min-w-0 flex-col">{children}</CardContent>
+      <CardContent className="flex min-w-0 flex-col gap-md">
+        {children}
+      </CardContent>
     </Card>
   );
 }

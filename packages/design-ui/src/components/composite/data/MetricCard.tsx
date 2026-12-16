@@ -22,6 +22,8 @@
  * 底纹 48px 见方、纵向居中、距右 16px（owner 2026-08-06 定尺），是背景层，
  * 文字在其上层。
  *
+ * Default layout keeps the operational readout. Summary is a distinct product-home recipe
+ * with a small label, larger neutral value, unit and explicit drill-in action.
  * 没有 `variant`。曾有 default / compact 两档，差别是"松/紧 + 有无图标"；
  * 尺寸统一收小之后，剩下的差别只是图标传不传，那是一个参数不是一个档位。
  *
@@ -34,6 +36,7 @@
 import * as React from "react";
 import { Icon, type IconName } from "../../../icons";
 import { cn } from "../../../utils/cn";
+import { interactive } from "../../../styles/recipes";
 import { Button } from "../../base/form/Button";
 import { Card, CardContent } from "../../base/display/Card";
 import { STAT_WATERMARK_ANIMATED, STAT_WATERMARK_STILL } from "./statWatermark";
@@ -46,6 +49,14 @@ import { toneEdgeClasses } from "../../tone";
 export interface MetricCardProps {
   readonly label: React.ReactNode;
   readonly value: React.ReactNode;
+  /** Overview readout with a small label/icon, prominent value and optional drill-in. */
+  readonly layout?: "default" | "summary" | "strip";
+  readonly unit?: React.ReactNode;
+  readonly action?: React.ReactNode;
+  /** Summary/strip drill-in belongs to one text target, never an extra arrow. */
+  readonly href?: string;
+  readonly linkTarget?: "label" | "value";
+  readonly onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
   /**
    * 标签行内 `?` 的说明文字：这个指标怎么算出来的。不给则不出图标。
    *
@@ -99,8 +110,133 @@ function MetricCard({
   trendTone = "neutral",
   tags,
   tone = "brand",
+  layout = "default",
+  unit,
+  action,
+  href,
+  linkTarget = "value",
+  onLinkClick,
   className,
 }: MetricCardProps) {
+  if (layout === "summary" || layout === "strip") {
+    const linkClass = cn(
+      interactive,
+      "w-fit max-w-full rounded-xs no-underline hover:text-primary hover:no-underline",
+    );
+    const readout = (
+      <>
+        {value}
+        {unit && (
+          <span className="ml-xs text-body-small text-muted-foreground">
+            {unit}
+          </span>
+        )}
+      </>
+    );
+    const content = (
+      <CardContent className="flex min-w-0 flex-col gap-xs px-lg">
+        <div className="flex min-w-0 items-center gap-sm text-muted-foreground">
+          {icon && (
+            <Icon
+              name={icon}
+              size="sm"
+              aria-hidden="true"
+              className="shrink-0 text-primary"
+            />
+          )}
+          {href && linkTarget === "label" ? (
+            <a
+              data-slot="metric-link"
+              href={href}
+              onClick={onLinkClick}
+              className={cn("min-w-0 truncate text-body-default", linkClass)}
+            >
+              {label}
+            </a>
+          ) : (
+            <span className="min-w-0 truncate text-body-default">{label}</span>
+          )}
+          {help && (
+            <Button
+              variant="ghost"
+              size="icon-default"
+              aria-label={help}
+              title={help}
+            >
+              <Icon name="help" size="sm" aria-hidden="true" />
+            </Button>
+          )}
+          {action}
+        </div>
+        <div
+          data-slot="metric-value-row"
+          className="flex min-w-0 flex-wrap items-baseline gap-xs text-foreground"
+        >
+          {href && linkTarget === "value" ? (
+            <a
+              data-slot="metric-link"
+              href={href}
+              onClick={onLinkClick}
+              aria-label={typeof label === "string" ? label : undefined}
+              className={cn(
+                "break-words",
+                layout === "strip"
+                  ? "text-display-xs tabular-nums"
+                  : "text-heading-xl",
+                linkClass,
+              )}
+            >
+              {readout}
+            </a>
+          ) : (
+            <span
+              className={cn(
+                "break-words",
+                layout === "strip"
+                  ? "text-display-xs tabular-nums"
+                  : "text-heading-xl",
+              )}
+            >
+              {readout}
+            </span>
+          )}
+          {trend && <StatusBadge tone={trendTone}>{trend}</StatusBadge>}
+          {tags?.map((tag, index) => (
+            <StatusBadge key={index} tone={tone}>
+              {tag}
+            </StatusBadge>
+          ))}
+        </div>
+        {layout !== "strip" && description && (
+          <span className="text-body-small text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </CardContent>
+    );
+    return layout === "strip" ? (
+      <div
+        data-slot="metric-card"
+        data-layout="strip"
+        className={cn("min-w-0", className)}
+      >
+        {content}
+      </div>
+    ) : (
+      <Card
+        data-slot="metric-card"
+        data-layout="summary"
+        appearance="data"
+        className={cn(
+          "relative overflow-hidden border-t-medium py-md",
+          toneEdgeClasses[tone],
+          className,
+        )}
+      >
+        {content}
+      </Card>
+    );
+  }
   return (
     <Card
       data-slot="metric-card"

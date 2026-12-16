@@ -214,8 +214,11 @@ describe("host-controlled shell", () => {
         onScroll={action}
       />,
     );
-    fireEvent.click(screen.getByLabelText("Down"));
-    expect(action).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(
+      view.container.querySelector("[data-slot=shell-scroll-feedback]"),
+    ).toHaveClass("pointer-events-none");
+    expect(action).not.toHaveBeenCalled();
     view.rerender(
       <ShellScrollFeedback
         visible
@@ -226,8 +229,9 @@ describe("host-controlled shell", () => {
       />,
     );
     expect(
-      screen.getByText("End").querySelectorAll('span[aria-hidden="true"]'),
-    ).toHaveLength(2);
+      view.container.querySelector('[data-slot="shell-scroll-feedback"]'),
+    ).toBeNull();
+    expect(action).not.toHaveBeenCalled();
   });
   it("brand/action spacing use public props and controlled dock is not a CSS overlay", () => {
     const view = render(

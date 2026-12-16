@@ -21,6 +21,8 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
+  InputGroupTextarea,
+  InputGroupButton,
 } from "../src/components/base/form/InputGroup";
 import {
   InputOTP,
@@ -151,6 +153,28 @@ describe("Field 一家的其余成员", () => {
 /* ── InputGroup ───────────────────────────────────────────────────────────── */
 
 describe("InputGroup · 框身在容器，状态从内部上浮", () => {
+  it("composer has one input frame and a vertically balanced action row even with a disabled hidden file input", () => {
+    const { container } = render(
+      <InputGroup appearance="composer">
+        <InputGroupTextarea aria-label="Message" />
+        <InputGroupAddon align="block-end">
+          <input type="file" hidden disabled />
+          <InputGroupButton>Upload</InputGroupButton>
+          <InputGroupButton>Send</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    const textarea = screen.getByRole("textbox", { name: "Message" }),
+      row = container.querySelector("[data-slot=input-group-addon]")!;
+    expect(textarea).not.toHaveClass("shadow-raised");
+    expect(textarea).toHaveClass("shadow-none", "border-0", "rounded-none");
+    expect(row).toHaveClass("items-center", "py-xs");
+    expect(row).not.toHaveClass("pb-xs");
+    expect(container.querySelector("[data-slot=input-group]")).not.toHaveClass(
+      "has-[input:disabled]:pointer-events-none",
+    );
+    expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+  });
   /**
    * ⚠ 断言要落在**每一条具体的类**上，不能只查前缀 `has-[input:focus-visible]:`。
    *
@@ -179,8 +203,8 @@ describe("InputGroup · 框身在容器，状态从内部上浮", () => {
       "has-[input[aria-invalid=true]]:ring-3",
       "has-[input[aria-invalid=true]]:ring-destructive/20",
       "dark:has-[input[aria-invalid=true]]:border-destructive/50",
-      "has-[input:disabled]:pointer-events-none",
-      "has-[input:disabled]:opacity-disabled",
+      "has-[[data-slot=input-group-input]:disabled]:pointer-events-none",
+      "has-[[data-slot=input-group-input]:disabled]:opacity-disabled",
     ]) {
       expect(tokens).toContain(c);
     }

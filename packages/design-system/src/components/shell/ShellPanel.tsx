@@ -1,3 +1,4 @@
+import { tenantDefaultLogoSrc } from "./tenant-assets";
 /**
  * ShellPanel.tsx - 外壳弹层面板的**结构语法**（零业务语义）。
  * @package @vxture/design-system
@@ -24,11 +25,13 @@
  */
 
 import * as React from "react";
+import { useShellPanelControl, type ShellPanelControl } from "./panel-control";
 import type { ReactNode } from "react";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  AvatarSilhouette,
   Button,
   RadioGroup,
   RadioGroupItem,
@@ -90,7 +93,7 @@ function RowReadout({
   return (
     /* 底对齐：读数比单位高一截，顶对齐会让单位浮在半空。 */
     <span className="flex shrink-0 items-end gap-2xs">
-      <span className="text-lg font-medium tabular-nums">{value}</span>
+      <span className="text-title-lg font-medium tabular-nums">{value}</span>
       {unit !== undefined && unit !== null ? (
         <span className="text-label-small text-muted-foreground">{unit}</span>
       ) : null}
@@ -120,7 +123,9 @@ function RowLead({
       )}
       aria-hidden="true"
     >
-      {icon ? <Icon name={icon} size="sm" /> : null}
+      {icon ? (
+        <Icon name={icon} size="sm" weight="regular" className="size-icon-sm" />
+      ) : null}
     </span>
   );
 }
@@ -147,7 +152,7 @@ export const ShellPanelContent = React.forwardRef<
   React.ComponentRef<typeof PopoverContent>,
   Readonly<ShellPanelContentProps>
 >(function ShellPanelContent(
-  { className, sideOffset = 8, initialFocus = false, ...props },
+  { className, sideOffset = 16, initialFocus = false, ...props },
   ref,
 ) {
   return (
@@ -315,6 +320,7 @@ export function ShellPanelHeader({
   metaRows = [],
   className,
 }: Readonly<ShellPanelHeaderProps>) {
+  avatarSrc = lead === "logo" ? avatarSrc || tenantDefaultLogoSrc : avatarSrc;
   /* 只放图标时也占满标识列宽——否则同一面板里两种头部会错开一格。
      紧凑档例外：列表里的组标题不与面板顶部的头部同列，不必占这一列。 */
   const bareIcon =
@@ -336,7 +342,7 @@ export function ShellPanelHeader({
       className={cn("flex items-center", ROW_INSET, ROW_GAP, className)}
     >
       {bareIcon}
-      {lead !== "icon" && (avatarSrc || icon || avatarFallback) ? (
+      {lead !== "icon" ? (
         <Avatar
           // key on src：头像换/清空时强制重挂，否则 Base UI 会留着上一次的
           // "已加载"状态，占位内容再也不显示。
@@ -361,7 +367,15 @@ export function ShellPanelHeader({
             }
           >
             {avatarFallback ??
-              (icon ? <Icon name={icon} className="size-icon-xl" /> : null)}
+              (lead === "avatar" ? (
+                <AvatarSilhouette />
+              ) : (
+                <img
+                  src={tenantDefaultLogoSrc}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ))}
           </AvatarFallback>
         </Avatar>
       ) : null}
@@ -589,6 +603,7 @@ function RowFrame({
   if (!interactive) {
     return (
       <div
+        aria-disabled={disabled || undefined}
         className={cn(
           className,
           "rounded-md",
@@ -872,7 +887,7 @@ export function ShellPanelSlots({
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center justify-between"
+        className="flex min-w-0 flex-1 items-center justify-center gap-icon-sm px-sm"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -930,6 +945,44 @@ export interface ShellScopeOption {
   /** 副行小字（说明、用途…）。 */
   description?: ReactNode | undefined;
   disabled?: boolean | undefined;
+}
+
+/** One anchored panel, with a keyboard-focusable return and DS typography. */
+export function ShellPanelPage({
+  title,
+  backLabel,
+  onBack,
+  children,
+}: Readonly<{
+  title: ReactNode;
+  backLabel: string;
+  onBack: () => void;
+  children: ReactNode;
+}>) {
+  const back = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    back.current?.focus();
+  }, []);
+  return (
+    <section
+      data-slot="shell-panel-page"
+      className="flex min-w-0 flex-col gap-md"
+    >
+      <div className="flex items-center gap-sm border-b border-dashed border-stroke-subtle pb-md">
+        <Button
+          ref={back}
+          variant="ghost"
+          size="icon-default"
+          aria-label={backLabel}
+          onClick={onBack}
+        >
+          <Icon name="arrow-left" size="sm" />
+        </Button>
+        <h2 className="text-title-default">{title}</h2>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 export interface ShellScopeGroup {
@@ -991,7 +1044,13 @@ export function ShellScopePanel({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
-      <ShellPanelContent aria-label={props.ariaLabel} align="end">
+      <ShellPanelContent
+        aria-label={props.ariaLabel}
+        side="right"
+        align="start"
+        sideOffset={8}
+        collisionPadding={8}
+      >
         <ScopePanelBody
           {...props}
           onSelect={(key) => {
@@ -1135,6 +1194,8 @@ function ScopePanelBody({
 }
 
 export interface ShellScopeButtonProps {
+  /** Full scope label with context/caret, or a compact label trigger without them. */
+  appearance?: "default" | "compact" | undefined;
   logoSrc?: string | undefined;
   icon?: IconName | undefined;
   label: ReactNode;
@@ -1150,11 +1211,12 @@ export interface ShellScopeButtonProps {
 }
 
 /**
- * 显示**当前租户**（更一般地说：当前范围）的按钮：图标 + 名称 + 下拉角标。
+ * 显示当前范围的入口。默认外观显示图标、名称、可选上下文与下拉角标；compact
+ * 外观显示可选图标和宿主提供的短名称，不渲染上下文副行或下拉角标。
  *
  * **不限于 header，也不绑定弹层**：放在 header、侧栏、设置页都可以；点了之后
- * 是弹出 `ShellScopePanel`、跳到一个页面，还是什么都不做（`caret={false}` 只作
- * 展示），由调用方决定。按钮与面板各自独立，按需组合。
+ * 是弹出 `ShellScopePanel`、跳到一个页面，还是什么都不做，由调用方决定。按钮与
+ * 面板各自独立，按需组合。compact 只调整入口外观，不持有范围数据或切换逻辑。
  *
  * 叫 Scope 不叫 Tenant 的原因见 `ShellScopePanel`：范围最常见是租户 / 工作空间，
  * 也可以是业务域、项目、环境，由调用方决定，组件只管这个形状。
@@ -1167,6 +1229,7 @@ export const ShellScopeButton = React.forwardRef<
   Readonly<ShellScopeButtonProps>
 >(function ShellScopeButton(
   {
+    appearance = "default",
     icon,
     label,
     contextLabel,
@@ -1195,7 +1258,9 @@ export const ShellScopeButton = React.forwardRef<
         // media-3xl = 192px。名称过长时截断，但要留得下一个可读的名字——
         // media 刻度前几档是**图标级**尺寸（xs=32px），拿来当宽度上限会把
         // 整个按钮压成只剩图标。
-        "h-icon-xl min-w-(--spacing-icon-xl) max-w-media-3xl justify-start gap-(--vx-spacing) px-[calc(var(--vx-spacing)*2)] py-0 text-muted-foreground hover:text-foreground",
+        appearance === "compact"
+          ? "h-icon-xl min-w-0 max-w-media-3xl justify-start gap-xs px-xs py-0 text-muted-foreground hover:text-foreground"
+          : "h-icon-xl min-w-(--spacing-icon-xl) max-w-media-3xl justify-start gap-(--vx-spacing) px-[calc(var(--vx-spacing)*2)] py-0 text-muted-foreground hover:text-foreground",
         // Opening the menu changes tone without displacing adjacent header tools.
         active && "bg-accent text-foreground",
         className,
@@ -1212,7 +1277,7 @@ export const ShellScopeButton = React.forwardRef<
       ) : icon ? (
         <Icon name={icon} size="sm" className="shrink-0" />
       ) : null}
-      {/* Labels yield space while the icon and caret keep their size. */}
+      {/* Labels yield space while the optional icon and caret keep their size. */}
       <span className="min-w-0 flex-1 truncate text-left text-label-lg">
         <span
           data-slot="scope-primary"
@@ -1220,7 +1285,7 @@ export const ShellScopeButton = React.forwardRef<
         >
           {label}
         </span>
-        {contextLabel ? (
+        {appearance !== "compact" && contextLabel ? (
           <span
             data-slot="scope-secondary"
             className="font-normal text-muted-foreground"
@@ -1230,7 +1295,7 @@ export const ShellScopeButton = React.forwardRef<
           </span>
         ) : null}
       </span>
-      {caret ? (
+      {appearance !== "compact" && caret ? (
         <Icon name="chevron-down" size="xs" className="shrink-0" />
       ) : null}
     </Button>
@@ -1285,20 +1350,41 @@ export function ShellResourcePanel(props: ShellResourcePanelProps) {
   );
 }
 
-export interface ShellResourceMenuProps extends ShellResourcePanelProps {
+export interface ShellResourceMenuProps
+  extends ShellResourcePanelProps, ShellPanelControl {
+  /** Inline subpage replaces summary without creating a nested popover. */
+  panelPage?: ReactNode | undefined;
   trigger: ShellScopeButtonProps;
 }
 
 /** Trigger and summary use the same presentation as the standalone panel. */
 export function ShellResourceMenu({
   trigger,
+  open: controlledOpen,
+  defaultOpen,
+  onOpenChange,
+  panelPage,
   ...props
 }: ShellResourceMenuProps) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useShellPanelControl({
+    open: controlledOpen,
+    defaultOpen,
+    onOpenChange,
+  });
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<ShellScopeButton {...trigger} active={open} />}
+        render={
+          <ShellScopeButton
+            {...trigger}
+            logoSrc={undefined}
+            icon={
+              trigger.icon ??
+              (trigger.appearance === "compact" ? undefined : "buildings")
+            }
+            active={open}
+          />
+        }
       />
       <ShellPanelContent
         aria-label={trigger.ariaLabel}
@@ -1306,10 +1392,16 @@ export function ShellResourceMenu({
         className={props.className}
         onClick={(event) => {
           const target = (event.target as Element).closest("a,button");
-          if (target && !target.hasAttribute("aria-haspopup")) setOpen(false);
+          if (
+            !panelPage &&
+            target &&
+            !target.hasAttribute("aria-haspopup") &&
+            !target.hasAttribute("data-panel-page-trigger")
+          )
+            setOpen(false);
         }}
       >
-        <ShellResourcePanelBody {...props} />
+        {panelPage ?? <ShellResourcePanelBody {...props} />}
       </ShellPanelContent>
     </Popover>
   );

@@ -17,14 +17,25 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
 
-export type ViewLayoutProps = React.HTMLAttributes<HTMLDivElement>;
+export interface ViewLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** A shared soft backdrop for standalone overview content. */
+  readonly surface?: "default" | "ambient";
+}
 
 const ViewLayout = React.forwardRef<HTMLDivElement, ViewLayoutProps>(
-  function ViewLayout({ className, children, ...props }, ref) {
+  function ViewLayout(
+    { className, children, surface = "default", ...props },
+    ref,
+  ) {
     return (
       <div
         ref={ref}
-        className={cn("flex flex-col gap-xl", className)}
+        data-surface={surface}
+        className={cn(
+          "flex flex-col gap-xl",
+          surface === "ambient" && "vx-view-ambient",
+          className,
+        )}
         {...props}
       >
         {children}

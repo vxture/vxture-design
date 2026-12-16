@@ -38,6 +38,8 @@ export interface DialogOverlayProps extends DSBaseProps<
 export interface DialogContentProps extends DSBaseProps<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Popup>
 > {
+  /** Non-dismissible boundaries supply their own permitted recovery actions. */
+  readonly showCloseButton?: boolean;
   /** 宽度档 = T2 panel 族（sm 28 / md 32 / lg 42 / xl 58rem）。缺省 md。 */
   readonly width?: "sm" | "md" | "lg" | "xl";
   /**
@@ -112,7 +114,14 @@ const dialogWidthClass: Record<DialogWidth, string> = {
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   function DialogContent(
-    { className, width = "md", position = "center", children, ...props },
+    {
+      className,
+      width = "md",
+      position = "center",
+      showCloseButton = true,
+      children,
+      ...props
+    },
     ref,
   ) {
     return (
@@ -137,19 +146,21 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           {...props}
         >
           {children}
-          <DialogPrimitive.Close
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-default"
-                className="absolute right-lg top-lg text-muted-foreground hover:text-foreground"
-              >
-                <Icon name="x" size={16} />
-                <span className="sr-only">Close</span>
-              </Button>
-            }
-          />
+          {showCloseButton && (
+            <DialogPrimitive.Close
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-default"
+                  className="absolute right-lg top-lg text-muted-foreground hover:text-foreground"
+                >
+                  <Icon name="x" size={16} />
+                  <span className="sr-only">Close</span>
+                </Button>
+              }
+            />
+          )}
         </DialogPrimitive.Popup>
       </DialogPortal>
     );

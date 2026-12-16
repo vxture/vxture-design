@@ -54,6 +54,8 @@ export interface SectionProps extends Omit<
 > {
   readonly title?: React.ReactNode;
   readonly level?: SectionHeaderLevel;
+  /** Plain section headings use default typography without a divider or extra header inset. */
+  readonly headerVariant?: "default" | "plain";
   readonly description?: React.ReactNode;
   readonly action?: React.ReactNode;
   readonly icon?: IconName;
@@ -66,6 +68,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
     className,
     title,
     level,
+    headerVariant = "default",
     description,
     action,
     icon,
@@ -96,13 +99,27 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
       {hasHeader && title ? (
         <SectionHeader
           title={title}
+          {...(headerVariant === "plain"
+            ? {
+                size: "default" as const,
+                iconSize: "md" as const,
+                divider: false,
+              }
+            : {})}
           {...(level ? { level } : {})}
           {...(description ? { description } : {})}
           {...(action ? { action } : {})}
           {...(icon ? { icon } : {})}
         />
       ) : null}
-      <div className="flex flex-col gap-md">{children}</div>
+      <div
+        className={cn(
+          "flex flex-col gap-md",
+          headerVariant === "plain" && "min-h-0 flex-1",
+        )}
+      >
+        {children}
+      </div>
     </section>
   );
 });

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "repository": "vxture/vxture-design",
+  "environment": "package-release",
+  "approvalMode": "single-maintainer",
+  "reviewerIds": [163819449]
+}

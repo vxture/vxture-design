@@ -56,6 +56,9 @@ jobs:
       - name: Design guardrails
         run: pnpm guardrails
 
+      - name: Immutable release and approval negative controls
+        run: pnpm test:release
+
       # 守卫自测：给每条守卫一份已知有病的输入，断言它非零退出。
       # 放在 guardrails **之后**：那一条证明当前代码干净，这一条证明
       # 上一条的「干净」不是因为检查已经死了。要求干净工作树，CI 天然满足。

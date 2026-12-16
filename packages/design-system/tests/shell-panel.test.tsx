@@ -165,7 +165,10 @@ describe("ShellPanelHeader · 标识块三选一", () => {
   it("三样都不给时不渲染标识块", () => {
     const { container } = render(<ShellPanelHeader title="某某租户" />);
     // 只剩右边那一列
-    expect(container.firstElementChild?.children).toHaveLength(1);
+    expect(container.firstElementChild?.children).toHaveLength(2);
+    expect(
+      container.querySelector("[data-slot=avatar-default]"),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -197,7 +200,7 @@ describe("ShellPanelHeader · 标识块三选一", () => {
     expect(screen.getByText("带图标的一行")).toBeInTheDocument();
     expect(screen.getByText("不带图标的一行")).toBeInTheDocument();
     // 只有一行带图标
-    expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(container.querySelectorAll("svg")).toHaveLength(2);
   });
 
   it("不给 metaRows 时只有标题一行", () => {
@@ -510,7 +513,7 @@ describe("ShellPanelMeterRow · 百分比要夹紧", () => {
       />,
     );
     const read = screen.getByText("300");
-    expect(hasClass(read, "text-lg")).toBe(true);
+    expect(hasClass(read, "text-title-lg")).toBe(true);
     expect(hasClass(read, "font-medium")).toBe(true);
     expect(screen.getByText("分")).toBeInTheDocument();
     expect(screen.getByText("已用 30% · 共 1000 分")).toBeInTheDocument();
@@ -583,7 +586,7 @@ describe("ShellPanelRow · 值的单位与语气", () => {
       <ShellPanelRow label="账户余额" value="200.00" valueTone="strong" />,
     );
     const v = screen.getByText("200.00");
-    expect(hasClass(v, "text-lg")).toBe(true);
+    expect(hasClass(v, "text-title-lg")).toBe(true);
     expect(hasClass(v, "bg-primary-muted")).toBe(false);
   });
 
@@ -682,7 +685,7 @@ describe("ShellPanelSlots · 一排槽位", () => {
     const earned = screen.getByLabelText("已解锁的");
     expect(hasClass(group, "min-h-control-md")).toBe(true);
     expect(hasClass(earned, "size-media-xs")).toBe(true);
-    expect(earned.querySelector("svg")).toBeNull();
+    expect(earned.querySelector("svg")).not.toBeNull();
     expect(
       earned.querySelector('[data-slot="account-marker-frame"]'),
     ).toHaveClass("size-full", "rounded-none");
@@ -755,6 +758,50 @@ describe("ShellScopeButton · 当前范围", () => {
       />,
     );
     expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("compact 只显示简称和可选图标，不显示上下文或下拉角标", () => {
+    const { container } = render(
+      <ShellScopeButton
+        appearance="compact"
+        label="如影"
+        contextLabel="默认工作区"
+        ariaLabel="切换租户，当前如影"
+        icon="buildings"
+      />,
+    );
+    const button = screen.getByRole("button", { name: "切换租户，当前如影" });
+    expect(button).toHaveClass("px-xs", "gap-xs");
+    expect(button).toHaveTextContent("如影");
+    expect(button).not.toHaveTextContent("默认工作区");
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("compact 简称入口打开完整资源面板，并支持 Escape 关闭和焦点返回", async () => {
+    const user = userEvent.setup();
+    render(
+      <ShellResourceMenu
+        trigger={{
+          appearance: "compact",
+          label: "如影",
+          ariaLabel: "打开租户面板",
+        }}
+        header={{ title: "如影智能科技有限公司" }}
+        resources={[{ label: "AI 点数", value: "1,000", percent: 30 }]}
+        summary={<span>账单明细</span>}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "打开租户面板" });
+    expect(trigger.querySelectorAll("svg")).toHaveLength(0);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    expect(await screen.findByText("如影智能科技有限公司")).toBeVisible();
+    expect(screen.getByText("AI 点数")).toBeVisible();
+    expect(screen.getByText("账单明细")).toBeVisible();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
   });
 
   it("点一下回调", async () => {
@@ -1301,7 +1348,7 @@ it("panel identity copy shares title-default and body-default typography", () =>
   );
   expect(
     container.querySelector('[data-slot="identity-secondary"]'),
-  ).toHaveClass("text-body-default");
+  ).toHaveClass("text-body-small");
 });
 
 it("resource summaries omit the resource section when the host supplies only summary content", () => {

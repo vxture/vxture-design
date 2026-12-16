@@ -37,6 +37,7 @@ export {
   ContentWidthProvider,
   ContentWidthContainer,
   useContentWidth,
+  useOptionalContentWidth,
 } from "./theme/contentWidth";
 export type { ContentWidth } from "./theme/contentWidth";
 

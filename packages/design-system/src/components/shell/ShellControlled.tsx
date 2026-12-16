@@ -7,7 +7,7 @@
  * @date 2026-12-01
  */
 import { forwardRef } from "react";
-import { Button, Icon, Input } from "@vxture/design-ui";
+import { Icon, Input } from "@vxture/design-ui";
 import { ShellIconButton } from "./ShellChrome";
 import { ShellPanelRow, ShellPanelSection } from "./ShellPanel";
 
@@ -78,40 +78,24 @@ export interface ShellScrollFeedbackProps {
   readonly atEnd: boolean;
   readonly endLabel: string;
   readonly scrollLabel: string;
-  readonly onScroll: () => void;
+  /** @deprecated The indicator is informational and never invokes scrolling. */
+  readonly onScroll?: () => void;
 }
 /** Positioned against the viewport; the host supplies actual scroll-region state. */
 export function ShellScrollFeedback({
   visible,
   atEnd,
-  endLabel,
   scrollLabel,
-  onScroll,
 }: ShellScrollFeedbackProps) {
-  if (!visible) return null;
+  if (!visible || atEnd) return null;
   return (
     <div
       aria-live="polite"
       data-slot="shell-scroll-feedback"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] flex items-center justify-center gap-xs text-body-small text-muted-foreground"
     >
-      {atEnd ? (
-        <>
-          <span aria-hidden="true" className="h-px w-lg bg-border" />
-          {endLabel}
-          <span aria-hidden="true" className="h-px w-lg bg-border" />
-        </>
-      ) : (
-        <Button
-          variant="outline"
-          size="icon-default"
-          aria-label={scrollLabel}
-          className="pointer-events-auto"
-          onClick={onScroll}
-        >
-          <Icon name="chevron-down" size="sm" />
-        </Button>
-      )}
+      <span className="sr-only">{scrollLabel}</span>
+      <Icon name="caret-double-down" size="sm" aria-hidden="true" />
     </div>
   );
 }

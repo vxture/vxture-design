@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import {
   ThemeProvider,
+  ContentWidthProvider,
   ToastProvider,
   TooltipProvider,
 } from "@vxture/design-system";
@@ -32,7 +33,9 @@ export default function RootLayout({
         <ThemeProvider>
           <ToastProvider>
             <TooltipProvider>
-              <Shell>{children}</Shell>
+              <ContentWidthProvider>
+                <Shell>{children}</Shell>
+              </ContentWidthProvider>
             </TooltipProvider>
           </ToastProvider>
         </ThemeProvider>

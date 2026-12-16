@@ -67,6 +67,8 @@ export interface DrawerProps {
   readonly fallbackTitle?: string;
   readonly children: React.ReactNode;
   readonly className?: string;
+  /** Persistent panels own their own padding and internal scroll regions. */
+  readonly bodyLayout?: "default" | "panel";
 }
 
 const SIDE_CLASS = {
@@ -87,6 +89,7 @@ export function Drawer({
   fallbackTitle = "Drawer",
   children,
   className,
+  bodyLayout = "default",
 }: DrawerProps) {
   /* 挡位走类名（Tailwind 扫的是完整字面量，拼接扫不到且不报错），数字/裸串仍走
      内联样式——两条路不能混，混了会同时出现 class 与 style 而 style 永远赢，挡位
@@ -110,14 +113,17 @@ export function Drawer({
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop
+          data-slot="drawer-backdrop"
           className={cn(
             "fixed inset-0 z-drawer bg-scrim",
             "supports-backdrop-filter:backdrop-blur-xs",
             "data-open:animate-in data-open:fade-in",
             "data-closed:animate-out data-closed:fade-out",
+            "motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none",
           )}
         />
         <DialogPrimitive.Popup
+          data-slot="drawer-popup"
           style={widthValue ? { width: widthValue } : undefined}
           className={cn(
             // 抽屉贴着视口边缘，只有朝内的一侧需要边——故留 border 不改 ring，
@@ -126,6 +132,7 @@ export function Drawer({
             // 抽屉是浮层面板不是页面正文：content 族的 1024 会让它占掉大半屏。
             "max-w-full outline-none",
             "duration-base ease-standard data-open:animate-in data-closed:animate-out",
+            "transition-[width] motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none motion-reduce:transition-none",
             SIDE_CLASS[side],
             /* 挡位必须排在 w-full **之后**：cn 把 --container-* 登记进了宽度组，
                于是 w-panel-md 与 w-full 同组冲突、后写的赢。排在前面时挡位被
@@ -167,7 +174,17 @@ export function Drawer({
             </DialogPrimitive.Title>
           )}
 
-          <div className="flex-1 overflow-y-auto p-lg">{children}</div>
+          <div
+            data-slot="drawer-body"
+            data-layout={bodyLayout}
+            className={
+              bodyLayout === "panel"
+                ? "flex min-h-0 flex-1 flex-col overflow-hidden"
+                : "flex-1 overflow-y-auto p-lg"
+            }
+          >
+            {children}
+          </div>
 
           {footer ? (
             <div className="flex items-center justify-end gap-sm border-t border-border p-lg">

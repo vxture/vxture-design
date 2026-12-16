@@ -80,6 +80,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  ShellContentRegion,
   cn,
 } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
@@ -319,7 +320,7 @@ function NavItemRow({
         "text-label-lg transition-colors duration-fast ease-standard",
         active
           ? "bg-surface-selected text-primary-text"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          : "text-muted-foreground hover:bg-accent hover:text-primary-text",
       )}
     >
       <NavRail>
@@ -393,7 +394,7 @@ function NavItemRow({
             "absolute right-2xs top-1/2 -translate-y-1/2",
             "inline-flex size-icon-lg items-center justify-center rounded-sm",
             "text-muted-foreground transition-colors duration-fast ease-standard",
-            "hover:bg-accent hover:text-foreground",
+            "hover:bg-accent hover:text-primary-text",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
           )}
         >
@@ -494,7 +495,7 @@ function NavGroupHeader({
         // 焦点环与 outline-none 不在此重复：Button 基类已含配方 `interactive`。
         "flex h-sidebar-group w-full items-center justify-start gap-sidebar px-0 border-none",
         "text-label-small transition-colors duration-fast ease-standard",
-        "text-muted-foreground hover:bg-accent hover:text-foreground",
+        "text-muted-foreground hover:bg-accent hover:text-primary-text",
         "aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
       )}
     >
@@ -631,11 +632,12 @@ export function ShellSidebarNav({
         </div>
 
         {/* content */}
-        <div
+        <ShellContentRegion
+          inset="navigation"
           className={cn(
             /* Match the Console sidebar's safe inset at each density. Keep the
                last item away from the bottom without mounting an empty footer. */
-            "min-h-0 flex-1 overflow-y-auto pt-sidebar-inner pb-sidebar-safe",
+            "min-h-0 flex-1 overflow-y-auto",
             "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
           )}
         >
@@ -646,7 +648,7 @@ export function ShellSidebarNav({
                 <div
                   key={groupId(section)}
                   className={cn(
-                    "flex flex-col gap-sidebar p-sidebar-inner",
+                    "flex flex-col gap-sidebar py-sidebar-inner",
                     /* 首组不画：顶上没有要分隔的东西，画了只是一条贴着容器边的线。 */
                     section.dividerBefore &&
                       sectionIndex > 0 &&
@@ -690,7 +692,7 @@ export function ShellSidebarNav({
               );
             })}
           </nav>
-        </div>
+        </ShellContentRegion>
 
         {/* footer — 只在产品侧真的注入了内容时才存在；底部安全区由 content
             自己的 pb-sidebar-safe 负责，不再用一个空块去占 */}

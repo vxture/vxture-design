@@ -836,46 +836,37 @@ describe("ShellUserPanel · 平铺", () => {
   });
 });
 
-it("scope identity replaces the tertiary line and exposes a separate switch action", async () => {
-  const user = userEvent.setup(),
-    onSwitch = vi.fn();
+it("user panel preserves account metadata without a tenant switch row", () => {
   render(
     <ShellUserPanel
       user={{
         displayName: "Person",
         phone: { callingCode: "+86", number: "18022228888" },
         meta: "private@example.com",
-        scope: {
-          label: "Current organization",
-          switchLabel: "Switch scope",
-          onSwitch,
-        },
       }}
     />,
   );
-  expect(screen.getByText("Current organization")).toBeInTheDocument();
-  expect(screen.queryByText("private@example.com")).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Switch scope" }));
-  expect(onSwitch).toHaveBeenCalledOnce();
+  expect(screen.getByText("private@example.com")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
-it("scope status uses a default kind icon even when an upstream logo is supplied", () => {
-  const { container } = render(
-    <ShellUserPanel
-      user={{
-        displayName: "Ada",
-        scope: {
-          label: "Acme",
-          kind: "organization",
-          logoSrc: "/custom.svg",
-          switchLabel: "Switch",
-          onSwitch: () => {},
-        },
-      }}
-    />,
-  );
-  const row = container.querySelector('[data-slot="user-scope-status"]');
-  expect(row?.querySelector("img")).toBeNull();
-  expect(row?.querySelector("svg")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Switch" })).toBeInTheDocument();
+it("legacy runtime scope data cannot replace user metadata or restore the removed row", () => {
+  const legacyUser = {
+    displayName: "Ada",
+    meta: "ada@example.com",
+    scope: {
+      label: "Acme",
+      kind: "organization",
+      logoSrc: "/custom.svg",
+      switchLabel: "Switch",
+      onSwitch: () => {},
+    },
+  };
+  const { container } = render(<ShellUserPanel user={legacyUser} />);
+  expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+  expect(screen.queryByText("Acme")).not.toBeInTheDocument();
+  expect(container.querySelector('[data-slot="user-scope-status"]')).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Switch" }),
+  ).not.toBeInTheDocument();
 });

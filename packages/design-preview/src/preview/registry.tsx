@@ -1,4 +1,10 @@
 "use client";
+import type { IconName } from "@vxture/design-system";
+import {
+  useTheme,
+  useContentWidth,
+  tenantDefaultLogoSrc,
+} from "@vxture/design-system";
 
 /**
  * 组件清单。来源与适配、展示粒度分别记录，不承诺与最新上游逐字一致。
@@ -11,12 +17,12 @@
 import * as React from "react";
 import markerPng from "./assets/marker-example.png";
 import markerJpg from "./assets/marker-example.jpg";
-import badgeArtwork1 from "@vxture/design-system/assets/icons/levels/01.svg";
-import badgeArtwork2 from "@vxture/design-system/assets/icons/levels/02.svg";
-import badgeArtwork3 from "@vxture/design-system/assets/icons/levels/03.svg";
-import badgeArtwork4 from "@vxture/design-system/assets/icons/levels/04.svg";
-import badgeArtwork5 from "@vxture/design-system/assets/icons/levels/05.svg";
-import brandMark from "@vxture/design-system/assets/brands/vx-brand/vxture-logo-icon.svg";
+import badgeArtwork1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
+import badgeArtwork2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
+import badgeArtwork3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
+import badgeArtwork4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
+import badgeArtwork5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
+import brandMark from "@vxture/design-system/assets/brand/platform/ruyin-mark.svg";
 import {
   AgentAvatar,
   agentAvatarSrc,
@@ -30,6 +36,7 @@ import {
   Avatar,
   AvatarImage,
   UserAvatar,
+  AvatarSilhouette,
   Calendar,
   Collapsible,
   CollapsibleContent,
@@ -139,6 +146,15 @@ import {
   ListCard,
   ListCardGrid,
   MetricGrid,
+  MetricSummary,
+  HeroBanner,
+  WorkspaceIllustration,
+  WorkCard,
+  StageProgress,
+  HotFire,
+  ShellPanelToolbar,
+  ShellPanelContext,
+  ShellPanelDock,
   type MetricGridItem,
   TableTitleCell,
   NativeSelect,
@@ -197,6 +213,7 @@ import {
 } from "@vxture/design-system";
 import {
   ShellBrand,
+  ShellBrandIdentity,
   ShellDock,
   ShellFullscreenToggle,
   ShellIconButton,
@@ -250,6 +267,8 @@ import {
   ShellHeaderActions,
   ShellLauncher,
   ShellPageContainer,
+  ShellContentRegion,
+  WorkbenchLayout,
   ShellResourcePanel,
   ShellResourceMenu,
   ShellPanelRow,
@@ -276,6 +295,8 @@ import {
   TenantIdentity,
   UserIdentityInline,
   UserIdentity,
+  UserIdentityCompact,
+  TenantIdentityCompact,
   ViewModeSwitch,
 } from "@vxture/design-system";
 import { Row } from "./kit";
@@ -977,10 +998,12 @@ export const ENTRIES: readonly Entry[] = [
       <div className="flex flex-col gap-md">
         <Row>
           <Avatar>
-            <AvatarFallback>VX</AvatarFallback>
+            <AvatarFallback />
           </Avatar>
           <Avatar>
-            <AvatarFallback>运维</AvatarFallback>
+            <AvatarFallback>
+              <AvatarSilhouette online />
+            </AvatarFallback>
           </Avatar>
         </Row>
         <Row label="用户默认头像 · 在线品牌蓝 / 离线中性灰；上传头像保留原图">
@@ -988,11 +1011,25 @@ export const ENTRIES: readonly Entry[] = [
           <UserAvatar online={false} alt="离线用户默认头像" />
           <UserAvatar src={markerJpg.src} online alt="用户上传头像" />
         </Row>
+        <Row label="默认头像完整语义配色 · 中性 / 品牌 / 信息 / 成功 / 警告 / 危险">
+          {(
+            [
+              "neutral",
+              "brand",
+              "info",
+              "success",
+              "warning",
+              "danger",
+            ] as const
+          ).map((tone) => (
+            <UserAvatar key={tone} tone={tone} alt={tone} />
+          ))}
+        </Row>
         <Row label="图片标记 · PNG / JPG / SVG 满铺，无内边距">
           {[markerPng.src, markerJpg.src, brandMark.src].map((src, index) => (
             <Avatar key={src} data-slot="marker-image-example">
               <AvatarImage src={src} alt={`图片标记 ${index + 1}`} />
-              <AvatarFallback>{index + 1}</AvatarFallback>
+              <AvatarFallback />
             </Avatar>
           ))}
         </Row>
@@ -1493,7 +1530,7 @@ export const ENTRIES: readonly Entry[] = [
               <DropdownMenuTrigger
                 render={
                   <Button variant="ghost" size="icon-default" aria-label="操作">
-                    <Icon name="more-vertical" size="sm" />
+                    <Icon name="more-vertical" size="lg" />
                   </Button>
                 }
               />
@@ -1989,6 +2026,117 @@ export const ENTRIES: readonly Entry[] = [
     render: () => <MetricGridDemo />,
   },
   {
+    name: "MetricSummary",
+    layer: "pattern",
+    group: "\u56fe\u6848",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Compact header statistics. Hosts supply counts and navigation/filter actions. Null stays unknown; zero remains valid. No cards, arrows or underlines.",
+    render: () => <MetricSummaryDemo />,
+  },
+  {
+    name: "HeroBanner",
+    layer: "pattern",
+    group: "\u56fe\u6848",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Host-owned copy, artwork and actions; feature and compact introductions inherit shared type and ambient surfaces.",
+    render: () => (
+      <Stack>
+        <HeroBanner
+          title="Turn plans into today's actions"
+          eyebrow="Work overview"
+          period="Y2026"
+          description="Review your workspace and continue the next task."
+          illustration={<WorkspaceIllustration />}
+          actions={
+            <Button nativeButton={false} render={<a href="#c-WorkCard" />}>
+              Review work
+            </Button>
+          }
+        />
+        <HeroBanner
+          variant="compact"
+          title="Workspace overview"
+          eyebrow="Compact introduction"
+          description="The compact recipe keeps the same content slots."
+        />
+      </Stack>
+    ),
+  },
+  {
+    name: "WorkCard",
+    layer: "pattern",
+    group: "\u56fe\u6848",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Work-object summary with actual link semantics, reported progress and a host-supplied status; also demonstrates a read-only completed item.",
+    render: () => (
+      <Stack>
+        <WorkCard
+          title="Prepare a weekly action plan"
+          category="Local preview"
+          description="Host-owned work content and navigation."
+          status={{ label: "In progress", tone: "brand" }}
+          updatedAt="2026-12-16T00:00:00Z"
+          updatedLabel="Today"
+          href="#c-StageProgress"
+          openLabel="Review progress"
+          progress={{
+            label: "Reported progress",
+            percent: 50,
+            running: true,
+            stages: [
+              { id: "plan", label: "Plan", state: "complete" },
+              { id: "review", label: "Review", state: "current" },
+              { id: "done", label: "Done", state: "pending" },
+            ],
+          }}
+        />
+        <WorkCard
+          title="Review the previous cycle"
+          category="Read-only sample"
+          status={{ label: "Done", tone: "success" }}
+          updatedAt="2026-12-15T00:00:00Z"
+          updatedLabel="Yesterday"
+          openLabel="Open"
+        />
+      </Stack>
+    ),
+  },
+  {
+    name: "StageProgress",
+    layer: "pattern",
+    group: "\u56fe\u6848",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Stage state and completion are reported independently by the host. Preview controls exercise pending, running and complete states.",
+    render: () => <StageProgressDemo />,
+  },
+  {
+    name: "HotFire",
+    layer: "pattern",
+    group: "\u5916\u58f3\u4e0e\u767b\u5f55",
+    tags: ["vxture", "component"],
+    deviation:
+      "Shared full-color hot marker with accessible label and responsive artwork; no host-specific badge recreation.",
+    render: () => (
+      <Row label="Artwork marker">
+        <HotFire label="Popular" />
+        <span className="text-body">Featured capability</span>
+      </Row>
+    ),
+  },
+  {
+    name: "ShellPanelFrame",
+    layer: "pattern",
+    group: "\u5916\u58f3\u4e0e\u767b\u5f55",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Controlled dock, 56px toolbar and one-line context. Closed content becomes inert; the same draft remains mounted across width and open changes.",
+    render: () => <ShellPanelFrameDemo />,
+  },
+  {
     name: "DialogForm",
     layer: "pattern",
     group: "图案",
@@ -2134,12 +2282,25 @@ export const ENTRIES: readonly Entry[] = [
       <Row specification label="AgentAvatar 尺寸与运行状态">
         <AgentAvatar size="sm" />
         <AgentAvatar size="lg" />
-        <AgentAvatar size="xl" running />
+        <AgentAvatar size="xl" state="header" />
+        <span className="inline-flex items-center gap-xs text-body">
+          <AgentAvatar size="sm" state="working" />
+          工作中
+        </span>
+        <span className="inline-flex items-center gap-xs text-body">
+          <AgentAvatar size="sm" state="completed" />
+          已完成
+        </span>
+        <span className="inline-flex items-center gap-xs text-body">
+          <AgentAvatar size="sm" state="paused" />
+          已暂停
+        </span>
       </Row>
     ),
   },
   {
     name: "ShellChrome",
+    covers: ["ShellBrandIdentity"],
     layer: "pattern",
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
@@ -2616,7 +2777,29 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
+    name: "WorkbenchLayout",
+    layer: "pattern",
+    group: "\u5e03\u5c40",
+    tags: ["vxture", "patterns"],
+    deviation:
+      "Persistent columns share ShellContentRegion body insets; the inspector header remains fixed at 56px.",
+    render: () => (
+      <WorkbenchLayout
+        mainLabel="Main content"
+        inspectorLabel="Progress"
+        main={
+          <Input
+            aria-label="Draft"
+            placeholder="Draft remains mounted across dock changes"
+          />
+        }
+        inspector={<p className="text-body">Result and progress</p>}
+      />
+    ),
+  },
+  {
     name: "ShellLayout",
+    covers: ["ShellContentRegion"],
     layer: "pattern",
     group: "布局",
     tags: ["vxture", "patterns"],
@@ -2657,7 +2840,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "外壳与登录",
     tags: ["vxture", "patterns"],
     deviation:
-      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称与辅助说明；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套布局；markMode=image显示上传/默认头像与Logo，markMode=icon固定DS图标，不使用文字缩写；链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
+      "列表、卡片和正文中的身份摘要。独立模式统一48px头像/Logo、默认Title名称16px与Body small辅助说明12px；嵌入行模式继承正文字号/字重/基线，标识按行高满铺且不撑高正文。用户与租户共用两套布局；markMode=image显示上传/默认头像与Logo，markMode=icon固定DS图标，不使用文字缩写；链接覆盖完整身份块。组件只接收展示数据，不获取身份、权限或路由。",
     render: () => <IdentityInfoDemo />,
   },
   {
@@ -3140,7 +3323,7 @@ const PREVIEW_SCOPE_GROUPS: React.ComponentProps<
 >["groups"] = [
   {
     key: "ruyin",
-    logoSrc: brandMark.src,
+    logoSrc: tenantDefaultLogoSrc,
     title: "如影智能科技有限公司",
     titleAside: <Badge>组织</Badge>,
     icon: "buildings",
@@ -3185,43 +3368,25 @@ function useFigmaUserPanel() {
   );
 
   const [locale, setLocale] = React.useState<"zh-CN" | "en-US">("zh-CN");
-  const [theme, setTheme] = React.useState<"light" | "dark" | "system">(
-    "light",
-  );
-  const [density, setDensity] = React.useState<
-    "compact" | "default" | "comfortable"
-  >("default");
-  const [fontSize, setFontSize] = React.useState<"small" | "default" | "large">(
-    "default",
-  );
-
+  const visual = useTheme();
+  const {
+    mode: theme,
+    setMode: setTheme,
+    density,
+    setDensity,
+    fontSize,
+    setFontSize,
+  } = visual;
   /*
    * `ShellUserMenu`（头像 + 弹层）与
    * `ShellUserPanel`（平铺）吃**同一份**——前者弹层里装的就是后者，两处渲染的
    * 是同一份代码。
    */
-  const [contentWidth, setContentWidth] = React.useState<
-    "narrow" | "default" | "wide"
-  >("default");
+  const { value: contentWidth, setValue: setContentWidth } = useContentWidth();
   const userPanel = {
     user: {
       displayName: "User Name",
       phone: { callingCode: "+86", number: "18022228888" },
-      scope: {
-        label: scopeKey === "ruyin-default" ? "如影" : "个人租户",
-        logoSrc: brandMark.src,
-        switchLabel: "切换租户与工作空间",
-        switchControl: scopeSwitcher(
-          <Button
-            variant="ghost"
-            size="icon-default"
-            aria-label="切换租户与工作空间"
-          >
-            <Icon name="arrow-left-right" size="sm" />
-          </Button>,
-        ),
-      },
-      avatarFallback: "U",
       statusTag: { label: "个人认证", verified: true },
     },
     extras: (
@@ -3303,23 +3468,29 @@ function useFigmaUserPanel() {
     theme,
     setTheme,
     switchScopeEntry,
+    scopeLabel: scopeKey === "ruyin-default" ? "如影" : "个人租户",
   };
 }
 
 function ShellChromeDemo() {
   const { userPanel, locale, setLocale, theme, setTheme } = useFigmaUserPanel();
 
-  const [density, setDensity] = React.useState<
-    "compact" | "default" | "comfortable"
-  >("default");
-  const [fontSize, setFontSize] = React.useState<"small" | "default" | "large">(
-    "default",
-  );
-  const [contentWidth, setContentWidth] = React.useState<
-    "narrow" | "default" | "wide"
-  >("default");
+  const { density, setDensity, fontSize, setFontSize } = useTheme();
+  const { value: contentWidth, setValue: setContentWidth } = useContentWidth();
   return (
     <div className="flex w-full flex-col gap-md">
+      <Row label="ShellBrandIdentity (32px / artwork 24px)">
+        <ShellBrandIdentity
+          product={{
+            label: "Product",
+            href: "/",
+            logoSrc: new URL(
+              "../../../design-system/assets/examples/product-mark.png",
+              import.meta.url,
+            ).href,
+          }}
+        />
+      </Row>
       <Row label="ShellBrand">
         <ShellBrand label="Vxture" />
       </Row>
@@ -4396,6 +4567,178 @@ function BarChartDemo() {
   );
 }
 
+function StageProgressDemo() {
+  const [step, setStep] = React.useState(1);
+  return (
+    <Stack>
+      <StageProgress
+        label="Sample task progress"
+        percent={step * 25}
+        running={step > 0 && step < 4}
+        stages={["Prepare", "Review", "Execute", "Finish"].map(
+          (label, index) => ({
+            id: label,
+            label,
+            state:
+              index < step
+                ? "complete"
+                : index === step
+                  ? "current"
+                  : "pending",
+          }),
+        )}
+      />
+      <Row label="Local preview controls">
+        <Button
+          variant="outline"
+          disabled={step === 0}
+          onClick={() => setStep(0)}
+        >
+          Reset
+        </Button>
+        <Button
+          disabled={step === 4}
+          onClick={() => setStep((value) => Math.min(4, value + 1))}
+        >
+          Advance
+        </Button>
+      </Row>
+    </Stack>
+  );
+}
+
+function ShellPanelFrameDemo() {
+  const [open, setOpen] = React.useState(true),
+    [wide, setWide] = React.useState(false);
+  return (
+    <Stack className="w-full min-w-0">
+      <Row label="Local dock controls">
+        <Button
+          variant="outline"
+          aria-pressed={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Close panel" : "Open panel"}
+        </Button>
+        <Button
+          variant="outline"
+          aria-pressed={wide}
+          onClick={() => setWide((value) => !value)}
+        >
+          {wide ? "Narrow panel" : "Widen panel"}
+        </Button>
+      </Row>
+      <div className="flex h-96 w-full min-w-0 justify-end overflow-hidden rounded-md border border-border">
+        <ShellPanelDock
+          open={open}
+          width={wide ? "lg" : "sm"}
+          aria-label="Preview panel"
+        >
+          <ShellPanelToolbar
+            title="Assistant"
+            titleAside={<StatusBadge tone="neutral">Preview</StatusBadge>}
+            actions={
+              <Button
+                variant="ghost"
+                size="icon-default"
+                aria-label="Close sample panel"
+                onClick={() => setOpen(false)}
+              >
+                <Icon name="x" size="sm" />
+              </Button>
+            }
+          />
+          <ShellPanelContext
+            actions={<StatusBadge tone="info">Workspace</StatusBadge>}
+          >
+            Discussion scope: sample work
+          </ShellPanelContext>
+          <ShellContentRegion>
+            <Field>
+              <FieldLabel htmlFor="panel-preview-draft">
+                Draft preserved across dock changes
+              </FieldLabel>
+              <Input
+                id="panel-preview-draft"
+                defaultValue="Continue this task"
+              />
+            </Field>
+          </ShellContentRegion>
+        </ShellPanelDock>
+      </div>
+    </Stack>
+  );
+}
+
+function MetricSummaryDemo() {
+  const [active, setActive] = React.useState("all");
+  return (
+    <ViewHeader
+      title={"\u5e74\u5ea6\u89c4\u5212"}
+      description={
+        <MetricSummary
+          aria-label={"\u89c4\u5212\u7edf\u8ba1\u793a\u4f8b"}
+          items={[
+            {
+              id: "all",
+              label: "\u5171\u8ba1",
+              value: 7,
+              unit: "\u9879",
+              hint: "\u6309\u5f53\u524d\u5217\u8868\u7edf\u8ba1\uff0c\u53ef\u5207\u56de\u5168\u90e8\u6761\u76ee",
+              active: active === "all",
+              onActivate: () => setActive("all"),
+            },
+            {
+              id: "running",
+              label: "\u6267\u884c\u4e2d",
+              value: 6,
+              unit: "\u9879",
+              hint: "\u53ea\u7edf\u8ba1\u5f53\u524d\u72b6\u6001\u4e3a\u6267\u884c\u4e2d\u7684\u9879\u76ee",
+              active: active === "running",
+              onActivate: () => setActive("running"),
+            },
+            {
+              id: "pending",
+              label: "\u5f85\u53d1\u5e03",
+              value: 2,
+              unit: "\u9879",
+              active: active === "pending",
+              onActivate: () => setActive("pending"),
+            },
+            {
+              id: "included",
+              label: "\u5df2\u7eb3\u5165\u5e74\u5ea6\u89c4\u5212",
+              value: 6,
+              unit: "\u9879",
+            },
+            {
+              id: "history",
+              label: "\u5386\u53f2\u7248\u672c",
+              value: 12,
+              unit: "\u9879",
+              href: "#MetricSummary",
+            },
+            {
+              id: "zero",
+              label: "\u5df2\u5b8c\u6210",
+              value: 0,
+              unit: "\u9879",
+              onActivate: () => setActive("zero"),
+              active: active === "zero",
+            },
+            {
+              id: "unknown",
+              label: "\u672a\u8bfb\u53d6",
+              value: null,
+              href: "#unavailable",
+            },
+          ]}
+        />
+      }
+    />
+  );
+}
+
 function MetricGridDemo() {
   const items: MetricGridItem[] = [
     {
@@ -4451,6 +4794,17 @@ function MetricGridDemo() {
   ];
   return (
     <div className="flex w-full flex-col gap-lg">
+      <Row label="Continuous strip / 3 or 4 metrics" stack>
+        <MetricGrid layout="strip" columns={3} items={items.slice(0, 3)} />
+        <MetricGrid layout="strip" columns={4} items={items.slice(0, 4)} />
+      </Row>
+      <Row label="Summary layout / optional home block" stack>
+        <MetricGrid
+          layout="summary"
+          aria-label="Product overview metrics"
+          items={items.slice(0, 4)}
+        />
+      </Row>
       {/* 无图标：不传 icon 即可，不再是一个 variant 档位。 */}
       <Row label="无图标 columns=6" stack>
         <MetricGrid
@@ -4671,9 +5025,9 @@ function ShellLayoutDemo() {
         }
         sidebar={
           <ShellSidebarFrame mode="expanded">
-            <div className="p-md text-body-small text-muted-foreground">
+            <ShellContentRegion className="text-body-small text-muted-foreground">
               侧栏
-            </div>
+            </ShellContentRegion>
           </ShellSidebarFrame>
         }
       >
@@ -4701,27 +5055,74 @@ function ShellBootScreenDemo() {
 }
 
 function ShellLauncherDemo() {
-  const [current, setCurrent] = React.useState("ops");
+  const [current, setCurrent] = React.useState("home");
+  const item = (key: string, label: string, icon: IconName, count: string) => ({
+    key,
+    label,
+    icon,
+    active: current === key,
+    tags: [{ key: "count", label: count, hot: key === "opportunities" }],
+  });
   return (
-    <Row label={"点开切换业务域（当前 " + current + "）"}>
+    <Row label="分组导航 · 顶部快捷入口 / 功能分组 / 条目标签组">
       <ShellLauncher
+        onSelect={setCurrent}
+        buttonLabel="功能域"
+        panelLabel="功能导航"
         items={[
           {
-            key: "ops",
-            icon: "squares-four",
-            label: "运营业务域",
-            description: "租户、订阅、工单",
-            active: current === "ops",
+            key: "home",
+            label: "首页",
+            icon: "home",
+            active: current === "home",
           },
           {
-            key: "platform",
-            icon: "cpu",
-            label: "平台自治域",
-            description: "服务监控、作业、维护窗口",
-            active: current === "platform",
+            key: "dashboard",
+            label: "数据大屏",
+            icon: "chart-bar",
+            external: true,
+          },
+          {
+            key: "analysis",
+            label: "赋能分析",
+            icon: "chart-line",
+            external: true,
           },
         ]}
-        onSelect={setCurrent}
+        groups={[
+          {
+            key: "strategy",
+            label: "战略规划",
+            items: [
+              item("market", "市场战略", "buildings", "7"),
+              item("solutions", "解决方案", "squares-four", "8"),
+            ],
+          },
+          {
+            key: "operations",
+            label: "业务运营",
+            items: [
+              item("customers", "客户管理", "users", "24"),
+              item("opportunities", "商机管理", "sparkles", "80"),
+            ],
+          },
+          {
+            key: "delivery",
+            label: "交付协作",
+            items: [
+              item("projects", "项目交付", "workspace", "6 / 6"),
+              item("billing", "回款管理", "wallet", "10 / 16"),
+            ],
+          },
+          {
+            key: "administration",
+            label: "组织管理",
+            items: [
+              item("members", "成员管理", "users", "32"),
+              item("resources", "资源与账单", "database", "2"),
+            ],
+          },
+        ]}
       />
     </Row>
   );
@@ -4749,14 +5150,14 @@ function ShellScopePanelDemo() {
 const TENANT_CONSOLE = "#/console/tenant";
 
 function ShellPanelDemo() {
-  const { userPanel, switchScopeEntry } = useFigmaUserPanel();
-  const organization = userPanel.user.scope.label === "如影";
+  const { userPanel, switchScopeEntry, scopeLabel } = useFigmaUserPanel();
+  const organization = scopeLabel === "如影";
   const workspaceName = organization ? "默认工作区" : "个人工作区";
   const shared = {
     header: {
       lead: organization ? "logo" : "icon",
       ...(organization
-        ? { avatarSrc: brandMark.src, avatarAlt: "如影组织Logo" }
+        ? { avatarSrc: tenantDefaultLogoSrc, avatarAlt: "如影组织Logo" }
         : {}),
       icon: organization ? "buildings" : "building-office",
       title: organization ? "如影智能科技有限公司" : "个人租户",
@@ -4848,19 +5249,29 @@ function ShellPanelDemo() {
                 ? "管理版 · 资源与账单"
                 : "产品版 · 资源与自定义入口"}
             </p>
-            <ShellResourceMenu
-              {...props}
-              trigger={{
-                icon: "buildings",
-                ...(organization ? { logoSrc: brandMark.src } : {}),
-                label: userPanel.user.scope.label,
-                contextLabel: workspaceName,
-                ariaLabel:
-                  mode === "management"
-                    ? "打开管理租户面板"
-                    : "打开产品租户面板",
-              }}
-            />
+            <div className="flex flex-wrap items-center gap-sm">
+              <ShellResourceMenu
+                {...props}
+                trigger={{
+                  icon: "buildings",
+                  ...(organization ? { logoSrc: tenantDefaultLogoSrc } : {}),
+                  label: scopeLabel,
+                  contextLabel: workspaceName,
+                  ariaLabel:
+                    mode === "management"
+                      ? "打开管理租户面板"
+                      : "打开产品租户面板",
+                }}
+              />
+              <ShellResourceMenu
+                {...props}
+                trigger={{
+                  appearance: "compact",
+                  label: scopeLabel,
+                  ariaLabel: `简称入口：打开${mode === "management" ? "管理" : "产品"}租户面板，当前${scopeLabel}`,
+                }}
+              />
+            </div>
             <ShellResourcePanel {...props} />
           </div>
         );
@@ -4876,6 +5287,25 @@ function ShellPanelDemo() {
 function IdentityInfoDemo() {
   return (
     <div className="flex flex-col gap-lg">
+      <div className="flex flex-col gap-sm">
+        <span className="text-label-small text-muted-foreground">
+          Compact summary: 32px / Title default / Body small
+        </span>
+        <UserIdentityCompact
+          name="Stone"
+          secondary="Organization / Workspace"
+          online
+        />
+        <TenantIdentityCompact
+          name="Tenant Name"
+          secondary="Organization / Workspace"
+        />
+        <UserIdentityCompact
+          name="One connected account"
+          secondary="Account, organization and workspace"
+          markMode="icon"
+        />
+      </div>
       <div className="grid grid-cols-1 gap-sm sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-small text-muted-foreground">
@@ -4883,7 +5313,7 @@ function IdentityInfoDemo() {
           </span>
           <TenantIdentity
             name="Tenant Name"
-            logoSrc={brandMark.src}
+            logoSrc={tenantDefaultLogoSrc}
             secondary="组织 · 默认工作区"
             href="#tenant-details"
           />
@@ -4920,7 +5350,7 @@ function IdentityInfoDemo() {
           Tenant{" "}
           <TenantIdentityInline
             name="Tenant Name"
-            logoSrc={brandMark.src}
+            logoSrc={tenantDefaultLogoSrc}
             href="#tenant-details"
           />{" "}
           and User{" "}
@@ -4945,11 +5375,37 @@ function IdentityInfoDemo() {
 function ShellSearchBoxDemo() {
   const [query, setQuery] = React.useState("");
   return (
-    <Row label="输入任意字符展开结果面板（⌘/Ctrl + K 聚焦）" stack>
+    <Row label="点击短入口或按 Ctrl/⌘ + K 打开全局搜索面板" stack>
       <div className="w-overlay-xl">
         <ShellSearchBox
           query={query}
           onQueryChange={setQuery}
+          labels={{
+            placeholder: "搜索…",
+            resultsLabel: "全局搜索",
+            empty: "未找到相关结果",
+            loading: "搜索中",
+          }}
+          initialGroups={[
+            {
+              key: "common",
+              heading: "常用入口",
+              items: [
+                {
+                  key: "overview",
+                  label: "工作空间总览",
+                  icon: "workspace",
+                  onSelect: () => {},
+                },
+                {
+                  key: "members",
+                  label: "成员管理",
+                  icon: "users",
+                  onSelect: () => {},
+                },
+              ],
+            },
+          ]}
           groups={[
             {
               key: "tenants",

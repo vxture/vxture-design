@@ -154,6 +154,25 @@ describe("SectionHeader · 语义元素与排版角色不许各说各话", () =>
 });
 
 describe("Section · 标题层级只有一个来源", () => {
+  it("plain section preserves h2 with default heading roles and no second spacing owner", () => {
+    const { container } = render(
+      <Section title="Business section" headerVariant="plain" icon="graph">
+        <p>Product content</p>
+      </Section>,
+    );
+    const heading = screen.getByRole("heading", {
+      name: "Business section",
+      level: 2,
+    });
+    expect(heading).toHaveClass("text-heading-default");
+    expect(
+      container.querySelector("[data-slot=section-header]"),
+    ).not.toHaveClass("border-b", "pb-md");
+    expect(container.firstElementChild).toHaveClass("gap-md");
+    expect(container.querySelector("section > div:last-child")).toHaveClass(
+      "flex-1",
+    );
+  });
   /**
    * 头部**复用 SectionHeader**，不自己再渲染一遍 h2——原实现各写各的，结果
    * 同为二级标题的两处排版并不一致。

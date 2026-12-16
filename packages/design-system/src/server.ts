@@ -10,6 +10,7 @@
 
 export * from "@vxture/design-tokens";
 export * from "@vxture/design-ui/server";
+export { CONTENT_WIDTH_LIMITS } from "./theme/content-width-values";
 
 // 这里**不能**转出 `@vxture/design-ui` 的类型面。
 // 源码写 `export type *` 看着是安全的，但 tsup 的 dts rollup 会把 `type` 修饰符

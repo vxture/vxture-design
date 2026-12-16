@@ -1,7 +1,21 @@
 # @vxture/design-system — 更新日志
 
+## 18.0.0-rc.0 - 2026-12-16 (unpublished review candidate)
+
+- Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.
+
 ## Unreleased — Base UI major candidate
 
+- Remove the unreleased `ShellUserMenuUser.scope` field and its inline tenant switch row from both user panel presentations. Personal metadata is rendered independently again; tenant entry composition belongs outside the user identity block.
+
+- `ShellScopeButton` adds opt-in `appearance="compact"` for host-provided short scope labels with an optional icon; it omits context and caret while retaining the same accessible trigger contract. The host remains responsible for composing `ShellScopePanel` and choosing placement/data.
+
+- Add opt-in `vx-entry-frame` and `vx-entry-eyebrow` warning-tone entry recipes. Semantic colors accent the frame, local card glow and eyebrow weight without recoloring the page canvas or actions.
+
+- Homepage ambient surface uses a luminous card canvas with localized brand/sky glows instead of a broad neutral wash. Dark mode retains its background canvas; standard business surfaces remain unchanged.
+
+- ShellContentRegion centralizes all four body insets for shell columns. ContentWidthContainer page gutters and WorkbenchLayout inspectors use the same content recipe; embedded workbench mains and framework pages add no second outer inset. Sidebar groups delegate horizontal spacing to the navigation body while preserving the existing rail geometry.
+- Content width now caps usable content at 1200/1440/1920px. `ContentWidthContainer gutter="page"` keeps responsive safety gutters outside that cap; hosts apply it once and page recipes omit duplicate outer insets. The inset-free embedding default remains available.
 - Finalization: remove deprecated FilterPanel/FilterPanelTrigger/countFilterPanelValue and their types; use FilterPopover, with draft workflows composed by Framework. Remove LevelMarker (use full-bleed Avatar for pictures, circle Badge for labels), InputOTP size/variant axes, and ViewModeSwitch appearance. OTP maxLength automatically groups6/8 as3-3/4-4.
 - Range DatePicker uses two months, hides outside-month duplicates and commits draft only on Apply; cancel/close discard. Calendar reuses upstream DayButton keyboard focus. Drawer defaults to panel-md512px.
 - Primary roles use body-default, panel titles title-lg; Command and Accordion body corrected. Muted text contrast, notification description contrast, slider input names, shell progress/avatar/badge semantics and chart grouping corrected. Automated WCAG page/surface checks supplement existing geometry/interaction matrices; manual assistive-technology review remains separate.
@@ -232,7 +246,7 @@ Header_website（2226:10298）/ Header_console（682:2224）/ Header_admin
   03-patterns-guide §7.1，preview 新增「PageHeader」四种示例。
 - 两种管理工作台以名称区分：租户用户工作台 Workspace Console（当前租户），平台
   管理工作台 Admin Console（管理员徽标 + 当前域）。
-- 新增示例资源 `assets/examples/product-logo.png`：单产品视角演示用的产品标识，
+- 新增示例资源 `assets/examples/product-mark.png`：单产品视角演示用的产品标识，
   **只是示例**，各产品换成自己的。
 - 与 Figma 的偏差：槽内间距沿用 `ShellHeader` 既有值（Figma 统一 8px）；示例里的
   智能体图标暂用平台标识占位。
@@ -468,10 +482,10 @@ prop，缺省即原行为）。来自 karda（#47）。
 
 - `exports` 新增 `./assets/*` 子路径。`files` 里一直有 `assets`，但 `exports` 没列它
   ——Node 的 exports 一旦声明，未列出的子路径就被封死。实测过：改之前
-  `require.resolve("@vxture/design-system/assets/icons/tenant-default.png")` 是
+  `require.resolve("@vxture/design-system/assets/identity/tenant/default.png")` 是
   `MODULE_NOT_FOUND`，改之后解析得到。**资产随包发出去不等于消费方取得到**，
   monorepo 里读文件系统看得见，装完就断。
-- `assets/icons/tenant-default.png` 换成 512×512（原 128×128）。详情页要按原图看——
+- `assets/identity/tenant/default.png` 换成 512×512（原 128×128）。详情页要按原图看——
   运营得看清用户传的到底是什么（违规图片审核），128 在那个位置会糊。
 
 默认标识由 DS 统一供图（owner 2026-09-16）：全平台与智能体用同一份，不各门户

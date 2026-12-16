@@ -1,6 +1,6 @@
 # 01 使用契约
 
-适用版本：**DS 17.1.0** ｜ 更新：2026-11-10 ｜ 适用：所有 `@vxture/design-system` 消费方
+适用版本：**DS 18.0.0-rc.0** ｜ 更新：2026-11-10 ｜ 适用：所有 `@vxture/design-system` 消费方
 
 Design System（DS）是 UI 的规则层、基准层和通用能力层。应用端负责业务语义组装，不重新定义基础控件、UI 引擎、设计 token 或通用模式。
 
@@ -109,6 +109,8 @@ DS 提供 `.vx-brand-lockup` / `.vx-brand-mark` / `.vx-brand-name` / `.vx-brand-
 ## 8. Portal and tenant user-center frames
 
 Public headers use `ShellHeader layout="centered"`: usable width caps at 1536px.
+Product application chrome uses `ShellHeader surface="background"`: page background,
+a subtle bottom rule and no shadow. `surface="card"` retains the elevated variant.
 The outer frame caps at 1600px, including responsive 16px / 24px / 32px safety gutters.
 Body and footer retain a 1536px outer frame (1472px usable at desktop widths).
 At viewports of 1600px and wider, header endpoints extend 32px beyond the body on each side.

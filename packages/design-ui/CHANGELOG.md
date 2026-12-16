@@ -1,5 +1,9 @@
 # @vxture/design-ui — 更新日志
 
+## 15.0.0-rc.0 - 2026-12-16 (unpublished review candidate)
+
+- Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.
+
 ## Unreleased — Base UI major candidate
 
 - Finalization: remove deprecated FilterPanel/FilterPanelTrigger/countFilterPanelValue and their types; use FilterPopover, with draft workflows composed by Framework. Remove LevelMarker (use full-bleed Avatar for pictures, circle Badge for labels), InputOTP size/variant axes, and ViewModeSwitch appearance. OTP maxLength automatically groups6/8 as3-3/4-4.

@@ -22,11 +22,15 @@
  * 组件归 accounts（其工具类由 accounts 自己的 Tailwind 扫描产出），
  * auth.css 入口本就是零消费的空壳，一并删除。 */
 @import "./brand.css";
+@import "./avatar.css";
 /* platform.css 已删（2026-08-18）：它与 auth.css 同批退役后只剩空壳注释，
  * 留着的唯一理由（"使既有 import 解析成功"）随各 portal 收敛完成而消失。 */
 @import "./fullscreen.css";
 @import "./globals-base.css";
 @import "./sidebar.css";
+@import "./workspace.css";
+@import "./entry-surfaces.css";
+@import "./panel-surfaces.css";
 
 /* @source 排在全部 @import 之后：CSS 规范只允许 @charset / @layer 领先于
  * @import，夹在中间会让后面的 @import 在按规范解析的工具里被丢弃。Tailwind

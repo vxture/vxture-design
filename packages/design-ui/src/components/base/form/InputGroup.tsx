@@ -36,36 +36,48 @@ export const INPUT_GROUP_ALIGNS = [
 export type InputGroupAlign = (typeof INPUT_GROUP_ALIGNS)[number];
 
 const InputGroupSizeContext = React.createContext<ControlSize>("default");
+const InputGroupAppearanceContext = React.createContext<"default" | "composer">(
+  "default",
+);
 
 export function InputGroup({
   className,
   size = "default",
+  appearance = "default",
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { readonly size?: ControlSize }) {
+}: React.HTMLAttributes<HTMLDivElement> & {
+  readonly size?: ControlSize;
+  readonly appearance?: "default" | "composer";
+}) {
   return (
     <InputGroupSizeContext.Provider value={size}>
-      <div
-        role="group"
-        data-slot="input-group"
-        data-size={size}
-        className={cn(
-          "relative flex w-full min-w-0 items-center has-[[data-align=block-start]]:h-auto has-[[data-align=block-start]]:flex-wrap has-[[data-align=block-end]]:h-auto has-[[data-align=block-end]]:flex-wrap",
-          controlHeight[size],
-          controlValue[size],
-          "rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis bg-transparent shadow-raised dark:bg-input/30",
-          "transition-all duration-fast ease-standard",
-          // interactive / invalid 配方挂在 :focus-visible / aria-invalid 本体上，
-          // 组的框身在容器：用 has-[] 把内部控件的状态上浮成同一套视觉。
-          "has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3",
-          "has-[input:focus-visible]:ring-ring/50",
-          "has-[input[aria-invalid=true]]:border-destructive",
-          "has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-destructive/20",
-          "dark:has-[input[aria-invalid=true]]:border-destructive/50",
-          "has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-disabled",
-          className,
-        )}
-        {...props}
-      />
+      <InputGroupAppearanceContext.Provider value={appearance}>
+        <div
+          role="group"
+          data-slot="input-group"
+          data-size={size}
+          data-appearance={appearance}
+          className={cn(
+            "relative flex w-full min-w-0 items-center has-[[data-align=block-start]]:h-auto has-[[data-align=block-start]]:flex-wrap has-[[data-align=block-end]]:h-auto has-[[data-align=block-end]]:flex-wrap",
+            controlHeight[size],
+            controlValue[size],
+            "rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis bg-transparent shadow-raised dark:bg-input/30",
+            "transition-all duration-fast ease-standard",
+            // interactive / invalid 配方挂在 :focus-visible / aria-invalid 本体上，
+            // 组的框身在容器：用 has-[] 把内部控件的状态上浮成同一套视觉。
+            "has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3",
+            "has-[input:focus-visible]:ring-ring/50",
+            "has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-ring/50",
+            "has-[input[aria-invalid=true]]:border-destructive",
+            "has-[input[aria-invalid=true]]:ring-3 has-[input[aria-invalid=true]]:ring-destructive/20",
+            "dark:has-[input[aria-invalid=true]]:border-destructive/50",
+            "has-[textarea[aria-invalid=true]]:border-destructive has-[textarea[aria-invalid=true]]:ring-3 has-[textarea[aria-invalid=true]]:ring-destructive/20 dark:has-[textarea[aria-invalid=true]]:border-destructive/50",
+            "has-[[data-slot=input-group-input]:disabled]:pointer-events-none has-[[data-slot=input-group-input]:disabled]:opacity-disabled",
+            className,
+          )}
+          {...props}
+        />
+      </InputGroupAppearanceContext.Provider>
     </InputGroupSizeContext.Provider>
   );
 }
@@ -90,6 +102,7 @@ export function InputGroupAddon({
   ...props
 }: InputGroupAddonProps) {
   const size = React.useContext(InputGroupSizeContext);
+  const composer = React.useContext(InputGroupAppearanceContext) === "composer";
   return (
     <div
       data-slot="input-group-addon"
@@ -102,7 +115,10 @@ export function InputGroupAddon({
         align === "inline-start" && ADDON_PADDING[size].start,
         align === "inline-end" && ADDON_PADDING[size].end,
         align === "block-start" && "order-first w-full px-sm pt-xs",
-        align === "block-end" && "order-last w-full px-sm pb-xs",
+        align === "block-end" &&
+          (composer
+            ? "order-last w-full px-sm py-xs"
+            : "order-last w-full px-sm pb-xs"),
         className,
       )}
       {...props}
@@ -175,9 +191,10 @@ export const InputGroupTextarea = React.forwardRef<
   return (
     <Textarea
       ref={ref}
+      appearance="plain"
       data-slot="input-group-control"
       className={cn(
-        "min-h-media-lg flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0",
+        "min-h-media-lg max-h-48 overflow-y-auto resize-none flex-1 rounded-none border-0 bg-transparent dark:bg-transparent shadow-none focus-visible:ring-0",
         className,
       )}
       {...props}

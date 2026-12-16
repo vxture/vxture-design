@@ -1,0 +1,11 @@
+/* Opt-in public-entry accents. Never replace the page canvas or action palette. */
+.vx-entry-frame[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--warning-border) 45%, var(--border));
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--warning) 8%, transparent), transparent 58%),
+    color-mix(in srgb, var(--card) 88%, transparent);
+}
+.vx-entry-eyebrow[data-tone="warning"] {
+  color: var(--warning-text);
+  font-weight: var(--title-default-font-weight);
+}

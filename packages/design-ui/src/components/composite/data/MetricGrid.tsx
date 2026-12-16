@@ -14,6 +14,7 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
+import { SectionHeader } from "../structure/SectionHeader";
 import { MetricCard } from "./MetricCard";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
 import type { IconName } from "../../../icons";
@@ -32,6 +33,11 @@ export interface MetricGridItem {
   readonly id: string;
   readonly label: React.ReactNode;
   readonly value: React.ReactNode;
+  readonly unit?: React.ReactNode;
+  readonly action?: React.ReactNode;
+  readonly href?: string;
+  readonly linkTarget?: "label" | "value";
+  readonly onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
   /** 指标口径说明，落在标签行的 `?` 里。见 `MetricCardProps.help`。 */
   readonly help?: string;
   readonly description?: React.ReactNode;
@@ -47,6 +53,9 @@ export interface MetricGridItem {
 export interface MetricGridProps {
   readonly items: readonly MetricGridItem[];
   readonly columns?: MetricGridColumns;
+  readonly layout?: "default" | "summary" | "strip";
+  readonly title?: React.ReactNode;
+  readonly description?: React.ReactNode;
   /**
    * 这一排指标是什么（"订单管理统计"一类）。给了就连同 `role="group"` 一起挂上——
    * 一排读数对读屏器是一堆无名数字，没有组名就只能逐张听过去。
@@ -72,10 +81,84 @@ const PENDING = "—";
 function MetricGrid({
   items,
   columns = 4,
+  layout = "default",
+  title,
+  description,
   "aria-label": ariaLabel,
   loading = false,
   className,
 }: MetricGridProps) {
+  const cells = items.map((item) => (
+    <MetricCard
+      key={item.id}
+      label={item.label}
+      value={loading ? PENDING : item.value}
+      layout={layout}
+      unit={loading ? undefined : item.unit}
+      action={loading ? undefined : item.action}
+      {...(!loading && item.href ? { href: item.href } : {})}
+      {...(item.linkTarget !== undefined
+        ? { linkTarget: item.linkTarget }
+        : {})}
+      {...(item.onLinkClick !== undefined
+        ? { onLinkClick: item.onLinkClick }
+        : {})}
+      {...(item.help !== undefined ? { help: item.help } : {})}
+      {...(item.description !== undefined
+        ? { description: item.description }
+        : {})}
+      {...(item.icon !== undefined ? { icon: item.icon } : {})}
+      {...(item.trend !== undefined && !loading ? { trend: item.trend } : {})}
+      {...(item.trendTone !== undefined ? { trendTone: item.trendTone } : {})}
+      {...(item.tags !== undefined && !loading ? { tags: item.tags } : {})}
+      {...(item.tone !== undefined ? { tone: item.tone } : {})}
+    />
+  ));
+  if (layout === "strip") {
+    const tracks = {
+      2: "sm:grid-cols-2",
+      3: "sm:grid-cols-3",
+      4: "sm:grid-cols-4",
+      5: "sm:grid-cols-5",
+      6: "sm:grid-cols-6",
+    }[columns];
+    const regions =
+      columns === 4
+        ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]"
+        : "lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]";
+    return (
+      <div
+        data-slot="metric-strip"
+        className={cn(
+          "grid min-w-0 items-center gap-lg border-y border-stroke-subtle py-lg",
+          title && regions,
+          className,
+        )}
+      >
+        {title && (
+          <SectionHeader
+            data-slot="metric-strip-heading"
+            title={title}
+            description={description}
+            size="default"
+            divider={false}
+          />
+        )}
+        <div
+          {...(ariaLabel !== undefined
+            ? { role: "group", "aria-label": ariaLabel }
+            : {})}
+          className={cn(
+            "grid min-w-0 grid-cols-2 gap-y-lg [&>*]:border-l [&>*]:border-stroke-subtle max-sm:[&>*:nth-child(odd)]:border-l-0 sm:[&>*:first-child]:border-l-0",
+            title && "lg:[&>*:first-child]:border-l",
+            tracks,
+          )}
+        >
+          {cells}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       {...(ariaLabel !== undefined
@@ -87,26 +170,7 @@ function MetricGrid({
         className,
       )}
     >
-      {items.map((item) => (
-        <MetricCard
-          key={item.id}
-          label={item.label}
-          value={loading ? PENDING : item.value}
-          {...(item.help !== undefined ? { help: item.help } : {})}
-          {...(item.description !== undefined
-            ? { description: item.description }
-            : {})}
-          {...(item.icon !== undefined ? { icon: item.icon } : {})}
-          {...(item.trend !== undefined && !loading
-            ? { trend: item.trend }
-            : {})}
-          {...(item.trendTone !== undefined
-            ? { trendTone: item.trendTone }
-            : {})}
-          {...(item.tags !== undefined && !loading ? { tags: item.tags } : {})}
-          {...(item.tone !== undefined ? { tone: item.tone } : {})}
-        />
-      ))}
+      {cells}
     </div>
   );
 }

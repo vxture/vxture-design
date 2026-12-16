@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/catalog-assets.mjs",
+  "evidence": "file catalog only; not validation or runtime evidence",
+  "files": [
+    {
+      "path": "packages/design-system/assets/archive/agent/default-static-v1.png",
+      "id": "archive",
+      "owner": "design-system",
+      "role": "archive",
+      "component": null,
+      "bytes": 612388,
+      "sha256": "95bbad7f0f33067309a92d0ea60a8cb2752b70848c28a60ef199da55a0ec928b"
+    },
+    {
+      "path": "packages/design-system/assets/archive/brand/ruyin-mark-v1.svg",
+      "id": "archive",
+      "owner": "design-system",
+      "role": "archive",
+      "component": null,
+      "bytes": 808,
+      "sha256": "1c973b7a67cc327c97967f3d3f3f782811f8e6c6ec39f06f87135599d235ee14"
+    },
+    {
+      "path": "packages/design-system/assets/archive/hot/source-v1.png",
+      "id": "archive",
+      "owner": "design-system",
+      "role": "archive",
+      "component": null,
+      "bytes": 114644,
+      "sha256": "4326a4e87b0d4cbbe02f8a164c7302cb153bdcbff4766e33e65ad444ccef3944"
+    },
+    {
+      "path": "packages/design-system/assets/badges/levels/level-01.svg",
+      "id": "badge.level",
+      "owner": "design-system",
+      "role": "asset",
+      "component": "image slots; product owns level semantics",
+      "bytes": 1057,
+      "sha256": "44cc02aeff451ec9b6791b0006a59567b9a28ab2f5d4d21e292f545606ecc0d3"
+    },
+    {
+      "path": "packages/design-system/assets/badges/levels/level-02.svg",
+      "id": "badge.level",
+      "owner": "design-system",
+      "role": "asset",
+      "component": "image slots; product owns level semantics",
+      "bytes": 1126,
+      "sha256": "2da2025fc7208199cb2c560fdd9b79412d661b091840455adb56a9c16914678f"
+    },
+    {
+      "path": "packages/design-system/assets/badges/levels/level-03.svg",
+      "id": "badge.level",
+      "owner": "design-system",
+      "role": "asset",
+      "component": "image slots; product owns level semantics",
+      "bytes": 1220,
+      "sha256": "9c824b41cb2aa457fb66641422b978ade27014acb8f17cf5d25e6d0593d509c3"
+    },
+    {
+      "path": "packages/design-system/assets/badges/levels/level-04.svg",
+      "id": "badge.level",
+      "owner": "design-system",
+      "role": "asset",
+      "component": "image slots; product owns level semantics",
+      "bytes": 1299,
+      "sha256": "f869dabf9172a789c140baa102379c3aac7e0cb085ac341ef3352c8ff79dd843"
+    },
+    {
+      "path": "packages/design-system/assets/badges/levels/level-05.svg",
+      "id": "badge.level",
+      "owner": "design-system",
+      "role": "asset",
+      "component": "image slots; product owns level semantics",
+      "bytes": 1388,
+      "sha256": "0173bd1afed99e8e3a4d03a03e13e75a878440d3107b4c6467af27dac4742d85"
+    },
+    {
+      "path": "packages/design-system/assets/brand/platform/favicon-admin.ico",
+      "id": "favicon.platform",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 9467,
+      "sha256": "d634125cb386f43b69bb155cf97ff4e6478b7cd3f67029032e4b8a05863f8aa5"
+    },
+    {
+      "path": "packages/design-system/assets/brand/platform/favicon-platform.ico",
+      "id": "favicon.platform",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 986,
+      "sha256": "94fe70efffa46ea51e3bf5ea0e139e4869905a6b0fa7475be6e4defea5e1b63a"
+    },
+    {
+      "path": "packages/design-system/assets/brand/platform/favicon-products.ico",
+      "id": "favicon.platform",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 4286,
+      "sha256": "33187da6f7654735434c87e7a76c28adcf363c6f86586f6fefa4c68b4877e31f"
+    },
+    {
+      "path": "packages/design-system/assets/brand/platform/ruyin-mark.svg",
+      "id": "brand.platform.ruyin",
+      "owner": "design-system",
+      "role": "master",
+      "component": "ShellPlatformBrand",
+      "bytes": 1496,
+      "sha256": "87207d983594d3c70cd8c0b558a69486b02496e7fb09d342a71dfc94317ef565"
+    },
+    {
+      "path": "packages/design-system/assets/brand/social/dingtalk-mark.svg",
+      "id": "brand.social",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 1102,
+      "sha256": "412bc29eb08ae04fe4f3f81165030736e3363e495f4c26de1f60a8c799b2e8aa"
+    },
+    {
+      "path": "packages/design-system/assets/brand/social/feishu-mark.svg",
+      "id": "brand.social",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 1717,
+      "sha256": "66ded334b74fea6f07716087a92df2c0eb847f316dbe32a06921af3b60cf58ff"
+    },
+    {
+      "path": "packages/design-system/assets/brand/social/google-mark.svg",
+      "id": "brand.social",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 1094,
+      "sha256": "ca0064bd423a0eb9f85f7a74927e91a8af919d5a0b38b6859efd89c7c16cd8ba"
+    },
+    {
+      "path": "packages/design-system/assets/brand/social/wechat-mark.svg",
+      "id": "brand.social",
+      "owner": "design-system",
+      "role": "asset",
+      "component": null,
+      "bytes": 1528,
+      "sha256": "c5ece0271f3c24d0604fc682caec03be7c7c069b150bb191d8832f1c72f38256"
+    },
+    {
+      "path": "packages/design-system/assets/examples/product-mark.png",
+      "id": "example.product",
+      "owner": "design-system",
+      "role": "master",
+      "component": null,
+      "bytes": 5713,
+      "sha256": "4f930310afdcb774622681e3a8a1615afe469bc3f0daa2e6ef460fd2ef1588bd"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/default-animated.gif",
+      "id": "identity.agent.default",
+      "owner": "design-system",
+      "role": "animated",
+      "component": "AgentAvatar",
+      "bytes": 25024,
+      "sha256": "560d10c83c58e845acf661268065b72396d1611958f2ffdb9ae367615466314c"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/default-static.png",
+      "id": "identity.agent.default",
+      "owner": "design-system",
+      "role": "static",
+      "component": "AgentAvatar",
+      "bytes": 654166,
+      "sha256": "6318e0e2fbfa65dfc6bc8733868489190ccc6202c58a043542aef0f3b31365c6"
+    },
+    {
+      "path": "packages/design-system/assets/identity/tenant/default.png",
+      "id": "identity.tenant.default",
+      "owner": "design-system",
+      "role": "master",
+      "component": null,
+      "bytes": 211614,
+      "sha256": "374ef6646399ae0bedb83856853893fcbf1dee39401f6a29ea204fd1e30c808e"
+    },
+    {
+      "path": "packages/design-system/assets/markers/hot/hot.png",
+      "id": "marker.hot",
+      "owner": "design-system",
+      "role": "1x",
+      "component": "HotFire",
+      "bytes": 4075,
+      "sha256": "0bf5fdad08f1bace4ac30787e7d9037bee1ff617e350346b6d04f2ae46299d15"
+    },
+    {
+      "path": "packages/design-system/assets/markers/hot/hot@2x.png",
+      "id": "marker.hot",
+      "owner": "design-system",
+      "role": "2x",
+      "component": "HotFire",
+      "bytes": 11689,
+      "sha256": "9a99b89f6fd750df3ec5a68666445948620fb6b5f49a567e78c0557d120ec69b"
+    },
+    {
+      "path": "packages/design-system/assets/markers/hot/hot@3x.png",
+      "id": "marker.hot",
+      "owner": "design-system",
+      "role": "3x",
+      "component": "HotFire",
+      "bytes": 22037,
+      "sha256": "ccfb450014c65c171e107ba5ebdcf48eac3201f5edb333c344e0adeec3a512b4"
+    },
+    {
+      "path": "packages/design-system/assets/markers/hot/source.png",
+      "id": "marker.hot",
+      "owner": "design-system",
+      "role": "master",
+      "component": "HotFire",
+      "bytes": 115386,
+      "sha256": "081cbf0f1fb43976bf223d2009e0368f2fc17128166e9f7b27c2d5e8d4f2841d"
+    },
+    {
+      "path": "packages/design-ui/assets/identity/user/default-neutral.svg",
+      "id": "identity.user.default",
+      "owner": "design-ui",
+      "role": "export-only",
+      "component": "AvatarSilhouette/UserAvatar",
+      "bytes": 358,
+      "sha256": "ce01baa6f3c623fd814ddffcdbffdfdc9aa4ec9ae4c3fdd4b956e274a0e2cd7c"
+    },
+    {
+      "path": "packages/design-ui/assets/identity/user/default-offline.svg",
+      "id": "identity.user.default",
+      "owner": "design-ui",
+      "role": "export-only",
+      "component": "AvatarSilhouette/UserAvatar",
+      "bytes": 358,
+      "sha256": "636a793d4b56baa66f447ac6c746e08b83ca52154218174d0c53ae8efc147c6d"
+    },
+    {
+      "path": "packages/design-ui/assets/identity/user/default-online.svg",
+      "id": "identity.user.default",
+      "owner": "design-ui",
+      "role": "export-only",
+      "component": "AvatarSilhouette/UserAvatar",
+      "bytes": 358,
+      "sha256": "5e79b55bd2494fe833acae9a4a96c26267a58acbdd7f19b4de80d544f2dc42ac"
+    },
+    {
+      "path": "packages/design-ui/assets/identity/user/default.svg",
+      "id": "identity.user.default",
+      "owner": "design-ui",
+      "role": "master",
+      "component": "AvatarSilhouette/UserAvatar",
+      "bytes": 315,
+      "sha256": "81fe728e5446e7cf89ffca9a74d43a96ac5f37cbedd38ddc7175a2c7c8d53dd9"
+    }
+  ],
+  "identicalGroups": []
+}

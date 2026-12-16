@@ -8,6 +8,26 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Drawer } from "../src/components/base/overlay/Drawer";
 
+it("panel body owns scrolling without the default form inset", () => {
+  const { rerender } = render(
+    <Drawer open bodyLayout="panel" onClose={() => undefined}>
+      <input aria-label="Draft" defaultValue="Keep" />
+    </Drawer>,
+  );
+  const input = screen.getByRole("textbox", { name: "Draft" }),
+    body = input.closest("[data-slot=drawer-body]");
+  expect(body).toHaveAttribute("data-layout", "panel");
+  expect(body).toHaveClass("min-h-0", "overflow-hidden");
+  expect(body).not.toHaveClass("p-lg");
+  rerender(
+    <Drawer open onClose={() => undefined}>
+      <input aria-label="Draft" defaultValue="Keep" />
+    </Drawer>,
+  );
+  expect(screen.getByRole("textbox", { name: "Draft" })).toBe(input);
+  expect(body).toHaveClass("p-lg");
+});
+
 describe("Drawer · 宽度两条路不能混", () => {
   /**
    * 挡位走类名，数字/裸串走内联样式。混了会**同时**出现 class 与 style，

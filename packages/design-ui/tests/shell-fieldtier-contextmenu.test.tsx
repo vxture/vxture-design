@@ -155,7 +155,11 @@ describe("ShellHeader · 三个插槽与中槽对齐", () => {
 
   it.each([
     ["card", ["bg-card", "shadow-sticky"], []],
-    ["background", ["bg-background", "shadow-sticky"], ["bg-card"]],
+    [
+      "background",
+      ["bg-background", "border-stroke-subtle", "shadow-none"],
+      ["bg-card", "shadow-sticky"],
+    ],
     ["transparent", ["bg-transparent"], ["bg-card", "shadow-sticky"]],
   ] as const)("surface=%s", (surface, has, lacks) => {
     const { container } = render(<ShellHeader surface={surface} />);

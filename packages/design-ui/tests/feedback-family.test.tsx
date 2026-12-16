@@ -199,12 +199,14 @@ describe("UserAvatar · 没有头像就出剪影", () => {
     await screen.findByLabelText("Member");
     let artwork = container.querySelector('[data-slot="avatar-default"]');
     expect(artwork).toHaveAttribute("data-presence", "online");
-    expect(artwork).toHaveClass("size-full", "text-primary-text");
-    expect(artwork?.querySelectorAll("path")).toHaveLength(2);
+    expect(artwork).toHaveClass("size-full");
+    expect(artwork).toHaveAttribute("data-tone", "brand");
+    expect(artwork?.querySelectorAll("circle")).toHaveLength(2);
+    expect(artwork?.querySelectorAll("rect")).toHaveLength(1);
     rerender(<UserAvatar online={false} alt="Member" />);
     artwork = container.querySelector('[data-slot="avatar-default"]');
     expect(artwork).toHaveAttribute("data-presence", "offline");
-    expect(artwork).toHaveClass("text-muted-foreground");
+    expect(artwork).toHaveAttribute("data-tone", "neutral");
   });
 
   it("兜底带可访问名，alt 可覆盖", async () => {

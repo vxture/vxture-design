@@ -26,7 +26,7 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 export function makePackageConfig(jsRecommended) {
   return [
     {
-      ignores: ["dist/**", "coverage/**", "node_modules/**"],
+      ignores: ["dist/**", "coverage/**", "node_modules/**", "output/**"],
     },
     jsRecommended,
     {

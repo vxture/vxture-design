@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import {
   AgentAvatar,
   agentAvatarSrc,
+  agentAnimatedSrc,
 } from "../src/components/shell/AgentAvatar";
 import { ShellAgentButton } from "../src/components/shell/ShellChrome";
 
@@ -38,7 +39,7 @@ it("uses static default, animates only running, and reacts to reduced motion", (
 it("ships defaults without host paths and preserves legacy custom button assets", () => {
   const view = render(<ShellAgentButton label="Agent" />);
   expect(view.container.querySelector("img")!.src).toMatch(
-    /^data:image\/png;base64,/,
+    /^data:image\/gif;base64,/,
   );
   view.rerender(
     <ShellAgentButton label="Agent" iconSrc="/legacy.gif" size="2xl" />,
@@ -54,10 +55,10 @@ it("all default AI-avatar consumers share the canonical resource without old ani
   );
   rerender(<AgentAvatar running />);
   expect(container.querySelector("img")!.getAttribute("src")).toBe(
-    agentAvatarSrc,
+    agentAnimatedSrc,
   );
   expect(container.querySelector("img")).toHaveAttribute(
     "data-agent-state",
-    "idle",
+    "working",
   );
 });

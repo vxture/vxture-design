@@ -74,9 +74,13 @@ describe("identity presentation modes", () => {
   });
   it("tenant fallback supports organization and personal kinds", () => {
     const { container, rerender } = render(<TenantIdentity name="Acme" />);
-    expect(container.querySelector("svg")).not.toBeNull();
+    expect(
+      container.querySelector('[data-slot="identity-mark"]'),
+    ).not.toBeNull();
     rerender(<TenantIdentityInline name="Personal" kind="personal" />);
-    expect(container.querySelector("svg")).not.toBeNull();
+    expect(
+      container.querySelector('[data-slot="identity-mark"]'),
+    ).not.toBeNull();
   });
 });
 

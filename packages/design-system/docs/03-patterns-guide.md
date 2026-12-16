@@ -1,6 +1,10 @@
 # 03 模式选用判据
 
-适用版本：**DS 17.1.0** ｜ 更新：2026-11-10
+## 公共入口局部语气
+
+运营等需谨慎识别的独立入口可选择局部warning配方：框体挂 `vx-entry-frame`、引导文字挂 `vx-entry-eyebrow`，均声明 `data-tone="warning"`。DS提供细边/局部暖光和语义文字颜色/加粗，不改变布局、整页背景、primary或按钮。Header归属标识复用 `StatusBadge tone="warning" icon={false}`。默认用户页不选此配方；不得通过根节点覆盖primary把整页染色，也不在内容卡内重复放归属标签。颜色跟随深浅主题，四项个人偏好仍由User Panel统一控制。
+
+适用版本：**DS 18.0.0-rc.0** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -210,7 +214,7 @@ Sidebar rows use their own layout utilities rather than generic control sizes. M
 
 顶栏图标按钮、头像触发器及搜索框统一为 32px，品牌图形为 24px；这些尺寸不随通用控件尺寸或密度改变。独立工具组使用 `ShellHeaderActions`，组间为 16px（窄屏 8px），组内使用 `ShellIconGroup`，间距为 4px；不要在门户自行定义另一套高度或间距。`PhoneNumber` 只呈现调用方提供的 `callingCode` 与 `number`，区号使用弱化文字色；号码解析、国际区号识别与分组由平台负责。
 
-Header brand words are fixed at 24px, secondary labels at 16px. Header tool glyphs are 16px inside protected 32px controls; groups use zero padding and 4px gaps. Scope triggers use 8px horizontal padding and a 4px content gap, with stable geometry on hover/open. Full-width administration headers share Console insets (`px-lg`, `max-sm:px-md`) across density preferences. Public headers cap their usable width at 1536px, extending beyond the 1472px body measure on wide screens.
+Header brand words are fixed at 24px, secondary labels at 16px. Header tool glyphs are 16px inside protected 32px controls; groups use zero padding and 4px gaps. Scope triggers use 8px horizontal padding and a 4px content gap, with stable geometry on hover/open. Full-width administration headers share Console insets (`px-lg`, `max-sm:px-md`) across density preferences. Public headers cap their usable width at 1536px, extending beyond the 1440px body measure on wide screens.
 
 Administration header inset parity follows Console: desktop compact/default/comfortable = 12/24/24px; narrow-screen = 8/16/16px. The newer token line has a wider comfortable content inset, so full headers normalize that mode without changing content density.
 
@@ -228,9 +232,15 @@ Use `ViewModeSwitch` from `@vxture/design-system` for list/card presentation. DS
 
 ### DS-owned content width
 
-Wrap the application in `ContentWidthProvider`. Enable `ShellPreferencePanel showContentWidth` and put `ContentWidthContainer` inside each center region, leaving sidebars outside. Defaults are narrow 1200px, default 1536px, wide 1920px; containers shrink to available space. The provider persists `vx-content-width`, restores after hydration, synchronizes same-origin providers/tabs, and retains session state when storage is blocked.
+Wrap the application in `ContentWidthProvider`. Enable `ShellPreferencePanel showContentWidth` and put `ContentWidthContainer gutter="page"` once inside each center region, leaving sidebars outside. Limits describe usable content: narrow 1200px, default 1440px, wide 1920px. The optional page gutter uses `ShellContentRegion` outside the capped container, so safety insets never subtract from its maximum width. Pages and ViewLayout add no outer padding or margins on any side. Containers shrink to the available center region after its gutters. The default `gutter="none"` preserves inset-free embedding. The provider supports controlled values or session-local state; applications own persistence, hydration and cross-tab synchronization.
 
-Products normally need no width state. Optional provider `limits`, `defaultValue` and `storageKey` customize the defaults. Controlled provider `value` wins over saved state and reports through `onValueChange` without writing storage. Explicit preference-panel `contentWidth`/`onContentWidthChange` override provider wiring. Container `style` is the final product override. Do not copy persistence or container geometry into applications.
+Products normally need no width state. Optional provider `limits` and `defaultValue` customize the defaults. Controlled provider `value` wins over session-local state and reports through `onValueChange` without writing storage. Explicit preference-panel `contentWidth`/`onContentWidthChange` override provider wiring. Container `style` is the final product override. Hosts own persistence; do not copy container geometry into applications.
+
+### Shell region spacing
+
+`ShellContentRegion` owns the body inset for each left, center or right column. The content recipe applies `p-lg max-sm:p-md` on all four sides (24px desktop / 16px small viewport at default density), using the same semantic spacing scale for preferences. Region headers stay outside the scrolling body; inspector headers retain their fixed 56px height and align their horizontal inset with the body. Do not add page-root `p-*`, `px-*`, `py-*`, margin or CSS padding beneath the region. Use DS ViewLayout/Grid/Stack gaps for spacing between sections. DS card/form/control internals keep their own component insets.
+
+`ShellSidebarNav` uses the region's `navigation` recipe and existing sidebar tokens to preserve icon-rail geometry. Group wrappers provide vertical rhythm only; the navigation body owns horizontal insets once. WorkbenchLayout uses the content recipe for standalone columns and the inspector. Its embedded main uses `inset="none"`, because the shell center already supplies its region inset; switching modes keeps draft inputs mounted. The static ShellPageContainer recipe is a separate standalone container and must not wrap content already inside ContentWidthContainer.
 
 ### Supported language codes
 
@@ -282,10 +292,12 @@ DropdownMenu与ContextMenu仅触发方式不同，面板共同使用panel.base�
 
 SectionHeader/ViewHeader有描述时右侧操作区对齐整组内容底部，无描述时垂直居中；窄屏操作区换行。常驻更多操作复用ActionMenu（32px目标、more-vertical竖三点图标），与外放操作同组。具体动作及权限由调用方提供，DS不虚构默认业务动作。详情字段可使用DetailRow.icon，EditableRow透传同一图标契约；图标为装饰，对读屏隐藏，字段名/值仍保持dt/dd语义。没有语义合适的图标可以省略，不使用占位图标凑缩进。
 
-电话与当前租户身份的辅助行采用同一前导结构：电话图标在号码前，租户Logo在简称前；切换动作位于租户行尾。全局更多操作入口使用more-vertical竖三点，dots-three仅保留内容省略用途（如Breadcrumb折叠），不全局替换内容省略符。
+电话图标位于号码前；用户身份区不插入租户行。全局更多操作入口使用more-vertical竖三点，dots-three仅保留内容省略用途（如Breadcrumb折叠），不全局替换内容省略符。
 
 行内身份支持host提供href（可选linkComponent用于路由适配），以原生链接承载详情跳转。没有href时保持普通span。名称继承正文排版；链接使用primary-text，hover/focus以accent淡底反馈，不加下划线、不增加padding改变文本节奏。人物缺图时使用占满1em的user线性图标、透明底，与组织线性图标同尺寸；真实图片仍用1em圆形头像。不要在1em框内再套60%剪影，导致人物标识仅约8px。两个紧凑双行身份组件继续保持原有头像尺寸。
 
-行内身份新规格：组织/个人标识按继承的行高(1lh)满铺，绝对定位于占宽槽内，不参与行框高度计算；名称继续继承正文基线。详情链接整体包含标识与名称，统一px-xs左右留白，不增加垂直padding。切换租户/工作空间必须复用ShellScopePanel+ShellPanelContent的320px锚定弹层；禁止另套宽版Dialog。user.scope.switchControl允许调用方提供标准弹层入口；onSwitch兼容旧回调。浮层以Base UI可用高度限制并内部滚动，不把入口挤出视口。
+行内身份新规格：组织/个人标识按继承的行高(1lh)满铺，绝对定位于占宽槽内，不参与行框高度计算；名称继续继承正文基线。详情链接整体包含标识与名称，统一px-xs左右留白，不增加垂直padding。切换租户/工作空间必须复用ShellScopePanel+ShellPanelContent的320px锚定弹层；禁止另套宽版Dialog。用户面板不提供user.scope或嵌入身份区的切换入口；业务侧使用独立入口组合。浮层以Base UI可用高度限制并内部滚动，不把入口挤出视口。
 
 租户/用户切换统一使用唯一公共组件ShellScopePanel：trigger省略时原位展示，传入触发器时由组件内部使用标准ShellPanelContent承载同一个面板体。禁止在应用或门户另建ScopePickerPopover/宽版Dialog。类型标记、选项副行、分组和选中样式由相同数据契约驱动；预览所有入口与标准展示共用PREVIEW_SCOPE_GROUPS，不复制数据生成另一套效果。
+
+`ShellScopeButton`提供完整与紧凑两种入口外观。`appearance="compact"`保留宿主传入的可选图标和名称，宿主应传入适合入口宽度的简称；组件隐藏上下文副行与下拉角标，并继续提供无障碍名称及标准焦点态。它只负责触发器外观，不读取范围、用户、权限或路由。业务侧决定入口位置、简称和面板组合。`ShellResourceMenu`通过`trigger.appearance="compact"`展示相同简称入口，点击仍打开完整资源面板，面板内容不因入口外观改变。需要范围选择器时仍复用`ShellScopePanel`。Website实际接线由业务侧实施，DS不自动注入租户信息。

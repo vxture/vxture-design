@@ -1,5 +1,9 @@
 # @vxture/design-tokens — 更新日志
 
+## 6.1.0-rc.0 - 2026-12-16 (unpublished review candidate)
+
+- Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.
+
 ## Unreleased
 
 - Raise light muted-foreground/content-tertiary to neutral-600 for readable secondary text on gray and tinted surfaces. Dark brand text/link use brand-300 (muted foreground200) for card contrast; filled primary colors stay unchanged. No token names removed; candidate token value change requires release review.
