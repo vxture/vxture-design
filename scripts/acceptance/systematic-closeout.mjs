@@ -290,9 +290,8 @@ try {
           "Scope groups have breathing room",
         );
         assert.ok(
-          typography.status.length > 0 &&
-            typography.status.every((s) => s.images === 0 && s.icons > 0),
-          "User scope status uses kind icons",
+          typography.status.length === 0,
+          "User identity does not contain a tenant scope row",
         );
         assert.ok(
           typography.actions.length >= 3 &&

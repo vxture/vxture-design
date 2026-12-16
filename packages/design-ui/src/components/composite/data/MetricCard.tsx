@@ -170,7 +170,7 @@ function MetricCard({
         </div>
         <div
           data-slot="metric-value-row"
-          className="flex min-w-0 flex-wrap items-baseline gap-xs text-foreground"
+          className="flex min-w-0 flex-wrap items-end gap-xs text-foreground"
         >
           {href && linkTarget === "value" ? (
             <a
