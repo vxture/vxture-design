@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile, realpath } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { PACKAGES, selectDesignRelease } from "./policy.mjs";
 import { digest, verifyDesignArtifacts } from "./artifacts.mjs";
@@ -11,8 +12,12 @@ const channel = process.env.DS_RELEASE_CHANNEL ?? "rc",
 // Use OS-owned tool paths, never resolve release commands through PATH.
 const git =
   process.platform === "win32"
-    ? "C:/Program Files/Git/cmd/git.exe"
+    ? [
+        "C:/Program Files/Git/cmd/git.exe",
+        "D:/Program Files/Git/cmd/git.exe",
+      ].find(existsSync)
     : "/usr/bin/git";
+assert.ok(git, "Git must be installed in a trusted system tool directory");
 const tar =
   process.platform === "win32" ? "C:/Windows/System32/tar.exe" : "/usr/bin/tar";
 const npmCli = resolve(
