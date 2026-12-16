@@ -1,5 +1,7 @@
 # @vxture/design-system
 
+AF03 candidate: controlled shell APIs and migration boundaries are documented in `docs/080-af03-controlled-shell.md` in the source repository. These additions require a reviewed minor release before registry consumers can use them; legacy APIs remain compatible.
+
 Vxture 前端的设计系统伞包：设计 token、UI 组件、可复用模式、主题 / 密度 / 字号运行时、图标隔离层与样式入口。
 
 **应用只装这一个包。** 它把 `@vxture/design-tokens` 与 `@vxture/design-ui` 原样转发，并按**精确版本**钉住它们——直接装那两个包会绕开运行时接线，且版本约束不再由伞包保证。

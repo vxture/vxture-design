@@ -82,17 +82,29 @@ export function Section({
 }
 
 export interface RowProps {
+  readonly specification?: boolean;
   readonly label?: string;
   readonly stack?: boolean;
   readonly children: React.ReactNode;
 }
 
 /** 一条示例。label 说明这一行在验证什么，不写就是纯展示。 */
-export function Row({ label, stack = false, children }: RowProps) {
+export function Row({
+  label,
+  specification = false,
+  stack = false,
+  children,
+}: RowProps) {
   return (
-    <div className="flex flex-col gap-xs">
+    <div
+      data-preview-purpose={specification ? "specification" : "example"}
+      className="flex flex-col gap-xs"
+    >
       {label ? (
-        <span className="text-label-small text-muted-foreground">{label}</span>
+        <span className="text-label-small text-muted-foreground">
+          {specification ? "规格枚举 · " : ""}
+          {label}
+        </span>
       ) : null}
       <div
         className={

@@ -15,19 +15,28 @@
  */
 
 import * as React from "react";
-import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 
-export interface ScrollAreaProps extends React.ComponentPropsWithoutRef<
-  typeof ScrollAreaPrimitive.Root
-> {}
+export interface ScrollAreaProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
+> {
+  /** Hint mode indicates position without exposing a draggable scrollbar. */
+  scrollbarAppearance?: "default" | "hint";
+}
 
-export interface ScrollBarProps extends React.ComponentPropsWithoutRef<
-  typeof ScrollAreaPrimitive.ScrollAreaScrollbar
-> {}
+export interface ScrollBarProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Scrollbar>
+> {
+  appearance?: "default" | "hint";
+}
 
 const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
-  function ScrollArea({ className, children, ...props }, ref) {
+  function ScrollArea(
+    { className, children, scrollbarAppearance = "default", ...props },
+    ref,
+  ) {
     return (
       <ScrollAreaPrimitive.Root
         ref={ref}
@@ -37,7 +46,7 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
         <ScrollAreaPrimitive.Viewport className="size-full">
           {children}
         </ScrollAreaPrimitive.Viewport>
-        <ScrollBar />
+        <ScrollBar appearance={scrollbarAppearance} />
         <ScrollAreaPrimitive.Corner />
       </ScrollAreaPrimitive.Root>
     );
@@ -45,9 +54,12 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
 );
 
 const ScrollBar = React.forwardRef<HTMLDivElement, ScrollBarProps>(
-  function ScrollBar({ className, orientation = "vertical", ...props }, ref) {
+  function ScrollBar(
+    { className, orientation = "vertical", appearance = "default", ...props },
+    ref,
+  ) {
     return (
-      <ScrollAreaPrimitive.ScrollAreaScrollbar
+      <ScrollAreaPrimitive.Scrollbar
         ref={ref}
         orientation={orientation}
         className={cn(
@@ -57,17 +69,25 @@ const ScrollBar = React.forwardRef<HTMLDivElement, ScrollBarProps>(
             "h-full w-sm border-l border-l-transparent",
           orientation === "horizontal" &&
             "h-sm flex-col border-t border-t-transparent",
+          appearance === "hint" && "pointer-events-none border-0 p-0",
+          appearance === "hint" &&
+            (orientation === "vertical" ? "w-2xs" : "h-2xs"),
           className,
         )}
         {...props}
       >
-        <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border" />
-      </ScrollAreaPrimitive.ScrollAreaScrollbar>
+        <ScrollAreaPrimitive.Thumb
+          className={cn(
+            "relative flex-1 rounded-full",
+            appearance === "hint" ? "bg-foreground/15" : "bg-border",
+          )}
+        />
+      </ScrollAreaPrimitive.Scrollbar>
     );
   },
 );
 
-ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName;
-ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName;
+ScrollArea.displayName = "ScrollArea";
+ScrollBar.displayName = "ScrollBar";
 
 export { ScrollArea, ScrollBar };

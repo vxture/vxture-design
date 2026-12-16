@@ -5,7 +5,7 @@
  * @category Components - Display
  *
  * 结构承 shadcn 官方 Badge，取值全部绑 T2 语义层。相对上游的定制：
- * - 增 `asChild`，使 Badge 能直接渲染成 <a>（上游 2024 后的版本已有此能力）。
+ * - 沿用上游 `render`，使 Badge 能直接渲染成 <a>；这不是本地新增能力。
  * - 保留 `forwardRef`：上游新版把它去掉是因为面向 React 19（ref 作为普通 prop
  *   传递），本包的 peer 范围仍含 React 18，去掉会让 StatusBadge 这类包装件拿不到 ref。
  * - 尺度走 T2（h-badge-* / px-* / text-label-*），只读标签独立刻度；
@@ -15,7 +15,7 @@
  *
  * ## 缺省是描边
  *
- * 变体的名字与值域仍与上游一致（default/secondary/destructive/outline），只有
+ * 本地保留 default/secondary/destructive/outline 子集（上游现已有更多变体），且
  * `defaultVariants` 换了——`variant="default"` 依旧是实心品牌底，它只是不再是
  * 缺省值。
  *
@@ -38,8 +38,9 @@
  */
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import type { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
+import { renderPresentation } from "../../../utils/render-presentation";
 import { cn } from "../../../utils/cn";
 import {
   badgeContent,
@@ -77,6 +78,10 @@ const badgeVariants = cva(
         ),
         outline: "border-border text-foreground [a&]:hover:bg-accent",
       },
+      shape: {
+        pill: "",
+        circle: "",
+      },
       size: {
         xs: cn("h-badge-xs px-2xs", badgeContent.xs),
         sm: cn("h-badge-xs px-2xs", badgeContent.sm),
@@ -87,11 +92,15 @@ const badgeVariants = cva(
       },
     },
     // Apply after the text-size variant so class merging preserves the single-line leading.
-    compoundVariants: [{ className: "leading-none" }],
+    compoundVariants: [
+      { className: "leading-none" },
+      { shape: "circle", className: "aspect-square w-auto rounded-full p-0" },
+    ],
     defaultVariants: {
       // 不是 `default`——见文件头"缺省是描边"。
       variant: "outline",
       size: "default",
+      shape: "pill",
     },
   },
 );
@@ -138,22 +147,25 @@ export interface BadgeProps
   extends
     React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {
-  readonly asChild?: boolean;
+  readonly render?: useRender.RenderProp;
 }
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { className, variant, size = "default", asChild = false, ...props },
+  { className, variant, size = "default", shape = "pill", render, ...props },
   ref,
 ) {
-  const Comp = asChild ? Slot : "span";
-  return (
-    <Comp
-      ref={ref}
-      data-slot="badge"
-      data-size={size}
-      className={cn(badgeVariants({ variant, size }), className)}
-      {...props}
-    />
+  return renderPresentation(
+    "span",
+    render,
+    {
+      "data-slot": "badge",
+      "data-size": size,
+      "data-shape": shape,
+      role: props["aria-label"] ? "img" : undefined,
+      className: cn(badgeVariants({ variant, size, shape }), className),
+      ...props,
+    },
+    ref,
   );
 });
 

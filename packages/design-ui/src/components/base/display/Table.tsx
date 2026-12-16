@@ -7,7 +7,7 @@
  * @category Components - Display
  *
  * 结构照 shadcn 官方 Table，视觉语法对齐本仓 DataTable 的透明模式（workplan
- * §1 V5）：不套容器卡，表头下实线开区块、行间虚线分行，首末列内边距归零让
+ * §1 V5）：不套容器卡，表头下实线开区块、行间虚线分行，首末列保留 table-inset 内边距让
  * 文字与上下文左右缘对齐。与 DataTable 的分工：那件管三态 / 排序 / 选择的
  * 完整骨架，本族只管 markup——列结构不规则、或要自己接 table 库时用这族。
  *
@@ -25,9 +25,35 @@ export interface TableSectionProps extends React.HTMLAttributes<HTMLTableSection
 
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {}
 
-export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {}
+type TableAlignment = "left" | "center" | "right" | "numeric";
+type TableRole = "content" | "selection" | "actions" | "buttons";
+const ALIGN = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+  numeric: "text-right tabular-nums",
+} as const;
+const ROLE = {
+  content: "",
+  selection: "w-table-col-fixed min-w-table-col-fixed px-table-inset",
+  actions: "w-table-col-fixed min-w-table-col-fixed px-table-inset",
+  buttons: "w-table-col-actions min-w-table-col-actions px-table-inset",
+} as const;
+export interface TableHeadProps extends Omit<
+  React.ThHTMLAttributes<HTMLTableCellElement>,
+  "align"
+> {
+  readonly align?: TableAlignment;
+  readonly columnRole?: TableRole;
+}
 
-export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {}
+export interface TableCellProps extends Omit<
+  React.TdHTMLAttributes<HTMLTableCellElement>,
+  "align"
+> {
+  readonly align?: TableAlignment;
+  readonly columnRole?: TableRole;
+}
 
 export interface TableCaptionProps extends React.HTMLAttributes<HTMLTableCaptionElement> {}
 
@@ -41,7 +67,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(function Table(
       <table
         ref={ref}
         className={cn(
-          "w-full caption-bottom border-collapse text-body-small",
+          "w-full caption-bottom border-collapse text-body-default",
           className,
         )}
         {...props}
@@ -119,13 +145,20 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
 );
 
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  function TableHead({ className, ...props }, ref) {
+  function TableHead(
+    { className, align = "center", columnRole = "content", ...props },
+    ref,
+  ) {
     return (
       <th
         ref={ref}
+        scope="col"
         className={cn(
-          "whitespace-nowrap px-md py-sm text-left align-middle text-label-small",
-          "first:pl-0 last:pr-0",
+          "whitespace-nowrap px-md py-sm align-middle text-body-default font-normal",
+          columnRole === "content" &&
+            "first:pl-table-inset last:pr-table-inset",
+          ALIGN[align],
+          ROLE[columnRole],
           className,
         )}
         {...props}
@@ -135,13 +168,19 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
 );
 
 const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  function TableCell({ className, ...props }, ref) {
+  function TableCell(
+    { className, align = "left", columnRole = "content", ...props },
+    ref,
+  ) {
     return (
       <td
         ref={ref}
         className={cn(
           "px-md py-md align-middle text-foreground",
-          "first:pl-0 last:pr-0",
+          columnRole === "content" &&
+            "first:pl-table-inset last:pr-table-inset",
+          ALIGN[align],
+          ROLE[columnRole],
           className,
         )}
         {...props}

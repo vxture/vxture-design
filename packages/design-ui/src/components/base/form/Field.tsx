@@ -18,7 +18,7 @@
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
-import { interactive } from "../../../styles/recipes";
+import { textRoles, interactive } from "../../../styles/recipes";
 import {
   Tooltip,
   TooltipContent,
@@ -42,10 +42,12 @@ export const FIELD_LABEL_WIDTHS = ["sm", "md", "lg"] as const;
 export type FieldLabelWidth = (typeof FIELD_LABEL_WIDTHS)[number];
 
 const LABEL_WIDTH_CLASS: Record<FieldLabelWidth, string> = {
-  sm: "grid-cols-[var(--spacing-field-label-sm)_minmax(0,1fr)]",
-  md: "grid-cols-[var(--spacing-field-label-md)_minmax(0,1fr)]",
-  lg: "grid-cols-[var(--spacing-field-label-lg)_minmax(0,1fr)]",
+  sm: "sm:grid-cols-[var(--spacing-field-label-sm)_minmax(0,1fr)]",
+  md: "sm:grid-cols-[var(--spacing-field-label-md)_minmax(0,1fr)]",
+  lg: "sm:grid-cols-[var(--spacing-field-label-lg)_minmax(0,1fr)]",
 };
+
+const FieldDisplayContext = React.createContext(false);
 
 const ORIENTATION_CLASS: Record<FieldOrientation, string> = {
   /** 默认：标签在上。 */
@@ -60,7 +62,7 @@ const ORIENTATION_CLASS: Record<FieldOrientation, string> = {
    * 说明文字与错误信息落在第二列（跟控件对齐，不跟标签对齐）——一行说明缩进到
    * 标签下方会读成「这是标签的注解」，而它注解的是控件。
    */
-  labeled: "grid items-center gap-x-md gap-y-2xs",
+  labeled: "grid grid-cols-1 items-center gap-x-md gap-y-xs sm:gap-y-2xs",
 };
 
 export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -81,21 +83,25 @@ export function Field({
   className,
   ...props
 }: FieldProps) {
+  const display = React.useContext(FieldDisplayContext);
   return (
     <div
       role="group"
       data-slot="field"
       data-orientation={orientation}
+      data-presentation={display ? "display" : "form"}
       className={cn(
         "w-full min-w-0",
         ORIENTATION_CLASS[orientation],
+        display && orientation === "vertical" && "gap-2xs",
+        display && orientation === "labeled" && "gap-x-xs",
         orientation === "labeled" && LABEL_WIDTH_CLASS[labelWidth],
         /* labeled：标签占第一列并右对齐到轨道末尾（控件左缘成一条竖线）；
            说明 / 错误跳过标签列，落在控件正下方。 */
         orientation === "labeled" &&
-          "[&>[data-slot=field-label]]:col-start-1 [&>[data-slot=field-label]]:justify-end",
+          "[&>[data-slot=field-label]]:col-start-1 sm:[&>[data-slot=field-label]]:justify-self-end",
         orientation === "labeled" &&
-          "[&>[data-slot=field-description]]:col-start-2 [&>[data-slot=field-error]]:col-start-2",
+          "sm:[&>[data-slot=field-description]]:col-start-2 sm:[&>[data-slot=field-error]]:col-start-2",
         // 失效态经 data-invalid 从 Field 下发：标签随控件一起变色，
         // 只红输入框会让用户找不到是哪一行错了。
         "data-[invalid=true]:[&_[data-slot=field-label]]:text-destructive-text",
@@ -121,6 +127,8 @@ export interface FieldGroupProps extends React.HTMLAttributes<HTMLDivElement> {
    * 需要占满整行的字段给 `<Field span="full">`。
    */
   readonly columns?: 1 | 2 | 3;
+  /** Readonly facts use compact label/value rhythm; editable fields retain control spacing. */
+  readonly presentation?: "form" | "display";
 }
 
 const GROUP_COLUMNS_CLASS: Record<
@@ -128,23 +136,30 @@ const GROUP_COLUMNS_CLASS: Record<
   string
 > = {
   1: "flex w-full flex-col gap-lg",
-  2: "grid w-full grid-cols-2 gap-x-lg gap-y-lg",
-  3: "grid w-full grid-cols-3 gap-x-lg gap-y-lg",
+  2: "grid w-full grid-cols-1 sm:grid-cols-2 gap-x-lg gap-y-lg",
+  3: "grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-lg gap-y-lg",
 };
 
 /** 多行表单的编组：行距一次定齐（表单密度只在这里调，不散落在行间）。 */
 export function FieldGroup({
   columns = 1,
+  presentation = "form",
   className,
   ...props
 }: FieldGroupProps) {
   return (
-    <div
-      data-slot="field-group"
-      data-columns={columns}
-      className={cn(GROUP_COLUMNS_CLASS[columns], className)}
-      {...props}
-    />
+    <FieldDisplayContext.Provider value={presentation === "display"}>
+      <div
+        data-slot="field-group"
+        data-columns={columns}
+        className={cn(
+          GROUP_COLUMNS_CLASS[columns],
+          presentation === "display" && "gap-y-md",
+          className,
+        )}
+        {...props}
+      />
+    </FieldDisplayContext.Provider>
   );
 }
 
@@ -182,7 +197,7 @@ export function FieldLabel({
   const text = (
     <Label
       data-slot={hint ? "field-label-text" : "field-label"}
-      className={cn("w-fit", className)}
+      className={cn("w-fit", textRoles.label, className)}
       {...props}
     >
       {children}
@@ -203,23 +218,28 @@ export function FieldLabel({
      所以外层 span 接过 `field-label` 这个槽（labeled 方向的网格定位认的是它）。
      自带 TooltipProvider：不是每个消费方都在根上挂了一个，缺了它 Tooltip 直接抛。 */
   return (
-    <span data-slot="field-label" className="flex w-fit items-center gap-2xs">
+    <span
+      data-slot="field-label"
+      className={cn("flex w-fit items-center gap-2xs", "text-body-default")}
+    >
       {text}
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider delay={200}>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={hintLabel}
-              data-slot="field-hint"
-              className={cn(
-                interactive,
-                "inline-flex size-control-sm shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Icon name="help" size="sm" aria-hidden="true" />
-            </button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label={hintLabel}
+                data-slot="field-hint"
+                className={cn(
+                  interactive,
+                  "inline-flex size-[1lh] shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground",
+                )}
+              >
+                <Icon name="help" size="sm" aria-hidden="true" />
+              </button>
+            }
+          />
           <TooltipContent>{hint}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -256,6 +276,7 @@ export function FieldValue({
   truncate = false,
   ...props
 }: FieldValueProps) {
+  const display = React.useContext(FieldDisplayContext);
   const isEmpty =
     children === undefined ||
     children === null ||
@@ -266,7 +287,8 @@ export function FieldValue({
       data-slot="field-value"
       data-empty={isEmpty || undefined}
       className={cn(
-        "flex min-h-control-md min-w-0 items-center",
+        "flex min-w-0 items-center",
+        !display && "min-h-control-md",
         "text-body",
         isEmpty ? "text-muted-foreground" : "text-foreground",
         className,
@@ -287,7 +309,7 @@ export function FieldDescription({
   return (
     <p
       data-slot="field-description"
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );

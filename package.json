@@ -7,6 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "release:prepare": "node scripts/release/package.mjs",
+    "test:release": "node --test scripts/release/*.test.mjs",
     "prepare": "husky || true",
     "build": "pnpm --filter @vxture/design-tokens build && pnpm --filter @vxture/design-ui build && pnpm --filter @vxture/design-system build",
     "build:preview": "pnpm --filter @vxture/design-preview build",
@@ -34,7 +36,9 @@
     "test:preferences": "node --test scripts/design-tokens/preference-policy.test.mjs",
     "test:foundations:evidence": "node scripts/acceptance/check-foundation-evidence.mjs",
     "test:foundations": "node scripts/acceptance/foundations.mjs",
-    "test:controls": "node scripts/acceptance/controls.mjs"
+    "test:controls": "node scripts/acceptance/controls.mjs",
+    "test:compositions": "node scripts/acceptance/compositions.mjs",
+    "assets:generate": "node scripts/generate-assets.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2",
@@ -48,11 +52,26 @@
     "rimraf": "^6.0.1",
     "typescript": "^5.9.3",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.4"
+    "lint-staged": "^16.2.4",
+    "axe-core": "4.14.1"
   },
   "pnpm": {
     "overrides": {
-      "tailwindcss": "4.2.1"
+      "tailwindcss": "4.2.1",
+      "postcss": "8.5.26",
+      "sharp": "0.35.5",
+      "js-yaml": "4.3.2",
+      "undici": "8.12.2",
+      "brace-expansion@1": "1.1.21",
+      "brace-expansion@5": "5.0.12",
+      "source-map-js": "1.2.2",
+      "vite": "8.3.8",
+      "cross-spawn": "7.1.1",
+      "esbuild": "0.28.1",
+      "minimatch@10": "11.0.10",
+      "glob@13": "14.0.6",
+      "semver@6": "6.3.2",
+      "semver@7": "7.8.6"
     }
   },
   "lint-staged": {

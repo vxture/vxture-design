@@ -1,0 +1,25 @@
+{
+  "batch": "DF01",
+  "userRule": "Regular compositions use default specifications; semantic variants remain; exceptions require explicit user approval.",
+  "exceptions": [
+    {
+      "id": "E01",
+      "status": "approved_by_user",
+      "scope": "Explicit specification matrices, controls fixture, resource glyph sizes, title and container/dialog width scales",
+      "evidence": "Explicit user reply in this chat on2026-12-08"
+    },
+    {
+      "id": "E02",
+      "status": "not_an_exception",
+      "scope": "Semantic typography and graphic roles, including structural titles, supporting text, annotation and identity/shell/chart/calendar/OTP geometry",
+      "evidence": "Different component-owned default recipes; no caller override is approved by this classification"
+    },
+    {
+      "id": "E03",
+      "status": "approved_by_user",
+      "scope": "InputGroup and Combobox embedded actions, DataTable expansion and Shell portal-return dismissal",
+      "evidence": "Explicit user reply in this chat on2026-12-08"
+    }
+  ],
+  "document": "docs/089-default-usage-audit.md"
+}

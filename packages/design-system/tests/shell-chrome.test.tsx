@@ -65,7 +65,7 @@ describe("ShellIconButton · 只有图标，全靠 label 认", () => {
    * 恒挂的话，读屏器会把每一个图标按钮都念成「切换按钮，未按下」——而这一排里
    * 只有一两个真是开关（主题、全屏），其余是普通动作。全念成开关是噪音。
    */
-  it("aria-pressed 只在 active 时出现", () => {
+  it("aria-pressed only appears for active icon actions", () => {
     const on = render(<ShellIconButton icon="settings" label="设置" active />);
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true");
     on.unmount();
@@ -76,16 +76,16 @@ describe("ShellIconButton · 只有图标，全靠 label 认", () => {
 
   it("active 时上底色，非 active 时没有", () => {
     const on = render(<ShellIconButton icon="settings" label="设置" active />);
-    expect(hasClass(on.container.querySelector("button"), "bg-accent")).toBe(
-      true,
-    );
+    expect(
+      hasClass(on.container.querySelector("button"), "bg-primary-muted-hover"),
+    ).toBe(true);
     on.unmount();
 
     const off = render(<ShellIconButton icon="settings" label="设置" />);
     // ghost 档自带 hover:bg-accent——按 token 比才分得出「常态就有底」与「悬停才有」
-    expect(hasClass(off.container.querySelector("button"), "bg-accent")).toBe(
-      false,
-    );
+    expect(
+      hasClass(off.container.querySelector("button"), "bg-primary-muted-hover"),
+    ).toBe(false);
   });
 
   it("disabled 时按不动", async () => {
@@ -431,10 +431,10 @@ describe("LocaleSelectPanel · 语言目录不归 DS 所有", () => {
    */
   it("不给 options 时一项都不出", () => {
     render(<LocaleSelectPanel activeLocale="zh-CN" onSelect={() => {}} />);
-    expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });
 
-  it("每一项是 menuitemradio，只有当前那个 checked", () => {
+  it("每一项是 radio，只有当前那个 checked", () => {
     render(
       <LocaleSelectPanel
         activeLocale="en-US"
@@ -442,14 +442,15 @@ describe("LocaleSelectPanel · 语言目录不归 DS 所有", () => {
         onSelect={() => {}}
       />,
     );
-    const items = screen.getAllByRole("menuitemradio");
+    const items = screen.getAllByRole("radio");
     expect(items).toHaveLength(3);
     expect(
       items.filter((i) => i.getAttribute("aria-checked") === "true"),
     ).toHaveLength(1);
-    expect(
-      screen.getByRole("menuitemradio", { name: /English/ }),
-    ).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: /English/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   it("点一项回传它的 locale", async () => {
@@ -462,7 +463,7 @@ describe("LocaleSelectPanel · 语言目录不归 DS 所有", () => {
         onSelect={onSelect}
       />,
     );
-    await user.click(screen.getByRole("menuitemradio", { name: /Japanese/ }));
+    await user.click(screen.getByRole("radio", { name: /Japanese/ }));
     expect(onSelect).toHaveBeenCalledWith("ja-JP");
   });
 
@@ -516,7 +517,7 @@ describe("LocaleSelectPanel · 语言目录不归 DS 所有", () => {
     const flag = screen.getByText("🇨🇳");
     expect(flag).toHaveAttribute("aria-hidden", "true");
     // en-US 那项没有 flag
-    const en = screen.getByRole("menuitemradio", { name: /English/ });
+    const en = screen.getByRole("radio", { name: /English/ });
     expect(en.textContent).not.toContain("🇨🇳");
   });
 });
@@ -559,7 +560,7 @@ describe("ShellAgentButton · 头像按钮", () => {
     );
   });
 
-  it("aria-pressed 只在 active 时出现", () => {
+  it("agent toggle reports both active and inactive states", () => {
     const on = render(
       <ShellAgentButton iconSrc="/a.png" label="助手" active />,
     );
@@ -567,7 +568,7 @@ describe("ShellAgentButton · 头像按钮", () => {
     on.unmount();
 
     render(<ShellAgentButton iconSrc="/a.png" label="助手" />);
-    expect(screen.getByRole("button")).not.toHaveAttribute("aria-pressed");
+    expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
   });
 
   it("disabled 时按不动", async () => {
@@ -645,17 +646,10 @@ describe("ShellLegalFooter · 法务链接", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("缺省三条链接都在，且导航有名", () => {
+  it("does not invent product legal routes or copyright", () => {
     render(<ShellLegalFooter />);
-    const nav = screen.getByRole("navigation", { name: "Legal links" });
-    expect(nav).toBeInTheDocument();
-    for (const name of [
-      "Terms of Service",
-      "Privacy Policy",
-      "Cookie Policy",
-    ]) {
-      expect(screen.getByRole("link", { name })).toBeInTheDocument();
-    }
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryByText(/Brand/)).not.toBeInTheDocument();
   });
 
   it("链接可整份替换", () => {
@@ -674,7 +668,7 @@ describe("ShellLegalFooter · 法务链接", () => {
   /** 版权行的缺省同样是中性占位——真名不入仓。 */
   it("版权行可换，缺省是中性占位", () => {
     const a = render(<ShellLegalFooter />);
-    expect(screen.getByText(/Brand/)).toBeInTheDocument();
+    expect(screen.queryByText(/Brand/)).not.toBeInTheDocument();
     a.unmount();
 
     render(<ShellLegalFooter copyright="© 2026 某某公司" />);

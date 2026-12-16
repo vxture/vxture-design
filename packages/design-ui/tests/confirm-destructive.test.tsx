@@ -139,3 +139,38 @@ describe("ConfirmDestructive · 落锤与失败", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("typed target confirmation", () => {
+  it("requires exact input and resets when the target changes or the dialog reopens", async () => {
+    const user = userEvent.setup();
+    const confirm = vi.fn();
+    const props = {
+      ...base,
+      onConfirm: confirm,
+      confirmation: { value: "workspace-A", label: "Workspace code" },
+    };
+    const { rerender } = render(<ConfirmDestructive {...props} />);
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    await user.type(
+      screen.getByRole("textbox", { name: "Workspace code" }),
+      "workspace-a",
+    );
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    await user.clear(screen.getByRole("textbox"));
+    await user.type(screen.getByRole("textbox"), "workspace-A");
+    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    rerender(
+      <ConfirmDestructive
+        {...props}
+        target="another"
+        confirmation={{ value: "workspace-B", label: "Workspace code" }}
+      />,
+    );
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(confirm).not.toHaveBeenCalled();
+    rerender(<ConfirmDestructive {...props} open={false} />);
+    rerender(<ConfirmDestructive {...props} />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+});

@@ -21,7 +21,7 @@
  */
 
 import * as React from "react";
-import { DayPicker, type DayButtonProps } from "react-day-picker";
+import { DayPicker, DayButton, type DayButtonProps } from "react-day-picker";
 import { cn } from "../../../utils/cn";
 import { Icon, type IconName } from "../../../icons";
 import { interactive } from "../../../styles/recipes";
@@ -37,7 +37,7 @@ const CHEVRON_ICONS: Record<"up" | "down" | "left" | "right", IconName> = {
 };
 
 function CalendarDayButton({
-  day: _day,
+  day,
   modifiers,
   className,
   ...props
@@ -48,7 +48,9 @@ function CalendarDayButton({
     !modifiers["range_end"] &&
     !modifiers["range_middle"];
   return (
-    <button
+    <DayButton
+      day={day}
+      modifiers={modifiers}
       className={cn(
         "flex size-control-lg items-center justify-center rounded-md text-body-small",
         interactive,
@@ -81,10 +83,10 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-md", className)}
+      className={cn("w-fit max-w-full p-md", className)}
       classNames={{
         months: "relative flex flex-col gap-md sm:flex-row",
-        month: "flex w-full flex-col gap-sm",
+        month: "flex w-full flex-col gap-xs",
         // 导航钮绝对定位到两个角，月份标题因此可以稳居中。
         nav: "absolute inset-x-0 top-0 flex w-full items-center justify-between",
         button_previous: cn(
@@ -96,12 +98,12 @@ function Calendar({
           "text-muted-foreground",
         ),
         month_caption: "flex h-control-md items-center justify-center",
-        caption_label: "text-label",
+        caption_label: "text-label-lg",
         month_grid: "w-full border-collapse",
         weekdays: "flex",
         weekday:
           "w-control-lg text-label-small font-normal text-muted-foreground",
-        week: "mt-xs flex w-full",
+        week: "flex w-full",
         day: "relative p-0 text-center",
         outside: "text-muted-foreground",
         disabled: "text-muted-foreground opacity-disabled",

@@ -3,3 +3,8 @@
  * 外壳的皮，会盖住组件的真实观感。 */
 @import "@vxture/design-system/styles/globals.css";
 @import "@vxture/design-system/styles/brands/vxture.css";
+
+/* Development-only: preview runtime aliases source, so Tailwind must scan the same source.
+ * Published DS styles continue to scan dist for installed consumers. */
+@source "../../../design-ui/src";
+@source "../../../design-system/src";

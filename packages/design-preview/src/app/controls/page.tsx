@@ -11,7 +11,7 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-  Combobox,
+  SearchSelect,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -38,7 +38,10 @@ const sizes = ["xs", "sm", "default", "lg", "xl"] as const;
 export default function Controls() {
   const [value, setValue] = useState("one");
   return (
-    <main className="flex flex-col gap-xl p-lg">
+    <main
+      data-preview-purpose="specification"
+      className="flex flex-col gap-xl p-lg"
+    >
       <h1 className="text-heading-1">Common controls</h1>
       <p className="text-body">
         Stable targets, independent density and text preferences.
@@ -49,7 +52,7 @@ export default function Controls() {
           data-control-row={size}
           className="flex flex-wrap items-center gap-md"
         >
-          <span className="text-label">{size}</span>
+          <span className="text-label-lg">{size}</span>
           <Button size={size}>Submit</Button>
           <Button size={size} variant="outline">
             Cancel
@@ -72,7 +75,7 @@ export default function Controls() {
               <SelectItem value="two">Two</SelectItem>
             </SelectContent>
           </Select>
-          <Combobox
+          <SearchSelect
             size={size}
             items={[
               { value: "one", label: "One" },
@@ -126,7 +129,7 @@ export default function Controls() {
         <InputGroup>
           <InputGroupInput aria-label="Disabled group" disabled />
         </InputGroup>
-        <Combobox
+        <SearchSelect
           value={value}
           onValueChange={setValue}
           searchPlaceholder="Find compound choice"
@@ -213,7 +216,7 @@ export default function Controls() {
           </FieldLabel>
         </Field>
         <Field orientation="horizontal">
-          <Checkbox id="partial-consent" checked="indeterminate" />
+          <Checkbox id="partial-consent" indeterminate />
           <FieldLabel htmlFor="partial-consent">Partial consent</FieldLabel>
         </Field>
         <Field>

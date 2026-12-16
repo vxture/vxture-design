@@ -67,9 +67,9 @@ export function ShellBootScreen({
     >
       {visible ? (
         <>
-          <Spinner size="lg" />
+          <Spinner />
           {label ? (
-            <span className="text-label text-foreground">{label}</span>
+            <span className="text-label-lg text-foreground">{label}</span>
           ) : null}
           {description ? (
             <span className="text-body-small text-muted-foreground">

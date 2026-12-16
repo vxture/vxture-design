@@ -120,10 +120,10 @@ const CASES = [
     name: "写了一个不存在的类名",
     file: "packages/design-ui/src/components/base/feedback/Banner.tsx",
     mutate: (s) =>
-      s.includes('"flex items-start gap-sm rounded-xl border p-md"')
+      s.includes('"items-start rounded-xl border p-md"')
         ? s.replace(
-            '"flex items-start gap-sm rounded-xl border p-md"',
-            '"flex items-start gap-sm rounded-xl border p-md text-body-xs"',
+            '"items-start rounded-xl border p-md"',
+            '"items-start rounded-xl border p-md text-body-xs"',
           )
         : null,
   },
@@ -171,9 +171,9 @@ const CASES = [
     name: "伞包发了新版而文档没跟",
     file: "packages/design-system/package.json",
     mutate: (s) => {
-      const m = s.match(/"version": "(\d+)\.(\d+)\.(\d+)"/);
+      const m = s.match(/"version": "(\d+)\.(\d+)\.(\d+)(-[^"]+)?"/);
       if (!m) return null;
-      const bumped = `"version": "${m[1]}.${m[2]}.${Number(m[3]) + 1}"`;
+      const bumped = `"version": "${m[1]}.${m[2]}.${Number(m[3]) + 1}${m[4] ?? ""}"`;
       return s.replace(m[0], bumped);
     },
   },

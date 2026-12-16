@@ -1,0 +1,11 @@
+/* Workspace compositions own these stable dimensions; consumers never restate them. */
+:root {
+  --workspace-hero-feature-height: 20rem;
+  --workspace-hero-compact-height: 12rem;
+  --workspace-hero-mobile-height: 18rem;
+  --workspace-hero-compact-art-width: 18rem;
+  --workspace-hero-feature-copy-width: 50rem;
+  --workspace-hero-copy-width: 42rem;
+  --workspace-hero-art-width: 30rem;
+  --workspace-stage-sweep-duration: calc(var(--transition-duration-slower) * 4);
+}

@@ -18,9 +18,8 @@
  * 三个组件对应三层职责，产品侧可以整体用 ShellViewport，也可以只挑 ShellHeader
  * 或 ShellSidebarFrame 单独组装：
  * - ShellHeader：顶栏容器，只管三个插槽（leading/center/trailing）与高度/材质
- *   （`shadow-sticky` 阴影分区 + `bg-card` 实底——跟页面主体的 `bg-background`
- *   是两层：header/弹层/卡片同用 `--card`（light 下纯白），页面主体底色略深
- *   一档，靠色差 + 阴影做分层，不用发丝线边框，也不叠透明度）。
+ *   Card is elevated; background shares the page paint with a subtle rule.
+ *   Products select the public surface recipe instead of overriding CSS.
  * - ShellSidebarFrame：侧栏外壳，只管宽度状态机（expanded/collapsed/hidden），
  *   不渲染任何导航数据——hidden 态直接不渲染 children（条件卸载，不是宽度归零），
  *   对应"隐藏态=专注模式，不加载不消耗资源"的产品决策。
@@ -29,23 +28,23 @@
  *   某种沉浸式视图），产品侧决定何时置位，本组件只负责按位切换区域。
  */
 
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
 export type ShellHeaderHeight = "sm" | "md" | "lg" | "xl";
 
 /**
  * Full workspace chrome spans the viewport. Centered public chrome caps usable
- * width at 1536px plus safety gutters, extending 32px beyond the desktop body.
+ * width at 1536px plus safety gutters, wider than the default 1440px body.
  */
 export type ShellHeaderLayout = "full" | "centered";
 
 /**
- * 材质：`card`（缺省）白底 + sticky 阴影；`background` 与页面同底的浅灰 +
- * 阴影（Figma 工作台 Header_console 682:2224 的画法）；`transparent` 无底无影，
- * 贴在页面上（官网）。
+ * Material: card retains an elevated surface. Background shares the page paint,
+ * separated by a subtle rule without a shadow. Transparent has neither.
  */
-export type ShellHeaderSurface = "card" | "background" | "transparent";
+export type ShellHeaderSurface =
+  "card" | "background" | "ambient" | "transparent";
 
 export interface ShellHeaderProps {
   leading?: ReactNode;
@@ -72,8 +71,11 @@ export interface ShellHeaderProps {
 }
 
 const HEADER_SURFACE_CLASS: Record<ShellHeaderSurface, string> = {
-  card: "bg-card shadow-sticky",
-  background: "bg-background shadow-sticky",
+  card: "relative z-10 border-b border-border bg-card shadow-sticky",
+  background:
+    "relative z-10 border-b border-stroke-subtle bg-background shadow-none",
+  ambient:
+    "relative z-10 border-b border-stroke-subtle bg-transparent shadow-none",
   transparent: "bg-transparent shadow-none border-0",
 };
 
@@ -97,7 +99,10 @@ export function ShellHeader({
   // Header slot spacing is shared across portals and independent of content density.
   const slots = (
     <>
-      <div className="flex min-w-0 items-center gap-(--spacing-icon-sm)">
+      <div
+        data-slot="shell-header-leading"
+        className="flex min-w-0 items-center gap-(--spacing-icon-sm) max-sm:shrink-0"
+      >
         {leading}
       </div>
       {center ? (
@@ -171,6 +176,50 @@ export function ShellHeaderActions({
 
 export type ShellContentWidth =
   "narrow-lg" | "base-xl" | "wide-2xl" | "ultra-3xl";
+
+export interface ShellContentRegionProps extends ComponentPropsWithoutRef<"div"> {
+  /** One inset owner per column. Navigation retains its compact rail geometry. */
+  inset?: "content" | "navigation" | "none" | undefined;
+  /** Scrollable page ends keep a larger, device-aware inset; columns keep their normal inset. */
+  safeBottom?: boolean;
+}
+
+/** Shared body spacing for left, center and right shell regions. */
+export function ShellContentRegion({
+  inset = "content",
+  children,
+  className,
+  safeBottom = false,
+  style,
+  ...props
+}: ShellContentRegionProps) {
+  return (
+    <div
+      {...props}
+      data-slot="shell-content-region"
+      data-inset={inset}
+      data-safe-bottom={safeBottom || undefined}
+      style={{
+        ...(safeBottom && inset === "content"
+          ? {
+              paddingBottom:
+                "max(var(--spacing-6xl), env(safe-area-inset-bottom, 0px))",
+            }
+          : {}),
+        ...style,
+      }}
+      className={cn(
+        "w-full min-w-0",
+        inset === "content" && "p-lg max-sm:p-md",
+        inset === "navigation" &&
+          "px-sidebar-inner pt-sidebar-inner pb-sidebar-safe",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
 
 const CONTENT_WIDTH_CLASS: Record<ShellContentWidth, string> = {
   "narrow-lg": "max-w-content-narrow-lg",
@@ -248,7 +297,7 @@ export function ShellSidebarFrame({
       data-slot="shell-sidebar-frame"
       className={cn(
         "flex shrink-0 flex-col",
-        "transition-[width] duration-slow ease-standard motion-reduce:transition-none will-change-[width]",
+        "transition-[width] duration-slow ease-standard motion-reduce:transition-none max-sm:transition-none will-change-[width]",
         mode === "collapsed"
           ? "w-sidebar-collapsed max-sm:w-sidebar-rail"
           : "w-sidebar-expanded",
@@ -419,7 +468,7 @@ export function ShellFooter({
     >
       <div
         className={cn(
-          "flex min-h-12 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-xs",
+          "flex min-h-12 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-body-small",
           !legal && "max-sm:justify-center",
           layout === "centered"
             ? "mx-auto max-w-page-2xl px-4 sm:px-6 lg:px-8"

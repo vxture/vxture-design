@@ -115,7 +115,7 @@ describe("ViewModeSwitch · 视图必须始终有一个", () => {
     expect(onChange).toHaveBeenCalledWith("cards");
     expect(screen.getByRole("radiogroup", { name: "Layout" })).toHaveAttribute(
       "data-slot",
-      "view-mode-switch",
+      "segmented-control",
     );
   });
 
@@ -149,12 +149,12 @@ describe("ViewModeSwitch · 视图必须始终有一个", () => {
   it("当前项是按下态", () => {
     render(<ViewModeSwitch value="cards" onChange={() => {}} />);
     expect(screen.getByRole("radio", { name: "Card view" })).toHaveAttribute(
-      "data-state",
-      "on",
+      "aria-checked",
+      "true",
     );
     expect(screen.getByRole("radio", { name: "List view" })).toHaveAttribute(
-      "data-state",
-      "off",
+      "aria-checked",
+      "false",
     );
   });
 
@@ -168,10 +168,12 @@ describe("ViewModeSwitch · 视图必须始终有一个", () => {
     expect(group.className).toContain("inline-flex");
     expect(group.className).toContain("rounded-md");
     expect(group.className).toContain("gap-0");
-    expect(list.className).toContain("size-control-xl");
-    expect(list.className).toContain("data-[state=on]:bg-primary-muted");
-    expect(list.className).toContain("data-[state=on]:text-primary-text");
-    expect(cards.className).toContain("size-control-xl");
+    expect(group).toHaveAttribute("data-appearance", "joined");
+    expect(group.className).toContain("h-control-md");
+    expect(list.className).toContain("aspect-square");
+    expect(list.className).toContain("bg-primary-muted-active");
+    expect(list.className).toContain("text-primary-muted-foreground");
+    expect(cards.className).toContain("aspect-square");
     expect(list.querySelector("svg")?.getAttribute("class")).toContain(
       "size-icon-md",
     );
@@ -179,6 +181,30 @@ describe("ViewModeSwitch · 视图必须始终有一个", () => {
 });
 
 describe("ViewModeSwitch · 文案与停用", () => {
+  it.each(["joined"] as const)(
+    "%s preserves selection and skips disabled options with keyboard",
+    async (appearance) => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <ViewModeSwitch
+          value="list"
+          onChange={onChange}
+          cardsDisabledReason="Unavailable"
+        />,
+      );
+      const list = screen.getByRole("radio", { name: "List view" });
+      await user.click(list);
+      expect(onChange).not.toHaveBeenCalled();
+      await user.keyboard("{ArrowRight}");
+      expect(list).toHaveFocus();
+      expect(screen.getByRole("radio", { name: "Card view" })).toBeDisabled();
+      expect(screen.getByRole("radiogroup")).toHaveAttribute(
+        "data-appearance",
+        appearance,
+      );
+    },
+  );
   it("整组与两项的无障碍名都可传参", () => {
     render(
       <ViewModeSwitch

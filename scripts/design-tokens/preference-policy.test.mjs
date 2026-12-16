@@ -38,22 +38,52 @@ test("real typography families declare their own boundaries instead of sharing a
   const { TYPE_ROLES, TEXT_LADDER } = await import("./typography-policy.mjs");
   const resolve = (name, shift) => {
     const role = TYPE_ROLES.find((role) => role[0] === name);
-    return shiftStep(role[4]?.steps ?? TEXT_LADDER, role[3], shift);
+    return (
+      role[4]?.modes?.[shift + 1] ??
+      shiftStep(role[4]?.steps ?? TEXT_LADDER, role[3], shift)
+    );
   };
   assert.deepEqual(
-    [-1, 0, 1].map((s) => resolve("body-small", s)),
+    [-1, 0, 1].map((s) => resolve("body-sm", s)),
     ["xs", "xs", "sm"],
   );
   assert.deepEqual(
-    [-1, 0, 1].map((s) => resolve("body-large", s)),
-    ["sm", "base", "base"],
+    [-1, 0, 1].map((s) => resolve("body-lg", s)),
+    ["sm", "base", "lg"],
   );
   assert.deepEqual(
-    [-1, 0, 1].map((s) => resolve("heading-1", s)),
-    ["base", "lg", "lg"],
+    [-1, 0, 1].map((s) => resolve("heading-default", s)),
+    ["base", "lg", "xl"],
   );
   assert.deepEqual(
     [-1, 0, 1].map((s) => resolve("display-lg", s)),
-    ["6xl", "7xl", "8xl"],
+    ["5xl", "6xl", "7xl"],
   );
+});
+
+test("approved heading/title/body sizes, line heights and families stay coherent", async () => {
+  const { TYPE_ROLES, TYPE_ALIASES } = await import("./typography-policy.mjs");
+  const role = (n) => TYPE_ROLES.find((r) => r[0] === n);
+  assert.deepEqual(
+    ["sm", "default", "lg", "xl"].map((s) => role("heading-" + s)[3]),
+    ["base", "lg", "xl", "2xl"],
+  );
+  for (const size of ["sm", "default", "lg"]) {
+    const title = role("title-" + size),
+      body = role("body-" + size);
+    assert.equal(title[1], "sans");
+    assert.equal(body[1], "sans");
+    assert.equal(title[2], "semibold");
+    assert.equal(body[2], "normal");
+  }
+  assert.deepEqual(
+    ["sm", "default", "lg"].map((s) => role("title-" + s)[3]),
+    ["sm", "base", "lg"],
+  );
+  assert.deepEqual(role("title-default")[4], {
+    modes: ["sm", "base", "lg"],
+    lineHeights: [22, 24, 26],
+  });
+  assert.equal(role("heading-default")[1], role("title-default")[1]);
+  assert.equal(TYPE_ALIASES.label, "label-default");
 });

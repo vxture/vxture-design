@@ -11,6 +11,7 @@
  * 两行文字——放进面板里的项，卡壳会变成卡中卡。
  */
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
 import {
@@ -51,12 +52,18 @@ function LabeledValue({
 }: LabeledValueProps) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-2xs", className)}>
-      <span className="flex min-w-0 items-center gap-xs text-label-small text-muted-foreground">
+      <span className={cn("flex min-w-0 items-center gap-xs", textRoles.label)}>
         <span className="truncate">{label}</span>
         {labelSuffix ? <span className="shrink-0">{labelSuffix}</span> : null}
       </span>
       <span className="flex min-w-0 items-baseline gap-xs">
-        <span className={cn("truncate text-lg font-bold", VALUE_TONE[tone])}>
+        <span
+          className={cn(
+            "min-w-0 break-words",
+            textRoles.value,
+            VALUE_TONE[tone],
+          )}
+        >
           {value}
         </span>
         {valueTag ? (

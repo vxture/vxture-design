@@ -106,7 +106,7 @@ describe("ShellHeaderDomain", () => {
   it("label、弱化色", () => {
     render(<ShellHeaderDomain>Domain Name</ShellHeaderDomain>);
     const t = tokens(screen.getByText("Domain Name"));
-    expect(t).toContain("text-label");
+    expect(t).toContain("text-label-lg");
     expect(t).toContain("text-content-tertiary");
     // Figma 09-26：域名不再自带内距，与前面竖线的距离全由槽间距 8px 决定。
     expect(t.some((c) => c.startsWith("px-"))).toBe(false);
@@ -119,11 +119,11 @@ describe("ShellProductTitle", () => {
     const name = tokens(screen.getByText("产品"));
     const type = tokens(screen.getByText("产品类型"));
     expect(name).toContain("font-brand");
-    expect(name).toContain("text-xl");
-    expect(type).toContain("text-xl");
-    expect(type.some((c) => c.startsWith("text-heading-"))).toBe(false);
+    expect(name).toContain("text-heading-default");
+    expect(type).toContain("text-heading-default");
+    expect(type).not.toContain("font-semibold");
     expect(type).toContain("text-muted-foreground");
-    expect(type).not.toContain("font-brand");
+    expect(type).toContain("font-brand");
   });
 
   it("标识、类型、等级都可省", () => {

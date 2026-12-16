@@ -4,12 +4,11 @@
  * @layer Presentation
  * @category Components - Form
  *
- * 与 `Select`（Radix）并存而非二选一：Radix 那件把列表渲染进 portal，拿不到原生下拉
+ * 与 `Select`（Base UI）并存而非二选一：Base UI 那件把列表渲染进 portal，拿不到原生下拉
  * 的行为——移动端的系统选择器、表单原生提交、以及密集筛选行里不值得为一个下拉付出
  * portal 代价的场合，都要这一件。
  *
- * 本目录余下的件都是组合件，这一件是唯一的基础控件：`ui/` 只收上游有对应件的组件，
- * 而 shadcn 上游没有原生 select。
+ * shadcn 已提供 NativeSelect。本件保留相同原生 select 基础，附加 DS 尺寸与兼容参数。
  *
  * 原实现挂 `.vx-input .vx-select-trigger` 两个已退役类，等于完全无样式；此处按 Input
  * 的尺度与焦点表现重写，并自绘箭头（原生箭头不跟随主题）。
@@ -77,7 +76,7 @@ export const NativeSelect = React.forwardRef<
         size={htmlSize}
         className={cn(
           // Reserve the actual arrow width plus density-aware inset and clearance.
-          "flex w-full min-w-0 appearance-none rounded-md border border-control-border",
+          "flex w-full min-w-0 appearance-none rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis",
           "bg-transparent shadow-raised dark:bg-input/30",
           "scheme-light dark:scheme-dark [&_option]:bg-popover [&_option]:text-foreground [&_optgroup]:bg-popover [&_optgroup]:text-foreground",
           controlHeight[size],

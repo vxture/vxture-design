@@ -38,7 +38,8 @@ describe("ShellToolbox · 外观", () => {
     const bar = screen.getByRole("toolbar", { name: "工具" });
     for (const c of [
       "rounded-lg",
-      "gap-(--vx-spacing)",
+      "gap-1",
+      "p-0",
       "hover:bg-accent",
       "focus-within:bg-accent",
     ]) {
@@ -53,7 +54,7 @@ describe("ShellToolbox · 外观", () => {
     const bell = screen.getByRole("button", { name: "通知" });
     expect(hasClass(bell, "size-icon-xl")).toBe(true);
     expect(hasClass(bell, "text-muted-foreground")).toBe(true);
-    expect(hasClass(bell, "hover:bg-card")).toBe(true);
+    expect(hasClass(bell, "hover:bg-primary-muted-hover")).toBe(true);
     const idle = bell.className.split(" ").filter((c) => c.startsWith("bg-"));
     expect(idle).toEqual([]);
     expect(bell).toHaveAttribute("title", "通知");
@@ -173,7 +174,7 @@ describe("ShellToolbox · 按定义导入", () => {
     );
     const btn = screen.getByRole("button", { name: "全屏" });
     expect(btn).toHaveAttribute("aria-pressed", "true");
-    expect(hasClass(btn, "aria-pressed:text-foreground")).toBe(true);
+    expect(hasClass(btn, "aria-pressed:text-primary-text")).toBe(true);
   });
 
   it("badge 画一个对读屏隐藏的小圆点", () => {
@@ -232,9 +233,9 @@ describe("ShellToolbox · 自己组合", () => {
     render(
       <ShellToolbox label="工具">
         <Popover>
-          <PopoverTrigger asChild>
-            <ShellToolboxButton icon="globe" label="语言" />
-          </PopoverTrigger>
+          <PopoverTrigger
+            render={<ShellToolboxButton icon="globe" label="语言" />}
+          />
           <PopoverContent>语言面板</PopoverContent>
         </Popover>
       </ShellToolbox>,

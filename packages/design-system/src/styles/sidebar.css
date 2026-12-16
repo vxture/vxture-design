@@ -79,6 +79,14 @@
   padding: var(--shell-sidebar-inner-inset);
 }
 
+@utility px-sidebar-inner {
+  padding-inline: var(--shell-sidebar-inner-inset);
+}
+
+@utility py-sidebar-inner {
+  padding-block: var(--shell-sidebar-inner-inset);
+}
+
 @utility gap-sidebar {
   gap: var(--shell-sidebar-inset);
 }

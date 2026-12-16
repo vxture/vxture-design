@@ -47,7 +47,10 @@ export type ActionButtonProps = DistributiveOmit<ButtonProps, "children"> & {
   readonly iconFallback?: IconName;
 };
 
-const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
+const ActionButton: React.ForwardRefExoticComponent<
+  React.PropsWithoutRef<ActionButtonProps> &
+    React.RefAttributes<HTMLButtonElement>
+> = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
   function ActionButton(
     { children, icon, iconFallback = "placeholder", ...props },
     ref,

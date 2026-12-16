@@ -8,7 +8,8 @@
  */
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import type { useRender } from "@base-ui/react/use-render";
+import { renderPresentation } from "../../../utils/render-presentation";
 import { cn } from "../../../utils/cn";
 import { interactive } from "../../../styles/recipes";
 import { Icon } from "../../../icons";
@@ -20,7 +21,7 @@ export interface BreadcrumbListProps extends React.OlHTMLAttributes<HTMLOListEle
 export interface BreadcrumbItemProps extends React.LiHTMLAttributes<HTMLLIElement> {}
 
 export interface BreadcrumbLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  readonly asChild?: boolean;
+  readonly render?: useRender.RenderProp;
 }
 
 export interface BreadcrumbPageProps extends React.HTMLAttributes<HTMLSpanElement> {}
@@ -41,7 +42,7 @@ const BreadcrumbList = React.forwardRef<HTMLOListElement, BreadcrumbListProps>(
       <ol
         ref={ref}
         className={cn(
-          "flex flex-wrap items-center gap-xs break-words text-body-small text-muted-foreground sm:gap-sm",
+          "flex flex-wrap items-center gap-xs break-words text-body-default text-muted-foreground sm:gap-sm",
           className,
         )}
         {...props}
@@ -63,19 +64,20 @@ const BreadcrumbItem = React.forwardRef<HTMLLIElement, BreadcrumbItemProps>(
 );
 
 const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
-  function BreadcrumbLink({ asChild, className, ...props }, ref) {
-    const Comp = asChild ? Slot : "a";
-    return (
-      <Comp
-        ref={ref}
-        className={cn(
-          "rounded-sm transition-colors duration-fast ease-standard",
+  function BreadcrumbLink({ render, className, ...props }, ref) {
+    return renderPresentation(
+      "a",
+      render,
+      {
+        className: cn(
+          "inline-flex items-center gap-xs rounded-sm transition-colors duration-fast ease-standard",
           "hover:text-foreground",
           interactive,
           className,
-        )}
-        {...props}
-      />
+        ),
+        ...props,
+      },
+      ref,
     );
   },
 );
@@ -88,7 +90,10 @@ const BreadcrumbPage = React.forwardRef<HTMLSpanElement, BreadcrumbPageProps>(
         role="link"
         aria-disabled="true"
         aria-current="page"
-        className={cn("font-normal text-foreground", className)}
+        className={cn(
+          "inline-flex items-center font-normal text-foreground",
+          className,
+        )}
         {...props}
       />
     );
@@ -104,7 +109,10 @@ const BreadcrumbSeparator = React.forwardRef<
       ref={ref}
       role="presentation"
       aria-hidden="true"
-      className={cn("[&>svg]:size-icon-sm", className)}
+      className={cn(
+        "inline-flex items-center justify-center [&>svg]:size-icon-sm",
+        className,
+      )}
       {...props}
     >
       {children ?? <Icon name="chevron-right" size={16} />}

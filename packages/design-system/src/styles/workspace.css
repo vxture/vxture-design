@@ -1,0 +1,115 @@
+/* Shared home surfaces: typography, density and paint inherit DS semantics. */
+.vx-page-viewport { container: vx-page / inline-size; }
+.vx-content-page { --vx-content-page-gutter: calc(var(--vx-spacing) * 12); }
+@media (max-width: 1023px) { .vx-content-page { --vx-content-page-gutter: calc(var(--vx-spacing) * 6); } }
+@media (max-width: 639px) { .vx-content-page { --vx-content-page-gutter: calc(var(--vx-spacing) * 4); } }
+/* Available column width, including after navigation/inspector expansion, wins. */
+@container vx-page (max-width: 1023px) { .vx-content-page { --vx-content-page-gutter: calc(var(--vx-spacing) * 6); } }
+@container vx-page (max-width: 639px) { .vx-content-page { --vx-content-page-gutter: calc(var(--vx-spacing) * 4); } }
+.vx-shell-surface[data-surface="ambient"] > [data-slot="shell-header"] {
+  border-bottom-color: var(--stroke-subtle);
+}
+.vx-shell-surface[data-surface="ambient"] {
+  /* Keep the canvas luminous; broad neutral washes turn blue glows muddy. */
+  background-color: var(--card);
+  background-image:
+    radial-gradient(ellipse at 3% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 48%),
+    radial-gradient(ellipse at 100% 8%, color-mix(in srgb, var(--info) 12%, transparent), transparent 48%),
+    radial-gradient(ellipse at 82% 100%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 52%);
+}
+.dark .vx-shell-surface[data-surface="ambient"] {
+  background-color: var(--background);
+}
+.vx-view-ambient {
+  position: relative;
+  isolation: isolate;
+}
+.vx-view-ambient::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * (var(--space-xl) + var(--space-lg))) calc(-1 * var(--space-xl)) calc(-1 * var(--space-xl));
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 75%);
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+.vx-hero-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-xl);
+  min-block-size: var(--workspace-hero-feature-height);
+  padding-block: var(--space-3xl);
+  container-type: inline-size;
+}
+.vx-hero-banner-meta { position: relative; z-index: 1; inline-size: 100%; }
+.vx-hero-banner[data-variant="compact"] {
+  min-block-size: var(--workspace-hero-compact-height);
+  padding-block: var(--space-md);
+  align-items: stretch;
+}
+.vx-hero-banner[data-variant="compact"] .vx-hero-banner-art { inline-size: min(28%, var(--workspace-hero-compact-art-width)); opacity: .25; }
+.vx-hero-banner[data-variant="feature"] .vx-hero-banner-copy { gap: var(--space-lg); max-inline-size: min(66%, var(--workspace-hero-feature-copy-width)); }
+.vx-hero-banner[data-variant="feature"] .vx-hero-banner-actions { margin-block-start: var(--space-sm); }
+.vx-hero-banner[data-variant="feature"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--space-xl) 0 var(--space-xl) 50%;
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--primary) 14%, transparent) var(--border-width-thin), transparent var(--border-width-thin));
+  background-size: var(--space-lg) var(--space-lg);
+  mask-image: radial-gradient(ellipse at center, black, transparent 72%);
+}
+.vx-hero-banner-copy { position: relative; z-index: 1; max-inline-size: var(--workspace-hero-copy-width); }
+.vx-hero-banner-title { text-wrap: balance; overflow-wrap: anywhere; }
+.vx-hero-banner-art {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  inline-size: min(46%, var(--workspace-hero-art-width));
+  transform: translateY(-50%);
+  color: var(--primary);
+  opacity: .55;
+  pointer-events: none;
+}
+.vx-hero-banner-art svg { inline-size: 100%; block-size: auto; }
+.vx-work-card { position: relative; overflow: hidden; }
+.vx-work-card::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--spacing-xl);
+  inline-size: var(--spacing-5xl);
+  block-size: var(--border-width-medium);
+  background: var(--primary);
+  transition: inline-size var(--transition-duration-fast) var(--ease-standard);
+}
+.vx-work-card[data-tone="success"]::before { background: var(--success-border); }
+.vx-work-card[data-tone="warning"]::before { background: var(--warning-border); }
+.vx-work-card[data-tone="danger"]::before { background: var(--destructive-border); }
+.vx-work-card[data-tone="neutral"]::before { background: var(--border); }
+.vx-work-card:hover::before, .vx-work-card:focus-within::before { inline-size: var(--spacing-6xl); }
+.vx-work-card-title { text-decoration: none; overflow-wrap: anywhere; }
+.vx-work-card-title:hover { text-decoration: none; }
+.vx-stage-track { position: relative; flex: 1; block-size: var(--spacing-xs); border-radius: var(--radius-sm); background: var(--muted); overflow: hidden; }
+.vx-stage-track[data-state="complete"] { background: var(--primary); }
+.vx-stage-track[data-state="current"] { background: var(--primary-muted); }
+.vx-stage-track[data-state="current"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: .5; }
+[data-slot="stage-progress"][data-running="true"] .vx-stage-track[data-state="current"]::after { animation: vx-stage-sweep var(--workspace-stage-sweep-duration) var(--ease-standard) infinite; }
+[data-slot="stage-progress"] li[data-state="current"] { color: var(--primary-text); }
+@keyframes vx-stage-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@container (max-width: 40rem) {
+  .vx-hero-banner[data-variant="feature"] { min-block-size: var(--workspace-hero-mobile-height); padding-block: var(--space-xl); gap: var(--space-lg); }
+  .vx-hero-banner[data-variant="feature"] .vx-hero-banner-copy { max-inline-size: 100%; }
+  .vx-hero-banner[data-variant="feature"] .vx-hero-banner-title { font-size: var(--text-display-xs); line-height: var(--text-display-xs--line-height); }
+  .vx-hero-banner-art { inline-size: 70%; opacity: .16; }
+  .vx-hero-banner[data-variant="compact"] .vx-hero-banner-art { inline-size: 45%; opacity: .1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="stage-progress"] .vx-stage-track::after { animation: none !important; }
+  .vx-work-card::before { transition: none; }
+}

@@ -6,13 +6,13 @@
 // ---------------------------------------------------------------------------
 // Server-safe presentational components (RSC-usable, no "use client" boundary).
 //
-// Only pure leaves whose ENTIRE import graph is react + utils/cn (or other pure
+// Only pure leaves whose ENTIRE import graph is server-safe (including mergeProps or other pure
 // leaves listed here) are allowed. These render identically on the server with
 // no client APIs, so a React Server Component may import them from
 // "@vxture/design-ui/server" without turning into a client component.
 //
 // ⚠️ HARD RULE — do NOT add:
-//   - anything using a hook (useState/useEffect/useRef/useContext/…) or Radix
+//   - anything using a hook (useState/useEffect/useRef/useContext/...) or an interactive Base UI primitive
 //     (Button, ActionButton, Select, Tabs, Dialog, DropdownMenu, DataTable, …),
 //   - anything importing ../../icons (Icon → iconRegistry → @phosphor-icons/react
 //     CSR build calls createContext at module load → breaks in RSC; so
@@ -25,8 +25,7 @@
 export * from "./components/base/display/Badge";
 export * from "./components/base/display/StatusBadge";
 export * from "./components/base/display/Card";
-export * from "./components/composite/data/MetricCard";
-export * from "./components/composite/data/MetricGrid";
+// MetricCard/Grid compose an interactive Base UI Button: use the client entry.
 export * from "./components/base/display/EmptyState";
 export * from "./components/base/feedback/Banner";
 export * from "./components/composite/structure/Section";

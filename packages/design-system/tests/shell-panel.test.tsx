@@ -17,6 +17,8 @@ import {
   ShellPanelContent,
   ShellPanelControlRow,
   ShellPanelHeader,
+  ShellResourcePanel,
+  ShellResourceMenu,
   ShellPanelMeterRow,
   ShellScopePanel,
   ShellPanelRow,
@@ -35,7 +37,7 @@ const hasClass = (el: Element | null, token: string) =>
 
 describe("ShellPanelContent · 打开时不抢焦点", () => {
   /**
-   * **`onOpenAutoFocus` 必须拦掉。**
+   * **`initialFocus` 必须拦掉。**
    *
    * Radix 默认把焦点移进浮层的第一个可聚焦元素。对**菜单**是对的（用户就是来
    * 选一项的），但这类面板是「看一眼当前状态、顺手点个入口」——一打开就有个
@@ -60,21 +62,21 @@ describe("ShellPanelContent · 打开时不抢焦点", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  /** 调用方自己的 `onOpenAutoFocus` 仍然收得到——拦掉的是默认行为，不是回调。 */
-  it("调用方的 onOpenAutoFocus 照样被调用", async () => {
+  /** 调用方自己的 `initialFocus` 仍然收得到——拦掉的是默认行为，不是回调。 */
+  it("调用方的 initialFocus 照样被调用", async () => {
     const user = userEvent.setup();
-    const onOpenAutoFocus = vi.fn();
+    const initialFocus = vi.fn(() => false);
     render(
       <Popover>
         <PopoverTrigger>打开</PopoverTrigger>
-        <ShellPanelContent onOpenAutoFocus={onOpenAutoFocus}>
+        <ShellPanelContent initialFocus={initialFocus}>
           <button>x</button>
         </ShellPanelContent>
       </Popover>,
     );
     await user.click(screen.getByRole("button", { name: "打开" }));
     await screen.findByRole("button", { name: "x" });
-    expect(onOpenAutoFocus).toHaveBeenCalled();
+    expect(initialFocus).toHaveBeenCalled();
   });
 
   it("面板宽度与内距是件自己定的，不由调用点各写一串", async () => {
@@ -163,7 +165,10 @@ describe("ShellPanelHeader · 标识块三选一", () => {
   it("三样都不给时不渲染标识块", () => {
     const { container } = render(<ShellPanelHeader title="某某租户" />);
     // 只剩右边那一列
-    expect(container.firstElementChild?.children).toHaveLength(1);
+    expect(container.firstElementChild?.children).toHaveLength(2);
+    expect(
+      container.querySelector("[data-slot=avatar-default]"),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -195,7 +200,7 @@ describe("ShellPanelHeader · 标识块三选一", () => {
     expect(screen.getByText("带图标的一行")).toBeInTheDocument();
     expect(screen.getByText("不带图标的一行")).toBeInTheDocument();
     // 只有一行带图标
-    expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(container.querySelectorAll("svg")).toHaveLength(2);
   });
 
   it("不给 metaRows 时只有标题一行", () => {
@@ -508,7 +513,7 @@ describe("ShellPanelMeterRow · 百分比要夹紧", () => {
       />,
     );
     const read = screen.getByText("300");
-    expect(hasClass(read, "text-lg")).toBe(true);
+    expect(hasClass(read, "text-title-lg")).toBe(true);
     expect(hasClass(read, "font-medium")).toBe(true);
     expect(screen.getByText("分")).toBeInTheDocument();
     expect(screen.getByText("已用 30% · 共 1000 分")).toBeInTheDocument();
@@ -581,7 +586,7 @@ describe("ShellPanelRow · 值的单位与语气", () => {
       <ShellPanelRow label="账户余额" value="200.00" valueTone="strong" />,
     );
     const v = screen.getByText("200.00");
-    expect(hasClass(v, "text-lg")).toBe(true);
+    expect(hasClass(v, "text-title-lg")).toBe(true);
     expect(hasClass(v, "bg-primary-muted")).toBe(false);
   });
 
@@ -648,8 +653,8 @@ describe("ShellPanelRow · 值的单位与语气", () => {
 
 describe("ShellPanelSlots · 一排槽位", () => {
   const SLOTS = [
-    { key: "a", icon: "settings" as const, label: "已解锁的", earned: true },
-    { key: "b", icon: "list" as const, label: "没解锁的" },
+    { key: "a", src: "/badges/verified.png", label: "已解锁的", earned: true },
+    { key: "b", src: "/badges/locked.svg", label: "没解锁的", earned: false },
   ];
 
   it("整排是 group 并带名", () => {
@@ -664,23 +669,26 @@ describe("ShellPanelSlots · 一排槽位", () => {
     expect(earned).toHaveAttribute("title", "已解锁的");
   });
 
-  /** 已获得 = 实心高亮；未获得 = 灰底轮廓（「这里还有位置，但没解锁」）。 */
+  /** Unlocked artwork keeps its color; locked artwork is muted. */
   it("已获得与未获得画得不一样", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const earned = screen.getByLabelText("已解锁的");
     const unearned = screen.getByLabelText("没解锁的");
-    expect(hasClass(earned, "text-primary")).toBe(true);
-    expect(hasClass(unearned, "opacity-muted")).toBe(false);
-    expect(hasClass(unearned, "text-primary")).toBe(false);
+    expect(hasClass(earned, "grayscale")).toBe(false);
+    expect(hasClass(unearned, "opacity-muted")).toBe(true);
+    expect(hasClass(unearned, "grayscale")).toBe(true);
   });
 
-  it("32px panel row uses a visible 24px medal base", () => {
+  it("image badges use their own 32px default with no icon inset or circle mask", () => {
     render(<ShellPanelSlots label="账户标识" slots={SLOTS} />);
     const group = screen.getByRole("group", { name: "账户标识" });
     const earned = screen.getByLabelText("已解锁的");
-    expect(hasClass(group, "h-control-md")).toBe(true);
-    expect(hasClass(earned, "size-icon-lg")).toBe(true);
-    expect(hasClass(earned, "size-icon-md")).toBe(false);
+    expect(hasClass(group, "min-h-control-md")).toBe(true);
+    expect(hasClass(earned, "size-media-xs")).toBe(true);
+    expect(earned.querySelector("svg")).not.toBeNull();
+    expect(
+      earned.querySelector('[data-slot="account-marker-frame"]'),
+    ).toHaveClass("size-full", "rounded-none");
   });
 
   it("空槽位列表也渲染得出容器", () => {
@@ -752,6 +760,50 @@ describe("ShellScopeButton · 当前范围", () => {
     expect(container.querySelectorAll("svg")).toHaveLength(1);
   });
 
+  it("compact 只显示简称和可选图标，不显示上下文或下拉角标", () => {
+    const { container } = render(
+      <ShellScopeButton
+        appearance="compact"
+        label="如影"
+        contextLabel="默认工作区"
+        ariaLabel="切换租户，当前如影"
+        icon="buildings"
+      />,
+    );
+    const button = screen.getByRole("button", { name: "切换租户，当前如影" });
+    expect(button).toHaveClass("px-xs", "gap-xs");
+    expect(button).toHaveTextContent("如影");
+    expect(button).not.toHaveTextContent("默认工作区");
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("compact 简称入口打开完整资源面板，并支持 Escape 关闭和焦点返回", async () => {
+    const user = userEvent.setup();
+    render(
+      <ShellResourceMenu
+        trigger={{
+          appearance: "compact",
+          label: "如影",
+          ariaLabel: "打开租户面板",
+        }}
+        header={{ title: "如影智能科技有限公司" }}
+        resources={[{ label: "AI 点数", value: "1,000", percent: 30 }]}
+        summary={<span>账单明细</span>}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "打开租户面板" });
+    expect(trigger.querySelectorAll("svg")).toHaveLength(0);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    expect(await screen.findByText("如影智能科技有限公司")).toBeVisible();
+    expect(screen.getByText("AI 点数")).toBeVisible();
+    expect(screen.getByText("账单明细")).toBeVisible();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
+
   it("点一下回调", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -800,13 +852,15 @@ describe("ShellScopePanel · 两级范围切换", () => {
     );
 
   /**
-   * 语义照 ShellLauncher / LocaleSelectPanel：menu + menuitemradio。
+   * 语义照 ShellLauncher / LocaleSelectPanel：menu + radio。
    * 单选语义写错不报错，只是读屏器把它念成一串互不相干的按钮。
    */
-  it("是 menu，每项是 menuitemradio", () => {
+  it("是 menu，每项是 radio", () => {
     render1("w1");
-    expect(screen.getByRole("menu", { name: "切换范围" })).toBeInTheDocument();
-    expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+    expect(
+      screen.getByRole("radiogroup", { name: "切换范围" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
   });
 
   /**
@@ -820,7 +874,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
      * 于是「按组取第一项」那个变异全过（070 §4.2）。
      */
     render1("w2");
-    const items = screen.getAllByRole("menuitemradio");
+    const items = screen.getAllByRole("radio");
     const checked = items.filter(
       (el) => el.getAttribute("aria-checked") === "true",
     );
@@ -832,7 +886,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
   it("选中项在后一组时，前一组无选中", () => {
     render1("w3");
     const checked = screen
-      .getAllByRole("menuitemradio")
+      .getAllByRole("radio")
       .filter((el) => el.getAttribute("aria-checked") === "true");
     expect(checked).toHaveLength(1);
     expect(checked[0]).toHaveTextContent("工作区三");
@@ -841,7 +895,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
   /** 不给 value 时一个都不选中——别默认点亮第一项。 */
   it("不给 value 时没有选中项", () => {
     render1();
-    const items = screen.getAllByRole("menuitemradio");
+    const items = screen.getAllByRole("radio");
     expect(
       items.every((el) => el.getAttribute("aria-checked") === "false"),
     ).toBe(true);
@@ -914,7 +968,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
    */
   it("只有选中项走 accent，其余（含同组与别组）都是浅灰底", () => {
     render1("w2");
-    for (const el of screen.getAllByRole("menuitemradio")) {
+    for (const el of screen.getAllByRole("radio")) {
       const selected = el.getAttribute("aria-checked") === "true";
       expect(hasClass(el, "bg-accent")).toBe(selected);
       expect(hasClass(el, "bg-muted")).toBe(!selected);
@@ -924,7 +978,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
   /** 有没有副行都占同一档行高，否则同一组里单行项与双行项忽高忽低。 */
   it("单行项与双行项同一最小行高", () => {
     render1("w1");
-    for (const el of screen.getAllByRole("menuitemradio")) {
+    for (const el of screen.getAllByRole("radio")) {
       expect(hasClass(el, "min-h-control-lg")).toBe(true);
     }
   });
@@ -937,7 +991,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
 
     render1("w1");
     const checked = screen
-      .getAllByRole("menuitemradio")
+      .getAllByRole("radio")
       .find((el) => el.getAttribute("aria-checked") === "true")!;
     expect([...checked.querySelectorAll("svg")].at(-1)!.innerHTML).toBe(glyph);
   });
@@ -953,7 +1007,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
    */
   it("项图标 16px、图标与文字间距 gap-xs、项容器缩进 pl-md", () => {
     render1("w1");
-    const item = screen.getAllByRole("menuitemradio")[0]!;
+    const item = screen.getAllByRole("radio")[0]!;
     expect(hasClass(item, "gap-xs")).toBe(true);
     expect(hasClass(item, "px-sm")).toBe(true);
     expect(hasClass(item.parentElement, "pl-md")).toBe(true);
@@ -978,7 +1032,7 @@ describe("ShellScopePanel · 两级范围切换", () => {
  */
 describe("ShellPanelSurface", () => {
   const LAYOUT = ["flex", "w-80", "flex-col", "gap-md", "p-md"];
-  const SURFACE = ["bg-popover", "ring-1", "ring-foreground/10", "rounded-md"];
+  const SURFACE = ["bg-popover", "ring-1", "ring-border", "rounded-md"];
 
   it("宽度、留白、段间距、表面与弹层外壳一致", () => {
     render(
@@ -1122,4 +1176,190 @@ describe("ShellPanelHeader · compact", () => {
       hasClass(container.querySelector("svg")!.parentElement, "w-media-sm"),
     ).toBe(false);
   });
+});
+
+describe("resource summary panel and paired trigger", () => {
+  const props = {
+    header: { title: "Current scope" },
+    resourcesTitle: "Resources",
+    resources: [
+      {
+        label: "Credits",
+        value: "1,000",
+        percent: 30,
+        valueLabel: "Used 300 · 30% · 2 applications",
+      },
+    ],
+  };
+  it("keeps summary optional and shows usage details on hover", async () => {
+    const user = userEvent.setup();
+    render(<ShellResourcePanel {...props} />);
+    expect(screen.getByText("1,000")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Used 300 · 30% · 2 applications"),
+    ).not.toBeVisible();
+    await user.hover(screen.getByLabelText("Used 300 · 30% · 2 applications"));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("30%");
+  });
+  it("trigger opens the same panel anatomy, and selecting a destination closes it", async () => {
+    const user = userEvent.setup(),
+      action = vi.fn();
+    render(
+      <ShellResourceMenu
+        {...props}
+        trigger={{ label: "Scope", ariaLabel: "Open resource summary" }}
+        summary={<span>Management summary</span>}
+        actions={<ShellPanelRow label="Destination" onClick={action} />}
+      />,
+    );
+    expect(screen.queryByText("Current scope")).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Open resource summary" }),
+    );
+    expect(screen.getByText("Current scope")).toBeInTheDocument();
+    expect(screen.getByText("Management summary")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Destination" }));
+    expect(action).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Current scope")).not.toBeInTheDocument();
+  });
+});
+
+it("linked resource readouts also expose their usage tooltip to keyboard focus", async () => {
+  const user = userEvent.setup();
+  render(
+    <ShellResourcePanel
+      header={{ title: "Scope" }}
+      resources={[
+        {
+          label: "Quota",
+          value: "1000",
+          percent: 30,
+          valueLabel: "Used 300 / 1000",
+          href: "#quota",
+        },
+      ]}
+    />,
+  );
+  await user.tab();
+  expect(screen.getByRole("link")).toHaveFocus();
+  await user.tab();
+  expect(screen.getByLabelText("Used 300 / 1000")).toHaveFocus();
+  expect(await screen.findByRole("tooltip")).toHaveTextContent(
+    "Used 300 / 1000",
+  );
+});
+
+it("the same ShellScopePanel owns optional trigger presentation and closes after selection", async () => {
+  const user = userEvent.setup(),
+    select = vi.fn();
+  render(
+    <ShellScopePanel
+      trigger={<button>Switch scope</button>}
+      ariaLabel="Scope picker"
+      value="a"
+      onSelect={select}
+      groups={[
+        {
+          key: "organization",
+          title: "Organization",
+          options: [
+            { key: "a", label: "Workspace A" },
+            { key: "b", label: "Workspace B" },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Switch scope" }));
+  expect(
+    screen.getByRole("dialog", { name: "Scope picker" }),
+  ).toBeInTheDocument();
+  await user.click(screen.getByRole("radio", { name: "Workspace B" }));
+  expect(select).toHaveBeenCalledWith("b");
+  expect(
+    screen.queryByRole("dialog", { name: "Scope picker" }),
+  ).not.toBeInTheDocument();
+});
+
+it("account marker capacity is bounded, missing items keep stable placeholders", () => {
+  const { container, rerender } = render(
+    <ShellPanelSlots
+      label="Markers"
+      capacity={4}
+      slots={[{ key: "one", src: "/badges/one.jpg", label: "One" }]}
+    />,
+  );
+  expect(
+    container.querySelector('[data-slot="account-marker-slots"]')?.children,
+  ).toHaveLength(4);
+  expect(
+    container.querySelectorAll('[data-slot="account-marker-placeholder"]'),
+  ).toHaveLength(3);
+  rerender(
+    <ShellPanelSlots
+      label="Markers"
+      slots={Array.from({ length: 8 }, (_, i) => ({
+        key: String(i),
+        src: `/badges/${i}.svg`,
+        label: String(i),
+      }))}
+    />,
+  );
+  expect(
+    container.querySelector('[data-slot="account-marker-slots"]')?.children,
+  ).toHaveLength(5);
+});
+
+it("standard panel row works as the shared scope popover trigger", async () => {
+  const user = userEvent.setup();
+  render(
+    <ShellScopePanel
+      ariaLabel="Scope"
+      value="a"
+      groups={[
+        {
+          key: "tenant",
+          title: "Tenant",
+          options: [{ key: "a", label: "Workspace" }],
+        },
+      ]}
+      trigger={
+        <ShellPanelRow icon="arrow-left-right" label="Switch tenant" chevron />
+      }
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Switch tenant" });
+  expect(trigger).toHaveClass("gap-md", "px-sm");
+  await user.click(trigger);
+  expect(screen.getByRole("dialog", { name: "Scope" })).toBeInTheDocument();
+});
+it("panel identity copy shares title-default and body-default typography", () => {
+  const { container } = render(
+    <ShellPanelHeader
+      lead="logo"
+      avatarSrc="/logo.png"
+      title="Organization"
+      metaRows={[{ key: "workspace", content: "Workspace" }]}
+    />,
+  );
+  expect(container.querySelector('[data-slot="identity-name"]')).toHaveClass(
+    "text-title-default",
+  );
+  expect(
+    container.querySelector('[data-slot="identity-secondary"]'),
+  ).toHaveClass("text-body-small");
+});
+
+it("resource summaries omit the resource section when the host supplies only summary content", () => {
+  render(
+    <ShellResourcePanel
+      header={{ title: "Scope", lead: "icon", icon: "buildings" }}
+      resources={[]}
+      resourcesTitle="Empty resources"
+      summary={<p>Host resource state</p>}
+    />,
+  );
+  expect(screen.queryByText("Empty resources")).not.toBeInTheDocument();
+  expect(screen.getByText("Host resource state")).toBeInTheDocument();
 });

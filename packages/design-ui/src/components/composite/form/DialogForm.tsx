@@ -29,7 +29,7 @@ import {
 
 export type DialogFormSize = "sm" | "md" | "lg" | "xl";
 
-/* 打开时焦点落到第一个**字段控件**，不交给 Radix 的「第一个可 Tab 元素」。
+/* 打开时焦点落到第一个**字段控件**，不交给 Base UI 的「第一个可 Tab 元素」。
    FieldLabel 带 hint 后，标签里的帮助 icon 是个按钮，排在输入框前面——默认行为
    会把焦点给它，Tooltip 随焦点弹开，对话框一打开就挂着一条说明气泡（opera
    v0.26.174 线上实测）。没有字段的对话框（确认 / 结果）照旧走默认。 */
@@ -56,8 +56,9 @@ const BY_SIZE: Record<DialogFormSize, string> = {
 
 export interface DialogFormProps extends Omit<
   React.ComponentPropsWithoutRef<typeof Dialog>,
-  "children"
+  "children" | "onOpenChange"
 > {
+  readonly onOpenChange?: (open: boolean) => void;
   readonly title: React.ReactNode;
   readonly description?: React.ReactNode;
   readonly size?: DialogFormSize;
@@ -92,12 +93,10 @@ function DialogForm({
   ...props
 }: DialogFormProps) {
   const bodyRef = React.useRef<HTMLDivElement>(null);
-  const focusFirstField = React.useCallback((event: Event) => {
-    const field = bodyRef.current?.querySelector<HTMLElement>(FIRST_FIELD);
-    if (!field) return;
-    event.preventDefault();
-    field.focus();
-  }, []);
+  const focusFirstField = React.useCallback(
+    () => bodyRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ?? true,
+    [],
+  );
   const actions = (
     <>
       <Button
@@ -124,7 +123,7 @@ function DialogForm({
     >
       <DialogContent
         className={cn("w-full", BY_SIZE[size])}
-        onOpenAutoFocus={focusFirstField}
+        initialFocus={focusFirstField}
       >
         <form className="flex flex-col gap-lg" onSubmit={onSubmit}>
           <DialogHeader>

@@ -5,6 +5,7 @@
  * 任何东西报错，只是一排卡看起来不对劲，而且要成排出现才看得出来。
  */
 
+import { createPortal } from "react-dom";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -116,6 +117,27 @@ describe("MetricListCard · 行操作不冒泡到整卡", () => {
     screen.getByRole("button", { name: "更多" }).focus();
     await user.keyboard("{Enter}");
     expect(onActionClick).toHaveBeenCalledTimes(1);
+    expect(onCardClick).not.toHaveBeenCalled();
+  });
+
+  it("portalled and footer actions never activate the card", async () => {
+    const user = userEvent.setup();
+    const onCardClick = vi.fn();
+    const onActionClick = vi.fn();
+    render(
+      <MetricListCard
+        title="Card"
+        onClick={onCardClick}
+        actions={createPortal(
+          <button onClick={onActionClick}>Portal action</button>,
+          document.body,
+        )}
+        footerActions={<button onClick={onActionClick}>Footer action</button>}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Portal action" }));
+    await user.click(screen.getByRole("button", { name: "Footer action" }));
+    expect(onActionClick).toHaveBeenCalledTimes(2);
     expect(onCardClick).not.toHaveBeenCalled();
   });
 

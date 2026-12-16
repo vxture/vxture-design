@@ -21,3 +21,6 @@ export { useFullscreen } from "./useFullscreen";
 
 export { useListPagination } from "./useListPagination";
 export type { UseListPaginationReturn } from "./useListPagination";
+
+export { useInputSuggestion } from "./useInputSuggestion";
+export type { UseInputSuggestionProps } from "./useInputSuggestion";

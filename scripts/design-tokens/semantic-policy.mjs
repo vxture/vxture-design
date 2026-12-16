@@ -381,7 +381,17 @@ export const FIELD_LABEL_WIDTHS = [
  * 64px，只有宽松密度才对得上。列宽不是控件尺寸，是版面结构，与 sidebar / header
  * 同类：spacing 命名空间、不随密度变化。
  */
-export const TABLE_COLUMN_WIDTHS = [["fixed", 16]];
+export const TABLE_COLUMN_WIDTHS = [
+  ["fixed", 16],
+  ["actions", 32],
+  ["xs", 30],
+  ["sm", 35],
+  ["md", 40],
+  ["lg", 50],
+];
+
+/** Functional table targets need stable insets as well as stable column widths. */
+export const TABLE_LAYOUT_SPACING = [["inset", 4]];
 
 /**
  * 整页 header 高度四档（owner 拍板 2026-08-02：64 / 56 / 48 / 40）。

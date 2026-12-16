@@ -1,6 +1,8 @@
 # 000 · 文档体系
 
-适用版本：**DS 17.1.0** ｜ 更新：2026-11-10
+- [Inline metric explanations](../packages/design-system/docs/08-inline-metric-explanations.md): per-item hints on compact header statistics.
+
+适用版本：**DS 18.0.0-rc.0** ｜ 更新：2026-11-10
 
 这份文档只回答一个问题：**一个具体的疑问，该去哪儿找答案。**
 
@@ -35,6 +37,9 @@
 | `065-design-token-pipeline.md`             | token 从策略源到 CSS 的生成链路、T1/T2 边界                            |
 | `070-audit-playbook.md`                    | 怎么做一轮审计：六条不要相信、顺序、分类判据、**写行为测试的十条判据** |
 | `080-foundation-controls-optimization.md`  | 基础组件default尺寸与偏好优化：分批范围、确认单、迁移与验收            |
+| `081-composite-typography-audit.md`        | 组合组件边界、标题重构、布局修正与浏览器验收                           |
+| `082-shadcn-composition-convergence.md`    | 原子组件与组合组件整体优化批次、基线与验收                             |
+| `083-sc02-primitive-baseline.md`           | 上游原语对照、保留差异与回归证据                                       |
 
 ### 2.2 `packages/design-system/docs/` —— 用与做的规范
 
@@ -162,3 +167,13 @@ Artifact 层的版式、配色、组件类名全部来自 **Karda 文档集**。
 2. **确认读者。** 读者要改代码就进仓内，否则进 Artifact。
 3. **能机器判定的部分，同时落成守卫。** 只写进散文的判据，只对读过那一页的人
    生效——本仓四个 major 全部起因于此。
+
+定稿候选统一入口：[088-finalization-audit.md](088-finalization-audit.md)，含公开破坏面、验收范围、历史记录纠偏与未关闭发布条件。
+
+- [100 工作台基础配方与回归收口](100-workspace-foundations-closeout.md)：PanelCard、首屏宽度、SSR图标导入及旧失败复验。
+
+# 行内统计摘要增补
+
+- [103 RC发布准备](103-rp-package-release.md)：双通道、不可变dry-run产物、独立审批与版本组合候选；实际发布仍开放。
+
+- [101-inline-metric-summary.md](101-inline-metric-summary.md)：页标题下的轻量统计摘要与数字交互。

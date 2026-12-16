@@ -7,7 +7,10 @@ import { agentStaticSrc, agentAnimatedSrc } from "./agent-assets";
 export type AgentAvatarSize = "sm" | "md" | "lg" | "xl";
 export interface AgentAvatarProps {
   size?: AgentAvatarSize;
-  /** Only actual background execution should set this flag. */
+  /** Explicit visual state; header stays animated independently of task state. */
+  state?:
+    "header" | "working" | "completed" | "paused" | "cancelled" | "failed";
+  /** Legacy task-running flag. */
   running?: boolean;
   staticSrc?: string | undefined;
   animatedSrc?: string | undefined;
@@ -25,8 +28,9 @@ const sizeClasses = {
 
 /** Shared agent identity, static by default and safe during SSR and reduced motion. */
 export function AgentAvatar({
-  size = "lg",
+  size = "xl",
   running = false,
+  state,
   staticSrc = agentStaticSrc,
   animatedSrc = agentAnimatedSrc,
   alt = "",
@@ -40,16 +44,20 @@ export function AgentAvatar({
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
-  const animated = running && motionAllowed;
+  const wantsMotion = state
+    ? state === "header" || state === "working"
+    : running;
+  const animated = wantsMotion && motionAllowed && Boolean(animatedSrc);
   return (
     <img
-      src={animated ? animatedSrc : staticSrc}
+      src={animated && animatedSrc ? animatedSrc : staticSrc}
       alt={alt}
       aria-hidden={alt ? undefined : true}
       width={sizes[size]}
       height={sizes[size]}
       draggable={false}
-      data-agent-state={animated ? "running" : "idle"}
+      data-agent-state={state ?? (running ? "working" : "completed")}
+      data-agent-motion={animated ? "animated" : "static"}
       className={cn(
         "inline-block shrink-0 object-contain",
         sizeClasses[size],
@@ -58,3 +66,10 @@ export function AgentAvatar({
     />
   );
 }
+
+/** Shared personalized AI-avatar source for image-based identity components. */
+export {
+  agentStaticSrc as agentAvatarSrc,
+  agentStaticSrc,
+  agentAnimatedSrc,
+} from "./agent-assets";

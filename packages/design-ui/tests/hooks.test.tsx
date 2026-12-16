@@ -81,7 +81,7 @@ describe("useListPagination · 切片与序号", () => {
     expect(result.current.page).toBe(1);
   });
 
-  /** pageSize 原样回传，要喂回 Pagination。 */
+  /** pageSize 原样回传，要喂回 DataPagination。 */
   it("pageSize 回传的是档本身", () => {
     const { result } = renderHook(() => useListPagination(rows, 20));
     expect(result.current.pageSize).toBe(20);

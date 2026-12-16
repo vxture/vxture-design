@@ -1,6 +1,8 @@
 # 基础组件优化与分批确认计划
 
-适用版本：**DS 17.1.0**（基础组件 17.0.0 交付记录）
+适用版本：**DS 18.0.0-rc.0**（基础组件 17.0.0 交付记录）
+
+2026-12-06：本文件中的兼容 minor/保留旧职责描述为原候选历史。现已授权全量 Base UI 与 Framework 迁移，当前破坏性 API 和唯一归属以 [085](085-base-ui-framework-migration.md) 为准，需 major 评审。
 
 日期：2026-11-30。状态：F00-F06代码实现、验收与正式包发布完成；该交付批次的消费基线system17.0.0 / ui14.0.0 / tokens6.0.0。Figma主组件与团队库均已同步发布；13个Legacy组件的悬空属性已清理，刷新后No changes且Publish禁用，核验记录见docs/audit/ds17-library-closeout.json。
 

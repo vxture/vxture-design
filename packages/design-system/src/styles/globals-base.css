@@ -154,3 +154,31 @@
 ::selection {
   background: var(--primary-muted-hover);
 }
+
+/* Quiet native scroll position indicator for page-level scroll regions. */
+.vx-scrollbar-hidden {
+  scrollbar-width: none;
+}
+.vx-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+.vx-scrollbar-hint {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 15%, transparent) transparent;
+}
+.vx-scrollbar-hint::-webkit-scrollbar {
+  width: var(--space-2xs);
+  height: var(--space-2xs);
+}
+.vx-scrollbar-hint::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vx-scrollbar-hint::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 15%, transparent);
+  border-radius: var(--radius-full);
+}
+.vx-scrollbar-hint::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

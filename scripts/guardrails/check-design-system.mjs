@@ -2478,8 +2478,11 @@ function stripCssBlockComments(content) {
 }
 
 function hasDsStyleHardcodedScale(line) {
-  const text = stripLineComment(line);
-  if (/^\s*@media\b/.test(text)) return false;
+  // Query conditions cannot resolve CSS custom properties; inspect declarations after the opening brace.
+  const text = stripLineComment(line).replace(
+    /^\s*@(?:media|container)\b[^\{]*(?:\{|$)/,
+    "",
+  );
   return /(?:^|[\s(,])[-+]?\d+(?:\.\d+)?(?:px|rem|em|vh|vw|dvh|dvw)\b/.test(
     text,
   );

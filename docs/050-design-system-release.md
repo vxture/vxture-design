@@ -1,12 +1,24 @@
 # Design System 版本发布规范
 
-适用版本：**DS 17.1.0**
+适用版本：**DS 18.0.0-rc.0**
 更新：2026-11-10
 范围：`@vxture/design-tokens`、`@vxture/design-ui`、`@vxture/design-system`、`publish-design-system.yml`
 
 本文定义设计包的版本判断、发布准备、dry run、真实发布与发布后验证。发布必须走 PR、CI、merge、workflow，禁止从本地直接 `pnpm publish` 到 GitHub Packages。实现文件为 `.github/workflows/publish-design-system.yml`。
 
 ## 1. 包职责与版本边界
+
+2026-12-16 RP01/RP02修订优先于下文历史流程：遵循平台product_260 §12，
+使用显式rc/stable通道、受审精确main、当前CI和package-release独立人工审批。
+新流程只接受workflow_dispatch；历史tag自动发布和已有版本跳过机制停止使用。
+publish必须引用先前成功同SHA dry-run的产物，不重新构建，不覆盖版本。
+RC不代表稳定模板/真实平台验收。当前缺远端保护，真实发布保持阻断。
+详细候选版本与未完成条件见[103-rp-package-release.md](103-rp-package-release.md)。
+
+2026-12-16续批owner批准single-maintainer，覆盖本页“独立第二人”的要求：
+stonesmoker/163819449为唯一维护者，PR强制CI且人工审查数0；发布Environment
+仍要求该账号人工审批，prevent_self_review=false且禁止管理员绕过。Agent不审批。
+main及Environment已配置并经实际读取验证；具体版本发布仍需当前CI/dry-run和人工确认。
 
 设计系统拆为三包，依赖方向单向：**tokens ← ui ← system**，由仓库守卫组（`pnpm guardrails`）保证。
 

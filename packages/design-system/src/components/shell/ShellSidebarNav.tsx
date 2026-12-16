@@ -6,8 +6,7 @@
  *
  * 与业务无关：不读任何业务配置，导航结构（sections）、域名称都由调用方（产品层）
  * 以 props 传入；本文件只拥有 ShellNavItem / ShellNavSection 的形状契约，不认识
- * 任何具体菜单数据——菜单内容永远由产品侧组装。状态持久化的 localStorage key
- * 前缀（storageKeyPrefix）也是必填 prop，不在组件里内置任何产品名——这是跨产品
+ * 任何具体菜单数据——菜单内容永远由产品侧组装。持久化由 Framework 按产品命名空间适配，本组件仅接收受控分组 ID——这是跨产品
  * 复用的前提，多个消费方各自传自己的命名空间，不会读写同一个 key 串状态。
  *
  * 与 `ShellSidebarFrame`（design-ui）配对：**Frame 拥有宽度/显隐状态机**
@@ -72,7 +71,7 @@
  * 块内部（title/footer 常驻不滚动）；滚动条视觉隐藏但滚动行为保留。
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import * as React from "react";
 import {
   Button,
@@ -81,6 +80,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  ShellContentRegion,
   cn,
 } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
@@ -147,6 +147,8 @@ export interface ShellNavItem {
 export type BrandPosition = "prefix" | "suffix" | "none";
 
 export interface ShellNavSection {
+  /** Stable group identity; title remains the legacy fallback. */
+  id?: string;
   title: string;
   items: ShellNavItem[];
   /** 缺省 `"prefix"`——不传时行为与加这个字段之前完全一致。 */
@@ -184,8 +186,8 @@ export interface ShellSidebarNavProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   isActive: (href: string) => boolean;
-  /** 状态持久化 key 前缀——调用方各自传自己的命名空间，组件不假设产品名。 */
-  storageKeyPrefix: string;
+  readonly closedGroupIds?: readonly string[];
+  readonly onClosedGroupIdsChange?: (ids: readonly string[]) => void;
   /** 渲染导航项的链接元素。默认原生 <a>（整页导航）；产品侧有路由库时传入
    *  自己的 Link（opera 传 next/link，console 传 next-intl 的 locale 感知
    *  Link），组件因此不依赖任何路由实现。 */
@@ -240,24 +242,6 @@ const DEFAULT_LABELS: ShellSidebarNavLabels = {
   expandAllGroups: "Expand all groups",
   collapseAllGroups: "Collapse all groups",
 };
-
-function readClosedGroups(storageKey: string): Set<string> {
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function writeClosedGroups(storageKey: string, closed: Set<string>) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify([...closed]));
-  } catch {
-    /* ignore */
-  }
-}
 
 /** Main rails inherit frame geometry; small rails are reserved for trailing controls. */
 function NavRail({
@@ -333,10 +317,10 @@ function NavItemRow({
         "flex min-h-sidebar-menu items-center gap-sidebar rounded-md",
         /* 有外链图标时右侧留位，否则长标签会钻到图标底下。 */
         item.external && !collapsed ? "pr-2xl" : undefined,
-        "text-label transition-colors duration-fast ease-standard",
+        "text-label-lg transition-colors duration-fast ease-standard",
         active
           ? "bg-surface-selected text-primary-text"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+          : "text-muted-foreground hover:bg-accent hover:text-primary-text",
       )}
     >
       <NavRail>
@@ -410,7 +394,7 @@ function NavItemRow({
             "absolute right-2xs top-1/2 -translate-y-1/2",
             "inline-flex size-icon-lg items-center justify-center rounded-sm",
             "text-muted-foreground transition-colors duration-fast ease-standard",
-            "hover:bg-accent hover:text-foreground",
+            "hover:bg-accent hover:text-primary-text",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
           )}
         >
@@ -427,7 +411,7 @@ function NavItemRow({
   if (!collapsed) return withExternal ?? link;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipTrigger render={link} />
       <TooltipContent side="right">{item.label}</TooltipContent>
     </Tooltip>
   );
@@ -504,14 +488,14 @@ function NavGroupHeader({
   const trigger = (
     <Button
       variant="ghost"
-      size="md"
+      size="default"
       onClick={onToggle}
       aria-expanded={open}
       className={cn(
         // 焦点环与 outline-none 不在此重复：Button 基类已含配方 `interactive`。
         "flex h-sidebar-group w-full items-center justify-start gap-sidebar px-0 border-none",
         "text-label-small transition-colors duration-fast ease-standard",
-        "text-muted-foreground hover:bg-accent hover:text-foreground",
+        "text-muted-foreground hover:bg-accent hover:text-primary-text",
         "aria-expanded:bg-transparent aria-expanded:text-muted-foreground",
       )}
     >
@@ -550,7 +534,7 @@ function NavGroupHeader({
   if (!collapsed) return trigger;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+      <TooltipTrigger render={trigger} />
       <TooltipContent side="right">{title}</TooltipContent>
     </Tooltip>
   );
@@ -562,53 +546,44 @@ export function ShellSidebarNav({
   collapsed,
   onToggleCollapsed,
   isActive,
-  storageKeyPrefix,
+  closedGroupIds,
+  onClosedGroupIdsChange,
   linkComponent = "a",
   footer,
   subLabelReveal = "always",
   labels,
 }: ShellSidebarNavProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const groupsStorageKey = `${storageKeyPrefix}-groups-closed`;
-
-  const [closedGroups, setClosedGroups] = useState<Set<string>>(
-    () => new Set(),
-  );
-
-  useEffect(() => {
-    // 只在挂载后读一次：localStorage 在 SSR 不存在，首帧必须与服务端一致
-    // （全部展开），水合完成后再补上持久化状态。故意不依赖 groupsStorageKey。
-    setClosedGroups(readClosedGroups(groupsStorageKey));
-  }, []);
-
-  const toggleGroup = (title: string) =>
-    setClosedGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(title)) next.delete(title);
-      else next.add(title);
-      writeClosedGroups(groupsStorageKey, next);
-      return next;
-    });
-
-  const allClosed = sections.length > 0 && closedGroups.size >= sections.length;
+  const [savedGroups, setSavedGroups] = useState<Set<string>>(() => new Set());
+  const closedGroups =
+    closedGroupIds === undefined ? savedGroups : new Set(closedGroupIds);
+  const commitGroups = (next: Set<string>) => {
+    onClosedGroupIdsChange?.([...next]);
+    if (closedGroupIds === undefined) setSavedGroups(next);
+  };
+  const groupId = (section: ShellNavSection) => section.id ?? section.title;
+  const toggleGroup = (identity: string) => {
+    const next = new Set(closedGroups);
+    if (next.has(identity)) next.delete(identity);
+    else next.add(identity);
+    commitGroups(next);
+  };
+  const allClosed =
+    sections.length > 0 &&
+    sections.every((section) => closedGroups.has(groupId(section)));
   const toggleAllGroups = () =>
-    setClosedGroups((prev) => {
-      const next =
-        prev.size >= sections.length
-          ? new Set<string>()
-          : new Set(sections.map((section) => section.title));
-      writeClosedGroups(groupsStorageKey, next);
-      return next;
-    });
+    commitGroups(
+      allClosed ? new Set<string>() : new Set(sections.map(groupId)),
+    );
 
   return (
     /* Provider 由**用得着它的组件自己带**，不指望每个消费方记得在外壳上包一层。
-     * 收起态下每个导航项与分组标题都要挂 Tooltip，而 Radix 的 Tooltip.Root
+     * 收起态下每个导航项与分组标题都要挂 Tooltip，而 Base UI 的 Tooltip.Root
      * 没有 Provider 会直接抛错——于是这个组件在展开态一切正常、用户点一下
      * "收起导航"整页崩溃，是个只在特定交互下才现形的雷（2026-08-04 console
      * 实测踩到：console 全仓没有第二处 Tooltip 用法，外壳自然没包 Provider）。
-     * Radix 的 Provider 可嵌套，已经在外层包过的消费方（opera）不受影响。 */
-    <TooltipProvider delayDuration={300}>
+     * Base UI 的 Provider 可嵌套，已经在外层包过的消费方（opera）不受影响。 */
+    <TooltipProvider delay={300}>
       <div
         data-slot="shell-sidebar-nav"
         className="flex h-full flex-col p-sidebar-outer"
@@ -628,7 +603,7 @@ export function ShellSidebarNav({
             </NavRail>
             {!collapsed &&
               (domainName ? (
-                <NavLabel className="text-label font-medium text-foreground">
+                <NavLabel className="text-label-lg font-medium text-foreground">
                   {domainName}
                 </NavLabel>
               ) : (
@@ -657,22 +632,23 @@ export function ShellSidebarNav({
         </div>
 
         {/* content */}
-        <div
+        <ShellContentRegion
+          inset="navigation"
           className={cn(
             /* Match the Console sidebar's safe inset at each density. Keep the
                last item away from the bottom without mounting an empty footer. */
-            "min-h-0 flex-1 overflow-y-auto pt-sidebar-inner pb-sidebar-safe",
+            "min-h-0 flex-1 overflow-y-auto",
             "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
           )}
         >
           <nav className="flex flex-col">
             {sections.map((section, sectionIndex) => {
-              const open = !closedGroups.has(section.title);
+              const open = !closedGroups.has(groupId(section));
               return (
                 <div
-                  key={section.title}
+                  key={groupId(section)}
                   className={cn(
-                    "flex flex-col gap-sidebar p-sidebar-inner",
+                    "flex flex-col gap-sidebar py-sidebar-inner",
                     /* 首组不画：顶上没有要分隔的东西，画了只是一条贴着容器边的线。 */
                     section.dividerBefore &&
                       sectionIndex > 0 &&
@@ -684,9 +660,11 @@ export function ShellSidebarNav({
                     brandPosition={section.brandPosition ?? "prefix"}
                     open={open}
                     collapsed={collapsed}
-                    onToggle={() => toggleGroup(section.title)}
+                    onToggle={() => toggleGroup(groupId(section))}
                   />
                   <div
+                    inert={!open}
+                    aria-hidden={!open}
                     className={cn(
                       "grid transition-[grid-template-rows] duration-base ease-standard motion-reduce:transition-none",
                       open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
@@ -714,7 +692,7 @@ export function ShellSidebarNav({
               );
             })}
           </nav>
-        </div>
+        </ShellContentRegion>
 
         {/* footer — 只在产品侧真的注入了内容时才存在；底部安全区由 content
             自己的 pb-sidebar-safe 负责，不再用一个空块去占 */}

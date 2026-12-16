@@ -68,7 +68,9 @@ async function checkMarkdownDir(dir, accept) {
   for (const name of (await readdir(path.join(ROOT, dir))).filter(accept)) {
     checked += 1;
     const text = await readFile(path.join(ROOT, dir, name), "utf8");
-    const m = text.match(/适用版本：\*\*DS (\d+\.\d+\.\d+)\*\*/);
+    const m = text.match(
+      /适用版本：\*\*DS (\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?)\*\*/,
+    );
     if (!m) {
       problems.push(`${dir}/${name}：头部没有「适用版本：**DS x.y.z**」`);
     } else if (m[1] !== version) {
@@ -106,7 +108,7 @@ for (const name of (await readdir(ART)).filter(
     problems.push(`docs/artifacts/${name}：没有页脚`);
     continue;
   }
-  const m = foot[1].match(/·\s*DS (\d+\.\d+\.\d+)\s*·/);
+  const m = foot[1].match(/·\s*DS (\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?)\s*·/);
   if (!m) {
     problems.push(`docs/artifacts/${name}：页脚里没有「· DS x.y.z ·」`);
   } else if (m[1] !== version) {
@@ -116,7 +118,9 @@ for (const name of (await readdir(ART)).filter(
   }
 
   // 同一条页脚里若还写了 design-system 的明细版本，它必须是同一个号。
-  const inline = foot[1].match(/design-system (\d+\.\d+\.\d+)/);
+  const inline = foot[1].match(
+    /design-system (\d+\.\d+\.\d+(?:-rc\.(?:0|[1-9]\d*))?)(?=\s|·|$)/,
+  );
   if (inline && inline[1] !== version) {
     problems.push(
       `docs/artifacts/${name}：页脚里 design-system 写的是 ${inline[1]}，` +
@@ -160,7 +164,9 @@ try {
         // 反斜杠要双写：这是**模板字符串**，`\s` 在其中会被求值成字面 `s`
         // （非法转义序列丢掉反斜杠），正则拿到的就不是空白类了。初稿三条全报
         // 「找不到版本格」，看着像标记变了，其实是这一层转义。
-        new RegExp(`@vxture/${pkg}</td>\\s*<td[^>]*>(\\d+\\.\\d+\\.\\d+)</td>`),
+        new RegExp(
+          `@vxture/${pkg}</td>\\s*<td[^>]*>(\\d+\\.\\d+\\.\\d+(?:-rc\\.(?:0|[1-9]\\d*))?)</td>`,
+        ),
       );
       if (!row) {
         problems.push(

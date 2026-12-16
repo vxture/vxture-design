@@ -4,7 +4,7 @@
  * @layer Presentation
  * @category Components - Common
  *
- * 结构承 shadcn 官方 Button，取值全部绑 DS 的 T2 语义层。本组件是其余 Radix
+ * 结构承 shadcn 官方 Button，取值全部绑 DS 的 T2 语义层。本组件是其余 Base UI
  * 组件 cva 化的样板。
  *
  * 两条纪律：
@@ -19,7 +19,8 @@
  */
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import type { DSBaseProps } from "../../../../utils/base-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../../../utils/cn";
 import {
@@ -71,8 +72,8 @@ const buttonVariants = cva(
         outline: cn(
           // 边取 control-border 而非 border：outline 按钮总是与输入框、
           // 下拉排在同一行，结构线（border）比交互控件边淡一档。
-          "border-control-border bg-background text-foreground",
-          "hover:bg-accent hover:text-foreground",
+          "border-stroke-outline bg-background text-foreground",
+          "hover:border-stroke-emphasis hover:bg-accent hover:text-foreground",
           expandable,
         ),
         secondary: cn(
@@ -164,8 +165,7 @@ export type _SizeKeysMatch = Expect<
   Equal<NonNullable<VariantProps<typeof buttonVariants>["size"]>, ButtonSize>
 >;
 
-interface ButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  readonly asChild?: boolean;
+interface ButtonBase extends DSBaseProps<ButtonPrimitive.Props> {
   readonly size?: ButtonSize;
 }
 
@@ -185,7 +185,7 @@ interface ButtonPlain extends ButtonBase {
  *
  * 本件只承担这条**类型义务**，不弹确认框——`Button` 是 base 原语，而且在
  * server-safe 子集里（`MetricCard` 引它）。让它引 `ConfirmDestructive` 会把
- * Radix AlertDialog 的 `createContext` 拖进 `/server` 入口，在 react-server 下
+ * Base UI AlertDialog 的 `createContext` 拖进 `/server` 入口，在 react-server 下
  * 直接崩（2026-08-25 由 check-server-entry-safety 实测抓到）。**一个能弹模态的
  * base 原语就不是 base 原语。**
  *
@@ -208,7 +208,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     className,
     variant,
     size,
-    asChild = false,
+    render,
     type,
     confirmExempt: _confirmExempt,
     ...props
@@ -218,14 +218,21 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   /* `confirmExempt` 不进 DOM:它是写给人读、给 grep 用的理由,落到元素上会变成
      一个 React 不认识的属性并报警告。全部作用在类型层——强迫写下「这个红按钮
      为什么不设防」,并让这句话可清点。 */
-  const Comp = asChild ? Slot : "button";
+
   return (
-    <Comp
+    <ButtonPrimitive
       ref={ref}
       data-slot="button"
       data-variant={variant ?? "default"}
       data-size={size ?? "default"}
-      type={asChild ? undefined : (type ?? "button")}
+      type={type ?? "button"}
+      render={render}
+      role={
+        props.role ??
+        (React.isValidElement(render) && render.type === "a"
+          ? "link"
+          : undefined)
+      }
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />

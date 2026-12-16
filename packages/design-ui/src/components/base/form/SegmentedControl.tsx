@@ -14,10 +14,11 @@
  */
 
 import * as React from "react";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { cn } from "../../../utils/cn";
 import {
   controlContent,
-  controlIconSize,
   type ControlSize,
   interactive,
 } from "../../../styles/recipes";
@@ -68,6 +69,8 @@ export interface SegmentedControlItem<TValue extends string | number> {
   /** 该档的条数，渲染成标签后的小徽标。 */
   readonly count?: number;
   readonly disabled?: boolean;
+  readonly title?: string;
+  readonly description?: string;
 }
 
 export interface SegmentedControlProps<TValue extends string | number> {
@@ -77,6 +80,8 @@ export interface SegmentedControlProps<TValue extends string | number> {
   readonly size?: SegmentedControlSize;
   /** Shell preference recipe: stable 32px controls with inset selection and compact labels. */
   readonly variant?: "default" | "preference";
+  /** Independent rounded segments or a connected control with square internal seams. */
+  readonly appearance?: "rounded" | "joined";
   /**
    * 撑满可用宽度，各分段等宽。默认 false（宽度随内容），适合工具条里跟别的
    * 控件并排；表单里独占一行时置 true，否则控件缩在左边、右侧留一大片空白，
@@ -87,121 +92,98 @@ export interface SegmentedControlProps<TValue extends string | number> {
   readonly className?: string;
 }
 
+function selectedClasses(
+  active: boolean,
+  appearance: "rounded" | "joined",
+  count = false,
+) {
+  if (!active)
+    return count
+      ? "bg-surface-2 text-muted-foreground"
+      : "text-muted-foreground hover:bg-accent hover:text-foreground";
+  if (count)
+    return appearance === "joined"
+      ? "bg-primary-muted-strong text-primary-muted-foreground"
+      : "bg-primary-foreground/15 text-primary-foreground";
+  return appearance === "joined"
+    ? "bg-primary-muted-active text-primary-muted-foreground dark:text-foreground"
+    : "bg-primary text-primary-foreground shadow-xs";
+}
+
+function segmentIconSize(
+  variant: "default" | "preference",
+  size: SegmentedControlSize,
+) {
+  if (variant === "preference" || size === "sm") return "sm";
+  return size === "xs" ? "xs" : "md";
+}
+
 function SegmentedControl<TValue extends string | number>({
   items,
   value,
   onChange,
   size = "default",
   variant = "default",
+  appearance = "rounded",
   fill = false,
   ariaLabel,
   className,
 }: SegmentedControlProps<TValue>) {
-  const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const firstEnabledIndex = items.findIndex((item) => !item.disabled);
-  const selectedEnabledIndex = items.findIndex(
-    (item) => !item.disabled && item.value === value,
-  );
-  const rovingIndex =
-    selectedEnabledIndex >= 0 ? selectedEnabledIndex : firstEnabledIndex;
-
-  const moveWithKeyboard = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number,
-  ) => {
-    const key = event.key;
-    const isForward = key === "ArrowRight" || key === "ArrowDown";
-    const isBackward = key === "ArrowLeft" || key === "ArrowUp";
-    if (!isForward && !isBackward && key !== "Home" && key !== "End") return;
-
-    const enabled = items
-      .map((item, index) => (item.disabled ? -1 : index))
-      .filter((index) => index >= 0);
-    if (enabled.length === 0) return;
-
-    const currentPosition = Math.max(0, enabled.indexOf(currentIndex));
-    const nextPosition =
-      key === "Home"
-        ? 0
-        : key === "End"
-          ? enabled.length - 1
-          : (currentPosition + (isForward ? 1 : -1) + enabled.length) %
-            enabled.length;
-    const nextIndex = enabled[nextPosition];
-    if (nextIndex === undefined) return;
-
-    event.preventDefault();
-    itemRefs.current[nextIndex]?.focus();
-    onChange(items[nextIndex]!.value);
-  };
-
   return (
-    <div
-      role="radiogroup"
+    <BaseRadioGroup
+      value={value}
+      onValueChange={(next) => onChange(next)}
       data-slot="segmented-control"
       data-size={size}
       data-variant={variant}
+      data-appearance={appearance}
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
       className={cn(
-        // 形态是"槽 + 滑块"：外层是一条中性灰的**凹槽**（bg-muted + 一条淡
-        // 描边），选中项是槽**内部**浮起的一枚滑块。因此外层要有内边距——
-        // 滑块比槽矮一圈、四周留一线底色，才有"嵌在里面"的观感；分段直接顶
-        // 满外框会退化成三个方格子拼接，看不出这是一个可切换的控件。
-        //
-        // 圆角走 lg 槽 + sm 滑块而非胶囊（2026-08-18 owner 判：向用户面板
-        // 原型 vxh-seg 的方圆观感收敛，但全部走 token 不手搓）。同心圆角：
-        // 滑块半径 = 槽半径 − 内边距（lg 8px − 2xs 4px = sm 4px），滑到两端
-        // 时滑块的弧线与槽的弧线平行，不会戳角。
-        //
-        // 槽底走 surface-3（浅色档 neutral-50）而不是 muted（neutral-200）：
-        // 槽只需要"这里是个凹处"的一点点暗示，muted 那一档在白卡片上已经是
-        // 一块明确的灰色面，比它承载的滑块还抢眼。暗色档 surface-3 比 card
-        // 亮一级，凹陷感在两个模式下都成立。
-        "flex items-stretch overflow-hidden rounded-lg border border-control-border bg-surface-3",
+        // A quiet borderless track with concentric 10px/8px radii and a fixed 2px inset.
+        // Geometry stays independent from density and text preferences.
+        "flex items-stretch bg-surface-3",
+        appearance === "joined"
+          ? "gap-0 rounded-md p-0 inset-ring inset-ring-border/35"
+          : "gap-(--border-width-thin) rounded-lg p-(--border-width-medium)",
         fill ? "w-full" : "inline-flex",
-        variant === "preference"
-          ? "h-icon-xl gap-(--border-width-thin) p-(--border-width-medium)"
-          : BY_SIZE[size].root,
+        variant === "preference" ? "h-control-md" : BY_SIZE[size].root,
+        variant === "preference" && "inset-ring inset-ring-stroke-outline",
         className,
       )}
     >
-      {items.map((item, index) => {
+      {items.map((item) => {
         const active = item.value === value;
+        const iconOnly =
+          Boolean(item.icon) && item.label == null && item.count === undefined;
         return (
-          <button
+          <BaseRadio.Root
+            value={item.value}
+            nativeButton
+            render={<button type="button" />}
             key={String(item.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            tabIndex={item.disabled ? -1 : index === rovingIndex ? 0 : -1}
             {...(item.ariaLabel ? { "aria-label": item.ariaLabel } : {})}
             disabled={item.disabled}
-            onClick={() => onChange(item.value)}
-            onKeyDown={(event) => moveWithKeyboard(event, index)}
-            ref={(node) => {
-              itemRefs.current[index] = node;
-            }}
+            title={item.title}
+            aria-description={item.description}
             className={cn(
-              "inline-flex items-center justify-center gap-2xs rounded-sm",
-              variant !== "preference" && "h-full",
-              fill && "flex-1",
+              "inline-flex h-full items-center justify-center gap-2xs whitespace-nowrap font-medium",
+              appearance === "joined"
+                ? "rounded-none first:rounded-s-md last:rounded-e-md"
+                : "rounded-md",
+              fill && !iconOnly && "flex-1",
               interactive,
               variant === "preference"
                 ? `min-w-0 px-xs ${controlContent.sm}`
                 : BY_SIZE[size].item,
-              // 选中态是"浮起的面片"而不是实心品牌块（vxh-seg 收敛）：卡面底
-              // + 主色文字 + 一线投影表达"托起"，品牌色只用在文字这一小面积。
-              variant === "preference" && active
-                ? "bg-primary-muted font-medium text-primary-muted-foreground shadow-xs"
-                : active
-                  ? "bg-card font-semibold text-primary shadow-xs"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              iconOnly && "aspect-square w-auto min-w-0 flex-none p-0",
+              selectedClasses(active, appearance),
             )}
           >
             {item.icon ? (
               <Icon
                 name={item.icon}
-                size={variant === "preference" ? 12 : controlIconSize[size]}
+                size={segmentIconSize(variant, size)}
+                weight={active ? "bold" : "regular"}
                 aria-hidden="true"
               />
             ) : null}
@@ -210,19 +192,17 @@ function SegmentedControl<TValue extends string | number>({
               <span
                 className={cn(
                   "rounded-full px-2xs text-label-small tabular-nums",
-                  // 滑块底改浅色后，徽标不再需要反白——淡主色底 + 主色字。
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "bg-surface-2 text-muted-foreground",
+                  // Badge keeps the selected foreground contrast without a second accent fill.
+                  selectedClasses(active, appearance, true),
                 )}
               >
                 {item.count}
               </span>
             ) : null}
-          </button>
+          </BaseRadio.Root>
         );
       })}
-    </div>
+    </BaseRadioGroup>
   );
 }
 

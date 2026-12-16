@@ -16,25 +16,29 @@
  */
 
 import * as React from "react";
-import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { hairline, interactive } from "../../../styles/recipes";
 
-export type AccordionProps = React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Root
+export type AccordionProps = DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>
 >;
 
-export interface AccordionItemProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Item
+export interface AccordionItemProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 > {}
 
-export interface AccordionTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Trigger
-> {}
+export interface AccordionTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
+> {
+  /** Independent controls before the trailing expand indicator. Never nested in the trigger. */
+  readonly actions?: React.ReactNode;
+}
 
-export interface AccordionContentProps extends React.ComponentPropsWithoutRef<
-  typeof AccordionPrimitive.Content
+export interface AccordionContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Panel>
 > {}
 
 const Accordion = AccordionPrimitive.Root;
@@ -54,35 +58,54 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
 const AccordionTrigger = React.forwardRef<
   HTMLButtonElement,
   AccordionTriggerProps
->(function AccordionTrigger({ className, children, ...props }, ref) {
+>(function AccordionTrigger({ className, children, actions, ...props }, ref) {
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        ref={ref}
-        className={cn(
-          "group flex flex-1 items-center justify-between gap-md rounded-sm py-md",
-          "text-left text-label",
-          interactive,
-          "hover:underline",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-        <Icon
-          name="chevron-down"
-          size={16}
-          aria-hidden="true"
+    <div
+      className={cn(
+        "grid min-w-0 flex-1 items-center gap-x-md",
+        actions
+          ? "grid-cols-[minmax(0,1fr)_auto_auto]"
+          : "grid-cols-[minmax(0,1fr)_auto]",
+      )}
+    >
+      <AccordionPrimitive.Header className="col-span-full row-start-1 grid grid-cols-subgrid">
+        <AccordionPrimitive.Trigger
+          ref={ref}
           className={cn(
-            "shrink-0 text-muted-foreground",
-            "transition-transform duration-fast ease-standard",
-            // ⚠ 用 `group-data-[state=open]`：Radix 发的是 data-state 属性，
-            //   `group-data-open:` 编译得出但永远匹配不上。
-            "group-data-[state=open]:rotate-180",
+            "group col-span-full grid grid-cols-subgrid items-center gap-x-md rounded-sm py-md",
+            "text-left text-label-lg",
+            interactive,
+            "hover:[&_[data-slot=accordion-title]]:text-primary-text",
+            className,
           )}
-        />
-      </AccordionPrimitive.Trigger>
-    </AccordionPrimitive.Header>
+          {...props}
+        >
+          <span className="col-start-1 min-w-0">
+            {typeof children === "string" || typeof children === "number" ? (
+              <span data-slot="accordion-title">{children}</span>
+            ) : (
+              children
+            )}
+          </span>
+          <Icon
+            name="chevron-down"
+            size={16}
+            aria-hidden="true"
+            className={cn(
+              "col-start-[-2] shrink-0 text-muted-foreground",
+              "transition-transform duration-fast ease-standard",
+              // Base UI exposes the open state through data-open.
+              "group-data-open:rotate-180",
+            )}
+          />
+        </AccordionPrimitive.Trigger>
+      </AccordionPrimitive.Header>
+      {actions && (
+        <div className="relative z-10 col-start-2 row-start-1 flex items-center gap-md">
+          {actions}
+        </div>
+      )}
+    </div>
   );
 });
 
@@ -91,18 +114,18 @@ const AccordionContent = React.forwardRef<
   AccordionContentProps
 >(function AccordionContent({ className, children, ...props }, ref) {
   return (
-    <AccordionPrimitive.Content
+    <AccordionPrimitive.Panel
       ref={ref}
-      className="overflow-hidden text-body-small"
+      className="overflow-hidden text-body-default"
       {...props}
     >
       <div className={cn("pb-md", className)}>{children}</div>
-    </AccordionPrimitive.Content>
+    </AccordionPrimitive.Panel>
   );
 });
 
-AccordionItem.displayName = AccordionPrimitive.Item.displayName;
-AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
-AccordionContent.displayName = AccordionPrimitive.Content.displayName;
+AccordionItem.displayName = "AccordionItem";
+AccordionTrigger.displayName = "AccordionTrigger";
+AccordionContent.displayName = "AccordionContent";
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

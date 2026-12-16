@@ -5,14 +5,14 @@
  * @layer Presentation
  * @category Components - Shell
  *
- * 外观照 Figma HeaderToolbar（123:43）：圆角胶囊，图标 20px、控件 32px、控件间距 4px。
+ * 外观照 Figma HeaderToolbar（123:43）：圆角胶囊，图标 16px、控件 32px、控件间距 4px。
  *
  * **常态透明**（owner 2026-09-26 定，此前常驻 `bg-background` 底是 bug）：
  * 顶栏上常驻一条灰底会把工具箱读成一个输入框或分段控件，抢了标题的注意力。
  * 只在交互时出底，两层叠加：
  * - 整组：指针进入或键盘焦点落进组内（`:hover` / `:focus-within`），胶囊点亮
  *   `bg-accent`，标示「这几个是一组」——与 `ShellIconGroup` 同一套做法；
- * - 单个工具：指针所在的那一个再亮一层 `bg-card`，标示「点的是这个」。
+ * - 单个工具：指针所在的那一个以更明显的品牌浅色 `bg-primary-muted-hover` 高亮，标示「点的是这个」。
  * 两层都是纯 CSS 伪类，不是受控状态。
  *
  * 两种用法，可以混用（owner 2026-09-25：「支持显示 / 隐藏，链接导入定义」）：
@@ -21,7 +21,7 @@
  *    回调 `onClick`）、显隐（`hidden`）、状态（`active` / `disabled` / `badge`）。
  *    工具列表来自配置或接口时用这个，产品侧不必逐个写 JSX。
  * 2. **自己组合**：children 里放 `ShellToolboxButton`。它转发 ref 并透传 props，
- *    可以直接放进 `PopoverTrigger asChild`——主题、语言、通知这类要开弹层的工具
+ *    可以直接放进 `PopoverTrigger render`——主题、语言、通知这类要开弹层的工具
  *    这样接。本件**不绑定弹层**：弹不弹、弹什么由调用方组合（零件式组合）。
  *
  * 显隐：`hidden` 的项不渲染、不占位；一项都不可见时整只胶囊不渲染——留一条空的
@@ -34,7 +34,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { Icon, cn } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
-import { interactive } from "@vxture/design-ui/styles";
+import { shellToolButton, shellToolGroup } from "./toolbox-styles";
 
 /** 一条工具定义（`items` 的元素）。 */
 export interface ShellToolboxItem {
@@ -69,16 +69,10 @@ export interface ShellToolboxProps {
 }
 
 /**
- * 单个工具使用固定 32px 交互区域、20px 图标，常态无底色。
+ * 单个工具使用固定 32px 交互区域、16px 图标，常态无底色。
  * 悬停时点亮背景，布局尺寸保持不变，不再用负外边距扩展命中区域。
  */
-const TOOL_CLASS = cn(
-  interactive,
-  "relative inline-flex size-icon-xl shrink-0 items-center justify-center rounded-md",
-  "text-muted-foreground transition-colors duration-fast",
-  "hover:bg-card hover:text-foreground",
-  "aria-pressed:text-foreground",
-);
+const TOOL_CLASS = shellToolButton;
 
 function ToolBadge() {
   return (
@@ -98,8 +92,8 @@ export interface ShellToolboxButtonProps extends React.ButtonHTMLAttributes<HTML
 }
 
 /**
- * 工具箱里的一个按钮。转发 ref、透传其余 props——放进 Radix 的
- * `PopoverTrigger asChild` / `TooltipTrigger asChild` 才打得开。
+ * 工具箱里的一个按钮。转发 ref、透传其余 props——放进 Base UI 的
+ * `PopoverTrigger render` / `TooltipTrigger render` 才打得开。
  */
 export const ShellToolboxButton = React.forwardRef<
   HTMLButtonElement,
@@ -119,7 +113,11 @@ export const ShellToolboxButton = React.forwardRef<
       className={cn(TOOL_CLASS, className)}
       {...rest}
     >
-      <Icon name={icon} size="md" aria-hidden="true" />
+      <Icon
+        name={icon}
+        size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"}
+        aria-hidden="true"
+      />
       {badge ? <ToolBadge /> : null}
     </button>
   );
@@ -160,7 +158,11 @@ export function ShellToolboxLink({
       className={cn(TOOL_CLASS, className)}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      <Icon name={icon} size="md" aria-hidden="true" />
+      <Icon
+        name={icon}
+        size={icon === "app-grid" || icon === "more-vertical" ? "lg" : "sm"}
+        aria-hidden="true"
+      />
       {badge ? <ToolBadge /> : null}
     </Link>
   );
@@ -214,11 +216,7 @@ export function ShellToolbox({
       role="toolbar"
       aria-label={label}
       data-slot="shell-toolbox"
-      className={cn(
-        "inline-flex items-center gap-(--vx-spacing) rounded-lg",
-        "transition-colors duration-fast hover:bg-accent focus-within:bg-accent",
-        className,
-      )}
+      className={cn(shellToolGroup, className)}
     >
       {visible.map((item) => (
         <ToolboxItem key={item.key} item={item} linkComponent={linkComponent} />

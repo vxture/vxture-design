@@ -4,16 +4,16 @@
  * @layer Presentation
  * @category Components - Pattern
  *
- * 读数固定取原子字号 xl（20px），不占用 heading / title 语义角色——指标卡成排
+ * Values use semantic heading-lg (20px in default preference); cards align consistently.
+ * 指标卡成排
  * 出现，大展示字会让四张卡各自都在喊。读数不是标题，落在 `<span>` 上。
  *
  * **尺寸按头部统计定**（owner 2026-08-06，取自 service-monitor 的既有实现）：
  * 内边距 16/24 而非 32/32。这类卡永远是"页头下面那一排"，占地小才排得开；
  * 此前的大内边距没有任何调用点真正需要，留着只会让一排卡把首屏吃掉。
  *
- * **图标纵向居中**，不是顶对齐。卡是两行且两行不等高（标签 14 / 读数 20），
- * 顶对齐时图标咬住第一行、重心压在上半部；居中之后图标中线与两行整体的中线
- * 重合。**这个平衡只在两行时成立**——再加第三行就要重新判断。
+ * 功能图标与标签区域顶部对齐；读数和增量优先同行、底部对齐，空间不足时自然换行。
+ * 装饰底纹独立居中，不参与内容布局。
  *
  * 右侧一枚极浅的柱状图底纹，说明"这里是统计数字"。装饰而已：`aria-hidden`、
  * 不接指针事件。带图标的卡用静图，不带图标的卡用动图——底纹与图标是同一个
@@ -22,6 +22,8 @@
  * 底纹 48px 见方、纵向居中、距右 16px（owner 2026-08-06 定尺），是背景层，
  * 文字在其上层。
  *
+ * Default layout keeps the operational readout. Summary is a distinct product-home recipe
+ * with a small label, larger neutral value, unit and explicit drill-in action.
  * 没有 `variant`。曾有 default / compact 两档，差别是"松/紧 + 有无图标"；
  * 尺寸统一收小之后，剩下的差别只是图标传不传，那是一个参数不是一个档位。
  *
@@ -34,6 +36,7 @@
 import * as React from "react";
 import { Icon, type IconName } from "../../../icons";
 import { cn } from "../../../utils/cn";
+import { interactive } from "../../../styles/recipes";
 import { Button } from "../../base/form/Button";
 import { Card, CardContent } from "../../base/display/Card";
 import { STAT_WATERMARK_ANIMATED, STAT_WATERMARK_STILL } from "./statWatermark";
@@ -46,6 +49,14 @@ import { toneEdgeClasses } from "../../tone";
 export interface MetricCardProps {
   readonly label: React.ReactNode;
   readonly value: React.ReactNode;
+  /** Overview readout with a small label/icon, prominent value and optional drill-in. */
+  readonly layout?: "default" | "summary" | "strip";
+  readonly unit?: React.ReactNode;
+  readonly action?: React.ReactNode;
+  /** Summary/strip drill-in belongs to one text target, never an extra arrow. */
+  readonly href?: string;
+  readonly linkTarget?: "label" | "value";
+  readonly onLinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
   /**
    * 标签行内 `?` 的说明文字：这个指标怎么算出来的。不给则不出图标。
    *
@@ -99,10 +110,136 @@ function MetricCard({
   trendTone = "neutral",
   tags,
   tone = "brand",
+  layout = "default",
+  unit,
+  action,
+  href,
+  linkTarget = "value",
+  onLinkClick,
   className,
 }: MetricCardProps) {
+  if (layout === "summary" || layout === "strip") {
+    const linkClass = cn(
+      interactive,
+      "w-fit max-w-full rounded-xs no-underline hover:text-primary hover:no-underline",
+    );
+    const readout = (
+      <>
+        {value}
+        {unit && (
+          <span className="ml-xs text-body-small text-muted-foreground">
+            {unit}
+          </span>
+        )}
+      </>
+    );
+    const content = (
+      <CardContent className="flex min-w-0 flex-col gap-xs px-lg">
+        <div className="flex min-w-0 items-center gap-sm text-muted-foreground">
+          {icon && (
+            <Icon
+              name={icon}
+              size="sm"
+              aria-hidden="true"
+              className="shrink-0 text-primary"
+            />
+          )}
+          {href && linkTarget === "label" ? (
+            <a
+              data-slot="metric-link"
+              href={href}
+              onClick={onLinkClick}
+              className={cn("min-w-0 truncate text-body-default", linkClass)}
+            >
+              {label}
+            </a>
+          ) : (
+            <span className="min-w-0 truncate text-body-default">{label}</span>
+          )}
+          {help && (
+            <Button
+              variant="ghost"
+              size="icon-default"
+              aria-label={help}
+              title={help}
+            >
+              <Icon name="help" size="sm" aria-hidden="true" />
+            </Button>
+          )}
+          {action}
+        </div>
+        <div
+          data-slot="metric-value-row"
+          className="flex min-w-0 flex-wrap items-end gap-xs text-foreground"
+        >
+          {href && linkTarget === "value" ? (
+            <a
+              data-slot="metric-link"
+              href={href}
+              onClick={onLinkClick}
+              aria-label={typeof label === "string" ? label : undefined}
+              className={cn(
+                "break-words",
+                layout === "strip"
+                  ? "text-display-xs tabular-nums"
+                  : "text-heading-xl",
+                linkClass,
+              )}
+            >
+              {readout}
+            </a>
+          ) : (
+            <span
+              className={cn(
+                "break-words",
+                layout === "strip"
+                  ? "text-display-xs tabular-nums"
+                  : "text-heading-xl",
+              )}
+            >
+              {readout}
+            </span>
+          )}
+          {trend && <StatusBadge tone={trendTone}>{trend}</StatusBadge>}
+          {tags?.map((tag, index) => (
+            <StatusBadge key={index} tone={tone}>
+              {tag}
+            </StatusBadge>
+          ))}
+        </div>
+        {layout !== "strip" && description && (
+          <span className="text-body-small text-muted-foreground">
+            {description}
+          </span>
+        )}
+      </CardContent>
+    );
+    return layout === "strip" ? (
+      <div
+        data-slot="metric-card"
+        data-layout="strip"
+        className={cn("min-w-0", className)}
+      >
+        {content}
+      </div>
+    ) : (
+      <Card
+        data-slot="metric-card"
+        data-layout="summary"
+        appearance="data"
+        className={cn(
+          "relative overflow-hidden border-t-medium py-md",
+          toneEdgeClasses[tone],
+          className,
+        )}
+      >
+        {content}
+      </Card>
+    );
+  }
   return (
     <Card
+      data-slot="metric-card"
       className={cn(
         "relative overflow-hidden border-t-medium py-md",
         toneEdgeClasses[tone],
@@ -121,7 +258,7 @@ function MetricCard({
         )}
       />
       <CardContent className="relative flex flex-col px-lg">
-        <div className="flex items-center gap-md">
+        <div className="flex items-start gap-md">
           {/* 图标在左、不套填充块：右侧的填充图标块会和读数抢视觉重心，
               而一排卡片并列时，左侧对齐的图标本身就是分组线索。 */}
           {icon ? (
@@ -132,42 +269,47 @@ function MetricCard({
               className="shrink-0"
             />
           ) : null}
-          <div className="flex min-w-0 flex-col gap-xs">
-            <span className="flex min-w-0 items-center gap-xs text-label text-muted-foreground">
+          <div className="flex min-w-0 flex-1 flex-col gap-xs">
+            <span className="flex min-w-0 items-center gap-xs text-label-lg text-muted-foreground">
               <span className="truncate">{label}</span>
               {help ? (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon-default"
                   aria-label={help}
                   title={help}
                   className="shrink-0"
                 >
-                  <Icon name="help" size="xs" aria-hidden="true" />
+                  <Icon name="help" size="sm" aria-hidden="true" />
                 </Button>
               ) : null}
             </span>
-            <div className="flex flex-wrap items-center gap-sm">
-              {/* 读数继承整卡语气色（admin 的读数即语气色本体）；neutral 档的
-                  继承色是 muted-foreground，读数会跟标签一个灰，退回 foreground。 */}
-              <span
-                className={cn(
-                  "text-xl font-bold",
-                  tone === "neutral" && "text-foreground",
-                )}
+            <div className="flex min-w-0 flex-col items-start gap-xs">
+              <div
+                className="flex min-w-0 flex-wrap items-end gap-xs"
+                data-slot="metric-value-row"
               >
-                {value}
-              </span>
-              {trend ? (
-                <StatusBadge tone={trendTone}>{trend}</StatusBadge>
-              ) : null}
-              {/* 标跟随整卡语气：一排卡片里，标的颜色是"属于哪张卡"的线索，
+                {/* 读数继承整卡语气色（admin 的读数即语气色本体）；neutral 档的
+                  继承色是 muted-foreground，读数会跟标签一个灰，退回 foreground。 */}
+                <span
+                  className={cn(
+                    "text-heading-lg break-words",
+                    tone === "neutral" && "text-foreground",
+                  )}
+                >
+                  {value}
+                </span>
+                {trend ? (
+                  <StatusBadge tone={trendTone}>{trend}</StatusBadge>
+                ) : null}
+                {/* 标跟随整卡语气：一排卡片里，标的颜色是"属于哪张卡"的线索，
                   各自独立着色会把这条线索打散。 */}
-              {tags?.map((tag, index) => (
-                <StatusBadge key={index} tone={tone}>
-                  {tag}
-                </StatusBadge>
-              ))}
+                {tags?.map((tag, index) => (
+                  <StatusBadge key={index} tone={tone}>
+                    {tag}
+                  </StatusBadge>
+                ))}
+              </div>
               {description ? (
                 <span className="min-w-0 text-body-small text-muted-foreground">
                   {description}

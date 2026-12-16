@@ -71,7 +71,7 @@ const SectionNav = React.forwardRef<HTMLElement, SectionNavProps>(
               )}
             >
               <span className="flex min-w-0 flex-col gap-2xs">
-                <span className="text-label">{item.label}</span>
+                <span className="text-label-lg">{item.label}</span>
                 {item.description ? (
                   <span className="text-body-small text-muted-foreground">
                     {item.description}

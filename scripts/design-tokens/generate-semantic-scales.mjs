@@ -49,6 +49,7 @@ import {
   HEADER_HEIGHTS,
   FIELD_LABEL_WIDTHS,
   TABLE_COLUMN_WIDTHS,
+  TABLE_LAYOUT_SPACING,
   CONTENT_WIDTHS,
   PANEL_WIDTHS,
   OVERLAY_WIDTHS,
@@ -61,6 +62,7 @@ import {
   TEXT_LADDER,
   SIZE_MODE_SHIFT,
   TYPE_ROLES,
+  TYPE_ALIASES,
   TYPE_GROUP_ORDER,
   TIGHT_LEADING_ROLES,
   CAPS_ROLES,
@@ -154,6 +156,7 @@ function shiftFor(role, modeIndex) {
 }
 
 function stepFor(role, shift) {
+  if (role[4]?.modes) return role[4].modes[shift + 1];
   const base = role[3];
   const steps = role[4]?.steps ?? TEXT_LADDER;
   const i = steps.indexOf(base);
@@ -194,11 +197,13 @@ function buildRoles(modeIndex) {
     ]);
     rows.push([
       `--${name}-line-height`,
-      `calc(${
-        tightLeading
-          ? t1("--vx-leading-tight", where)
-          : t1(`--vx-text-${step}--line-height`, where)
-      } + var(--vx-cjk-leading-add))`,
+      role[4]?.lineHeights
+        ? `${role[4].lineHeights[modeIndex] / 16}rem`
+        : `calc(${
+            tightLeading
+              ? t1("--vx-leading-tight", where)
+              : t1(`--vx-text-${step}--line-height`, where)
+          } + var(--vx-cjk-leading-add))`,
       group,
     ]);
     // 字距统一为零，全大写除外。角色仍显式声明，避免继承自父级的字距漏进来。
@@ -207,6 +212,21 @@ function buildRoles(modeIndex) {
       t1(CAPS_ROLES.has(name) ? CAPS_TRACKING : "--vx-tracking-normal", where),
       group,
     ]);
+  }
+  for (const [alias, target] of Object.entries(TYPE_ALIASES)) {
+    for (const property of [
+      "font-family",
+      "font-size",
+      "font-weight",
+      "line-height",
+      "letter-spacing",
+    ]) {
+      rows.push([
+        `--${alias}-${property}`,
+        `var(--${target}-${property})`,
+        alias.split("-")[0],
+      ]);
+    }
   }
   return rows;
 }
@@ -464,6 +484,7 @@ function buildLayout() {
     ["header", HEADER_HEIGHTS],
     ["field-label", FIELD_LABEL_WIDTHS],
     ["table-col", TABLE_COLUMN_WIDTHS],
+    ["table", TABLE_LAYOUT_SPACING],
   ]) {
     for (const [name, mult] of list) {
       rows.push([

@@ -9,7 +9,7 @@
  * 一张双栏长表单才看得出来。正是没有测试就会悄悄回流的那一类。
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DialogForm } from "../src/components/composite/form/DialogForm";
 import { Field, FieldLabel } from "../src/components/base/form/Field";
@@ -107,7 +107,7 @@ describe("DialogForm · 打开时的焦点", () => {
    * 把焦点给第一个可 Tab 元素，Tooltip 随焦点弹开——对话框一打开就挂着一条说明气泡
    * （opera v0.26.174 线上实测）。
    */
-  it("焦点落到第一个字段控件，不落到帮助 icon", () => {
+  it("焦点落到第一个字段控件，不落到帮助 icon", async () => {
     render(
       <DialogForm open title="t">
         <Field>
@@ -118,10 +118,12 @@ describe("DialogForm · 打开时的焦点", () => {
         </Field>
       </DialogForm>,
     );
-    expect(document.activeElement).toBe(screen.getByLabelText("名称"));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("名称")),
+    );
   });
 
-  it("跳过禁用的控件", () => {
+  it("跳过禁用的控件", async () => {
     render(
       <DialogForm open title="t">
         <input aria-label="locked" disabled />
@@ -130,26 +132,30 @@ describe("DialogForm · 打开时的焦点", () => {
         </select>
       </DialogForm>,
     );
-    expect(document.activeElement).toBe(screen.getByLabelText("kind"));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("kind")),
+    );
   });
 
   /**
    * 9.7.2 的回归。编辑态锁住的组合框是 `<button role="combobox" disabled>`；只排除
    * aria-disabled 时它被选中，focus() 对禁用按钮无效，焦点停在对话框容器上。
    */
-  it("跳过用 disabled 属性禁用的组合框", () => {
+  it("跳过用 disabled 属性禁用的组合框", async () => {
     render(
       <DialogForm open title="t">
         <button type="button" role="combobox" aria-label="product" disabled />
         <input aria-label="appId" />
       </DialogForm>,
     );
-    expect(document.activeElement).toBe(screen.getByLabelText("appId"));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText("appId")),
+    );
   });
 
-  it("没有字段的对话框照旧走默认聚焦，不抢焦点", () => {
+  it("没有字段的对话框照旧走默认聚焦，不抢焦点", async () => {
     render(<DialogForm open title="t" description="d" />);
-    expect(document.activeElement).not.toBe(document.body);
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
   });
 });
 

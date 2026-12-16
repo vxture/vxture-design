@@ -8,35 +8,38 @@
  */
 
 import * as React from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { Icon } from "../../../icons";
 import { Button } from "../form/Button";
-import { overlayMotion, panel } from "../../../styles/recipes";
+import { textRoles, overlayMotion, panel } from "../../../styles/recipes";
 import {
   overlayAnchorClass,
   type OverlayPosition,
 } from "../../overlayPosition";
 
-export interface DialogProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Root
+export interface DialogProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>
 > {}
 
-export interface DialogTriggerProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Trigger
+export interface DialogTriggerProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>
 > {}
 
-export interface DialogPortalProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Portal
+export interface DialogPortalProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Portal>
 > {}
 
-export interface DialogOverlayProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Overlay
+export interface DialogOverlayProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Backdrop>
 > {}
 
-export interface DialogContentProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Content
+export interface DialogContentProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Popup>
 > {
+  /** Non-dismissible boundaries supply their own permitted recovery actions. */
+  readonly showCloseButton?: boolean;
   /** 宽度档 = T2 panel 族（sm 28 / md 32 / lg 42 / xl 58rem）。缺省 md。 */
   readonly width?: "sm" | "md" | "lg" | "xl";
   /**
@@ -53,16 +56,16 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
 
 export interface DialogFooterProps extends React.HTMLAttributes<HTMLDivElement> {}
 
-export interface DialogTitleProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Title
+export interface DialogTitleProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 > {}
 
-export interface DialogDescriptionProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Description
+export interface DialogDescriptionProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 > {}
 
-export interface DialogCloseProps extends React.ComponentPropsWithoutRef<
-  typeof DialogPrimitive.Close
+export interface DialogCloseProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>
 > {}
 
 const Dialog = DialogPrimitive.Root;
@@ -76,15 +79,15 @@ const DialogClose = DialogPrimitive.Close;
 const DialogOverlay = React.forwardRef<HTMLDivElement, DialogOverlayProps>(
   function DialogOverlay({ className, ...props }, ref) {
     return (
-      <DialogPrimitive.Overlay
+      <DialogPrimitive.Backdrop
         ref={ref}
         className={cn(
           "fixed inset-0 z-modal bg-scrim",
           // 背景虚化让"下面那层已失效"一眼可辨，不必靠把遮罩加深来传达。
           // 挂在 supports 下：不支持的浏览器只是少一层虚化，遮罩本身照常。
           "supports-backdrop-filter:backdrop-blur-xs",
-          "duration-fast data-[state=open]:animate-in data-[state=open]:fade-in-0",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+          "duration-fast data-open:animate-in data-open:fade-in-0",
+          "data-closed:animate-out data-closed:fade-out-0",
           className,
         )}
         {...props}
@@ -111,13 +114,20 @@ const dialogWidthClass: Record<DialogWidth, string> = {
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   function DialogContent(
-    { className, width = "md", position = "center", children, ...props },
+    {
+      className,
+      width = "md",
+      position = "center",
+      showCloseButton = true,
+      children,
+      ...props
+    },
     ref,
   ) {
     return (
       <DialogPortal>
         <DialogOverlay />
-        <DialogPrimitive.Content
+        <DialogPrimitive.Popup
           ref={ref}
           className={cn(
             // ⚠ 不能写上游的 `max-w-lg`：本仓 spacing 命名空间有同名 `--spacing-lg`，
@@ -136,18 +146,22 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           {...props}
         >
           {children}
-          <DialogPrimitive.Close asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-md"
-              className="absolute right-lg top-lg text-muted-foreground hover:text-foreground"
-            >
-              <Icon name="x" size={16} />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
-        </DialogPrimitive.Content>
+          {showCloseButton && (
+            <DialogPrimitive.Close
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-default"
+                  className="absolute right-lg top-lg text-muted-foreground hover:text-foreground"
+                >
+                  <Icon name="x" size={16} />
+                  <span className="sr-only">Close</span>
+                </Button>
+              }
+            />
+          )}
+        </DialogPrimitive.Popup>
       </DialogPortal>
     );
   },
@@ -178,8 +192,8 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
     return (
       <DialogPrimitive.Title
         ref={ref}
-        // Radix Title 渲染为 h2；视觉角色与语义层级保持同号。
-        className={cn("font-brand text-heading-2", className)}
+        // Heading semantics belong to the primitive; the visual default belongs to DS.
+        className={cn(textRoles.panelTitle, className)}
         {...props}
       />
     );
@@ -193,18 +207,18 @@ const DialogDescription = React.forwardRef<
   return (
     <DialogPrimitive.Description
       ref={ref}
-      className={cn("text-body-small text-muted-foreground", className)}
+      className={cn(textRoles.description, className)}
       {...props}
     />
   );
 });
 
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
-DialogContent.displayName = DialogPrimitive.Content.displayName;
+DialogOverlay.displayName = "DialogOverlay";
+DialogContent.displayName = "DialogContent";
 DialogHeader.displayName = "DialogHeader";
 DialogFooter.displayName = "DialogFooter";
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
+DialogTitle.displayName = "DialogTitle";
+DialogDescription.displayName = "DialogDescription";
 
 export {
   Dialog,

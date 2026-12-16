@@ -1,71 +1,41 @@
 import {
   createContext,
   useContext,
-  useEffect,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { ShellContentRegion } from "@vxture/design-ui";
 
-export const CONTENT_WIDTH_LIMITS = {
-  narrow: 1200,
-  default: 1536,
-  wide: 1920,
-} as const;
+import { CONTENT_WIDTH_LIMITS } from "./content-width-values";
+export { CONTENT_WIDTH_LIMITS } from "./content-width-values";
 export type ContentWidth = keyof typeof CONTENT_WIDTH_LIMITS;
-export const CONTENT_WIDTH_STORAGE_KEY = "vx-content-width";
-const changed = "vx:content-width";
-const valid = (value: unknown): value is ContentWidth =>
-  value === "narrow" || value === "default" || value === "wide";
 type WidthContext = {
   value: ContentWidth;
   setValue: (value: ContentWidth) => void;
   limits: Record<ContentWidth, number>;
+  bootstrap: boolean;
 };
 const Context = createContext<WidthContext | null>(null);
 
-/** Controlled values outrank saved preference; limits and storage can be host-specific. */
+/** Controlled values outrank session-local state. Applications own storage. */
 export function ContentWidthProvider({
   children,
   value,
   onValueChange,
   defaultValue = "default",
-  storageKey = CONTENT_WIDTH_STORAGE_KEY,
   limits,
+  bootstrap = false,
 }: {
   children: ReactNode;
   value?: ContentWidth;
   onValueChange?: (value: ContentWidth) => void;
   defaultValue?: ContentWidth;
-  storageKey?: string;
   limits?: Partial<Record<ContentWidth, number>>;
+  /** Opt in only when the host sets --vx-content-width-boot before first paint. */
+  bootstrap?: boolean;
 }) {
   const [saved, setSaved] = useState(defaultValue);
-  useEffect(() => {
-    const update = () => {
-      try {
-        const next = localStorage.getItem(storageKey);
-        setSaved(valid(next) ? next : defaultValue);
-      } catch {
-        /* Keep session preference when storage is unavailable. */
-      }
-    };
-    update();
-    const storage = (event: StorageEvent) => {
-      if (event.key === storageKey || event.key === null) update();
-    };
-    const local = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
-      if (detail?.key === storageKey && valid(detail.value))
-        setSaved(detail.value);
-    };
-    window.addEventListener("storage", storage);
-    window.addEventListener(changed, local);
-    return () => {
-      window.removeEventListener("storage", storage);
-      window.removeEventListener(changed, local);
-    };
-  }, [storageKey, defaultValue]);
   const resolved = { ...CONTENT_WIDTH_LIMITS } as Record<ContentWidth, number>;
   for (const key of Object.keys(resolved) as ContentWidth[]) {
     const next = limits?.[key];
@@ -77,20 +47,11 @@ export function ContentWidthProvider({
       value={{
         value: value ?? saved,
         limits: resolved,
+        bootstrap,
         setValue: (next) => {
           onValueChange?.(next);
           if (value !== undefined) return;
           setSaved(next);
-          try {
-            localStorage.setItem(storageKey, next);
-          } catch {
-            /* Session state remains usable. */
-          }
-          window.dispatchEvent(
-            new CustomEvent(changed, {
-              detail: { key: storageKey, value: next },
-            }),
-          );
         },
       }}
     >
@@ -106,24 +67,36 @@ export function useContentWidth() {
   return context;
 }
 
-/** Apply inside the center region; sidebars stay outside this width boundary. */
+/**
+ * Limits describe usable content. The centered page border-box adds its own two
+ * gutters: default desktop 1440 + 48 + 48 = 1536. Sidebars stay outside it.
+ * Use gutter="page" once at the shell boundary; page recipes add no outer inset.
+ */
 export function ContentWidthContainer({
   children,
   className,
   style,
+  gutter = "none",
+  blockInset = "content",
 }: {
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
+  gutter?: "none" | "page";
+  /** Fixed toolbars share the page's inline gutter without body/safe-area padding. */
+  blockInset?: "content" | "none";
 }) {
-  const { value, limits } = useContentWidth();
-  return (
+  const { value, limits, bootstrap } = useContentWidth();
+  const width = bootstrap
+    ? `var(--vx-content-width-boot, ${limits[value]}px)`
+    : `${limits[value]}px`;
+  const content = (
     <div
       data-content-width={value}
       className={className}
       style={{
         width: "100%",
-        maxWidth: limits[value],
+        maxWidth: width,
         minWidth: 0,
         boxSizing: "border-box",
         marginInline: "auto",
@@ -132,6 +105,25 @@ export function ContentWidthContainer({
     >
       {children}
     </div>
+  );
+  return gutter === "page" ? (
+    <ShellContentRegion
+      data-content-gutter="page"
+      data-block-inset={blockInset}
+      inset={blockInset === "none" ? "none" : "content"}
+      className="vx-content-page"
+      safeBottom={blockInset === "content"}
+      style={{
+        maxWidth: `calc(${width} + 2 * var(--vx-content-page-gutter))`,
+        marginInline: "auto",
+        boxSizing: "border-box",
+        paddingInline: "var(--vx-content-page-gutter)",
+      }}
+    >
+      {content}
+    </ShellContentRegion>
+  ) : (
+    content
   );
 }
 

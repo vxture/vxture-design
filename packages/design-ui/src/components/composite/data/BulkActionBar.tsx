@@ -128,13 +128,13 @@ function BulkActionBar({
         )}
       >
         <div className="flex min-w-0 items-center gap-sm">
-          <span className="text-label">
+          <span className="text-label-lg">
             {selectionTemplate
               .replaceAll("{count}", String(count))
               .replaceAll("{noun}", noun)}
           </span>
           {onClear ? (
-            <Button variant="ghost" size="md" onClick={onClear}>
+            <Button variant="ghost" size="default" onClick={onClear}>
               {clearLabel}
             </Button>
           ) : null}

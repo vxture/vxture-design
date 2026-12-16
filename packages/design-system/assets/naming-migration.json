@@ -1,0 +1,56 @@
+{
+  "designSystem": {
+    "brand/platform/ruyin-mark.svg": "brand/platform/ruyin-mark.svg",
+    "archive/brand/ruyin-mark-v1.svg": "archive/brand/ruyin-mark-v1.svg",
+    "examples/product-mark.png": "examples/product-mark.png",
+    "identity/tenant/default.png": "identity/tenant/default.png",
+    "identity/agent/default-static.png": "identity/agent/default-static.png",
+    "identity/agent/default-animated.gif": "identity/agent/default-animated.gif",
+    "archive/agent/default-static-v1.png": "archive/agent/default-static-v1.png",
+    "identity/agent/source.md": "identity/agent/source.md",
+    "markers/hot/hot.png": "markers/hot/hot.png",
+    "markers/hot/hot@2x.png": "markers/hot/hot@2x.png",
+    "markers/hot/hot@3x.png": "markers/hot/hot@3x.png",
+    "markers/hot/source.png": "markers/hot/source.png",
+    "archive/hot/source-v1.png": "archive/hot/source-v1.png",
+    "markers/hot/source.md": "markers/hot/source.md",
+    "brand/platform/favicon-platform.ico": "brand/platform/favicon-platform.ico",
+    "brand/platform/favicon-admin.ico": "brand/platform/favicon-admin.ico",
+    "brand/platform/favicon-products.ico": "brand/platform/favicon-products.ico",
+    "brand/social/feishu-mark.svg": "brand/social/feishu-mark.svg",
+    "brand/social/dingtalk-mark.svg": "brand/social/dingtalk-mark.svg",
+    "brand/social/wechat-mark.svg": "brand/social/wechat-mark.svg",
+    "brand/social/google-mark.svg": "brand/social/google-mark.svg",
+    "badges/levels/level-01.svg": "badges/levels/level-01.svg",
+    "badges/levels/level-02.svg": "badges/levels/level-02.svg",
+    "badges/levels/level-03.svg": "badges/levels/level-03.svg",
+    "badges/levels/level-04.svg": "badges/levels/level-04.svg",
+    "badges/levels/level-05.svg": "badges/levels/level-05.svg"
+  },
+  "designUi": {
+    "assets/identity/user/default.svg": "assets/identity/user/default.svg",
+    "assets/identity/user/default-online.svg": "assets/identity/user/default-online.svg",
+    "assets/identity/user/default-offline.svg": "assets/identity/user/default-offline.svg",
+    "assets/identity/user/default-neutral.svg": "assets/identity/user/default-neutral.svg"
+  },
+  "removedIdenticalCopies": [
+    "icons/hot-fire-raised.png",
+    "icons/hot-fire-raised@2x.png",
+    "icons/hot-fire-raised@3x.png"
+  ],
+  "updatedFiles": [
+    "design-controls/packages/design-system/CHANGELOG.md",
+    "design-controls/packages/design-system/assets/README.md",
+    "design-controls/packages/design-preview/src/preview/registry.tsx",
+    "design-controls/packages/design-system/assets/manifest.json",
+    "design-controls/packages/design-system/scripts/generate-agent-assets.mjs",
+    "design-controls/packages/design-ui/scripts/generate-default-avatar.mjs",
+    "design-controls/packages/design-system/src/components/shell/tenant-assets.ts",
+    "design-controls/packages/design-system/src/components/shell/platform-brand-assets.ts",
+    "design-controls/packages/design-system/src/components/shell/hot-fire-assets.ts",
+    "design-controls/packages/design-system/src/components/shell/agent-assets.ts",
+    "design-controls/packages/design-ui/src/components/base/display/default-avatar.generated.ts",
+    "framework/examples/developer-site/app/showcase.tsx"
+  ],
+  "publicDocumentation": "Generated documentation mirrors are resynced from historical canonical records; they are not current runtime references."
+}

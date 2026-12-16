@@ -21,24 +21,30 @@ import {
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   readonly size?: "sm" | "default" | "lg" | "md";
+  readonly appearance?: "default" | "plain";
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  function Textarea({ className, size = "default", ...props }, ref) {
+  function Textarea(
+    { className, size = "default", appearance = "default", ...props },
+    ref,
+  ) {
     return (
       <textarea
         ref={ref}
         data-slot="textarea"
         data-size={size}
         className={cn(
-          "flex field-sizing-content min-w-0 w-full rounded-md border border-control-border py-xs",
+          "flex field-sizing-content min-w-0 w-full rounded-md border border-control-border hover:not-disabled:not-focus-within:not-aria-invalid:border-stroke-emphasis py-xs",
           {
             sm: "min-h-16",
             default: "min-h-20",
             lg: "min-h-24",
             md: "min-h-20",
           }[size],
-          "bg-transparent shadow-raised dark:bg-input/30",
+          appearance === "default"
+            ? "bg-transparent shadow-raised dark:bg-input/30"
+            : "bg-transparent dark:bg-transparent shadow-none",
           controlPadding[size],
           controlValue[size],
           controlMobileValue[size],

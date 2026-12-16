@@ -14,22 +14,24 @@
  */
 
 import * as React from "react";
-import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
+import { Radio as RadioPrimitive } from "@base-ui/react/radio";
+import type { DSBaseProps } from "../../../utils/base-ui";
 import { cn } from "../../../utils/cn";
 import { interactive, invalid } from "../../../styles/recipes";
 
-export interface RadioGroupProps extends React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Root
+export interface RadioGroupProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive>
 > {}
 
-export interface RadioGroupItemProps extends React.ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Item
+export interface RadioGroupItemProps extends DSBaseProps<
+  React.ComponentPropsWithoutRef<typeof RadioPrimitive.Root>
 > {}
 
 const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
   function RadioGroup({ className, ...props }, ref) {
     return (
-      <RadioGroupPrimitive.Root
+      <RadioGroupPrimitive
         ref={ref}
         className={cn("grid gap-sm", className)}
         {...props}
@@ -38,10 +40,10 @@ const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
   },
 );
 
-const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
-  function RadioGroupItem({ className, ...props }, ref) {
+const RadioGroupItem = React.forwardRef<HTMLElement, RadioGroupItemProps>(
+  function RadioGroupItem({ className, children, ...props }, ref) {
     return (
-      <RadioGroupPrimitive.Item
+      <RadioPrimitive.Root
         data-slot="radio"
         ref={ref}
         className={cn(
@@ -52,21 +54,23 @@ const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
           interactive,
           invalid,
           "disabled:cursor-not-allowed",
-          // ⚠ `data-[state=checked]` 而非 `data-checked`：Radix 发的是 data-state。
-          "data-[state=checked]:border-primary",
+          // Base UI exposes selection through data-checked.
+          "data-checked:border-primary",
           className,
         )}
         {...props}
       >
-        <RadioGroupPrimitive.Indicator className="relative flex size-full items-center justify-center">
-          <span className="size-2 rounded-full bg-primary" />
-        </RadioGroupPrimitive.Indicator>
-      </RadioGroupPrimitive.Item>
+        {children ?? (
+          <RadioPrimitive.Indicator className="relative flex size-full items-center justify-center">
+            <span className="size-2 rounded-full bg-primary" />
+          </RadioPrimitive.Indicator>
+        )}
+      </RadioPrimitive.Root>
     );
   },
 );
 
-RadioGroup.displayName = RadioGroupPrimitive.Root.displayName;
-RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
+RadioGroup.displayName = "RadioGroup";
+RadioGroupItem.displayName = "RadioGroupItem";
 
 export { RadioGroup, RadioGroupItem };

@@ -56,8 +56,10 @@
  * 那是碰运气。`DetailRow` 本就必须长在 `DetailList` 里（见上），context 是现成的。
  */
 
+import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
+import { Icon, type IconName } from "../../../icons";
 
 export type DetailListColumns = 1 | 2 | 3;
 
@@ -120,14 +122,19 @@ export interface DetailRowProps extends Omit<
 > {
   /** 字段名。收为 string——各页的字段名要长得一样，见文件头。 */
   readonly label: string;
+  /** Optional semantic lead; labels remain plain text for accessible name/value pairs. */
+  readonly icon?: IconName;
   /** 字段值。常是「文本 + StatusBadge」这类就地拼的表达式。 */
   readonly children: React.ReactNode;
-  /** 针对该字段的操作，通常是一到两个 `size="sm"` 的 Button。 */
+  /** 针对该字段的操作，通常是一到两个默认规格的 Button。 */
   readonly actions?: React.ReactNode;
 }
 
 const DetailRow = React.forwardRef<HTMLDivElement, DetailRowProps>(
-  function DetailRow({ className, label, children, actions, ...props }, ref) {
+  function DetailRow(
+    { className, label, icon, children, actions, ...props },
+    ref,
+  ) {
     // 多列时保持名上值下：并排 + 12rem 定宽的名列在三分之一宽的格子里放不下。
     const stacked = React.useContext(ColumnsContext) > 1;
     const compact = React.useContext(LabelWidthContext) === "compact";
@@ -143,15 +150,29 @@ const DetailRow = React.forwardRef<HTMLDivElement, DetailRowProps>(
       >
         <dt
           className={cn(
-            "text-label text-muted-foreground",
+            "flex items-center gap-sm",
+            textRoles.label,
             !stacked && "sm:shrink-0",
             !stacked && (compact ? "sm:w-media-md" : "sm:w-media-3xl"),
           )}
         >
-          {label}
+          {icon ? (
+            <Icon
+              name={icon}
+              size="sm"
+              aria-hidden="true"
+              className="shrink-0"
+            />
+          ) : null}
+          <span>{label}</span>
         </dt>
         <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-md">
-          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-xs text-body text-foreground">
+          <span
+            className={cn(
+              "flex min-w-0 flex-1 flex-wrap items-center gap-xs text-foreground",
+              textRoles.value,
+            )}
+          >
             {children}
           </span>
           {actions ? (

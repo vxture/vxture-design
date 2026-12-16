@@ -68,23 +68,23 @@ function openAlert(onOpenChange = vi.fn()) {
   return onOpenChange;
 }
 
-describe("浮层标题 · h 层级与 heading 角色同号", () => {
+describe("浮层标题 · 语义 h2 与局部 Title 角色", () => {
   function expectLevelTwoTitle(name: string) {
     const title = screen.getByRole("heading", { level: 2, name });
     const classes = title.className.split(" ");
     expect(classes).toEqual(
-      expect.arrayContaining(["font-brand", "text-heading-2"]),
+      expect.arrayContaining(["font-sans", "text-title-default"]),
     );
     expect(
       classes.some(
         (className) =>
-          className.startsWith("text-title-") ||
+          className.startsWith("text-heading-") ||
           className.startsWith("text-display-"),
       ),
     ).toBe(false);
   }
 
-  it("Dialog / AlertDialog / Drawer 都是 h2 + heading-2", () => {
+  it("Dialog / AlertDialog / Drawer 都是 h2 + title-default", () => {
     openDialog();
     expectLevelTwoTitle("编辑通道");
     cleanup();
@@ -138,12 +138,22 @@ describe("Dialog vs AlertDialog · 谁能随手关掉", () => {
     const user = userEvent.setup();
     const onDialog = openDialog();
     await user.keyboard("{Escape}");
-    await waitFor(() => expect(onDialog).toHaveBeenCalledWith(false));
+    await waitFor(() =>
+      expect(onDialog).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: expect.any(String) }),
+      ),
+    );
     cleanup();
 
     const onAlert = openAlert();
     await user.keyboard("{Escape}");
-    await waitFor(() => expect(onAlert).toHaveBeenCalledWith(false));
+    await waitFor(() =>
+      expect(onAlert).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: expect.any(String) }),
+      ),
+    );
   });
 
   /** 真正把两者分开的是这一条：误点遮罩不该等于放弃。 */
@@ -190,13 +200,31 @@ describe("Popover · 受控与外点关闭", () => {
     );
     expect(screen.getByText("气泡内容")).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     // 外部没把 open 传回来，内容不许自己消失
     expect(screen.getByText("气泡内容")).toBeInTheDocument();
   });
 });
 
 describe("Tooltip · 三档变体是 DS 既有公开 API", () => {
+  it("keeps its closed accessible description resolvable without showing the popup", () => {
+    render(
+      <TooltipProvider>
+        <Tooltip open={false}>
+          <TooltipTrigger>Help target</TooltipTrigger>
+          <TooltipContent>Persistent description</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    const trigger = screen.getByRole("button", { name: "Help target" });
+    const id = trigger.getAttribute("aria-describedby")!;
+    const description = document.getElementById(id);
+    expect(description).toHaveTextContent("Persistent description");
+    expect(description).not.toBeVisible();
+  });
   /**
    * shadcn 无此变体。三档由 cva 承载，**不新增档位**——所以这条钉的是
    * 「档位数量与名字不变」：TOOLTIP_VARIANTS 是运行时数组，加档要有意为之。

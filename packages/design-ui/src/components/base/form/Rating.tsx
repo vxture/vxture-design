@@ -25,6 +25,8 @@
  */
 
 import * as React from "react";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { Icon } from "../../../icons/Icon";
 import type { IconSize } from "../../../icons/icon.types";
 import { cn } from "../../../utils/cn";
@@ -111,101 +113,75 @@ export function Rating({
   const labelOf = (score: number) =>
     optionLabels?.[score - 1] ?? fill(text.optionTemplate, { score, max });
 
-  const commit = (score: number) => {
-    if (inert || !onValueChange) return;
-    onValueChange(allowClear && value === score ? null : score);
-  };
-
-  /**
-   * 左右/上下箭头在 1..max 之间移动，Home/End 到两端。
-   *
-   * 未评时按右箭头从 1 开始——不是从 0 或 max/2：用户按右箭头是想"开始给分"，
-   * 落在最低档最符合"往上加"的预期。
-   */
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (inert || !onValueChange) return;
-    const current = value ?? 0;
-    let next: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-      next = Math.min(current + 1, max);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-      next = current <= 1 ? (allowClear ? null : 1) : current - 1;
-    } else if (event.key === "Home") {
-      next = 1;
-    } else if (event.key === "End") {
-      next = max;
-    } else {
-      return;
-    }
-    event.preventDefault();
-    onValueChange(next);
-  };
-
+  const star = (score: number) => (
+    <Icon
+      name="star"
+      size={size}
+      weight={shown !== null && score <= shown ? "fill" : "regular"}
+      className={cn(
+        "transition-colors duration-fast ease-standard",
+        shown !== null && score <= shown
+          ? "text-warning"
+          : "text-muted-foreground",
+      )}
+    />
+  );
+  const scores = Array.from({ length: max }, (_, index) => index + 1);
+  if (readOnly)
+    return (
+      <span
+        role="img"
+        aria-label={rest["aria-label"]}
+        aria-roledescription={text.roleDescription}
+        title={
+          value === null
+            ? text.emptyLabel
+            : fill(text.valueTemplate, { value, max })
+        }
+        className={cn("inline-flex items-center gap-2xs", className)}
+      >
+        {scores.map((score) => (
+          <span key={score} aria-hidden>
+            {star(score)}
+          </span>
+        ))}
+      </span>
+    );
   return (
-    <div
-      role={readOnly ? "img" : "radiogroup"}
+    <BaseRadioGroup
+      value={value}
+      onValueChange={(next) => onValueChange?.(next)}
+      disabled={disabled}
       aria-label={rest["aria-label"]}
-      // 只读态把分数直接说出来，读屏不必去数五颗星各是什么状态。
-      {...(readOnly
-        ? {
-            "aria-roledescription": text.roleDescription,
-            title:
-              value === null
-                ? text.emptyLabel
-                : fill(text.valueTemplate, { value, max }),
-          }
-        : {})}
       className={cn("inline-flex items-center gap-2xs", className)}
-      onKeyDown={onKeyDown}
       onMouseLeave={() => setHovered(null)}
     >
-      {Array.from({ length: max }, (_, index) => index + 1).map((score) => {
-        const filled = shown !== null && score <= shown;
-        const checked = value === score;
-        return (
-          <span
-            key={score}
-            // 只读态整组一个 role="img"，逐颗星不再各自成为可聚焦节点。
-            {...(readOnly
-              ? { "aria-hidden": true }
-              : {
-                  role: "radio",
-                  "aria-checked": checked,
-                  "aria-label": labelOf(score),
-                  "aria-disabled": disabled || undefined,
-                  // 单一 Tab 停靠点：选中的那一档可聚焦，都没选时停在第一档。
-                  // 五颗星各占一个 Tab 位会让键盘用户为了跳过评分按五次。
-                  tabIndex: disabled
-                    ? -1
-                    : checked || (value === null && score === 1)
-                      ? 0
-                      : -1,
-                  onClick: () => commit(score),
-                  onMouseEnter: () => setHovered(score),
-                })}
-            className={cn(
-              "inline-flex",
-              !inert && "cursor-pointer",
-              !readOnly && interactive,
-              !readOnly && "rounded-xs",
-              disabled && "cursor-not-allowed opacity-disabled",
-            )}
-          >
-            <Icon
-              name="star"
-              size={size}
-              weight={filled ? "fill" : "regular"}
-              className={cn(
-                "transition-colors duration-fast ease-standard",
-                // 实心用 warning 语气：星级是评价不是告警，但满色的琥珀是这一族
-                // 控件的行业默认，换成 primary 反而认不出是评分。
-                filled ? "text-warning" : "text-muted-foreground",
-              )}
-            />
-          </span>
-        );
-      })}
-    </div>
+      {scores.map((score) => (
+        <BaseRadio.Root
+          key={score}
+          value={score}
+          aria-label={labelOf(score)}
+          nativeButton
+          render={<button type="button" />}
+          onMouseEnter={() => {
+            if (!inert) setHovered(score);
+          }}
+          onClick={(event) => {
+            if (allowClear && value === score) {
+              event.preventDefault();
+              onValueChange?.(null);
+            }
+          }}
+          className={cn(
+            "inline-flex rounded-xs",
+            interactive,
+            disabled ? "cursor-not-allowed opacity-disabled" : "cursor-pointer",
+          )}
+        >
+          {star(score)}
+        </BaseRadio.Root>
+      ))}
+    </BaseRadioGroup>
   );
 }
 

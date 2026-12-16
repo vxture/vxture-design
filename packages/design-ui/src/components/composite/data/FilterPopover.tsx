@@ -129,35 +129,37 @@ export function FilterPopover({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="md"
-          disabled={disabled}
-          aria-label={active > 0 ? `${label} (${active})` : label}
-          className={cn("gap-xs", className)}
-        >
-          <Icon name="filter" size="sm" aria-hidden="true" />
-          <span>{label}</span>
-          {active > 0 ? (
-            <span
-              data-slot="filter-popover-count"
-              className="inline-flex min-w-badge-sm items-center justify-center rounded-full bg-primary px-2xs text-label-small tabular-nums text-primary-foreground"
-            >
-              {active}
-            </span>
-          ) : null}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="default"
+            disabled={disabled}
+            aria-label={active > 0 ? `${label} (${active})` : label}
+            className={cn("gap-xs", className)}
+          >
+            <Icon name="filter" size="sm" aria-hidden="true" />
+            <span>{label}</span>
+            {active > 0 ? (
+              <span
+                data-slot="filter-popover-count"
+                className="inline-flex min-w-badge-sm items-center justify-center rounded-full bg-primary px-2xs text-label-small tabular-nums text-primary-foreground"
+              >
+                {active}
+              </span>
+            ) : null}
+          </Button>
+        }
+      />
       <PopoverContent
         width="xl"
         align={align}
         data-slot="filter-popover"
-        /* 向下延伸到视口里剩下的高度为止（Radix 算好的可用高度），再多才滚；页脚钉住。
+        /* 向下延伸到视口里剩下的高度为止（Base UI 算好的可用高度），再多才滚；页脚钉住。
            三列时加宽到 panel-md——cn 认得 container 档，这一条会顶掉默认的 overlay-xl。 */
         className={cn(
-          "flex max-h-[var(--radix-popover-content-available-height)] flex-col gap-sm p-md",
+          "flex max-h-[var(--available-height)] flex-col gap-sm p-md",
           anyThree && "w-panel-md",
         )}
       >
@@ -183,7 +185,10 @@ export function FilterPopover({
                 className="flex flex-col gap-xs"
               >
                 <div className="flex items-baseline gap-xs">
-                  <span id={legendId} className="text-label text-foreground">
+                  <span
+                    id={legendId}
+                    className="text-body-default font-medium text-foreground"
+                  >
                     {facet.label}
                   </span>
                   {chosen.length > 0 ? (
@@ -214,7 +219,7 @@ export function FilterPopover({
                         <li key={option.value} className="min-w-0">
                           <label
                             htmlFor={id}
-                            className="flex min-w-0 cursor-pointer items-center gap-xs text-body-small text-foreground"
+                            className="flex min-w-0 cursor-pointer items-center gap-xs text-body-default text-foreground"
                           >
                             <Checkbox
                               id={id}
@@ -243,13 +248,13 @@ export function FilterPopover({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="default"
             disabled={active === 0}
             onClick={() => onChange({})}
           >
             {clearLabel}
           </Button>
-          <Button type="button" size="sm" onClick={() => setOpen(false)}>
+          <Button type="button" size="default" onClick={() => setOpen(false)}>
             {confirmLabel}
           </Button>
         </div>

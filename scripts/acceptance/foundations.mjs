@@ -258,10 +258,10 @@ try {
     });
     await consent.uncheck();
     await page.getByText("Consent", { exact: true }).click();
-    assert.equal(await consent.getAttribute("data-state"), "checked");
+    assert.equal(await consent.getAttribute("aria-checked"), "true");
     await consent.focus();
     await page.keyboard.press("Space");
-    assert.equal(await consent.getAttribute("data-state"), "unchecked");
+    assert.equal(await consent.getAttribute("aria-checked"), "false");
     const disabled = page.getByRole("checkbox", {
       name: "Unavailable consent",
     });
@@ -269,7 +269,7 @@ try {
     await page
       .getByText("Unavailable consent", { exact: true })
       .click({ force: true });
-    assert.equal(await disabled.getAttribute("data-state"), "unchecked");
+    assert.equal(await disabled.getAttribute("aria-checked"), "false");
     assert.equal(
       await page
         .getByRole("checkbox", { name: "Partial consent" })
@@ -280,11 +280,12 @@ try {
     const radio = plan.getByRole("radio", { name: "One", exact: true });
     await radio.focus();
     await page.keyboard.down("ArrowDown");
-    await page.waitForFunction(
-      () =>
-        document.querySelector("#plan-two")?.getAttribute("aria-checked") ===
-        "true",
-    );
+    await plan
+      .getByRole("radio", { name: "Two", exact: true })
+      .evaluate((e) => {
+        if (e.getAttribute("aria-checked") !== "true")
+          throw new Error("Arrow key must select Two");
+      });
     assert.equal(
       await plan
         .getByRole("radio", { name: "Two", exact: true })
