@@ -34,6 +34,7 @@ jobs:
     if: inputs.dry_run
     runs-on: ubuntu-24.04
     permissions:
+      checks: read
       contents: read
       pull-requests: read
     steps:
@@ -46,6 +47,7 @@ jobs:
       - name: Verify reviewed main, current CI and human protections
         env:
           GH_TOKEN: ${{ secrets.DS_RELEASE_AUDIT_TOKEN }}
+          DS_CHECKS_TOKEN: ${{ github.token }}
         run: node scripts/release/preflight.mjs
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm build
@@ -67,6 +69,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: package-release
     permissions:
+      checks: read
       contents: read
       actions: read
       pull-requests: read
@@ -81,6 +84,7 @@ jobs:
       - name: Verify approval boundary and prior exact dry-run
         env:
           GH_TOKEN: ${{ secrets.DS_RELEASE_AUDIT_TOKEN }}
+          DS_CHECKS_TOKEN: ${{ github.token }}
           DS_RELEASE_PUBLISH: "true"
           DS_DRY_RUN_ID: ${{ inputs.dry_run_id }}
         run: node scripts/release/preflight.mjs
