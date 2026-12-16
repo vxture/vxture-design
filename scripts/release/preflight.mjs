@@ -17,7 +17,10 @@ assert.equal(
   "vxture/vxture-design",
 );
 assert.match(process.env.GITHUB_SHA ?? "", /^[a-f0-9]{40}$/);
-assert.ok(process.env.GH_TOKEN, "GitHub protection-read access required");
+assert.ok(
+  process.env.GH_TOKEN,
+  "Configure the repository-scoped DS_RELEASE_AUDIT_TOKEN with Administration, Actions, Contents and Pull requests read access; the default workflow token cannot read branch protection",
+);
 async function get(path) {
   const response = await fetch(releaseApiUrl(path), {
     headers: {
@@ -29,7 +32,10 @@ async function get(path) {
   });
   assert.ok(
     response.ok,
-    "Cannot verify DS publication protection: HTTP " + response.status,
+    "Cannot verify DS publication protection for " +
+      path +
+      ": HTTP " +
+      response.status,
   );
   return response.json();
 }
