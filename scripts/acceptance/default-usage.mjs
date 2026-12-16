@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
+import ts from "typescript";
 import {
   createAcceptanceRun,
   createAcceptancePage,
@@ -86,10 +87,50 @@ try {
   const componentInventory = report.inventory.filter((s) =>
     ["atom", "pattern"].includes(s.route),
   );
+  const registry = ts.createSourceFile(
+    "registry.tsx",
+    await readFile("packages/design-preview/src/preview/registry.tsx", "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const expected = [];
+  function visit(node) {
+    if (ts.isObjectLiteralExpression(node)) {
+      const props = new Map(
+        node.properties
+          .filter(ts.isPropertyAssignment)
+          .map((p) => [p.name.getText(registry), p.initializer]),
+      );
+      const name = props.get("name"),
+        layer = props.get("layer");
+      if (
+        props.has("render") &&
+        name &&
+        layer &&
+        ts.isStringLiteral(name) &&
+        ts.isStringLiteral(layer) &&
+        ["atom", "pattern"].includes(layer.text)
+      )
+        expected.push("c-" + name.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(registry);
+  assert.ok(
+    expected.length > 90,
+    "The registry must expose the complete component catalog",
+  );
+  const actual = componentInventory.map((s) => s.id);
   assert.equal(
-    new Set(componentInventory.map((s) => s.id)).size,
-    98,
-    "Every current specimen must be measured",
+    actual.length,
+    new Set(actual).size,
+    "A component specimen is measured exactly once",
+  );
+  assert.deepEqual(
+    [...new Set(actual)].sort(),
+    [...new Set(expected)].sort(),
+    "Every registered component specimen must be measured",
   );
   const regular = report.routes
     .flatMap((r) => r.controls.map((u) => ({ route: r.route, ...u })))

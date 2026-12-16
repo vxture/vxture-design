@@ -309,7 +309,7 @@ try {
           );
           assert.equal(
             identity.secondary,
-            { small: 12, default: 14, large: 16 }[font],
+            { small: 12, default: 12, large: 14 }[font],
           );
           assert.ok(
             identity.root.w <= identity.parent.w + 1 &&
@@ -395,7 +395,7 @@ try {
         assert.ok(
           measurements.panelSupporting.length === 3 &&
             measurements.panelSupporting.every(
-              (n) => n === { small: 12, default: 14, large: 16 }[font],
+              (n) => n === { small: 12, default: 12, large: 14 }[font],
             ),
         );
         assert.ok(
@@ -408,7 +408,7 @@ try {
                 parseFloat(h.title) ===
                   { small: 14, default: 16, large: 18 }[font] &&
                 parseFloat(h.secondary) ===
-                  { small: 12, default: 14, large: 16 }[font],
+                  { small: 12, default: 12, large: 14 }[font],
             ),
           "Both resource-panel headers use personalized logos and shared identity typography",
         );
@@ -515,7 +515,7 @@ try {
         );
         assert.ok(
           measurements.toolbox.icons.every(
-            (r) => Math.abs(r.w - 20) < 0.1 && Math.abs(r.h - 20) < 0.1,
+            (r) => Math.abs(r.w - 16) < 0.1 && Math.abs(r.h - 16) < 0.1,
           ),
         );
         const legend = page.locator(

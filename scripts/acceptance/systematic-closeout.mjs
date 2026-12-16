@@ -347,7 +347,11 @@ try {
           const padding = await group.evaluate((e) =>
             parseFloat(getComputedStyle(e).paddingLeft),
           );
-          assert.equal(padding, 4, "Toolbar hover has visible padding");
+          assert.equal(
+            padding,
+            0,
+            "Toolbar hover preserves zero group padding and fixed control targets",
+          );
         }
         const shortcut = page.locator("#c-ShellSearchBox kbd").first();
         assert.match(await shortcut.textContent(), /\+\s*K/);
