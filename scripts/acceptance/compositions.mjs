@@ -195,6 +195,13 @@ try {
                     description = e.querySelector("p"),
                     action = e.querySelector('[data-slot="header-actions"]');
                   return {
+                    availableWidth: e.getBoundingClientRect().width,
+                    contentBasis: parseFloat(
+                      getComputedStyle(
+                        e.querySelector('[data-slot="header-content"]'),
+                      ).flexBasis,
+                    ),
+                    columnGap: parseFloat(getComputedStyle(e).columnGap),
                     content: rect(
                       e.querySelector('[data-slot="header-content"]'),
                     ),
@@ -279,7 +286,10 @@ try {
               2,
               "Header shows action and persistent more trigger",
             );
-            if (width >= 640) {
+            if (
+              header.contentBasis + header.action.width + header.columnGap <=
+              header.availableWidth + 0.1
+            ) {
               assert.ok(
                 Math.abs(header.action.bottom - header.content.bottom) < 0.1,
                 "All heading levels align content and actions at the bottom",
@@ -291,7 +301,7 @@ try {
             } else {
               assert.ok(
                 header.action.y >= header.content.bottom,
-                "Narrow headers move actions below content",
+                "Headers without space for both columns move actions below content",
               );
             }
           }

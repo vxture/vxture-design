@@ -75,7 +75,7 @@ const CardTitle = React.forwardRef<
     <h3
       data-slot="card-title"
       ref={ref}
-      className={cn(textRoles.panelTitle, className)}
+      className={cn(textRoles.panelTitle, "min-w-0 wrap-anywhere", className)}
       {...props}
     />
   );

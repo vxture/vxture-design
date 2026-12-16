@@ -968,17 +968,13 @@ export const ENTRIES: readonly Entry[] = [
           <div className="grid w-full gap-md sm:grid-cols-2">
             <Card surface="soft">
               <CardHeader>
-                <CardTitle>
-                  surface=soft（兼容参数，当前同为扁平表面）
-                </CardTitle>
+                <CardTitle>柔和表面 · soft</CardTitle>
                 <CardDescription>大面积实体卡、列表卡。</CardDescription>
               </CardHeader>
             </Card>
             <Card surface="strong">
               <CardHeader>
-                <CardTitle>
-                  surface=strong（兼容参数，当前同为扁平表面）
-                </CardTitle>
+                <CardTitle>强调表面 · strong</CardTitle>
                 <CardDescription>入口卡、重点卡。</CardDescription>
               </CardHeader>
             </Card>
