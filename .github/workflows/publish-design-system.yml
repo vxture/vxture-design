@@ -45,7 +45,7 @@ jobs:
           node-version: 24
       - name: Verify reviewed main, current CI and human protections
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DS_RELEASE_AUDIT_TOKEN }}
         run: node scripts/release/preflight.mjs
       - uses: ./.github/actions/setup-node-pnpm
       - run: pnpm build
@@ -80,7 +80,7 @@ jobs:
           scope: "@vxture"
       - name: Verify approval boundary and prior exact dry-run
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DS_RELEASE_AUDIT_TOKEN }}
           DS_RELEASE_PUBLISH: "true"
           DS_DRY_RUN_ID: ${{ inputs.dry_run_id }}
         run: node scripts/release/preflight.mjs
