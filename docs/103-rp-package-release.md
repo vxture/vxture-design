@@ -1,5 +1,8 @@
 # RP02 · DS不可变包发布准备
 
+审批前后都使用工作流自带的短期令牌读取提交检查结果，两个任务显式声明
+`checks: read`。个人审计凭证仍使用原定的仓库只读权限。
+
 2026-12-16实测：PR165已在精确提交CI和Sonar通过后正常合并为dd0df48，main CI49784307141通过。正式dry-run49785405147在读取main保护时收到403；默认GITHUB_TOKEN没有Administration read，不能用本机owner读取成功替代工作流权限。
 
 发布工作流使用独立的仓库secret `DS_RELEASE_AUDIT_TOKEN`只做核验。由owner创建仅限`vxture/vxture-design`的fine-grained只读凭证：Administration、Actions、Contents、Pull requests均Read，Metadata默认Read。不要授予Packages write、Contents write、Administration write或其他仓访问。通过仓库Settings → Secrets and variables → Actions配置，不在聊天或源码中传递凭证。实际发包继续只用审批后job的GITHUB_TOKEN packages:write，两种用途分离。凭证不存在或API拒绝时必须失败，禁止跳过保护检查或回落为本机owner凭证。

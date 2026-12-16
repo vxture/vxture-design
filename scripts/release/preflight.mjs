@@ -21,10 +21,13 @@ assert.ok(
   process.env.GH_TOKEN,
   "Configure the repository-scoped DS_RELEASE_AUDIT_TOKEN with Administration, Actions, Contents and Pull requests read access; the default workflow token cannot read branch protection",
 );
-async function get(path) {
+const checksToken = process.env.DS_CHECKS_TOKEN;
+assert.ok(checksToken, "The workflow token requires checks: read");
+
+async function get(path, token = process.env.GH_TOKEN) {
   const response = await fetch(releaseApiUrl(path), {
     headers: {
-      authorization: "Bearer " + process.env.GH_TOKEN,
+      authorization: "Bearer " + token,
       accept: "application/vnd.github+json",
     },
     redirect: "error",
@@ -61,7 +64,7 @@ assertDesignReviewedSource(
   main.sha,
   pr,
   await get("/pulls/" + pr.number + "/reviews?per_page=100"),
-  await get("/commits/" + main.sha + "/check-runs?per_page=100"),
+  await get("/commits/" + main.sha + "/check-runs?per_page=100", checksToken),
   policy,
 );
 if (process.env.DS_RELEASE_PUBLISH === "true") {
