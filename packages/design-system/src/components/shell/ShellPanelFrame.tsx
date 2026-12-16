@@ -95,6 +95,9 @@ export function ShellPanelToolbar({
             <PopoverContent align="end" width="sm" aria-label={overflowLabel}>
               <div
                 className="flex flex-wrap items-center gap-2xs"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setOpen(false);
+                }}
                 onClick={(event) => {
                   if (!(event.target as Element).closest("[aria-haspopup]"))
                     setOpen(false);

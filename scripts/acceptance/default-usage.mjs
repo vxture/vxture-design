@@ -128,8 +128,8 @@ try {
     "A component specimen is measured exactly once",
   );
   assert.deepEqual(
-    [...new Set(actual)].sort(),
-    [...new Set(expected)].sort(),
+    [...new Set(actual)].sort((a, b) => a.localeCompare(b)),
+    [...new Set(expected)].sort((a, b) => a.localeCompare(b)),
     "Every registered component specimen must be measured",
   );
   const regular = report.routes

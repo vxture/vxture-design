@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { releaseApiUrl } from "./api-url.mjs";
 import {
   assertDesignProtection,
   assertDesignReviewedSource,
@@ -18,17 +19,14 @@ assert.equal(
 assert.match(process.env.GITHUB_SHA ?? "", /^[a-f0-9]{40}$/);
 assert.ok(process.env.GH_TOKEN, "GitHub protection-read access required");
 async function get(path) {
-  const response = await fetch(
-    "https://api.github.com/repos/vxture/vxture-design" + path,
-    {
-      headers: {
-        authorization: "Bearer " + process.env.GH_TOKEN,
-        accept: "application/vnd.github+json",
-      },
-      redirect: "error",
-      signal: AbortSignal.timeout(15000),
+  const response = await fetch(releaseApiUrl(path), {
+    headers: {
+      authorization: "Bearer " + process.env.GH_TOKEN,
+      accept: "application/vnd.github+json",
     },
-  );
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
   assert.ok(
     response.ok,
     "Cannot verify DS publication protection: HTTP " + response.status,

@@ -8,6 +8,19 @@ const root = resolve(import.meta.dirname, "../.."),
   output = resolve(root, "output/release");
 const channel = process.env.DS_RELEASE_CHANNEL ?? "rc",
   selection = process.env.DS_RELEASE_PACKAGES ?? "all";
+// Use OS-owned tool paths, never resolve release commands through PATH.
+const git =
+  process.platform === "win32"
+    ? "C:/Program Files/Git/cmd/git.exe"
+    : "/usr/bin/git";
+const tar =
+  process.platform === "win32" ? "C:/Windows/System32/tar.exe" : "/usr/bin/tar";
+const npmCli = resolve(
+  dirname(process.execPath),
+  process.platform === "win32"
+    ? "node_modules/npm/bin/npm-cli.js"
+    : "../lib/node_modules/npm/bin/npm-cli.js",
+);
 const manifests = await Promise.all(
   PACKAGES.map((item) =>
     readFile(resolve(root, item.directory, "package.json"), "utf8").then(
@@ -16,12 +29,12 @@ const manifests = await Promise.all(
   ),
 );
 const selected = selectDesignRelease(manifests, channel, selection);
-const sourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
+const sourceSha = execFileSync(git, ["rev-parse", "HEAD"], {
   cwd: root,
   encoding: "utf8",
 }).trim();
 assert.equal(
-  execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
+  execFileSync(git, ["status", "--porcelain", "--untracked-files=normal"], {
     cwd: root,
     encoding: "utf8",
   }).trim(),
@@ -36,7 +49,7 @@ assert.equal(
 async function archive(file) {
   const path = resolve(output, file);
   assert.equal(dirname(await realpath(path)), await realpath(output));
-  const entries = execFileSync("tar", ["-tf", path], { encoding: "utf8" })
+  const entries = execFileSync(tar, ["-tf", path], { encoding: "utf8" })
     .split(/\r?\n/)
     .filter(Boolean);
   assert.ok(
@@ -53,7 +66,7 @@ async function archive(file) {
   return {
     bytes: await readFile(path),
     manifest: JSON.parse(
-      execFileSync("tar", ["-xOf", path, "package/package.json"], {
+      execFileSync(tar, ["-xOf", path, "package/package.json"], {
         encoding: "utf8",
       }),
     ),
@@ -85,8 +98,9 @@ if (process.argv.includes("--publish")) {
     let missing = false;
     try {
       execFileSync(
-        "npm",
+        process.execPath,
         [
+          npmCli,
           "view",
           item.name + "@" + item.version,
           "version",
@@ -109,8 +123,9 @@ if (process.argv.includes("--publish")) {
   }
   for (const item of record.artifacts)
     execFileSync(
-      "npm",
+      process.execPath,
       [
+        npmCli,
         "publish",
         resolve(output, item.file),
         "--ignore-scripts",
