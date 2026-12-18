@@ -64,7 +64,7 @@ export const INTENT_SLOTS = {
     "muted-active": 800,
     "muted-foreground": 300,
     border: 500,
-    text: 400,
+    text: 300,
   },
 };
 
@@ -162,11 +162,11 @@ export const STANDALONE_COLORS = [
   ["surface-inverse", "neutral-900", "neutral-100"],
   /* content */
   ["foreground", "neutral-900", "neutral-50"],
-  ["muted-foreground", "neutral-500", "neutral-300"],
+  ["muted-foreground", "neutral-600", "neutral-300"],
   ["content-tertiary", "neutral-400", "neutral-400"],
   ["content-disabled", "neutral-300", "neutral-600"],
   ["content-on-fill", "white", "white"],
-  ["link", "brand-600", "brand-400"],
+  ["link", "brand-600", "brand-300"],
   ["link-hover", "brand-700", "brand-300"],
   ["content-on-inverse", "neutral-50", "neutral-900"],
   /* stroke */

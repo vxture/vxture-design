@@ -66,7 +66,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
           "flex h-control-md w-full items-center justify-between gap-xs",
           "rounded-md border border-input px-sm py-2xs",
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body-lg md:text-body-md placeholder:text-muted-foreground",
+          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md placeholder:text-muted-foreground",
           interactive,
           invalid,
           expandable,

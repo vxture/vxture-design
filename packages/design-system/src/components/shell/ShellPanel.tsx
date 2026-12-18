@@ -574,6 +574,8 @@ export function ShellPanelSlots({
 /* ─────────────────────────── 范围触发器 ─────────────────────────── */
 
 export interface ShellScopeButtonProps {
+  /** Explicit legacy opt-in. Stable trigger width is the product-header default. */
+  expandOnInteraction?: boolean | undefined;
   icon?: IconName | undefined;
   label: ReactNode;
   /** 无障碍名/tooltip；label 是节点时必须给。 */
@@ -596,7 +598,7 @@ export const ShellScopeButton = React.forwardRef<
   HTMLButtonElement,
   Readonly<ShellScopeButtonProps>
 >(function ShellScopeButton(
-  { icon, label, ariaLabel, active = false, caret = true, onClick, ...rest },
+  { icon, label, ariaLabel, active = false, caret = true, expandOnInteraction = false, onClick, ...rest },
   ref,
 ) {
   const { className, ...passthrough } = rest as ShellScopeButtonProps & {
@@ -626,8 +628,9 @@ export const ShellScopeButton = React.forwardRef<
            症状是"设了宽度没生效"。
 
            过渡加在 max-width 上：宽度突变会把右边那几个图标一格一格弹开。 */
-        "transition-[max-width] duration-150 hover:w-80 hover:max-w-none",
-        active && "w-80 max-w-none bg-accent text-foreground",
+        expandOnInteraction && "transition-[max-width] duration-150 hover:w-80 hover:max-w-none",
+        expandOnInteraction && active && "w-80 max-w-none",
+        active && "bg-accent text-foreground",
         className,
       )}
       {...passthrough}

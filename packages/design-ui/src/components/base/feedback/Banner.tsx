@@ -60,7 +60,7 @@ function Banner({
       <div className="flex min-w-0 flex-1 flex-col gap-2xs">
         <span className="text-label-md">{title}</span>
         {description ? (
-          <span className="text-body-sm opacity-muted">{description}</span>
+          <span className="text-body-sm">{description}</span>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

@@ -53,7 +53,7 @@ export const NativeSelect = React.forwardRef<
           // pr-2xl 反倒白吃 8px 文字宽,把刚好放得下的值又挤出界(owner 2026-09-02 实测)。回 pr-xl。
           "flex h-control-md w-full min-w-0 appearance-none rounded-md border border-input pl-sm pr-xl py-2xs",
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body-lg md:text-body-md text-foreground",
+          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

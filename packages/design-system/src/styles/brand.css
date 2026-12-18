@@ -41,6 +41,22 @@
     text-decoration: none;
   }
 
+  .vx-brand-lockup:is(:hover, :focus, :focus-visible, :active, :visited) {
+    text-decoration: none;
+  }
+
+  .vx-brand-lockup[data-brand-appearance="product"] { gap: var(--space-xs); }
+  .vx-brand-lockup[data-brand-appearance="product"] .vx-brand-mark {
+    width: var(--spacing-icon-xl);
+    height: var(--spacing-icon-xl);
+  }
+  .vx-brand-lockup[data-brand-appearance="product"] .vx-brand-name {
+    font-size: var(--title-lg-font-size);
+    font-weight: var(--vx-font-weight-semibold);
+    line-height: var(--title-lg-line-height);
+    color: var(--foreground);
+  }
+
   /* 尺寸走**图标刻度**而非留白刻度。原取值 `--space-xl` 挂在密度轴上：默认
      密度 32px，紧凑密度直接掉到 16px——同一个品牌标识会因为用户的密度偏好
      变成两个大小，而 console 恰好默认 compact、opera 默认 default，两个门户

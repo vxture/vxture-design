@@ -89,7 +89,7 @@ export const InputGroupInput = React.forwardRef<
       data-slot="input-group-input"
       className={cn(
         "h-full w-full min-w-0 flex-1 bg-transparent px-sm outline-none",
-        "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
+        "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
         "disabled:cursor-not-allowed",
         className,
       )}

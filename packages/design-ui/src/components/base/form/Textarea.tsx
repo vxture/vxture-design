@@ -24,7 +24,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         className={cn(
           "flex field-sizing-content min-h-row-4xl w-full rounded-md border border-input px-sm py-xs",
           "bg-transparent shadow-raised dark:bg-input/30",
-          "text-body-lg md:text-body-md text-foreground placeholder:text-muted-foreground",
+          "text-body-lg max-md:[font-size:max(16px,var(--body-lg-font-size))] md:text-body-md text-foreground placeholder:text-muted-foreground",
           interactive,
           invalid,
           "disabled:cursor-not-allowed",

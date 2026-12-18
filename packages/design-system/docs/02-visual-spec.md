@@ -95,3 +95,31 @@
 | icon | 48         | 32         | 24                  | 20         | 16         |
 
 四档全开。DS 只定每档长什么样；放几个、放在哪属于信息结构，不在本规范内。
+
+## 登录后 Header 强制契约（2026-11-29）
+
+这是用户明确确认的完整Header分组，覆盖首页工作区、业务、管理、助手和可见的画布Header。旧稿将右侧工具单独编号G1–G4的描述已废止，不能继续作为实现依据。
+
+| 组 | 内容 | 组内间距 |
+| --- | --- | --- |
+| G1 | Launcher，外32px、图标24px | 8px |
+| G2 | Logo + Name + Tier | 8px |
+| G3 | 竖分隔线 `|` | 单一元素 |
+| G4 | Tenant button（租户/工作空间按钮） | 8px |
+| G5 | Menu（产品菜单） | 24px |
+| G6 | Search box（搜索框） | 8px |
+| G7 | AI button（助手入口） | 8px |
+| G8 | Action button group（操作按钮组） | **4px** |
+| G9 | Avatar（头像/账号菜单） | 8px |
+
+**组间严格16px；普通组内部8px；G8内部4px。** G5菜单容器左右padding各24px，菜单项之间gap为24px，字体14px、700字重；菜单项自身不重复增加水平padding。柔性剩余空间可以用于菜单与工具之间的伸展，不改变相邻固定组的间距定义。
+
+**这些业务页面均是登录后的页面。Header永远没有登录按钮或登录链接。** 登录、重新登录和会话恢复均由门禁页面或门禁恢复层负责；不能因为身份读取暂未完成、失败或无会话，就在Header插入登录。
+开发框架预览用隔离的展示身份显示租户和头像，该身份不发送令牌、不授予API权限，也不能用于生产鉴权。
+窄屏按优先级收起文字/菜单，搜索可用图标展开；必要时换行，不把16/8/4px压小。公开页/门禁采用公开Header变体，也不得在Header增加登录入口，登录动作位于正文门禁。
+
+实现：`product-chrome.tsx`、`canvas-workspace.tsx`、`session-control.tsx`；模板Header以`data-header-group="1"`至`"9"`标识。设计主组件：Figma `2dlR42seWXdkTOrbqOJqNj` / `13:79`。机器契约见`48-product-header.contract.json`（模板仓路径为`docs/30-design/`）。
+
+G2 补充：Logo 为32×32px；登录后产品名称参照CoSpace，为18px/24px、600字重、foreground颜色；品牌链接在默认、悬停、聚焦、已访问状态均无下划线。G2包含档位标签，使用DS StatusBadge xs：FREE / STARTER / PRO / BIZ / ENT；值来自当前工作空间C2授权，未知时隐藏，不推断为FREE。公开首页保留自身Header内容和公开品牌排版；各页面菜单和工具不因共享部件而被替换。G4按钮只显示组织简称，不拼接工作空间；平台目前仅提供active_org_name时使用该展示名，不自行截字生成简称。面板复用DS ShellPanelContent/Header/Section/Row，仅适配宽度；按钮悬停与展开不增宽，不推动相邻组。
+
+G5菜单修订（2026-11-29）：容器左右padding各24px，内部gap24px，菜单文字14px、700字重。此条覆盖此前G5内部8px及容器padding为0的规定；组间16px不变，各页面保留自己的菜单内容。

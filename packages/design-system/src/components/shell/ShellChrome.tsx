@@ -81,6 +81,8 @@ export interface ShellIconButtonProps {
 }
 
 export interface ShellBrandProps {
+  /** Product header identity: fixed 32px mark and 18px/600 name. */
+  appearance?: "default" | "product";
   href?: string | undefined;
   logoSrc?: string | undefined;
   logoAlt?: string | undefined;
@@ -176,7 +178,7 @@ export interface ShellUserStatusTag {
 
 export interface ShellUserMenuUser {
   displayName: string;
-  uniqueLine?: string | undefined;
+  uniqueLine?: React.ReactNode | undefined;
   avatarSrc?: string | undefined;
   avatarAlt?: string | undefined;
   avatarFallback?: string | undefined;
@@ -336,6 +338,7 @@ export function LocaleSelectPanel({
 }
 
 export function ShellBrand({
+  appearance = "default",
   href = "/",
   logoSrc,
   logoAlt = "",
@@ -349,6 +352,7 @@ export function ShellBrand({
   return (
     <a
       href={href}
+      data-brand-appearance={appearance}
       // §7 品牌标识组合类：仍在册的 DS 基线（brand.css），非遗留类。
       className={cn("vx-brand-lockup", className)}
       aria-label={typeof label === "string" ? label : undefined}
@@ -360,8 +364,8 @@ export function ShellBrand({
           aria-hidden={logoAlt ? undefined : true}
           // 与 .vx-brand-mark 的 --spacing-icon-lg 同值。属性只用于预留版位
           // 防抖动，实际尺寸由 CSS 决定；两处不同步会在图片加载前跳一下。
-          width={24}
-          height={24}
+          width={appearance === "product" ? 32 : 24}
+          height={appearance === "product" ? 32 : 24}
           className={cn("vx-brand-mark", logoClassName)}
           draggable={false}
         />
@@ -779,7 +783,7 @@ export function ShellUserMenu({
           size="icon-md"
           aria-label={openLabel}
           title={openLabel}
-          className={cn("relative rounded-full", triggerClassName)}
+          className={cn("relative size-icon-xl border-0 p-0 rounded-full", triggerClassName)}
         >
           <ShellUserAvatar user={user} />
           {online ? (
@@ -1038,7 +1042,7 @@ function ShellUserAvatar({ user }: { user: ShellUserMenuUser }) {
       >
         {/* 显式档位：触发器套在 Button 里，inlineIcon 配方会把不带 size-*
             的 svg 压到 16px，剪影必须自带尺寸类才不被截胖改瘦。 */}
-        <AvatarSilhouette className="size-icon-md" />
+        <AvatarSilhouette className="size-icon-xl" />
       </AvatarFallback>
     </Avatar>
   );
