@@ -2,7 +2,7 @@
 
 - [Inline metric explanations](../packages/design-system/docs/08-inline-metric-explanations.md): per-item hints on compact header statistics.
 
-适用版本：**DS 18.0.0-rc.0** ｜ 更新：2026-11-10
+适用版本：**DS 18.0.0** ｜ 更新：2026-11-10
 
 这份文档只回答一个问题：**一个具体的疑问，该去哪儿找答案。**
 

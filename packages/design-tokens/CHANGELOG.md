@@ -1,5 +1,9 @@
 # @vxture/design-tokens — 更新日志
 
+## 6.1.0 — stable candidate
+
+Includes the table inset token and semantic contrast adjustments from the RC. Registry publication is pending.
+
 ## 6.1.0-rc.0 - 2026-12-16 (unpublished review candidate)
 
 - Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.

@@ -1,5 +1,9 @@
 # @vxture/design-ui — 更新日志
 
+## 15.0.0 — stable candidate
+
+Packages the Base UI migration and component contract described below for the stable DS cohort. Registry publication is pending.
+
 ## 15.0.0-rc.0 - 2026-12-16 (unpublished review candidate)
 
 - Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.
