@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.0.0 — stable candidate
+
+Uses the Base UI migration and consumer API described below, with exact stable peer package versions within the DS cohort. Registry publication is pending.
+
 ## 18.0.0-rc.0 - 2026-12-16 (unpublished review candidate)
 
 - Assign the existing unreleased changes to an immutable RC version. This working-tree change is not a registry release or approval.
