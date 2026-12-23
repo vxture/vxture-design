@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.0.1
+
+- Derive the narrow page width from the DS page XL token at 1280px. The outer width adds the current responsive gutters.
+
 ## 18.0.0 — stable candidate
 
 Uses the Base UI migration and consumer API described below, with exact stable peer package versions within the DS cohort. Registry publication is pending.
