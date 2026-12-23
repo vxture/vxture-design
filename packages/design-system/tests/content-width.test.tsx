@@ -34,8 +34,11 @@ it("fixed page headings share the content width while the body alone owns vertic
   expect(regions[0]).not.toHaveAttribute("data-safe-bottom");
   expect(regions[1]).toHaveAttribute("data-safe-bottom", "true");
   const widths = view.container.querySelectorAll("[data-content-width]");
-  expect(widths[0]).toHaveStyle({ maxWidth: "1200px" });
-  expect(widths[1]).toHaveStyle({ maxWidth: "1200px" });
+  expect(widths[0]).toHaveStyle({ maxWidth: "1280px" });
+  expect(widths[1]).toHaveStyle({ maxWidth: "1280px" });
+  expect(regions[1]).toHaveStyle({
+    maxWidth: "calc(1280px + 2 * var(--vx-content-page-gutter))",
+  });
   expect((regions[0] as HTMLElement).style.paddingInline).toBe(
     (regions[1] as HTMLElement).style.paddingInline,
   );

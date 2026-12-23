@@ -7,7 +7,7 @@
 
 发布工作流使用独立的仓库secret `DS_RELEASE_AUDIT_TOKEN`只做核验。由owner创建仅限`vxture/vxture-design`的fine-grained只读凭证：Administration、Actions、Contents、Pull requests均Read，Metadata默认Read。不要授予Packages write、Contents write、Administration write或其他仓访问。通过仓库Settings → Secrets and variables → Actions配置，不在聊天或源码中传递凭证。实际发包继续只用审批后job的GITHUB_TOKEN packages:write，两种用途分离。凭证不存在或API拒绝时必须失败，禁止跳过保护检查或回落为本机owner凭证。
 
-适用版本：**DS 18.0.0**（当前manifest基线，本工作树是未发布major候选）。
+适用版本：**DS 18.0.1**（当前manifest基线，本工作树是未发布major候选）。
 
 2026-12-16，owner批准RP01–RP04。上游依据：平台 `product_260` §12，RC工程验收与稳定模板验收分开，但保留两通道独立审查、当前CI和发布环境审批。
 

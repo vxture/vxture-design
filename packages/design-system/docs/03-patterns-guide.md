@@ -4,7 +4,7 @@
 
 运营等需谨慎识别的独立入口可选择局部warning配方：框体挂 `vx-entry-frame`、引导文字挂 `vx-entry-eyebrow`，均声明 `data-tone="warning"`。DS提供细边/局部暖光和语义文字颜色/加粗，不改变布局、整页背景、primary或按钮。Header归属标识复用 `StatusBadge tone="warning" icon={false}`。默认用户页不选此配方；不得通过根节点覆盖primary把整页染色，也不在内容卡内重复放归属标签。颜色跟随深浅主题，四项个人偏好仍由User Panel统一控制。
 
-适用版本：**DS 18.0.0** ｜ 更新：2026-11-10
+适用版本：**DS 18.0.1** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -232,7 +232,7 @@ Use `ViewModeSwitch` from `@vxture/design-system` for list/card presentation. DS
 
 ### DS-owned content width
 
-Wrap the application in `ContentWidthProvider`. Enable `ShellPreferencePanel showContentWidth` and put `ContentWidthContainer gutter="page"` once inside each center region, leaving sidebars outside. Limits describe usable content: narrow 1200px, default 1440px, wide 1920px. The optional page gutter uses `ShellContentRegion` outside the capped container, so safety insets never subtract from its maximum width. Pages and ViewLayout add no outer padding or margins on any side. Containers shrink to the available center region after its gutters. The default `gutter="none"` preserves inset-free embedding. The provider supports controlled values or session-local state; applications own persistence, hydration and cross-tab synchronization.
+Wrap the application in `ContentWidthProvider`. Enable `ShellPreferencePanel showContentWidth` and put `ContentWidthContainer gutter="page"` once inside each center region, leaving sidebars outside. The usable content limits are narrow 1280px, default 1440px and wide 1920px. The narrow preset takes its width from the page token `--container-page-xl`. `ShellContentRegion` adds two responsive gutters outside the usable width. At 48px per side the narrow outer width is 1376px and the default outer width is 1536px. Pages and ViewLayout add no outer padding or margins on any side. Containers shrink to the available center region after its gutters. The default `gutter="none"` preserves inset-free embedding. The provider supports controlled values or session-local state. Applications own persistence, hydration and cross-tab synchronization.
 
 Products normally need no width state. Optional provider `limits` and `defaultValue` customize the defaults. Controlled provider `value` wins over session-local state and reports through `onValueChange` without writing storage. Explicit preference-panel `contentWidth`/`onContentWidthChange` override provider wiring. Container `style` is the final product override. Hosts own persistence; do not copy container geometry into applications.
 
