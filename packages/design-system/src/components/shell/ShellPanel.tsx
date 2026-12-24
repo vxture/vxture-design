@@ -46,6 +46,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
   cn,
+  useBreakpoint,
 } from "@vxture/design-ui";
 import { IdentityCopy } from "./IdentityInfo";
 import { panel } from "@vxture/design-ui/styles";
@@ -998,9 +999,13 @@ export interface ShellScopeGroup {
   options: ReadonlyArray<ShellScopeOption>;
 }
 
-export interface ShellScopePanelProps {
+export interface ShellScopePanelProps extends ShellPanelControl {
   /** Omit for inline presentation; provide a ref-forwarding trigger for the standard popover. */
   trigger?: React.ReactElement;
+  /** An entry inside another panel opens beside the row, or beneath it below the DS large breakpoint. */
+  placement?: "adjacent";
+  /** Visible status content while there are no scope groups to render. */
+  emptyContent?: ReactNode;
   groups: ReadonlyArray<ShellScopeGroup>;
   /**
    * 当前所在项的 key。**跨组唯一**——人一次只在一个范围里，所以选中态由这一个
@@ -1037,23 +1042,35 @@ export interface ShellScopePanelProps {
  */
 export function ShellScopePanel({
   trigger,
+  placement,
+  open: controlledOpen,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: Readonly<ShellScopePanelProps>) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useShellPanelControl({
+    open: controlledOpen,
+    defaultOpen,
+    onOpenChange,
+  });
+  const { isLg } = useBreakpoint();
+  const adjacent = placement === "adjacent";
   if (!trigger) return <ScopePanelBody {...props} />;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
       <ShellPanelContent
         aria-label={props.ariaLabel}
-        side="right"
-        align="start"
+        side={adjacent && !isLg ? "bottom" : "right"}
+        align={adjacent ? "end" : "start"}
         sideOffset={8}
         collisionPadding={8}
+        onClick={adjacent ? (event) => event.stopPropagation() : undefined}
       >
         <ScopePanelBody
           {...props}
           onSelect={(key) => {
+            if (key === props.value) return;
             props.onSelect?.(key);
             setOpen(false);
           }}
@@ -1070,7 +1087,9 @@ function ScopePanelBody({
   onSelect,
   ariaLabel,
   className,
+  emptyContent,
 }: Readonly<ShellScopePanelProps>) {
+  if (!groups.length && emptyContent !== undefined) return <>{emptyContent}</>;
   return (
     <RadioGroup
       value={value}
@@ -1131,10 +1150,7 @@ function ScopePanelBody({
                       disabled={option.disabled ?? false}
                       className={cn(
                         /*
-                         * 统一行高：有没有副行都占同一档（control-2xl，默认
-                         * 密度 48px）。按内容撑高时，同一组里单行项与双行项
-                         * 忽高忽低。min-h 而非 h：大字号 + 紧凑密度下双行放不
-                         * 进时让它撑开，而不是截掉一行字。
+                         * 共用 DS control-lg 最小高度，双行能随字号和密度撑高。
                          */
                         "aspect-auto border-transparent rounded-md shadow-none h-auto min-h-control-lg w-full justify-start gap-xs px-sm py-2xs text-left",
                         /*

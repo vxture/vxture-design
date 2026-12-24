@@ -1282,6 +1282,28 @@ it("the same ShellScopePanel owns optional trigger presentation and closes after
   ).not.toBeInTheDocument();
 });
 
+it("the adjacent picker can be controlled and shows a status when groups are absent", async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  const picker = {
+    trigger: <button>Switch scope</button>,
+    ariaLabel: "Scope picker",
+    placement: "adjacent",
+    groups: [],
+    emptyContent: <p role="status">Loading workspaces</p>,
+    onOpenChange,
+  } as const;
+  const { rerender } = render(<ShellScopePanel {...picker} open={false} />);
+  await user.click(screen.getByRole("button", { name: "Switch scope" }));
+  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(screen.queryByRole("dialog", { name: "Scope picker" })).toBeNull();
+  rerender(<ShellScopePanel {...picker} open />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading workspaces");
+  expect(screen.queryByRole("radiogroup")).toBeNull();
+  await user.keyboard("{Escape}");
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+});
+
 it("account marker capacity is bounded, missing items keep stable placeholders", () => {
   const { container, rerender } = render(
     <ShellPanelSlots
