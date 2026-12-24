@@ -104,7 +104,7 @@ export interface ShellBrandIdentityProps {
   readonly recipe?: ShellBrandRecipe;
 }
 
-/** One platform/product lockup. Semantic public/application recipes own typography; no arbitrary size overrides. */
+/** One platform/product lockup. Public and application placements share the same DS wordmark. */
 export function ShellBrandIdentity({
   product,
   recipe = "application",
