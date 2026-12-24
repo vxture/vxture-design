@@ -1002,7 +1002,7 @@ export interface ShellScopeGroup {
 export interface ShellScopePanelProps extends ShellPanelControl {
   /** Omit for inline presentation; provide a ref-forwarding trigger for the standard popover. */
   trigger?: React.ReactElement;
-  /** An entry inside another panel opens beside the row, or beneath it below the DS large breakpoint. */
+  /** An entry inside another panel opens beside that panel, or beneath it below the DS large breakpoint. */
   placement?: "adjacent";
   /** Visible status content while there are no scope groups to render. */
   emptyContent?: ReactNode;
@@ -1055,14 +1055,22 @@ export function ShellScopePanel({
   });
   const { isLg } = useBreakpoint();
   const adjacent = placement === "adjacent";
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const adjacentAnchor = React.useCallback(
+    () =>
+      triggerRef.current?.closest('[data-slot="popover-content"]') ??
+      triggerRef.current,
+    [],
+  );
   if (!trigger) return <ScopePanelBody {...props} />;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={trigger} />
+      <PopoverTrigger render={trigger} ref={triggerRef} />
       <ShellPanelContent
         aria-label={props.ariaLabel}
+        anchor={adjacent ? adjacentAnchor : undefined}
         side={adjacent && !isLg ? "bottom" : "right"}
-        align={adjacent ? "end" : "start"}
+        align="start"
         sideOffset={8}
         collisionPadding={8}
         onClick={adjacent ? (event) => event.stopPropagation() : undefined}

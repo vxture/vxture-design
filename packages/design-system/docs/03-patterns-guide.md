@@ -4,7 +4,7 @@
 
 运营等需谨慎识别的独立入口可选择局部warning配方：框体挂 `vx-entry-frame`、引导文字挂 `vx-entry-eyebrow`，均声明 `data-tone="warning"`。DS提供细边/局部暖光和语义文字颜色/加粗，不改变布局、整页背景、primary或按钮。Header归属标识复用 `StatusBadge tone="warning" icon={false}`。默认用户页不选此配方；不得通过根节点覆盖primary把整页染色，也不在内容卡内重复放归属标签。颜色跟随深浅主题，四项个人偏好仍由User Panel统一控制。
 
-适用版本：**DS 18.0.1** ｜ 更新：2026-11-10
+适用版本：**DS 18.0.2** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -300,6 +300,6 @@ SectionHeader/ViewHeader有描述时右侧操作区对齐整组内容底部，�
 
 租户/用户切换统一使用唯一公共组件ShellScopePanel：trigger省略时原位展示，传入触发器时由组件内部使用标准ShellPanelContent承载同一个面板体。禁止在应用或门户另建ScopePickerPopover/宽版Dialog。类型标记、选项副行、分组和选中样式由相同数据契约驱动；预览所有入口与标准展示共用PREVIEW_SCOPE_GROUPS，不复制数据生成另一套效果。
 
-主面板内的切换入口使用 `placement="adjacent"`。选择器在 DS 大屏断点及以上优先靠入口右侧对齐，较窄时移到下方，并交给浮层处理碰撞和滚动。通过 `open` 与 `onOpenChange` 可与宿主的面板状态协调。暂无分组时由 `emptyContent` 提供加载、空结果或错误状态。租户面板和用户面板的同类入口都使用 `ShellPanelRow`，双行开启后由组件的文字行高和 `py-xs` 留白决定高度。
+`placement="adjacent"` 适用于标准面板内的独立切换入口：选择面板以主面板外缘为锚，DS 大断点及以上置于右侧，窄屏优先置于下方，打开时保留主面板，继续由 Base UI 处理视口碰撞。载入、失败和空列表由调用方通过 `emptyContent` 提供。
 
 `ShellScopeButton`提供完整与紧凑两种入口外观。`appearance="compact"`保留宿主传入的可选图标和名称，宿主应传入适合入口宽度的简称；组件隐藏上下文副行与下拉角标，并继续提供无障碍名称及标准焦点态。它只负责触发器外观，不读取范围、用户、权限或路由。业务侧决定入口位置、简称和面板组合。`ShellResourceMenu`通过`trigger.appearance="compact"`展示相同简称入口，点击仍打开完整资源面板，面板内容不因入口外观改变。需要范围选择器时仍复用`ShellScopePanel`。Website实际接线由业务侧实施，DS不自动注入租户信息。
