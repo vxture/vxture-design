@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.0.3
+
+- Standardize the public and application product wordmarks at the DS 2xl size (24px), bold weight and tight tracking.
+
 ## 18.0.1
 
 - Derive the narrow page width from the DS page XL token at 1280px. The outer width adds the current responsive gutters.
