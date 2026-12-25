@@ -4,7 +4,7 @@
 
 运营等需谨慎识别的独立入口可选择局部warning配方：框体挂 `vx-entry-frame`、引导文字挂 `vx-entry-eyebrow`，均声明 `data-tone="warning"`。DS提供细边/局部暖光和语义文字颜色/加粗，不改变布局、整页背景、primary或按钮。Header归属标识复用 `StatusBadge tone="warning" icon={false}`。默认用户页不选此配方；不得通过根节点覆盖primary把整页染色，也不在内容卡内重复放归属标签。颜色跟随深浅主题，四项个人偏好仍由User Panel统一控制。
 
-适用版本：**DS 18.0.3** ｜ 更新：2026-11-10
+适用版本：**DS 18.0.4** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
