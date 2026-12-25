@@ -29,7 +29,7 @@ try {
       ...document.querySelectorAll('[data-slot="account-marker"] img'),
     ];
     return (
-      badges.length === 5 &&
+      badges.length === 1 &&
       badges.every((image) => image.complete && image.naturalWidth > 0)
     );
   });
@@ -280,6 +280,7 @@ try {
               rowChildren: e.parentElement.children.length,
               rect: rect(e),
               scroll: e.scrollWidth,
+              gap: parseFloat(getComputedStyle(e).columnGap),
               items: [...e.children].map(rect),
               padding: parseFloat(getComputedStyle(e).paddingLeft),
               images: [...e.querySelectorAll("img")].map((image) => ({
@@ -458,26 +459,27 @@ try {
             1,
             "Badges own the complete row, without a leading icon or spacer",
           );
-          assert.ok(slots.rowPadding > 0);
+          const left = slots.items[0].x - slots.row.x;
+          const right = slots.row.right - slots.items.at(-1).right;
           assert.ok(
-            Math.abs(slots.rect.x - slots.row.x - slots.rowPadding) < 0.2 &&
-              Math.abs(slots.row.right - slots.rect.right - slots.rowPadding) <
-                0.2,
-            "Badge row uses the shared symmetric content inset",
+            Math.abs(left - right) < 0.2 &&
+              left >= slots.rowPadding + slots.padding - 0.2,
+            "Badge group is centered with a symmetric content inset",
           );
           const gaps = slots.items
             .slice(1)
             .map((item, index) => item.x - slots.items[index].right);
           assert.ok(
-            gaps.length > 0 && Math.max(...gaps) - Math.min(...gaps) < 0.2,
-            "Account badges distribute evenly",
+            gaps.length > 0 &&
+              gaps.every((gap) => Math.abs(gap - slots.gap) < 0.2),
+            "Account badges use the shared compact gap",
           );
           assert.ok(
             Math.abs(slots.items[0].x - slots.rect.x - slots.padding) < 0.2 &&
               Math.abs(
                 slots.rect.right - slots.items.at(-1).right - slots.padding,
               ) < 0.2,
-            "Badge group has equal side padding and justified ends",
+            "Badge group keeps its symmetric inner padding",
           );
           assert.equal(slots.count, 5);
           assert.ok(slots.scroll <= slots.rect.w + 1);
@@ -486,7 +488,7 @@ try {
             0,
             "Badge artwork is an image, never an inset DS icon",
           );
-          assert.equal(slots.images.length, 5);
+          assert.equal(slots.images.length, 1);
           for (const image of slots.images) {
             assert.ok(image.loaded);
             assert.equal(image.frame.w, 32);

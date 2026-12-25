@@ -963,15 +963,14 @@ describe("ShellScopePanel · 两级范围切换", () => {
   });
 
   /**
-   * **只有当前所在项突出显示，其余一律浅灰底**——不分是不是当前租户下的
-   * （owner 2026-09-25）。刻意选组内第二项：同组的第一项与另一组的项都要是灰的。
+   * 当前工作区使用品牌淡底，其他工作区保留普通动作样式。
    */
-  it("只有选中项走 accent，其余（含同组与别组）都是浅灰底", () => {
+  it("只有当前工作区采用品牌淡底和品牌文字", () => {
     render1("w2");
     for (const el of screen.getAllByRole("radio")) {
       const selected = el.getAttribute("aria-checked") === "true";
-      expect(hasClass(el, "bg-accent")).toBe(selected);
-      expect(hasClass(el, "bg-muted")).toBe(!selected);
+      expect(hasClass(el, "bg-primary-muted")).toBe(selected);
+      expect(hasClass(el, "text-primary-muted-foreground")).toBe(selected);
     }
   });
 
@@ -1005,6 +1004,14 @@ describe("ShellScopePanel · 两级范围切换", () => {
    * pl-md + px-sm + 16 + gap-xs，默认密度下两边都是 50px。任一项被改，
    * 对齐就静默失效——所以把参与算术的每一项都钉住。
    */
+  it("scope panel can keep long titles visible", () => {
+    render(<ShellPanelHeader title="如影智能科技有限公司" titleWrap />);
+    expect(screen.getByText("如影智能科技有限公司")).toHaveClass(
+      "whitespace-normal",
+      "break-words",
+    );
+  });
+
   it("项图标 16px、图标与文字间距 gap-xs、项容器缩进 pl-md", () => {
     render1("w1");
     const item = screen.getAllByRole("radio")[0]!;

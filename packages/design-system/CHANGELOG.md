@@ -1,5 +1,11 @@
 # @vxture/design-system — 更新日志
 
+## 18.0.4
+
+- Adopt the shared heading icon alignment from design-ui 15.0.1.
+- Align full scope labels, adjacent scope picker positioning and active styles, and compact account badge spacing.
+- Keep tenant/resource panel titles fully visible when the host requests title wrapping.
+
 ## 18.0.3
 
 - Standardize the public and application product wordmarks at the DS 2xl size (24px), bold weight and tight tracking.

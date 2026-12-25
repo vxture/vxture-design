@@ -35,7 +35,7 @@ export function HeaderContent({
       <div
         data-slot="header-content"
         className={cn(
-          "flex min-w-0 flex-[1_1_16rem] items-start",
+          "flex min-w-0 flex-[1_1_16rem] items-center",
           leadClassName,
         )}
       >
@@ -114,7 +114,7 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
           icon={
             icon ? (
               <span
-                className="mt-2xs shrink-0 text-primary-text"
+                className="flex shrink-0 text-primary-text"
                 aria-hidden="true"
               >
                 <Icon

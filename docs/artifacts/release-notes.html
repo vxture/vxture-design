@@ -223,11 +223,11 @@ td.mono, td .mono { font-family: var(--vx-font-mono); }
 <div class="tw"><table>
 <thead><tr><th>包</th><th>版本</th><th>这次动了吗</th></tr></thead>
 <tbody>
-<tr><td class="mono">@vxture/design-system</td><td class="mono">18.0.3</td><td><span class="tag">patch</span> 公共与应用顶栏统一品牌字标</td></tr>
-<tr><td class="mono">@vxture/design-ui</td><td class="mono">15.0.0</td><td>沿用当前版本</td></tr>
+<tr><td class="mono">@vxture/design-system</td><td class="mono">18.0.4</td><td><span class="tag">patch</span> 对齐范围入口、切换面板与徽章槽位</td></tr>
+<tr><td class="mono">@vxture/design-ui</td><td class="mono">15.0.1</td><td><span class="tag">patch</span> 对齐各级标题的图标</td></tr>
 <tr><td class="mono">@vxture/design-tokens</td><td class="mono">6.1.0</td><td>沿用当前版本</td></tr>
 </tbody></table></div>
-<div class="note"><strong>应用只安装伞包。</strong>稳定版经审批发布并核验后，精确安装 design-system 18.0.1 会解析到 design-ui 15.0.0 与 design-tokens 6.1.0。</div></section>
+<div class="note"><strong>应用只安装伞包。</strong>稳定版经审批发布并核验后，精确安装 design-system 18.0.1 会解析到 design-ui 15.0.1 与 design-tokens 6.1.0。</div></section>
 
 <section id="foundation17"><h2><span class="num">01a</span>DS17 · 基础组件与默认档</h2><div class="rule"></div><p>design-tokens6 / design-ui14 / design-system17。常规组件使用default，基础sm/default/lg，xs/xl按需；普通单行24/28/32/40/48px，尺寸与密度、字号独立。md和icon-md保留兼容。</p><p>迁移：Badge旧sm20改default20，旧md24改lg24；Textarea选择sm/default/lg，最小高度64/80/96；Icon省略尺寸改16px，显式md仍20px。文字偏好沿各族实际档位移动，仅到真实边界保底。InputGroup、Combobox、SegmentedControl、Tabs、Toggle默认32px，偏好分段保持32px专用变体。请执行应用实际浏览器与交互回归，不用局部CSS覆盖掩盖差异。</p></section><section id="breaking14"><h2><span class="num">02a</span>必须改的：标题阶梯重排——level 即 h，页头改用页头文本<span class="h2-meta">design-ui 11.0.0 / 伞包 16.0.0 · major</span></h2><div class="rule"></div>
 <div class="note danger" style="font-size:1rem">原四档里 level 4 用的 <span class="mono">label-md</span> 与 level 3 的 <span class="mono">title-sm</span> 取值完全相同，三、四级看上去一样；level 与 h 也错位（owner 2026-09-26）。现在 <strong>level 的数字就是 h 的数字</strong>：level 1 是页头 <span class="mono">ViewHeader</span>（改用 <span class="mono">heading-3</span>），<span class="mono">SectionHeader</span> 只有 level 2 / 3 / 4。<strong>每一级都带虚线下边框，可关。</strong></div>
@@ -541,7 +541,7 @@ It was passed a child from AccountDetailPage.
 
 
 
-  <div class="foot">Vxture Design System · 发版说明 · DS 18.0.3 · design-tokens 6.1.0 / design-ui 15.0.0 / design-system 18.0.3 · 2026-12-02</div>
+  <div class="foot">Vxture Design System · 发版说明 · DS 18.0.4 · design-tokens 6.1.0 / design-ui 15.0.1 / design-system 18.0.4 · 2026-12-02</div>
 </main>
 </div>
 <button class="theme-btn" id="themeBtn" type="button">主题</button>

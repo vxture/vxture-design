@@ -215,6 +215,8 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       '[data-slot="header-content"] > [aria-hidden="true"]',
     ) as HTMLElement;
     expect(wrap.querySelector("svg")).not.toBeNull();
+    expect(wrap).not.toHaveClass("mt-2xs");
+    expect(wrap.parentElement).toHaveClass("items-center");
     expect(wrap).toHaveAttribute("aria-hidden", "true");
   });
 });
@@ -491,6 +493,8 @@ describe("ViewHeader · 页面级标题", () => {
     );
     const wrap = container.querySelector('[aria-hidden="true"]') as HTMLElement;
     expect(wrap.querySelector("svg")).not.toBeNull();
+    expect(wrap).not.toHaveClass("mt-2xs");
+    expect(wrap.parentElement).toHaveClass("items-center");
   });
 });
 

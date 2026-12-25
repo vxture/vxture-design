@@ -291,6 +291,8 @@ export interface ShellPanelHeaderProps {
   title: ReactNode;
   /** 标题右侧的贴标（认证状态之类），由调用方直接给节点——DS 不判断"什么算已认证"。 */
   titleAside?: ReactNode | undefined;
+  /** Keep the identity title fully visible in a scope/resource panel. */
+  titleWrap?: boolean | undefined;
   /**
    * 标题下的若干 meta 行。每行可带自己的前置图标；行内容是节点，产品侧爱放
    * 什么放什么。传空数组或不传则没有 meta 区。
@@ -317,6 +319,7 @@ export function ShellPanelHeader({
   compact = false,
   title,
   titleAside,
+  titleWrap = false,
   tone = "default",
   metaRows = [],
   className,
@@ -385,6 +388,7 @@ export function ShellPanelHeader({
         name={title}
         nameAside={titleAside}
         tone={tone}
+        titleWrap={titleWrap}
         secondary={
           metaRows.length ? (
             <>
@@ -865,8 +869,7 @@ export interface ShellPanelSlotsProps {
 }
 
 /**
- * 一排满铺图片徽章：固定数量的位置，已获得的保留原图、未获得的弱化。DS 只认识
- * "槽位有没有点亮"，不认识槽位代表什么（等级、角色、成就都行）。
+ * 图片徽章居中排列。每个位置由调用者提供一种徽章的当前状态；空位保留。
  */
 export function ShellPanelSlots({
   label,
@@ -888,7 +891,7 @@ export function ShellPanelSlots({
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="flex min-w-0 flex-1 items-center justify-between px-2xs"
+        className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-2xs px-sm"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -1002,7 +1005,7 @@ export interface ShellScopeGroup {
 export interface ShellScopePanelProps extends ShellPanelControl {
   /** Omit for inline presentation; provide a ref-forwarding trigger for the standard popover. */
   trigger?: React.ReactElement;
-  /** An entry inside another panel opens beside that panel, or beneath it below the DS large breakpoint. */
+  /** Align to the entry bottom beside its parent, or open beneath the parent below the DS large breakpoint. */
   placement?: "adjacent";
   /** Visible status content while there are no scope groups to render. */
   emptyContent?: ReactNode;
@@ -1068,9 +1071,9 @@ export function ShellScopePanel({
       <PopoverTrigger render={trigger} ref={triggerRef} />
       <ShellPanelContent
         aria-label={props.ariaLabel}
-        anchor={adjacent ? adjacentAnchor : undefined}
+        anchor={adjacent && !isLg ? adjacentAnchor : undefined}
         side={adjacent && !isLg ? "bottom" : "right"}
-        align="start"
+        align={adjacent && isLg ? "end" : "start"}
         sideOffset={8}
         collisionPadding={8}
         onClick={adjacent ? (event) => event.stopPropagation() : undefined}
@@ -1127,6 +1130,7 @@ function ScopePanelBody({
                 lead={group.logoSrc ? "logo" : "icon"}
                 {...(group.logoSrc ? { avatarSrc: group.logoSrc } : {})}
                 compact
+                titleWrap
                 {...(group.icon ? { icon: group.icon } : {})}
                 title={group.title}
                 {...(group.titleAside ? { titleAside: group.titleAside } : {})}
@@ -1162,16 +1166,12 @@ function ScopePanelBody({
                          */
                         "aspect-auto border-transparent rounded-md shadow-none h-auto min-h-control-lg w-full justify-start gap-xs px-sm py-2xs text-left",
                         /*
-                         * 只有当前所在项突出显示，其余一律浅灰底（owner
-                         * 2026-09-25）——不分是不是当前租户下的。
-                         *
-                         * 选中走 accent 而不是 secondary：与 ShellScopeButton
-                         * 展开态同一个底色，点开前点开后是同一件事的两头。
-                         * hover 也钉住，否则划过选中项时它会先变灰再变回来。
+                         * 当前工作区采用品牌淡底，与打开切换面板的入口同色。
+                         * 其他工作区保留普通动作的背景和悬停态。
                          */
                         selected
-                          ? "bg-accent text-foreground hover:bg-accent"
-                          : "bg-muted text-muted-foreground",
+                          ? "bg-primary-muted text-primary-muted-foreground hover:bg-primary-muted-hover"
+                          : "text-foreground hover:bg-accent",
                       )}
                     >
                       {option.icon ? (
@@ -1182,18 +1182,11 @@ function ScopePanelBody({
                         />
                       ) : null}
                       <span className="flex min-w-0 flex-1 flex-col items-start gap-0">
-                        <span className="w-full truncate text-label-lg">
+                        <span className="w-full whitespace-normal break-words text-label-lg">
                           {option.label}
                         </span>
                         {option.description ? (
-                          <span
-                            className={cn(
-                              "w-full truncate text-body-small",
-                              selected
-                                ? "text-primary-muted-foreground"
-                                : "text-muted-foreground",
-                            )}
-                          >
+                          <span className="w-full truncate text-body-small text-muted-foreground">
                             {option.description}
                           </span>
                         ) : null}
@@ -1202,7 +1195,7 @@ function ScopePanelBody({
                         <Icon
                           name="check-circle"
                           size="md"
-                          className="shrink-0"
+                          className="shrink-0 text-muted-foreground"
                         />
                       ) : null}
                     </RadioGroupItem>
@@ -1223,7 +1216,7 @@ export interface ShellScopeButtonProps {
   logoSrc?: string | undefined;
   icon?: IconName | undefined;
   label: ReactNode;
-  /** Optional secondary context, shown with equal size and quieter tone. */
+  /** Optional secondary context, shown after a slash in body-small and a muted tone. */
   contextLabel?: ReactNode;
   /** 无障碍名/tooltip；label 是节点时必须给。 */
   ariaLabel: string;
@@ -1279,12 +1272,10 @@ export const ShellScopeButton = React.forwardRef<
       aria-expanded={active}
       onClick={onClick}
       className={cn(
-        // media-3xl = 192px。名称过长时截断，但要留得下一个可读的名字——
-        // media 刻度前几档是**图标级**尺寸（xs=32px），拿来当宽度上限会把
-        // 整个按钮压成只剩图标。
+        // The full trigger follows the intrinsic width of the supplied scope names.
         appearance === "compact"
           ? "h-icon-xl min-w-0 max-w-media-3xl justify-start gap-xs px-xs py-0 text-muted-foreground hover:text-foreground"
-          : "h-icon-xl min-w-(--spacing-icon-xl) max-w-media-3xl justify-start gap-(--vx-spacing) px-[calc(var(--vx-spacing)*2)] py-0 text-muted-foreground hover:text-foreground",
+          : "h-icon-xl min-w-(--spacing-icon-xl) justify-start gap-(--vx-spacing) px-[calc(var(--vx-spacing)*2)] py-0 text-muted-foreground hover:text-foreground",
         // Opening the menu changes tone without displacing adjacent header tools.
         active && "bg-accent text-foreground",
         className,
@@ -1301,21 +1292,27 @@ export const ShellScopeButton = React.forwardRef<
       ) : icon ? (
         <Icon name={icon} size="sm" className="shrink-0" />
       ) : null}
-      {/* Labels yield space while the optional icon and caret keep their size. */}
-      <span className="min-w-0 flex-1 truncate text-left text-label-lg">
+      <span
+        className={cn(
+          "flex items-baseline gap-xs text-left text-label-lg",
+          appearance === "compact" && "min-w-0 flex-1",
+        )}
+      >
         <span
           data-slot="scope-primary"
-          className="font-semibold text-foreground"
+          className={cn(
+            "font-medium text-foreground",
+            appearance === "compact" && "truncate",
+          )}
         >
           {label}
         </span>
         {appearance !== "compact" && contextLabel ? (
           <span
             data-slot="scope-secondary"
-            className="font-normal text-muted-foreground"
+            className="text-body-small font-normal text-muted-foreground"
           >
-            {" "}
-            · {contextLabel}
+            / {contextLabel}
           </span>
         ) : null}
       </span>

@@ -1,6 +1,6 @@
 # Design Token 构建规范
 
-适用版本：**DS 18.0.3**
+适用版本：**DS 18.0.4**
 更新：2026-11-10
 范围：`@vxture/design-tokens` 的 T1/T2 两层、`scripts/design-tokens/*` 生成器
 

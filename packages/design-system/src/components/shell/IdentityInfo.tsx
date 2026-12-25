@@ -125,11 +125,13 @@ export function IdentityCopy({
   secondary,
   nameAside,
   tone = "default",
+  titleWrap = false,
 }: Readonly<{
   name: ReactNode;
   secondary?: ReactNode;
   nameAside?: ReactNode;
   tone?: "default" | "muted";
+  titleWrap?: boolean;
 }>) {
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-2xs">
@@ -142,7 +144,8 @@ export function IdentityCopy({
               : undefined
           }
           className={cn(
-            "min-w-0 flex-1 truncate",
+            "min-w-0 flex-1",
+            titleWrap ? "whitespace-normal break-words" : "truncate",
             textRoles.panelTitle,
             tone === "muted" ? "text-muted-foreground" : "text-foreground",
           )}

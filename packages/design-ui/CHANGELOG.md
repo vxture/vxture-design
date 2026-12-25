@@ -1,5 +1,9 @@
 # @vxture/design-ui — 更新日志
 
+## 15.0.1
+
+- Center heading icons against the complete text block across page, section and panel headings.
+
 ## 15.0.0 — stable candidate
 
 Packages the Base UI migration and component contract described below for the stable DS cohort. Registry publication is pending.
