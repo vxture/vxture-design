@@ -891,7 +891,7 @@ export function ShellPanelSlots({
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-sm px-md"
+        className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-2xs px-sm"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
