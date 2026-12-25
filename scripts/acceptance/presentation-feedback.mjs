@@ -29,7 +29,7 @@ try {
       ...document.querySelectorAll('[data-slot="account-marker"] img'),
     ];
     return (
-      badges.length === 5 &&
+      badges.length === 1 &&
       badges.every((image) => image.complete && image.naturalWidth > 0)
     );
   });
@@ -488,7 +488,7 @@ try {
             0,
             "Badge artwork is an image, never an inset DS icon",
           );
-          assert.equal(slots.images.length, 5);
+          assert.equal(slots.images.length, 1);
           for (const image of slots.images) {
             assert.ok(image.loaded);
             assert.equal(image.frame.w, 32);

@@ -17,11 +17,7 @@ import {
 import * as React from "react";
 import markerPng from "./assets/marker-example.png";
 import markerJpg from "./assets/marker-example.jpg";
-import badgeArtwork1 from "@vxture/design-system/assets/badges/levels/level-01.svg";
-import badgeArtwork2 from "@vxture/design-system/assets/badges/levels/level-02.svg";
-import badgeArtwork3 from "@vxture/design-system/assets/badges/levels/level-03.svg";
 import badgeArtwork4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
-import badgeArtwork5 from "@vxture/design-system/assets/badges/levels/level-05.svg";
 import brandMark from "@vxture/design-system/assets/brand/platform/ruyin-mark.svg";
 import {
   AgentAvatar,
@@ -3388,18 +3384,7 @@ function useFigmaUserPanel() {
     extras: (
       <ShellPanelSlots
         label="账户标识"
-        slots={[
-          { key: "s1", src: badgeArtwork1.src, label: "徽章图片 · 银色等级" },
-          { key: "s2", src: badgeArtwork2.src, label: "徽章图片 · 金色等级" },
-          { key: "s3", src: badgeArtwork3.src, label: "徽章图片 · 蓝色等级" },
-          { key: "s4", src: badgeArtwork4.src, label: "徽章图片 · 紫色等级" },
-          {
-            key: "s5",
-            src: badgeArtwork5.src,
-            label: "徽章图片 · 特别等级",
-            earned: false,
-          },
-        ]}
+        slots={[{ key: "growth", src: badgeArtwork4.src, label: "成长等级 4" }]}
       />
     ),
     settings: (
