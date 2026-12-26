@@ -2,6 +2,8 @@ import type { ComponentProps } from "react";
 import { cn } from "../../../utils/cn";
 import { buttonVariants } from "../form/Button";
 import { Icon } from "../../../icons";
+import { paginationControl } from "./pagination-control";
+/** Navigation shell used by the public Pagination composition. */
 export function Pagination({ className, ...props }: ComponentProps<"nav">) {
   return (
     <nav
@@ -18,7 +20,7 @@ export function PaginationContent({
 }: ComponentProps<"ul">) {
   return (
     <ul
-      className={cn("flex flex-row items-center gap-2xs", className)}
+      className={cn("flex flex-row flex-wrap items-center gap-2xs", className)}
       {...props}
     />
   );
@@ -30,43 +32,65 @@ export type PaginationLinkProps = ComponentProps<"a"> & {
   isActive?: boolean;
   size?: "default" | "sm" | "lg" | "icon-default";
 };
-export function PaginationLink({
+function PaginationAnchor({
   className,
   isActive,
-  size = "icon-default",
+  size,
+  step,
   ...props
-}: PaginationLinkProps) {
+}: PaginationLinkProps & { step?: boolean }) {
+  const control = step
+    ? paginationControl.step
+    : isActive
+      ? paginationControl.current
+      : paginationControl.page;
   return (
     <a
       aria-current={isActive ? "page" : undefined}
+      title={props["aria-label"]}
       className={cn(
-        buttonVariants({ variant: isActive ? "outline" : "ghost", size }),
+        buttonVariants({
+          variant: control.variant,
+          size: size ?? control.size,
+        }),
+        "className" in control && control.className,
         className,
       )}
       {...props}
     />
   );
 }
+export function PaginationLink(props: PaginationLinkProps) {
+  return <PaginationAnchor {...props} />;
+}
+
 export function PaginationPrevious({
-  children = "Previous",
+  children,
+  size = children == null ? "icon-default" : "default",
   ...props
 }: PaginationLinkProps) {
   return (
-    <PaginationLink aria-label="Go to previous page" size="default" {...props}>
+    <PaginationAnchor
+      step
+      aria-label="Go to previous page"
+      size={size}
+      {...props}
+    >
       <Icon name="chevron-left" size="sm" />
       {children}
-    </PaginationLink>
+    </PaginationAnchor>
   );
 }
 export function PaginationNext({
-  children = "Next",
+  children,
+  size = children == null ? "icon-default" : "default",
   ...props
 }: PaginationLinkProps) {
   return (
-    <PaginationLink aria-label="Go to next page" size="default" {...props}>
+    <PaginationAnchor step aria-label="Go to next page" size={size} {...props}>
       {children}
       <Icon name="chevron-right" size="sm" />
-    </PaginationLink>
+    </PaginationAnchor>
   );
 }
 export function PaginationEllipsis({

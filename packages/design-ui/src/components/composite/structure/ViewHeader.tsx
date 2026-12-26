@@ -13,36 +13,57 @@ import type { IconName, IconSize } from "../../../icons";
 import { hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
 
-export const headerColumns = "flex flex-wrap items-end gap-x-md gap-y-md";
-
 export function HeaderContent({
   icon,
   children,
   description,
   action,
+  alignIconToTitle = true,
   leadClassName,
-  copyClassName,
 }: Readonly<{
   icon?: React.ReactNode;
   children: React.ReactNode;
   description?: React.ReactNode;
   action?: React.ReactNode;
+  alignIconToTitle?: boolean;
   leadClassName?: string;
-  copyClassName?: string;
 }>) {
+  const hasDescription = Boolean(description);
   return (
-    <>
+    <div
+      data-slot="header-layout"
+      className={cn(
+        "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-md gap-y-2xs",
+        action && "@min-[24rem]:grid-cols-[minmax(0,1fr)_fit-content(45%)]",
+      )}
+    >
       <div
         data-slot="header-content"
         className={cn(
-          "flex min-w-0 flex-[1_1_16rem] items-center",
+          "col-start-1 row-start-1 grid min-w-0 items-center",
           leadClassName,
+          icon ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
+          hasDescription && "row-span-2 grid-rows-subgrid gap-y-2xs",
         )}
       >
-        {icon}
+        {icon ? (
+          <span
+            className={cn(
+              "col-start-1 row-start-1 flex shrink-0 text-primary-text",
+              hasDescription && !alignIconToTitle && "row-span-2",
+            )}
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        ) : null}
         <div
           data-slot="header-copy"
-          className={cn("flex min-w-0 flex-1 flex-col gap-2xs", copyClassName)}
+          className={cn(
+            "row-start-1 min-w-0",
+            icon ? "col-start-2" : "col-start-1",
+            hasDescription && "row-span-2 grid grid-rows-subgrid items-center",
+          )}
         >
           {children}
           {description}
@@ -51,12 +72,16 @@ export function HeaderContent({
       {action ? (
         <div
           data-slot="header-actions"
-          className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-end"
+          className={cn(
+            "col-start-1 mt-2xs flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm self-center justify-self-end",
+            hasDescription ? "row-start-3" : "row-start-2",
+            "@min-[24rem]:col-start-2 @min-[24rem]:row-start-1 @min-[24rem]:mt-0",
+          )}
         >
           {action}
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -101,28 +126,22 @@ const ViewHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         ref={ref}
         data-slot="view-header"
         className={cn(
-          headerColumns,
+          action && "@container",
           layout === "command" ? "pb-md" : "pb-lg",
-          divider && ["border-b", hairline.field],
+          divider && ["border-b pt-xs", hairline.field],
           className,
         )}
         {...props}
       >
         <HeaderContent
           leadClassName="gap-md"
-          copyClassName={layout === "command" ? "gap-2xs" : "gap-sm"}
           icon={
             icon ? (
-              <span
-                className="flex shrink-0 text-primary-text"
-                aria-hidden="true"
-              >
-                <Icon
-                  name={icon}
-                  size={iconSize ?? "2xl"}
-                  fallback={iconFallback}
-                />
-              </span>
+              <Icon
+                name={icon}
+                size={iconSize ?? "xl"}
+                fallback={iconFallback}
+              />
             ) : null
           }
           description={

@@ -1,5 +1,10 @@
 # @vxture/design-system — 更新日志
 
+## 18.1.0
+
+- Add shared conversation surfaces and an operations domain badge.
+- Share header branding, legal footer and panel structure while keeping legacy exports available.
+
 ## 18.0.4
 
 - Adopt the shared heading icon alignment from design-ui 15.0.1.

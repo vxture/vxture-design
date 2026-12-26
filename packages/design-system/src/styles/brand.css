@@ -34,8 +34,16 @@
 @layer components {
   .vx-brand-identity { display: inline-flex; align-items: center; min-inline-size: 0; }
   /* Public and application headers share the Ruyin wordmark typography. */
-  .vx-identity-brand { display: inline-flex; align-items: center; gap: calc(var(--vx-spacing) * 2); block-size: var(--spacing-control-md); min-inline-size: 0; text-decoration: none; font-family: var(--font-brand); font-size: var(--vx-text-2xl); font-weight: var(--vx-font-weight-bold); line-height: 1; letter-spacing: var(--vx-tracking-tight); }
-  .vx-identity-brand img { display: block; flex: none; inline-size: var(--spacing-icon-lg); block-size: var(--spacing-icon-lg); object-fit: contain; padding: 0; }
+  .vx-identity-brand,
+  .vx-header-wordmark,
+  .vx-brand-name {
+    font-family: var(--font-brand);
+    font-size: var(--vx-text-2xl);
+    font-weight: var(--vx-font-weight-bold);
+    line-height: var(--spacing-control-md);
+    letter-spacing: var(--vx-tracking-tight);
+  }
+  .vx-identity-brand { display: inline-flex; align-items: center; gap: calc(var(--vx-spacing) * 2); block-size: var(--spacing-control-md); min-inline-size: 0; text-decoration: none; }
   .vx-identity-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vx-identity-platform { flex: none; color: var(--primary-text, var(--primary)); }
   .vx-identity-product { color: var(--foreground); }
@@ -53,7 +61,8 @@
   }
 
   /* Header brand controls are 32px; artwork is 24px, centered by the lockup. */
-  .vx-brand-mark {
+  .vx-brand-mark,
+  .vx-identity-brand img {
     width: var(--spacing-icon-lg);
     height: var(--spacing-icon-lg);
     flex: 0 0 auto;
@@ -62,14 +71,9 @@
     padding: 0;
   }
 
-  /* Product brand name follows Heading default (18px), in the brand family. */
+  /* Legacy layout hooks continue to use the shared header wordmark type. */
   .vx-brand-name {
     flex: 0 0 auto;
-    font-family: var(--font-brand);
-    font-size: var(--heading-default-font-size);
-    font-weight: var(--heading-default-font-weight);
-    line-height: var(--heading-default-line-height);
-    letter-spacing: var(--heading-default-letter-spacing);
     color: var(--foreground);
   }
 

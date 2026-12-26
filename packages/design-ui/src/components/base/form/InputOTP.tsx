@@ -39,7 +39,7 @@ export function InputOTP({
         data-fill={fill}
         containerClassName={cn(
           "flex min-w-0 items-center gap-xs has-[:disabled]:opacity-disabled",
-          fill && "w-full max-w-panel-sm",
+          fill && "w-max max-w-full",
           containerClassName,
         )}
         className={cn("disabled:cursor-not-allowed", className)}
@@ -76,7 +76,7 @@ export function InputOTPGroup({
       data-variant="separate"
       className={cn(
         "flex min-w-0 items-center gap-xs",
-        fill && "flex-1 justify-between",
+        fill && "shrink",
         className,
       )}
       {...props}
@@ -116,11 +116,11 @@ export function InputOTPSlot({
       data-active={slot?.isActive}
       className={cn(
         "relative flex items-center justify-center",
-        "border-control-border text-foreground shadow-raised",
+        "border-stroke-outline text-foreground",
         "outline-none transition-all duration-fast ease-standard",
-        "h-control-xl w-control-xl text-display-xs border rounded-xl",
+        "h-control-2xl w-control-2xl text-display-sm tabular-nums border rounded-sm",
         fill &&
-          "aspect-square h-auto w-0 min-w-0 flex-1 max-w-control-xl max-h-control-xl",
+          "aspect-square h-auto w-[var(--vx-otp-slot-width,var(--spacing-control-2xl))] min-w-0",
         "data-[active=true]:z-10 data-[active=true]:border-ring",
         "data-[active=true]:ring-3 data-[active=true]:ring-ring/50",
         invalid,
@@ -133,19 +133,21 @@ export function InputOTPSlot({
       <span
         className="flex size-full items-center justify-center"
         style={{
-          fontSize: "min(var(--text-display-xs), 70cqw)",
+          fontSize: "min(var(--text-display-sm), 70cqw)",
           lineHeight: 1,
         }}
       >
         {slot?.char}
         {slot?.hasFakeCaret ? (
-          <div
+          <span
             aria-hidden
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
           >
-            {/* One font-relative line keeps the caret aligned with enlarged digits. */}
-            <div className="h-lh w-px animate-pulse bg-foreground leading-none" />
-          </div>
+            <span
+              data-slot="input-otp-caret"
+              className="h-lh w-0.5 animate-pulse bg-foreground motion-reduce:animate-none"
+            />
+          </span>
         ) : null}
       </span>
     </div>
@@ -161,7 +163,7 @@ export function InputOTPSeparator({
       role="separator"
       data-slot="input-otp-separator"
       className={cn(
-        "shrink-0 px-2xs text-heading-default text-muted-foreground",
+        "w-icon-md shrink-0 text-center text-heading-default text-muted-foreground",
         className,
       )}
       {...props}

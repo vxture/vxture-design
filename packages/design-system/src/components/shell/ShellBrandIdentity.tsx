@@ -1,3 +1,5 @@
+import { HeaderSuperscript } from "./HeaderSuperscript";
+import { HeaderBrandMark, HeaderBrandWordmark } from "./HeaderBrandVisuals";
 import { platformBrandMarkSrc } from "./platform-brand-assets";
 
 export type ShellBrandRecipe = "public" | "application";
@@ -13,15 +15,8 @@ export function ShellPlatformBrand({
       href="https://ruyin.work"
       aria-label="Ruyin"
     >
-      <img
-        src={platformBrandMarkSrc}
-        width={24}
-        height={24}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
-      <span>Ruyin</span>
+      <HeaderBrandMark src={platformBrandMarkSrc} />
+      <HeaderBrandWordmark>Ruyin</HeaderBrandWordmark>
     </a>
   );
 }
@@ -31,6 +26,9 @@ export interface ShellProductBrandProps {
   readonly logoSrc: string;
   readonly href: string;
   readonly tag?: string;
+  /** Optional tier label beside the wordmark, outside the home link. */
+  readonly tier?: string;
+  readonly tierTone?: "brand" | "neutral";
   readonly recipe?: ShellBrandRecipe;
 }
 
@@ -60,6 +58,8 @@ export function ShellProductBrand({
   logoSrc,
   href,
   tag,
+  tier,
+  tierTone = "brand",
   recipe = "application",
 }: ShellProductBrandProps) {
   if (
@@ -78,24 +78,27 @@ export function ShellProductBrand({
       !/^data:image\/(?:svg\+xml|png|webp);/.test(logoSrc))
   )
     throw new Error("Invalid product brand image");
-  return (
+  const brand = (
     <a
       data-brand-recipe={recipe}
       className="vx-identity-brand vx-identity-product"
       href={safeHref(href)}
       title={label}
     >
-      <img
-        src={logoSrc}
-        width={24}
-        height={24}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-      />
-      <span>{label}</span>
+      <HeaderBrandMark src={logoSrc} />
+      <HeaderBrandWordmark className="min-w-0 truncate">
+        {label}
+      </HeaderBrandWordmark>
       {tag && <span className="vx-brand-local-name">{tag}</span>}
     </a>
+  );
+  return tier ? (
+    <span className="inline-flex min-w-0 items-center gap-xs">
+      {brand}
+      <HeaderSuperscript tone={tierTone}>{tier}</HeaderSuperscript>
+    </span>
+  ) : (
+    brand
   );
 }
 

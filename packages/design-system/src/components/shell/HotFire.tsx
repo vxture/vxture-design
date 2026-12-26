@@ -1,6 +1,6 @@
 import { cn } from "@vxture/design-ui";
 import { hotFireSrc, hotFireSrcSet } from "./hot-fire-assets";
-/** Shared full-color hot marker; 1x/2x/3x artwork, displayed at 16px. */
+/** Shared 16px flame with density variants. */
 export function HotFire({
   label = "Hot",
   className,
@@ -12,11 +12,11 @@ export function HotFire({
     <img
       src={hotFireSrc}
       srcSet={hotFireSrcSet}
-      width={32}
+      width={16}
       height={16}
       alt={label}
       title={label}
-      className={cn("h-icon-sm w-icon-xl shrink-0 object-contain", className)}
+      className={cn("size-icon-sm shrink-0 object-contain", className)}
     />
   );
 }

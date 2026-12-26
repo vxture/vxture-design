@@ -257,31 +257,29 @@ try {
         assert.ok(
           typography.cards.length === 2 &&
             typography.cards.every(
-              (n) => n === { small: 14, default: 16, large: 18 }[font],
+              (n) => n === { small: 16, default: 18, large: 20 }[font],
             ),
-          "Panel titles follow the shared title-default role",
+          "OTP panel titles use the shared title-lg role",
         );
         assert.deepEqual(
           typography.otpPanels.map((p) => p.length),
           [6, 8],
           "Both OTP lengths have composed panels",
         );
-        assert.ok(
-          Math.abs(
-            typography.otpPanels[0].width - typography.otpPanels[1].width,
-          ) < 0.1,
-          "OTP panel width does not depend on code length",
-        );
+        const [six, eight] = typography.otpPanels;
+        if (width >= 853) assert.ok(eight.width > six.width);
+        const slotWidth = six.slots[0].width;
         for (const panel of typography.otpPanels) {
           assert.equal(panel.slots.length, panel.length);
           assert.ok(
             panel.slots.every(
               (slot) =>
                 slot.width > 0 &&
-                slot.width <= 48.1 &&
-                Math.abs(slot.width - slot.height) < 0.1,
+                slot.width <= 56.1 &&
+                Math.abs(slot.width - slot.height) < 0.1 &&
+                Math.abs(slot.width - slotWidth) < 0.1,
             ),
-            "OTP slots remain square and adapt within the shared panel",
+            "Both OTP lengths use the same square slots, up to 56px",
           );
         }
         assert.ok(

@@ -74,7 +74,9 @@ export function ComboboxInput({
   showClear?: boolean;
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <Primitive.InputGroup
+      render={<InputGroup className={cn("w-auto", className)} />}
+    >
       <Primitive.Input
         disabled={disabled}
         render={<InputGroupInput />}
@@ -92,7 +94,7 @@ export function ComboboxInput({
         {showClear && <ComboboxClear disabled={disabled} />}
       </InputGroupAddon>
       {children}
-    </InputGroup>
+    </Primitive.InputGroup>
   );
 }
 export function ComboboxContent({
@@ -117,7 +119,7 @@ export function ComboboxContent({
         <Primitive.Popup
           data-slot="combobox-content"
           className={cn(
-            "max-h-(--available-height) min-w-(--anchor-width) max-w-(--available-width) overflow-hidden p-2xs outline-none",
+            "w-max max-h-(--available-height) min-w-(--anchor-width) max-w-(--available-width) overflow-hidden p-2xs outline-none",
             panel.base,
             panel.popover,
             overlayMotion,
@@ -201,7 +203,7 @@ export function ComboboxItem({
       )}
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="min-w-0 flex-1 wrap-anywhere">{children}</span>
       <Primitive.ItemIndicator>
         <Icon name="check" size="sm" />
       </Primitive.ItemIndicator>

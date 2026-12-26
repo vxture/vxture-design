@@ -51,7 +51,10 @@ export function HeroBanner({
           )}
         >
           {eyebrow && (
-            <span className="inline-flex min-w-0 items-center gap-xs">
+            <span
+              data-slot="hero-banner-eyebrow"
+              className="inline-flex min-w-0 items-center gap-xs font-medium text-primary-text"
+            >
               <Icon name={icon} size="sm" aria-hidden="true" />
               {eyebrow}
             </span>

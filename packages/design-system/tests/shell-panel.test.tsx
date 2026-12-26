@@ -309,11 +309,31 @@ describe("ShellPanelRow · 三种形态由 props 组合决定", () => {
   });
 
   /** 新标签页要**自动补 `rel`**——不补的话被打开的页面能拿到 `window.opener`。 */
-  it("newTab 自动补 rel", () => {
-    render(<ShellPanelRow label="文档" href="/docs" newTab />);
-    const link = screen.getByRole("link");
+  it("newTab 使用外链图标并自动补 rel", () => {
+    render(
+      <>
+        <ShellPanelRow label="文档" href="/docs" newTab />
+        <ShellPanelRow label="同页" href="/docs" />
+        <ShellPanelRow
+          label="指定图标"
+          href="/docs"
+          trailingIcon="external-link"
+        />
+      </>,
+    );
+    const link = screen.getByRole("link", { name: "文档" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer noopener");
+    const glyph = link.querySelector("svg")?.innerHTML;
+    expect(glyph).toBeTruthy();
+    expect(glyph).toBe(
+      screen.getByRole("link", { name: "指定图标" }).querySelector("svg")
+        ?.innerHTML,
+    );
+    expect(glyph).not.toBe(
+      screen.getByRole("link", { name: "同页" }).querySelector("svg")
+        ?.innerHTML,
+    );
   });
 
   it("不给 newTab 时不加 target / rel", () => {
@@ -691,9 +711,36 @@ describe("ShellPanelSlots · 一排槽位", () => {
     ).toHaveClass("size-full", "rounded-none");
   });
 
-  it("空槽位列表也渲染得出容器", () => {
-    render(<ShellPanelSlots label="账户标识" slots={[]} />);
-    expect(screen.getByRole("group", { name: "账户标识" })).toBeInTheDocument();
+  it("空槽位和图片回退共用圆形占位，空槽提示只描述整排", () => {
+    render(
+      <ShellPanelSlots
+        label="账户标识"
+        slots={SLOTS}
+        emptySlotLabel="空徽章位"
+      />,
+    );
+    const group = screen.getByRole("group", { name: "账户标识" });
+    expect(group).toHaveAccessibleDescription("空徽章位");
+    const placeholders = group.querySelectorAll(
+      '[data-slot="account-marker-placeholder"]',
+    );
+    const artwork = '[data-slot="account-marker-placeholder-artwork"]';
+    const fallback = screen
+      .getByRole("img", { name: "已解锁的" })
+      .querySelector(artwork);
+    expect(fallback).toHaveClass(
+      "size-icon-md",
+      "rounded-full",
+      "bg-muted-foreground/10",
+    );
+    expect(placeholders).toHaveLength(3);
+    for (const placeholder of placeholders) {
+      expect(placeholder).toHaveAttribute("title", "空徽章位");
+      expect(placeholder).toHaveAttribute("aria-hidden", "true");
+      expect(placeholder.querySelector(artwork)?.outerHTML).toBe(
+        fallback?.outerHTML,
+      );
+    }
   });
 });
 

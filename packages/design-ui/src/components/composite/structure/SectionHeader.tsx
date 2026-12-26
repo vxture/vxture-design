@@ -12,7 +12,7 @@ import { Icon } from "../../../icons";
 import type { IconName, IconSize } from "../../../icons";
 import { textRoles, hairline } from "../../../styles/recipes";
 import { cn } from "../../../utils/cn";
-import { HeaderContent, headerColumns } from "./ViewHeader";
+import { HeaderContent } from "./ViewHeader";
 
 /** Semantic h2/h3/h4; the page h1 belongs to ViewHeader. */
 export type SectionHeaderLevel = 2 | 3 | 4;
@@ -38,6 +38,8 @@ interface SectionHeaderBaseProps extends Omit<
   readonly icon?: IconName;
   readonly iconSize?: IconSize | number;
   readonly iconFallback?: IconName;
+  /** The icon follows the title row by default. Use content for a mark spanning both rows. */
+  readonly iconAlignment?: "title" | "content";
   /** 虚线下边框。缺省每一级都有；`false` 关掉。 */
   readonly divider?: boolean;
 }
@@ -67,7 +69,7 @@ const BY_LEVEL = {
   2: {
     tag: "h2",
     size: "lg",
-    iconSize: "xl",
+    iconSize: "lg",
     lead: "gap-md",
     description: "text-body",
     rule: "pb-md",
@@ -75,7 +77,7 @@ const BY_LEVEL = {
   3: {
     tag: "h3",
     size: "default",
-    iconSize: "lg",
+    iconSize: "md",
     lead: "gap-sm",
     description: "text-body-small",
     rule: "pb-sm",
@@ -103,6 +105,7 @@ function SectionHeader(allProps: SectionHeaderProps) {
     icon,
     iconSize,
     iconFallback = "placeholder",
+    iconAlignment = "title",
     divider,
     style,
     ...props
@@ -134,27 +137,30 @@ function SectionHeader(allProps: SectionHeaderProps) {
       data-family={family}
       data-size={size ?? (family === "title" ? "default" : levelSize)}
       className={cn(
-        headerColumns,
-        withDivider && ["border-b", rule, hairline.field],
+        action && "@container",
+        withDivider && ["border-b pt-xs", rule, hairline.field],
         className,
       )}
       style={style}
       {...props}
     >
       <HeaderContent
+        alignIconToTitle={iconAlignment === "title"}
         leadClassName={lead}
         icon={
           icon ? (
-            <span
-              className="flex shrink-0 text-primary-text"
-              aria-hidden="true"
-            >
-              <Icon
-                name={icon}
-                size={iconSize ?? levelIconSize}
-                fallback={iconFallback}
-              />
-            </span>
+            <Icon
+              name={icon}
+              size={
+                iconSize ??
+                (family === "title"
+                  ? size === "sm"
+                    ? "sm"
+                    : "md"
+                  : levelIconSize)
+              }
+              fallback={iconFallback}
+            />
           ) : null
         }
         description={

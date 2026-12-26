@@ -12,7 +12,8 @@
 import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { Icon, type IconName } from "../../../icons";
+import type { IconName } from "../../../icons";
+import { DetailPair } from "../structure/DetailPair";
 import type { StatusBadgeTone } from "../../base/display/StatusBadge";
 
 export interface Fact {
@@ -42,37 +43,21 @@ function FactList({ facts, className }: FactListProps) {
       {facts.map((fact, index) => {
         const tone = fact.tone ?? "neutral";
         return (
-          <div
+          <DetailPair
             key={index}
+            label={fact.label}
+            icon={fact.icon}
+            compact
             className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline gap-x-md border-b border-dashed border-border py-sm last:border-0"
+            labelClassName="min-w-0"
+            valueClassName={cn(
+              "min-w-0 break-words",
+              textRoles.value,
+              tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
+            )}
           >
-            {/* Labels stay neutral; semantic tone highlights only the value. */}
-            <dt
-              className={cn(
-                "flex min-w-0 items-center gap-xs",
-                textRoles.label,
-              )}
-            >
-              {fact.icon ? (
-                <Icon
-                  name={fact.icon}
-                  size="sm"
-                  className="shrink-0"
-                  aria-hidden="true"
-                />
-              ) : null}
-              <span className="min-w-0 break-words">{fact.label}</span>
-            </dt>
-            <dd
-              className={cn(
-                "min-w-0 break-words",
-                textRoles.value,
-                tone === "neutral" ? "text-foreground" : FACT_TONE[tone],
-              )}
-            >
-              {fact.value}
-            </dd>
-          </div>
+            {fact.value}
+          </DetailPair>
         );
       })}
     </dl>

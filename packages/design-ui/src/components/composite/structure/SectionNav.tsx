@@ -33,6 +33,7 @@ export interface SectionNavProps extends Omit<
   readonly onSelect?: (key: string) => void;
 }
 
+/** @deprecated For settings routes use the grouped navigation in the Framework settings template. */
 const SectionNav = React.forwardRef<HTMLElement, SectionNavProps>(
   function SectionNav(
     {

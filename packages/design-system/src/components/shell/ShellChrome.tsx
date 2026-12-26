@@ -36,6 +36,7 @@ import {
   PopoverTrigger,
   SegmentedControl,
   StatusBadge,
+  ShellFooter,
   cn,
   useFullscreen,
 } from "@vxture/design-ui";
@@ -46,6 +47,8 @@ import type {
 } from "@vxture/design-ui";
 import { interactive } from "@vxture/design-ui/styles";
 import { shellToolButton, shellToolGroup } from "./toolbox-styles";
+import { HeaderBrandMark, HeaderBrandWordmark } from "./HeaderBrandVisuals";
+import { ShellPanelDock } from "./ShellPanelFrame";
 import type { Density } from "../../density";
 import {
   SHELL_PANEL_HAIRLINE,
@@ -442,6 +445,7 @@ export function LocaleSelectPanel({
   );
 }
 
+/** @deprecated Prefer ShellPlatformBrand or ShellProductBrand for new headers. */
 export function ShellBrand({
   truncate = false,
   href = "/",
@@ -462,23 +466,17 @@ export function ShellBrand({
       aria-label={typeof label === "string" ? label : undefined}
     >
       {logoSrc ? (
-        <img
+        <HeaderBrandMark
           src={logoSrc}
           alt={logoAlt}
-          aria-hidden={logoAlt ? undefined : true}
-          // 与 .vx-brand-mark 的 --spacing-icon-lg 同值。属性只用于预留版位
-          // 防抖动，实际尺寸由 CSS 决定；两处不同步会在图片加载前跳一下。
-          width={24}
-          height={24}
-          className={cn("vx-brand-mark shrink-0", logoClassName)}
-          draggable={false}
+          className={logoClassName}
         />
       ) : null}
       {/* 不挂语义标题类：那是个**完整排版角色**（字族/字号/字重/行高/
           字距五项一起来），只为了收字号却把 .vx-brand-name 的字重 700 压成了
           600，且工具类层压 components 层，压得静默。字号已归到 brand.css 的
           品牌基线里。 */}
-      <span
+      <HeaderBrandWordmark
         className={cn(
           "vx-brand-name",
           truncate && "min-w-0 flex-1 truncate",
@@ -486,7 +484,7 @@ export function ShellBrand({
         )}
       >
         {label}
-      </span>
+      </HeaderBrandWordmark>
       {/* §7 品牌锁定式的第二段，样式见 brand.css 的 .vx-brand-local-name：
           浅底 + 淡描边的贴片。**不再画分隔符**——贴片自己的边框已经把它和字标
           分开了，中间再来个"·"是同一件事说两遍。 */}
@@ -1240,6 +1238,8 @@ export interface ShellDockProps {
  * admin 的 Varda 停靠列共用此形状，opera 亦可复用；narrow/wide 取值原样保留
  * （420px / clamp(480px,46vw,760px)），零视觉漂移。full 档的叠放从遗留的
  * z-command(4000) 收敛到 T2 的 z-modal——全屏接管本质上就是一层模态。
+ *
+ * @deprecated Use ShellPanelDock for controlled panel surfaces. Legacy widths and viewport overlay remain supported.
  */
 export function ShellDock({
   mode = "narrow",
@@ -1248,20 +1248,28 @@ export function ShellDock({
   presentation,
   width = "narrow",
 }: ShellDockProps) {
+  if (presentation === "surface") {
+    return (
+      <ShellPanelDock
+        open
+        width={width === "fill" ? "full" : width === "wide" ? "lg" : "sm"}
+        className={cn(
+          "border-l border-border shadow-overlay",
+          width === "fill" && "min-w-0 flex-1",
+          className,
+        )}
+      >
+        {children}
+      </ShellPanelDock>
+    );
+  }
   return (
     <aside
       className={cn(
         "flex min-h-0 shrink-0 flex-col border-l border-border bg-card shadow-overlay",
-        presentation === "surface" &&
-          (width === "narrow"
-            ? "w-panel-sm"
-            : width === "wide"
-              ? "w-panel-lg"
-              : "min-w-0 flex-1"),
-        !presentation && mode === "narrow" && "w-[26.25rem]",
-        !presentation && mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
-        !presentation &&
-          mode === "full" &&
+        mode === "narrow" && "w-[26.25rem]",
+        mode === "wide" && "w-[clamp(30rem,46vw,47.5rem)]",
+        mode === "full" &&
           "fixed inset-0 z-modal w-auto border-l-0 shadow-none",
         className,
       )}
@@ -1271,6 +1279,7 @@ export function ShellDock({
   );
 }
 
+/** @deprecated Use ShellFooter with copyright, links, and legalLabel. */
 export function ShellLegalFooter({
   copyright,
   links = [],
@@ -1280,40 +1289,20 @@ export function ShellLegalFooter({
   linksClassName,
 }: ShellLegalFooterProps) {
   return (
-    <footer
+    <ShellFooter
+      copyright={copyright}
+      links={links}
+      legalLabel={legalLabel}
       className={cn(
-        // 区块级分隔用实线发丝线（02-visual-spec.md §3）。
-        "border-t border-primary/10 dark:border-primary/20",
-        "px-lg py-md text-body-small text-muted-foreground",
+        "border-t border-primary/10 dark:border-primary/20 px-lg py-md",
         className,
       )}
-    >
-      <div
-        className={cn(
-          "mx-auto flex w-full max-w-page-xl flex-wrap items-center justify-between gap-sm",
-          innerClassName,
-        )}
-      >
-        {copyright ? <span>{copyright}</span> : null}
-        <nav
-          className={cn("flex flex-wrap items-center gap-md", linksClassName)}
-          aria-label={legalLabel}
-        >
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="transition-colors duration-fast hover:text-foreground hover:underline"
-              {...(link.external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-    </footer>
+      innerClassName={cn(
+        "mx-auto max-w-page-xl min-h-0 px-0 max-sm:px-0 py-0 gap-sm",
+        innerClassName,
+      )}
+      linksClassName={cn("gap-md [&_a]:hover:underline", linksClassName)}
+    />
   );
 }
 

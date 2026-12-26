@@ -1,6 +1,6 @@
 # 02 视觉规格
 
-适用版本：**DS 18.0.4** ｜ 更新：2026-11-10
+适用版本：**DS 18.1.0** ｜ 更新：2026-11-10
 
 组件视觉规格取 shadcn vega，原语基座为 Base UI 1.9.0；style 与基座正交，换基座不改变视觉。
 
@@ -104,14 +104,14 @@ Icon省略size使用default16px，显式md仍20px，不重命名内部图标令�
 
 `view` 取自"有导航的页面"这类布局，名字是来源不是前提；不叫 `page`（Next 路由文件名，外壳顶栏已占 header）。后缀分性质：`*Header` 是区域（标题 + 描述 + 动作），`*Heading` 是纯标题。
 
-| 组件              | 是什么                                                  |
-| ----------------- | ------------------------------------------------------- |
-| `ViewHeader`      | 页头：图标(48) / 标题 / 描述 / 动作区（底沿对齐描述行） |
-| `SectionHeader`   | 板块标题阶梯，可选图标 / 描述 / 动作                    |
-| `ViewLayout`      | 纵向骨架，板块间 `gap-xl`                               |
-| `Section`         | 板块容器，内部 `gap-md`，头部复用 `SectionHeader`       |
-| `SplitViewLayout` | 左导航 + 右内容，窄屏塌单列                             |
-| `SectionNav`      | 板块间导航                                              |
+| 组件              | 是什么                                            |
+| ----------------- | ------------------------------------------------- |
+| `ViewHeader`      | 页头，可选图标(32) / 描述 / 动作                  |
+| `SectionHeader`   | 板块标题阶梯，可选图标 / 描述 / 动作              |
+| `ViewLayout`      | 纵向骨架，板块间 `gap-xl`                         |
+| `Section`         | 板块容器，内部 `gap-md`，头部复用 `SectionHeader` |
+| `SplitViewLayout` | 左导航 + 右内容，窄屏塌单列                       |
+| `SectionNav`      | 板块间导航                                        |
 
 `ViewHeader` 与 `SectionHeader` 的分工是结构繁简，不是层级高低。
 
@@ -122,8 +122,8 @@ Icon省略size使用default16px，显式md仍20px，不重命名内部图标令�
 | 元素           | h1             | h2                | h3                | h4                |
 | 排版           | heading-xl     | heading-lg        | heading-default   | heading-sm        |
 | 字号 / 行高    | 24 / 32        | 20 / 28           | 18 / 26           | 16 / 24           |
-| 图标           | 48             | 32                | 24                | 20                |
-| 图标与标题间距 | xl             | md                | sm                | sm                |
+| 图标           | 32（icon-xl）  | 24（icon-lg）     | 20（icon-md）     | 20（icon-md）     |
+| 图标与标题间距 | md             | md                | sm                | sm                |
 
 局部小标题使用 `SectionHeader family="title" size="sm|default|lg"`，默认 `size="default"`。字号与 Body 同档，保留 `level` 表达真实 HTML 语义层级，视觉档不强迫改变文档大纲。普通 SectionHeader 不传 size 时按 level 推导结构层级；只需常规标题时使用 heading-default。
 
@@ -135,7 +135,9 @@ Icon省略size使用default16px，显式md仍20px，不重命名内部图标令�
 - **字体栈**：`Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif`（随后接 emoji fallback）。中英文采用同一字体栈，按字符覆盖回退；不得给普通 Title 或 Heading 单独指定品牌字体。
 - **level 与 h 一一对齐，一页一个 h1**：h1 只归 `ViewHeader`；`SectionHeader` 没有 level 1。
 - **每一级都带虚线下边框，可关**（`divider={false}`）：页头与各级板块同一条线（`hairline.field`），与标题的距离随档收。
-- **一行对齐**（level 2–4）：图标 | 标题 | 动作在同一行、垂直居中，动作靠右；描述是第二行，只在标题列下。不给描述就没有第二行，不留空位与行距；无图标时去掉图标列，标题贴左。页头 `ViewHeader` 不在此列（图标跨标题与描述两行，动作底沿对齐描述）。
+- **标题与操作对齐**（`ViewHeader`、`SectionHeader` 四级结构标题与局部 Title）：图标、标题和操作区在首行共用垂直中线，描述从标题左边缘另起一行。标题容器窄于 24rem 时，操作区移到内容下方并靠右。省略图标后标题贴左，省略描述后直接收起该行。有分割线的标题统一使用 xs 上方留白。
+- **卡片标题**：PanelCard 和 MetricListCard 使用 Title default。标题与图标共用首行中线，描述用 Body small 在标题列下另起一行。
+- **留白**：标题组件负责图标、文字与操作之间的间距，以及标题到自身分割线的留白。`Section` 统一用 `gap-md` 管理标题与内容间距，`ViewLayout` 用 `gap-xl` 管理各板块之间的间距。
 
 DS 只定每档长什么样；放几个、放在哪属于信息结构，不在本规范内。
 
@@ -178,6 +180,8 @@ TableTitleCell 主副两行不使用控件高度撑行，文字间 gap 为 0，�
 
 DataTable 同时提供选择和序号时合并为一列，固定下限 64px；只有序号时保留独立序号列。单图标操作列 64px，ActionMenu 默认 32px 正方形；外放动作使用 `rowActionsMode="buttons"`，列宽 128px。两种操作列均右对齐并使用相同 `px-md`，同密度下右侧留白一致。实际宽度可因不可截断内容增加，窄视口横向滚动。
 
+分页统一使用 `Pagination`。URL 分页在其中组合原生链接，表格分页传 `page`、`pageCount`、`onPageChange`，可带记录数和每页条数。`DataPagination` 保留为旧调用的兼容入口。页码和方向控件共用 Button 的 32px 默认高度。当前页用主色实心，其他页码用 ghost，方向控件用 outline，默认只显示图标。
+
 MetricCard 的左侧功能图标垂直居中，不悬挂标题顶部；装饰底纹绝对定位，不参与内容测量。读数、趋势分行，避免卡片变窄时随机折行；MetricGrid 按响应式断点逐步增加列数。大数字使用语义 typography token，不能退回固定原子字号。
 
 InputOTP `fill` 默认 false；设为 true 时在可用空间内适配正方形槽位，宽高不超过控件档位；空间不足时等比例缩小。验证页面的身份检查、验证码发送/重发、倒计时与网络请求归 Framework/产品；DS 只提供 Card、InputOTP、Button 的展示组合。
@@ -186,7 +190,7 @@ InputOTP `fill` 默认 false；设为 true 时在可用空间内适配正方形�
 
 DatePicker 始终使用内容宽度，移除 fill；支持 single/range 和两个单日控件的起止组合。Combobox 默认随内容宽度，表单需要占满列时显式 fill。图标、文字、内边距共同决定自然宽度；长值在窄容器截断。宽度不影响控件高度档位。
 
-FieldLabel 全局使用 body-default、normal、muted-foreground，内容使用同档正文与 foreground。必填星号与错误状态维持语义色。编辑场景保留控件高度；只读批量事实使用 FieldGroup presentation=display，item 内 gap-2xs，item 之间 gap-md，FieldValue 不再强制控件高度。横向编辑复用 orientation=labeled，标签列宽由 field-label token 控制；horizontal 仍专用于开关/复选控件。
+FieldLabel 全局使用 body-default、normal、muted-foreground，内容使用同档正文与 foreground。必填星号与错误状态维持语义色。编辑场景保留控件高度；只读批量事实使用 FieldGroup presentation=display，item 内 gap-2xs，item 之间 gap-md，FieldValue 不再强制控件高度。左右编辑和只读展示复用 orientation=labeled，标签列宽由 field-label token 控制。标签与内容并排时，在标签文本后加冒号，必填和帮助标识仍紧随标签。编辑表单的标签贴齐控件顶部，在 32px 的单行控件高度内垂直居中，适用于单行和多行控件。窄屏上下堆叠时隐藏冒号。horizontal 专用于开关或复选控件。
 
 OTP fill 的含义修正为“在可用空间内适配正方形格”，不是把格子横向撑满。格子宽高相等，不超过选定控件档；不足时等比例缩小。整组可居中，验证卡受 panel 宽度限制。旧的等分全宽长方形规则退役。
 
@@ -194,7 +198,7 @@ Calendar 日期点击区域仍为 40px 正方形；周行之间不额外叠加 m
 
 Table 与 DataTable 采用相同列语法：表头默认居中，内容按 left/center/right/numeric 对齐。numeric 使用 tabular-nums。Table 功能列通过 columnRole 指定 selection/actions（64px）或 buttons（128px），内容首末列与功能列均保留 table-inset 留白，避免文字贴住悬停/选中背景边缘。
 
-OTP lg 数字使用 display-xs（默认30px），在格子缩小时以格宽70%为上限适配；字号上限仍来自DS token。模拟光标继承数字字号，以1em高度适配。两个验证码预览面板采用3–3分组，组内格保持方正，输入区首末边缘与标题/操作按钮内容列对齐；不移除Card统一内边距。
+OTP 使用轻描边 stroke-outline，焦点保留品牌色。56px 格子的数字采用 Display sm（默认 36px），空间不足时以槽位内容宽度的 70% 为上限。模拟光标与数字同高，宽为 2px。六位和八位分别采用 3–3 和 4–4 分组。
 
 ### 表格、指标与资源面板（2026-12-02修订）
 
@@ -214,11 +218,13 @@ DataTable表头全选：支持选择时保留控件与64px列布局，无任何�
 
 DropdownMenu与ContextMenu共享Item/Group/Separator/Submenu，禁止复制条目样式。条目顺序：icon/选择指示 → name → 可选真实shortcut → 可选外部打开标识/子菜单箭头。icon使用sm槽，间距使用md token；只要同一ActionMenu存在图标，其他项也保留槽位，名称列对齐。无图标全菜单不强加空槽。默认不显示“操作”总标题或组名；显式group切分组、groupLabels按需显示语义组名；无组名仍有分隔线，不渲染首尾重复分隔线。DS不重排输入。
 
+ActionMenu 触发按钮默认使用次要前景色，悬停、键盘聚焦和展开时使用正文前景色。
+
 ActionMenu链接以href/target传入，整行原生anchor，_blank附noopener noreferrer和尾部标识；同窗口外部目标可显式external=true及externalLabel。非链接动作使用onSelect；危险动作仍须confirm或有理由confirmExempt，链接不能承担危险操作。快捷键字符串只显示宿主实际绑定，不在DS创建全局快捷键。菜单按完整内容确定宽度，限制在Base可用宽高，超高纵向滚动；极端长名称在有限视口内截断，调用方应提供简短明确名称。名称、图标和分组词典归Framework，权限/路由/执行归产品。
 
 ### 控件与浮层一致性（VF01）
 
-SearchSelect 选中值与备选项共享 controlValue[size]；基础 Combobox 默认正文大小，选中依靠勾选与背景，不改变字号。InputGroup 数字输入明确使用正文值刻度，前后缀弱化。Field 帮助按钮按标签行高定界，不提升标签行；键盘焦点保留。
+SearchSelect 选中值与备选项共享 controlValue[size]；基础 Combobox 默认正文大小，选中依靠勾选与背景，不改变字号。Combobox 的下拉以完整输入组（含图标和清除按钮）或选择触发器的宽度作为下限。长选项可在可用空间内撑宽下拉，达到可用宽度后换行。InputGroup 数字输入使用正文值刻度，前后缀弱化。单位和其他行尾附属项紧接数值输入区，数字步进按钮统一放在最右端。Field 帮助按钮按标签行高定界，不提升标签行；键盘焦点保留。
 
 Popover 默认 align=start，允许 end/center 覆盖并保留碰撞处理。Drawer 入口和左右侧面板统一使用 DS Button、panel、spacing、typography token；不新建平行配方。周期必选用 SegmentedControl（日/周/月/季/年），允许取消选择的散装形式继续用 ToggleGroup。
 
@@ -256,7 +262,7 @@ ShellIconButton默认16px图标/32px按钮；Launcher及更多操作默认24px�
 
 ### SR01 组件简化（覆盖前述OTP历史多规格）
 
-InputOTP统一一个独立方格/分组配方，maxLength决定3–3或4–4，默认最大48px/正方形/等比缩小，不再公开size/variant。ViewModeSwitch只采用joined；基础SegmentedControl的托盘圆角仍供偏好等原语使用。Calendar属于基础组件浏览，DatePicker复用唯一日历引擎。ActionButton默认正文14，面包屑主导航同正文14并使用inline-flex居中。Drawer默认panel-md512px（sm448/lg672），max-width不超过视口；不再默认672。验证码面板CardTitle同其他面板title-lg默认16。
+InputOTP统一一个独立方格/分组配方，maxLength决定3–3或4–4，统一使用 control-2xl（56px）正方形与 rounded-sm（6px），六位与八位使用相同数字排版。面板宽度随所需位数调整，受视口限制才缩小方格，不再公开size/variant。ViewModeSwitch只采用joined；基础SegmentedControl的托盘圆角仍供偏好等原语使用。Calendar属于基础组件浏览，DatePicker复用唯一日历引擎。ActionButton默认正文14，面包屑主导航同正文14并使用inline-flex居中。Drawer默认panel-md512px（sm448/lg672），max-width不超过视口；不再默认672。验证码面板使用 Title lg（默认字体偏好下 18px），验证主按钮使用 Button xl（48px）。
 
 ## Header与紧凑工具栏默认尺寸（2026-12-10用户批准）
 

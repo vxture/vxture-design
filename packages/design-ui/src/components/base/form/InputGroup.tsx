@@ -13,6 +13,7 @@
  */
 
 import * as React from "react";
+import { Icon } from "../../../icons";
 import { Button, type ButtonProps } from "./Button";
 import { Textarea } from "./Textarea";
 import {
@@ -20,6 +21,7 @@ import {
   controlHeight,
   controlPadding,
   controlMobileValue,
+  interactive,
   controlValue,
   type ControlSize,
 } from "../../../styles/recipes";
@@ -45,7 +47,7 @@ export function InputGroup({
   size = "default",
   appearance = "default",
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
+}: React.ComponentPropsWithRef<"div"> & {
   readonly size?: ControlSize;
   readonly appearance?: "default" | "composer";
 }) {
@@ -126,27 +128,107 @@ export function InputGroupAddon({
   );
 }
 
-/** 组内输入框：框身已由容器承担，这里只剩排版与占位符。 */
+export interface InputGroupInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** Accessible names for the numeric step buttons. */
+  readonly stepLabels?: {
+    readonly increase: string;
+    readonly decrease: string;
+  };
+}
+
+function stepInput(input: HTMLInputElement, direction: 1 | -1) {
+  if (input.readOnly || input.matches(":disabled")) return;
+  input.focus();
+
+  const previous = input.value;
+  if (input.step === "any") {
+    const min = Number.parseFloat(input.min);
+    const max = Number.parseFloat(input.max);
+    const value = Number.isNaN(input.valueAsNumber) ? 0 : input.valueAsNumber;
+    input.valueAsNumber = Math.min(
+      Number.isNaN(max) ? Infinity : max,
+      Math.max(Number.isNaN(min) ? -Infinity : min, value + direction),
+    );
+  } else if (direction > 0) {
+    input.stepUp();
+  } else {
+    input.stepDown();
+  }
+
+  // Native step methods do not fire input events.
+  if (input.value !== previous) {
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
+/** The group supplies the frame. Numeric buttons follow any inline suffix. */
 export const InputGroupInput = React.forwardRef<
   HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement>
->(function InputGroupInput({ className, ...props }, ref) {
+  InputGroupInputProps
+>(function InputGroupInput(
+  { className, type, disabled, readOnly, stepLabels, ...props },
+  ref,
+) {
   const size = React.useContext(InputGroupSizeContext);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => inputRef.current!, []);
+  const number = type === "number";
+
   return (
-    <input
-      ref={ref}
-      data-slot="input-group-input"
-      className={cn(
-        "h-full w-full min-w-0 flex-1 bg-transparent outline-none",
-        controlPadding[size],
-        controlValue[size],
-        controlMobileValue[size],
-        "max-md:leading-tight font-normal text-foreground placeholder:text-muted-foreground",
-        "disabled:cursor-not-allowed",
-        className,
-      )}
-      {...props}
-    />
+    <>
+      <input
+        ref={inputRef}
+        type={type}
+        disabled={disabled}
+        readOnly={readOnly}
+        data-slot="input-group-input"
+        className={cn(
+          "h-full w-full min-w-0 flex-1 bg-transparent outline-none",
+          controlPadding[size],
+          controlValue[size],
+          controlMobileValue[size],
+          "max-md:leading-tight font-normal text-foreground placeholder:text-muted-foreground",
+          "disabled:cursor-not-allowed",
+          number &&
+            "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+          className,
+        )}
+        {...props}
+      />
+      {number && !readOnly ? (
+        <div
+          data-slot="input-group-stepper"
+          className="order-1 me-2xs flex w-icon-lg shrink-0 flex-col self-stretch"
+        >
+          {([1, -1] as const).map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              tabIndex={-1}
+              disabled={disabled}
+              aria-label={
+                direction > 0
+                  ? (stepLabels?.increase ?? "Increase value")
+                  : (stepLabels?.decrease ?? "Decrease value")
+              }
+              className={cn(
+                interactive,
+                "flex min-h-0 flex-1 items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                if (inputRef.current) stepInput(inputRef.current, direction);
+              }}
+            >
+              <Icon
+                name={direction > 0 ? "chevron-up" : "chevron-down"}
+                size="xs"
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </>
   );
 });
 

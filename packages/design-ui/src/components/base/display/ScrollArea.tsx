@@ -24,6 +24,11 @@ export interface ScrollAreaProps extends DSBaseProps<
 > {
   /** Hint mode indicates position without exposing a draggable scrollbar. */
   scrollbarAppearance?: "default" | "hint";
+  /** Access to the scrolling element. The forwarded component ref stays on the root. */
+  viewportRef?: React.Ref<HTMLDivElement>;
+  viewportProps?: React.ComponentPropsWithoutRef<
+    typeof ScrollAreaPrimitive.Viewport
+  >;
 }
 
 export interface ScrollBarProps extends DSBaseProps<
@@ -34,7 +39,14 @@ export interface ScrollBarProps extends DSBaseProps<
 
 const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
   function ScrollArea(
-    { className, children, scrollbarAppearance = "default", ...props },
+    {
+      className,
+      children,
+      scrollbarAppearance = "default",
+      viewportRef,
+      viewportProps,
+      ...props
+    },
     ref,
   ) {
     return (
@@ -43,7 +55,11 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
         className={cn("relative overflow-hidden", className)}
         {...props}
       >
-        <ScrollAreaPrimitive.Viewport className="size-full">
+        <ScrollAreaPrimitive.Viewport
+          {...viewportProps}
+          ref={viewportRef}
+          className={cn("size-full", viewportProps?.className)}
+        >
           {children}
         </ScrollAreaPrimitive.Viewport>
         <ScrollBar appearance={scrollbarAppearance} />

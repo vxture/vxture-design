@@ -25,7 +25,7 @@ export function ShellPanelToolbar({
   readonly titleAside?: React.ReactNode;
   readonly actions?: React.ReactNode;
   readonly level?: 1 | 2 | 3;
-  readonly variant?: "panel" | "workspace";
+  readonly variant?: "panel" | "workspace" | "conversation";
   /** Keep title-adjacent settings visible when secondary actions no longer fit. */
   readonly overflowLabel?: string;
 }) {
@@ -76,7 +76,16 @@ export function ShellPanelToolbar({
       className={cn("vx-panel-toolbar", className)}
     >
       {lead && <span className="shrink-0 flex items-center">{lead}</span>}
-      <Heading className="text-title-default truncate min-w-0">{title}</Heading>
+      <Heading
+        className={cn(
+          "min-w-0 truncate",
+          variant === "conversation"
+            ? "text-body-default font-medium"
+            : "text-title-default",
+        )}
+      >
+        {title}
+      </Heading>
       {titleAside && <div className="vx-panel-toolbar-aside">{titleAside}</div>}
       <div className="vx-panel-toolbar-actions">
         {compact && overflowLabel ? (

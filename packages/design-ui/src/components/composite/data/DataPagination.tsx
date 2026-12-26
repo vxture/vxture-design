@@ -1,18 +1,11 @@
 /**
- * DataPagination.tsx - 分页（自有实现，非 shadcn 上游件）。
+ * DataPagination.tsx - 受控分页。
  * @package @vxture/design-ui
  * @layer Presentation
  * @category Components - Navigation
  *
- * 上游 Pagination 是一组基于 <a href> 的组合件，面向 URL 驱动的分页；工作台里的
- * 分页全是受控回调（`page` + `onPageChange`，配合客户端筛选与 pageSize），两者
- * 的取数模型不同，不是同一个东西。故保留受控 API，只把取值换成 T2 语义类。
- *
- * 视觉基座仍是本仓 Button——分页按钮与页面其他按钮的尺寸、焦点环、禁用态由此
- * 自动一致，不另起一套。
- *
- * 原实现挂了 .vx-pagination（随遗留样式层退役），且间距与字号用的是不跟随
- * 密度 / 字号三档的裸数值。
+ * 表格通过 page / onPageChange 驱动分页，并可显示计数与每页条数。与 URL 分页
+ * 共用控件样式，保留原生按钮语义。
  */
 
 import * as React from "react";
@@ -21,6 +14,12 @@ import { Icon } from "../../../icons";
 import type { IconName } from "../../../icons";
 import { Button } from "../../base/form/Button";
 import { SegmentedControl } from "../../base/form/SegmentedControl";
+import {
+  Pagination as PaginationNavigation,
+  PaginationContent,
+  PaginationItem,
+} from "../../base/navigation/Pagination";
+import { paginationControl } from "../../base/navigation/pagination-control";
 
 /**
  * 每页条数的取值：一律是具体的条数。
@@ -80,6 +79,7 @@ function getVisiblePages(page: number, pageCount: number) {
   );
 }
 
+/** @deprecated Use Pagination with page, pageCount, and onPageChange. */
 function DataPagination({
   className,
   page,
@@ -125,7 +125,7 @@ function DataPagination({
       </div>
       {/* 每页条数与翻页条之间留大距（gap-2xl）：两组都是数字按钮，贴近了
           会读成同一排页码。 */}
-      <div className="flex flex-wrap items-center gap-2xl">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2xl">
         {onPageSizeChange && pageSize !== undefined ? (
           /* 按钮化的每页条数（承旧 PageSizePicker，载体为 SegmentedControl）：
              纯数字、不带标签文字——档位一眼即懂；语义留给 aria-label。 */
@@ -150,7 +150,7 @@ function DataPagination({
         {/* 翻页按钮一律只画图标：|< ‹ 页码 › >|。文字版「上一页 / 下一页」在
             中英文下宽度差一倍，把整排页码推来推去；图标四个等宽，页码的位置
             在任何语言下都稳定。名字进 aria-label / title，可访问性不丢。 */}
-        <div className="flex items-center gap-2xs">
+        <PaginationContent>
           <PageStepButton
             icon="caret-line-left"
             label={firstLabel}
@@ -164,15 +164,17 @@ function DataPagination({
             onClick={() => onPageChange(safePage - 1)}
           />
           {pages.map((item) => (
-            <Button
-              key={item}
-              variant={item === safePage ? "default" : "ghost"}
-              size="default"
-              aria-current={item === safePage ? "page" : undefined}
-              onClick={() => onPageChange(item)}
-            >
-              {item}
-            </Button>
+            <PaginationItem key={item}>
+              <Button
+                {...(item === safePage
+                  ? paginationControl.current
+                  : paginationControl.page)}
+                aria-current={item === safePage ? "page" : undefined}
+                onClick={() => onPageChange(item)}
+              >
+                {item}
+              </Button>
+            </PaginationItem>
           ))}
           <PageStepButton
             icon="chevron-right"
@@ -186,7 +188,7 @@ function DataPagination({
             disabled={safePage >= safePageCount}
             onClick={() => onPageChange(safePageCount)}
           />
-        </div>
+        </PaginationContent>
       </div>
     </nav>
   );
@@ -195,7 +197,7 @@ function DataPagination({
 /**
  * 翻页按钮：只画图标，名字进 `aria-label` 与 `title`。
  *
- * `icon-md` 与页码按钮同高（control-md），正方形——四个翻页键等宽，页码不会因为
+ * `icon-default` 与页码按钮同高（control-md），正方形——四个翻页键等宽，页码不会因为
  * 两端按钮的文字长短被推来推去。outline 与页码的 ghost 区分开：两端是「走」，
  * 中间是「到」。
  */
@@ -211,17 +213,34 @@ function PageStepButton({
   onClick: () => void;
 }) {
   return (
-    <Button
-      variant="outline"
-      size="icon-default"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <Icon name={icon} size="sm" aria-hidden="true" />
-    </Button>
+    <PaginationItem>
+      <Button
+        {...paginationControl.step}
+        aria-label={label}
+        title={label}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        <Icon name={icon} size="sm" aria-hidden="true" />
+      </Button>
+    </PaginationItem>
   );
+}
+
+export type PaginationProps =
+  | React.ComponentProps<"nav">
+  | (DataPaginationProps & {
+      /** @deprecated Page-size options are numeric. This legacy label is ignored. */
+      readonly pageSizeAutoLabel?: string | undefined;
+    });
+
+/** Native links or controlled page changes, backed by the same pagination controls. */
+export function Pagination(props: PaginationProps) {
+  if ("onPageChange" in props) {
+    const { pageSizeAutoLabel: _legacyLabel, ...pagination } = props;
+    return <DataPagination {...pagination} />;
+  }
+  return <PaginationNavigation {...props} />;
 }
 
 export { DataPagination };

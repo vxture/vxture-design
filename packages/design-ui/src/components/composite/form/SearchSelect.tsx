@@ -31,7 +31,7 @@ export interface SearchSelectProps {
   className?: string;
   fill?: boolean;
 }
-/** Data convenience recipe; every interaction is owned by the public Base Combobox. */
+/** @deprecated Prefer Combobox for new searchable selects. Existing inputs keep this data adapter. */
 export function SearchSelect({
   items,
   value,

@@ -394,55 +394,81 @@ export interface ShellFooterLegal {
   filings?: readonly { text: string; link: string }[] | undefined;
 }
 
+export interface ShellFooterLink {
+  readonly href: string;
+  readonly label: ReactNode;
+  /** Open in a new tab with opener protection. */
+  readonly external?: boolean;
+}
+
+function FooterLinks({
+  links,
+  label,
+  className,
+  compact = false,
+}: {
+  links: readonly ShellFooterLink[];
+  label?: string | undefined;
+  className?: string | undefined;
+  compact?: boolean;
+}) {
+  return (
+    <nav
+      aria-label={label}
+      className={cn(
+        "flex max-w-full flex-wrap items-center gap-x-md gap-y-2xs",
+        className,
+      )}
+    >
+      {links.map(({ href, label, external }) => (
+        <a
+          key={href}
+          href={href}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+          className={cn(
+            "inline-flex items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            compact && "min-h-icon-xl",
+          )}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** Keep copyright as plain text and right-align both wrapping navigation groups. */
 function FooterLegalContent({ legal }: { legal: ShellFooterLegal }) {
-  const linkClass =
-    "inline-flex min-h-icon-xl items-center rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
   const policies = [
     ...(legal.cookies ? [legal.cookies] : []),
     legal.terms,
     legal.privacy,
     legal.copyright,
-  ];
+  ].map(({ href, label }) => ({ href, label, external: true }));
   return (
     <>
       <span className="inline-flex min-h-icon-xl shrink-0 items-center">
         © {legal.copyright.year} {legal.copyright.owner}
       </span>
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-6 gap-y-1">
-        <nav
-          aria-label={legal.navigationLabel}
-          className="flex max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-1"
-        >
-          {policies.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(linkClass, "whitespace-nowrap")}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <FooterLinks
+          links={policies}
+          label={legal.navigationLabel}
+          compact
+          className="justify-end whitespace-nowrap gap-x-4 gap-y-1"
+        />
         {!!legal.filings?.length && (
-          <nav
-            aria-label={legal.filingsLabel}
-            className="flex max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-1"
-          >
-            {legal.filings.map((item) => (
-              <a
-                key={item.link}
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(linkClass, "break-words")}
-              >
-                {item.text}
-              </a>
-            ))}
-          </nav>
+          <FooterLinks
+            links={legal.filings.map(({ text, link }) => ({
+              href: link,
+              label: text,
+              external: true,
+            }))}
+            label={legal.filingsLabel}
+            compact
+            className="justify-end break-words gap-x-4 gap-y-1"
+          />
         )}
       </div>
     </>
@@ -453,13 +479,23 @@ function FooterLegalContent({ legal }: { legal: ShellFooterLegal }) {
 export function ShellFooter({
   children,
   legal,
+  copyright,
+  links,
+  legalLabel,
   layout = "full",
   className,
+  innerClassName,
+  linksClassName,
 }: {
   children?: ReactNode;
   legal?: ShellFooterLegal | undefined;
+  copyright?: ReactNode;
+  links?: readonly ShellFooterLink[] | undefined;
+  legalLabel?: string | undefined;
   layout?: ShellHeaderLayout | undefined;
   className?: string | undefined;
+  innerClassName?: string | undefined;
+  linksClassName?: string | undefined;
 }) {
   return (
     <footer
@@ -473,9 +509,25 @@ export function ShellFooter({
           layout === "centered"
             ? "mx-auto max-w-page-2xl px-4 sm:px-6 lg:px-8"
             : "px-lg max-sm:px-md [.density-comfortable_&]:px-[calc(var(--vx-spacing)*6)] [.density-comfortable_&]:max-sm:px-[calc(var(--vx-spacing)*4)]",
+          innerClassName,
         )}
       >
-        {legal ? <FooterLegalContent legal={legal} /> : children}
+        {legal ? (
+          <FooterLegalContent legal={legal} />
+        ) : links || copyright != null ? (
+          <>
+            {copyright != null && <span>{copyright}</span>}
+            {links && (
+              <FooterLinks
+                links={links}
+                label={legalLabel ?? "Legal links"}
+                className={linksClassName}
+              />
+            )}
+          </>
+        ) : (
+          children
+        )}
       </div>
     </footer>
   );

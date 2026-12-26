@@ -1,5 +1,10 @@
 # @vxture/design-ui — 更新日志
 
+## 15.1.0
+
+- Use one pagination entry for native links and controlled tables. Keep DataPagination as a deprecated alias.
+- Consolidate description-list rows and refine heading, form and list controls.
+
 ## 15.0.1
 
 - Center heading icons against the complete text block across page, section and panel headings.

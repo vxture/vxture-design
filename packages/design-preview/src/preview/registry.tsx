@@ -19,6 +19,7 @@ import markerPng from "./assets/marker-example.png";
 import markerJpg from "./assets/marker-example.jpg";
 import badgeArtwork4 from "@vxture/design-system/assets/badges/levels/level-04.svg";
 import brandMark from "@vxture/design-system/assets/brand/platform/ruyin-mark.svg";
+import exampleProductMark from "@vxture/design-system/assets/examples/product-mark.png";
 import {
   AgentAvatar,
   agentAvatarSrc,
@@ -50,11 +51,6 @@ import {
   EmptyDescription,
   EmptyContent,
   Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationPrevious,
-  PaginationNext,
   ConfirmDestructive,
   DestructiveButton,
   CommandDialog,
@@ -149,6 +145,13 @@ import {
   StageProgress,
   HotFire,
   ShellPanelToolbar,
+  cn,
+  ConversationComposer,
+  ConversationComposerActions,
+  ConversationMessage,
+  ConversationOperation,
+  ConversationProgress,
+  ConversationTranscript,
   ShellPanelContext,
   ShellPanelDock,
   type MetricGridItem,
@@ -182,7 +185,6 @@ import {
   Icon,
   Input,
   Label,
-  DataPagination,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -213,7 +215,7 @@ import {
   ShellDock,
   ShellFullscreenToggle,
   ShellIconButton,
-  ShellLegalFooter,
+  ShellFooter,
   LocaleSelectPanel,
   ShellLocaleSwitcher,
   ShellPreferencePanel,
@@ -274,9 +276,9 @@ import {
   ShellScopePanel,
   ShellHeaderDivider,
   ShellHeaderDomain,
-  ShellHeaderMark,
-  ShellHeaderTitle,
-  ShellProductTitle,
+  ShellPlatformBrand,
+  ShellAdminBadge,
+  ShellProductBrand,
   ShellSearchBox,
   ShellSearchField,
   ShellSearchResults,
@@ -364,24 +366,52 @@ export const GROUPS = [
 export const ENTRIES: readonly Entry[] = [
   {
     name: "Combobox",
+    covers: ["SearchSelect"],
     layer: "pattern",
     group: "表单",
-    tags: ["shadcn", "adapted"],
-    deviation: "Base UI Combobox 官方组合式 API，DS token 和图标适配。",
+    tags: ["shadcn", "vxture"],
+    deviation:
+      "Base UI Combobox 官方组合式 API，弹层至少与输入组同宽，长选项可撑宽。SearchSelect 为既有调用的兼容配方。",
     render: () => (
-      <Combobox items={["React", "Vue", "Svelte"]}>
-        <ComboboxInput aria-label="选择技术" placeholder="搜索技术" />
-        <ComboboxContent>
-          <ComboboxEmpty>无匹配结果</ComboboxEmpty>
-          <ComboboxList>
-            {(item: string) => (
-              <ComboboxItem key={item} value={item}>
-                {item}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+      <div className="flex w-full flex-col gap-md">
+        {[
+          {
+            label: "选择技术",
+            placeholder: "搜索技术",
+            items: ["React", "Vue", "Svelte"],
+          },
+          {
+            label: "选择渲染模式",
+            placeholder: "渲染模式",
+            items: [
+              "客户端渲染",
+              "服务端渲染与按需加载交互组件，预取数据并缓存首屏内容",
+            ],
+            className: "w-media-3xl",
+          },
+        ].map(({ label, placeholder, items, className }) => (
+          <Combobox key={label} items={items}>
+            <ComboboxInput
+              aria-label={label}
+              placeholder={placeholder}
+              className={className}
+            />
+            <ComboboxContent>
+              <ComboboxEmpty>无匹配结果</ComboboxEmpty>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        ))}
+        <div id="c-SearchSelect">
+          <ComboboxDemo />
+        </div>
+      </div>
     ),
   },
   {
@@ -402,47 +432,14 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
-    name: "Pagination",
-    layer: "pattern",
-    group: "导航",
-    tags: ["shadcn", "adapted"],
-    render: () => (
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious href="#c-Pagination" />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#c-Pagination" isActive>
-              1
-            </PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#c-Pagination">2</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext href="#c-Pagination" />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
-    ),
-  },
-  {
     name: "ShellHeaderParts",
+    covers: ["HeaderSuperscript", "HeaderBrandVisuals"],
     layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "纯展示标识零件，不含平台路由、账号状态或固定工具顺序；应用配方属于 Framework。",
-    render: () => (
-      <div className="flex flex-wrap items-center gap-md">
-        <ShellHeaderMark src={brandMark.src} />
-        <ShellHeaderTitle>Vxture</ShellHeaderTitle>
-        <ShellHeaderDivider />
-        <ShellHeaderDomain>example.test</ShellHeaderDomain>
-        <ShellProductTitle name="示例产品" type="工作空间" />
-      </div>
-    ),
+      "平台管理顶栏以 ADMIN 标签标识运营管理域，分隔线后显示当前域名。",
+    render: () => <ShellHeaderPartsDemo />,
   },
   /* ── 表单 ───────────────────────────────────────────────── */
   {
@@ -867,15 +864,6 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
-    name: "SearchSelect",
-    layer: "pattern",
-    group: "表单",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "基于同一 Base UI Combobox 的数据式便利配方；底层过滤、选择、键盘与弹层复用 Combobox，不保留旧 Command 引擎。",
-    render: () => <ComboboxDemo />,
-  },
-  {
     name: "DatePicker",
     layer: "pattern",
     group: "表单",
@@ -1252,12 +1240,13 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
-    name: "DataPagination",
+    name: "Pagination",
+    covers: ["DataPagination"],
     layer: "pattern",
     group: "导航",
     tags: ["shadcn", "vxture"],
     deviation:
-      "整套 API 自有：上游是 <a href> 组合件（URL 驱动），工作台全是受控回调",
+      "统一分页入口。示例演示表格翻页和每页条数，URL 分页可在同一组件内使用原生链接。",
     render: () => <PaginationDemo />,
   },
 
@@ -1478,7 +1467,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "提炼自 admin 入口卡。与 MetricCard 分工：MetricCard 报数、EntryCard 引路；唯一图标带色块底的卡（门牌比路标醒目）",
+      "功能入口，整张卡导航到对应模块。图标放在品牌浅底上，标题下可说明模块用途。",
     axes: [{ name: "meta", values: ["with", "without"] }],
     render: () => (
       <div className="grid w-full gap-md sm:grid-cols-2">
@@ -1504,7 +1493,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "清单页 cards 视图的行卡：与 DataTable 行同一份信息的卡片形态，语法固定为两行主列 + 右上状态/操作 + 底部 meta 行。与 EntryCard 分工：EntryCard 引路，ListCard 是数据行本身；ListCardGrid 统一断点，各页不自定义列数",
+      "同一条数据记录在清单卡片视图中的呈现。标题可打开详情，状态、行操作和底部补充信息各有固定位置。",
     render: () => (
       <ListCardGrid className="w-full">
         <ListCard
@@ -1640,7 +1629,7 @@ export const ENTRIES: readonly Entry[] = [
     layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
-    covers: ["DetailRow"],
+    covers: ["DetailRow", "DetailPair"],
     deviation:
       "详情页的只读字段行（console 五个页面 42 行同形，admin 同形）。语义走 <dl>/<dt>/<dd>，读屏按名值对播报；label 收为 string（42/42 实据都是一句 t(...)），值走 children 以便就地拼状态标；不设 actionable 变体——遗留类名那个修饰符与是否真有操作并不对应，布局由 actions 有无推导。分隔线挂列表不挂行，末行天然无边框",
     axes: [{ name: "actions", values: ["with", "without"] }],
@@ -1737,72 +1726,16 @@ export const ENTRIES: readonly Entry[] = [
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "ViewHeader / SectionHeader(level 2–4) / Section / ViewLayout 是一族。Heading 表达结构层级，Title 表达局部重点，Body 表达正文；三者统一 sans 字族。Title 默认16px、Body 默认14px，分别使用600 / 400字重；组件按各自角色引用默认配方；display 服务营销与首屏。图标 48 / 32 / 24 / 20，间距与描述字级随档收；每一级都带可关闭的虚线下边框。",
+      "ViewHeader / SectionHeader(level 2–4) / Section / ViewLayout 是一族。Heading 表达结构层级，Title 表达局部重点，Body 表达正文；三者统一 sans 字族。Title 默认16px、Body 默认14px，分别使用600 / 400字重；组件按各自角色引用默认配方；display 服务营销与首屏。一级至四级图标为 32 / 24 / 20 / 20px，三级和四级共用 icon-md，与标题和操作同排；说明单独在标题下面。",
     axes: [
       { name: "level", values: ["1(ViewHeader)", "2", "3", "4"] },
       { name: "divider", values: ["on(缺省)", "off"] },
       { name: "tone", values: ["default", "raised", "glass"] },
     ],
     render: () => (
-      <div className="flex w-full flex-col gap-xl">
-        <Row
-          label="Heading 四级：h1 / h2 / h3 / h4 → xl / lg / default / sm"
-          stack
-        >
-          <ViewLayout className="w-full rounded-lg border border-dashed border-border p-lg">
-            <ViewHeader
-              icon="squares-four"
-              title="一级标题 · Heading xl"
-              description="一页一个，页面的路标。"
-              action={<PreviewHeaderActions label="页面动作" />}
-            />
-            <SectionHeader
-              level={2}
-              icon="database"
-              title="二级标题 · Heading lg"
-              description="页头之下的大板块，SectionHeader / Section 的缺省。描述 body。"
-              action={<PreviewHeaderActions label="区域动作" />}
-            />
-            <SectionHeader
-              level={3}
-              icon="stack"
-              title="三级标题 · Heading default"
-              description="板块。描述 body-small。"
-              action={<PreviewHeaderActions label="板块动作" />}
-            />
-            <SectionHeader
-              level={4}
-              icon="stack"
-              title="四级标题 · Heading sm"
-              description="最小结构标题。"
-              action={<PreviewHeaderActions label="分组动作" />}
-            />
-          </ViewLayout>
-        </Row>
-        <Row
-          label="标题操作区下对齐；有描述时对齐内容底部，窄屏换行；更多操作使用三点按钮"
-          stack
-        >
-          <div className="flex w-full flex-col gap-md">
-            <SectionHeader
-              level={3}
-              icon="stack"
-              title="有描述"
-              description="描述在第二行，只在标题列下。"
-              action={<PreviewHeaderActions label="动作" />}
-            />
-            <SectionHeader
-              level={3}
-              icon="stack"
-              title="无描述"
-              action={<PreviewHeaderActions label="动作" />}
-            />
-            <SectionHeader
-              level={3}
-              title="无图标、无描述"
-              action={<PreviewHeaderActions label="动作" />}
-            />
-          </div>
+      <ViewLayout className="w-full">
+        <Row label="四级标题：单行与带描述的布局对照" stack>
+          <HeadingComparison />
         </Row>
         <Row
           specification
@@ -1815,18 +1748,21 @@ export const ENTRIES: readonly Entry[] = [
               size="lg"
               level={2}
               title="局部标题 · Title lg"
+              action={<PreviewHeaderActions label="动作" />}
             />
             <SectionHeader
               family="title"
               size="default"
               level={3}
               title="局部标题 · Title default"
+              action={<PreviewHeaderActions label="动作" />}
             />
             <SectionHeader
               family="title"
               size="sm"
               level={4}
               title="局部标题 · Title sm"
+              action={<PreviewHeaderActions label="动作" />}
             />
             <SectionHeader
               family="title"
@@ -1880,48 +1816,17 @@ export const ENTRIES: readonly Entry[] = [
             </Section>
           </div>
         </Row>
-      </div>
+      </ViewLayout>
     ),
   },
   {
     name: "SplitViewLayout",
+    covers: ["SectionNav"],
     layer: "pattern",
     group: "图案",
     tags: ["vxture", "patterns"],
     deviation:
-      "原名 SettingsSplitPage。Settings 是场景，这件表达的是形状；窄屏塌成单列",
-    render: () => (
-      <SplitViewLayout
-        className="w-full rounded-lg border border-dashed border-border p-lg"
-        navigation={
-          <div className="flex flex-col gap-2xs rounded-md border border-border p-sm">
-            <span className="text-label-small text-foreground">导航项一</span>
-            <span className="text-body-small text-muted-foreground">
-              导航项二
-            </span>
-            <span className="text-body-small text-muted-foreground">
-              导航项三
-            </span>
-          </div>
-        }
-        content={
-          <Section
-            title="右侧内容"
-            description="min-w-0 flex-1，不被导航挤压。"
-          >
-            <p className="text-body-small text-muted-foreground">内容区。</p>
-          </Section>
-        }
-      />
-    ),
-  },
-  {
-    name: "SectionNav",
-    layer: "pattern",
-    group: "图案",
-    tags: ["vxture", "patterns"],
-    deviation:
-      "SplitViewLayout 的左栏。条目是左对齐两行块，不复用 Button——后者是单行居中控件，套上去要一串 className 把布局全覆盖掉",
+      "保留既有左侧分栏与按钮导航的配方对照。系统设置使用 FW 的右侧分组路由导航。",
     render: () => <SectionNavDemo />,
   },
   {
@@ -2023,7 +1928,7 @@ export const ENTRIES: readonly Entry[] = [
     group: "\u56fe\u6848",
     tags: ["vxture", "patterns"],
     deviation:
-      "Compact header statistics. Hosts supply counts and navigation/filter actions. Null stays unknown; zero remains valid. No cards, arrows or underlines.",
+      "行内统计可放入 ViewHeader 的描述区。点击数字筛选，选中项以品牌色实底和反白数字标明；只读数值、零值和未知状态分别呈现。",
     render: () => <MetricSummaryDemo />,
   },
   {
@@ -2120,13 +2025,14 @@ export const ENTRIES: readonly Entry[] = [
     ),
   },
   {
-    name: "ShellPanelFrame",
+    name: "ConversationPanel",
     layer: "pattern",
-    group: "\u5916\u58f3\u4e0e\u767b\u5f55",
+    group: "外壳与登录",
     tags: ["vxture", "patterns"],
+    covers: ["ShellPanelFrame", "ConversationComposerActions"],
     deviation:
-      "Controlled dock, 56px toolbar and one-line context. Closed content becomes inert; the same draft remains mounted across width and open changes.",
-    render: () => <ShellPanelFrameDemo />,
+      "业务侧栏和协作工作台共用对话框。可在这里验证开关、宽窄切换、草稿保留和业务确认卡。",
+    render: () => <ConversationPanelDemo />,
   },
   {
     name: "DialogForm",
@@ -2310,7 +2216,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["vxture", "patterns"],
     axes: [{ name: "mode", values: ["narrow", "wide", "full"] }],
     deviation:
-      "narrow 固定列 420px / wide clamp(480,46vw,760) / full 全屏接管（本页不演示，会盖住预览器）。取值自 shell-template 逐字收编，零漂移",
+      "旧停靠尺寸与全屏行为的兼容示例。新页面统一使用 ShellPanelDock，见小影与超级小影对话框。",
     render: () => (
       <Row label="mode=narrow（外壳右缘停靠列，此处限高演示）" stack>
         <div className="flex h-media-3xl w-full overflow-hidden rounded-lg border border-border">
@@ -2446,8 +2352,10 @@ export const ENTRIES: readonly Entry[] = [
               type="number"
               inputMode="decimal"
               name="amount"
+              step="0.01"
               defaultValue="1280.00"
               aria-label="金额"
+              stepLabels={{ increase: "增加金额", decrease: "减少金额" }}
             />
             <InputGroupAddon align="inline-end">CNY</InputGroupAddon>
           </InputGroup>
@@ -2661,7 +2569,7 @@ export const ENTRIES: readonly Entry[] = [
     tags: ["shadcn", "vxture"],
     covers: ["InputOTPGroup", "InputOTPSlot", "InputOTPSeparator"],
     deviation:
-      "统一验证码配方：只传maxLength，6位自动3–3、8位自动4–4。独立方格最大48px并按空间等比缩小，数字display-xs；不再开放md/lg和joined/separate产品样式轴。Group/Slot/Separator保留底层组合能力。",
+      "统一验证码配方：只传maxLength，6位自动3–3、8位自动4–4。独立方格统一56px，空间不足时等比缩小，数字使用 Display sm；不再开放md/lg和joined/separate产品样式轴。Group/Slot/Separator保留底层组合能力。",
     render: () => <InputOTPDemo />,
   },
   {
@@ -3121,7 +3029,7 @@ const PREVIEW_LOCALES = [
   { locale: "en-US", nativeName: "English", flag: "EN" },
 ];
 
-/** n 个格子（从 start 起），InputOTP 演示用。 */
+/** 验证码控件及面板预览。 */
 function InputOTPDemo() {
   return (
     <div className="flex flex-col gap-lg">
@@ -3131,25 +3039,39 @@ function InputOTPDemo() {
       <Row label="8 位 · 同一配方4–4分组，只传长度" stack>
         <InputOTP maxLength={8} aria-label="八位验证码" />
       </Row>
-      <Row
-        label="6位 / 8位面板 · 同宽默认容器，格子自适应；仅展示，不执行身份校验"
-        stack
-      >
-        <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-lg lg:grid-cols-2">
+      <Row label="6 位 / 8 位验证码面板" stack>
+        <div className="@container flex w-full min-w-0 flex-wrap items-start gap-lg">
           {OTP_DIALOGS.map((d) => (
             <Card
               key={d.title}
-              className="min-w-0 w-full max-w-panel-sm"
+              className="w-fit min-w-0 max-w-full"
               data-slot="otp-example-card"
               data-otp-length={d.length}
+              style={
+                {
+                  // Both panels use the eight-slot row's size when the viewport is narrow.
+                  "--vx-otp-slot-width":
+                    "min(var(--spacing-control-2xl), calc((100cqi - 2 * var(--space-xl) - 2px - var(--spacing-icon-md)) / 8 - var(--space-xs)))",
+                } as React.CSSProperties
+              }
             >
               <CardHeader>
-                <CardTitle>{d.title}</CardTitle>
+                <SectionHeader
+                  title={d.title}
+                  family="title"
+                  size="lg"
+                  level={3}
+                  divider={false}
+                />
                 <CardDescription>{d.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex min-w-0 flex-col gap-lg">
-                <InputOTP maxLength={d.length} aria-label={d.title} />
-                <Button className="w-full">验证</Button>
+                <div className="grid w-fit max-w-full gap-lg">
+                  <InputOTP maxLength={d.length} aria-label={d.title} />
+                  <Button size="xl" className="w-full">
+                    验证
+                  </Button>
+                </div>
               </CardContent>
               <CardFooter className="justify-center">
                 <CardDescription>{d.footer}</CardDescription>
@@ -3356,7 +3278,12 @@ function useFigmaUserPanel() {
     />
   );
   const switchScopeEntry = scopeSwitcher(
-    <ShellPanelRow icon="arrow-left-right" label="切换租户" chevron />,
+    <ShellPanelRow
+      icon="arrow-left-right"
+      label="切换租户"
+      description="选择租户及其工作空间"
+      chevron
+    />,
   );
 
   const [locale, setLocale] = React.useState<"zh-CN" | "en-US">("zh-CN");
@@ -3384,6 +3311,7 @@ function useFigmaUserPanel() {
     extras: (
       <ShellPanelSlots
         label="账户标识"
+        emptySlotLabel="空徽章位"
         slots={[{ key: "growth", src: badgeArtwork4.src, label: "成长等级 4" }]}
       />
     ),
@@ -3453,6 +3381,53 @@ function useFigmaUserPanel() {
   };
 }
 
+function ShellHeaderPartsDemo() {
+  const product = {
+    label: "Vxtpl",
+    href: "/",
+    logoSrc: exampleProductMark.src,
+  };
+  return (
+    <div className="flex w-full flex-col gap-md">
+      <Row label="公共门禁" stack>
+        <div className="w-full" data-header-example="gate">
+          <ShellHeader
+            layout="centered"
+            height="xl"
+            surface="transparent"
+            leading={<ShellBrandIdentity product={product} recipe="public" />}
+          />
+        </div>
+      </Row>
+      <Row label="产品工作台" stack>
+        <div className="w-full" data-header-example="product">
+          <ShellHeader
+            surface="background"
+            leading={<ShellProductBrand {...product} tier="PRO" />}
+          />
+        </div>
+      </Row>
+      <Row label="平台管理 · 当前域" stack>
+        <div className="w-full" data-header-example="management">
+          <ShellHeader
+            surface="background"
+            leading={
+              <>
+                <div className="flex min-w-0 items-center gap-xs">
+                  <ShellPlatformBrand />
+                  <ShellAdminBadge />
+                </div>
+                <ShellHeaderDivider />
+                <ShellHeaderDomain>example.test</ShellHeaderDomain>
+              </>
+            }
+          />
+        </div>
+      </Row>
+    </div>
+  );
+}
+
 function ShellChromeDemo() {
   const { userPanel, locale, setLocale, theme, setTheme } = useFigmaUserPanel();
 
@@ -3465,10 +3440,7 @@ function ShellChromeDemo() {
           product={{
             label: "Product",
             href: "/",
-            logoSrc: new URL(
-              "../../../design-system/assets/examples/product-mark.png",
-              import.meta.url,
-            ).href,
+            logoSrc: exampleProductMark.src,
           }}
         />
       </Row>
@@ -3517,8 +3489,9 @@ function ShellChromeDemo() {
           showContentWidth
         />
       </Row>
-      <Row label="ShellLegalFooter" stack>
-        <ShellLegalFooter
+      <Row label="法律页脚" stack>
+        <ShellFooter
+          legalLabel="法律信息"
           copyright="© 2026 Vxture"
           links={[
             { href: "#terms", label: "服务条款" },
@@ -3725,7 +3698,7 @@ function DataTableDemo() {
           </span>
         )}
         footer={
-          <DataPagination
+          <Pagination
             className="w-full"
             page={1}
             pageCount={3}
@@ -3781,6 +3754,73 @@ function DataTableDemo() {
             ),
           },
         ]}
+      />
+    </div>
+  );
+}
+
+const HEADING_EXAMPLES = [
+  {
+    level: 1,
+    icon: "squares-four",
+    title: "一级标题",
+    description: "页面概览与主要操作。",
+  },
+  {
+    level: 2,
+    icon: "database",
+    title: "二级标题",
+    description: "板块说明与区域操作。",
+  },
+  {
+    level: 3,
+    icon: "stack",
+    title: "三级标题",
+    description: "模块说明位于标题下方。",
+  },
+  {
+    level: 4,
+    icon: "stack",
+    title: "四级标题",
+    description: "同一布局可用于紧凑分组。",
+  },
+] as const;
+
+function HeadingComparison() {
+  return (
+    <div className="grid w-full min-w-0 grid-cols-1 gap-x-lg gap-y-md rounded-lg border border-dashed border-border p-md xl:grid-cols-2">
+      <p className="hidden text-label-lg text-muted-foreground xl:block">
+        单行
+      </p>
+      <p className="hidden text-label-lg text-muted-foreground xl:block">
+        带描述
+      </p>
+      {HEADING_EXAMPLES.flatMap(({ level, title, description, icon }) =>
+        [false, true].map((withDescription) => {
+          const props = {
+            title,
+            icon,
+            action: <PreviewHeaderActions label="操作" />,
+            ...(withDescription ? { description } : {}),
+          };
+          const key = title + String(withDescription);
+          return level === 1 ? (
+            <ViewHeader key={key} {...props} />
+          ) : (
+            <SectionHeader key={key} level={level} {...props} />
+          );
+        }),
+      )}
+      <SectionHeader
+        level={3}
+        title="无图标"
+        action={<PreviewHeaderActions label="操作" />}
+      />
+      <SectionHeader
+        level={3}
+        title="无图标"
+        description="标题与描述沿同一左边缘。"
+        action={<PreviewHeaderActions label="操作" />}
       />
     </div>
   );
@@ -3974,27 +4014,40 @@ function SegmentedControlDemo() {
 
 function SectionNavDemo() {
   const [active, setActive] = React.useState("profile");
+  const items = [
+    { key: "profile", label: "基本信息", description: "名称、头像与联系方式" },
+    {
+      key: "security",
+      label: "安全",
+      description: "登录方式与二次验证",
+      meta: <StatusBadge tone="warning">待完善</StatusBadge>,
+    },
+    {
+      key: "billing",
+      label: "账单",
+      description: "账单记录和支付信息",
+      meta: <Badge>3</Badge>,
+    },
+    { key: "audit", label: "审计日志", disabled: true },
+  ];
+  const current = items.find((item) => item.key === active);
+
   return (
-    <SectionNav
-      className="w-full max-w-content-narrow-lg"
-      activeKey={active}
-      onSelect={setActive}
-      items={[
-        {
-          key: "profile",
-          label: "基本信息",
-          description: "名称、头像与联系方式",
-        },
-        {
-          key: "security",
-          label: "安全",
-          description: "登录方式与二次验证",
-          meta: <StatusBadge tone="warning">待完善</StatusBadge>,
-        },
-        { key: "billing", label: "账单", meta: <Badge>3</Badge> },
-        { key: "audit", label: "审计日志", disabled: true },
-      ]}
-    />
+    <div id="c-SectionNav" className="w-full">
+      <SplitViewLayout
+        className="w-full rounded-lg border border-dashed border-border p-lg"
+        navigation={
+          <SectionNav activeKey={active} onSelect={setActive} items={items} />
+        }
+        content={
+          <Section title={current?.label}>
+            <p className="text-body-small text-muted-foreground">
+              {current?.description}
+            </p>
+          </Section>
+        }
+      />
+    </div>
   );
 }
 
@@ -4254,16 +4307,31 @@ function DialogFormDemo() {
 }
 
 function PaginationDemo() {
+  const total = 168;
   const [page, setPage] = React.useState(3);
+  const [pageSize, setPageSize] = React.useState(20);
   return (
-    <DataPagination
-      className="w-full max-w-content-base-xl"
-      page={page}
-      pageCount={9}
-      total={168}
-      pageSize={20}
-      onPageChange={setPage}
-    />
+    <div id="c-DataPagination" className="w-full">
+      <Pagination
+        aria-label="表格分页"
+        page={page}
+        pageCount={Math.ceil(total / pageSize)}
+        total={total}
+        countLabel={`共 ${total} 条记录`}
+        firstLabel="首页"
+        previousLabel="上一页"
+        nextLabel="下一页"
+        lastLabel="末页"
+        pageSize={pageSize}
+        pageSizeLabel="每页条数"
+        pageSizeOptionTemplate="每页 {size} 条"
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        onPageChange={setPage}
+      />
+    </div>
   );
 }
 
@@ -4588,66 +4656,314 @@ function StageProgressDemo() {
   );
 }
 
-function ShellPanelFrameDemo() {
-  const [open, setOpen] = React.useState(true),
-    [wide, setWide] = React.useState(false);
+function ConversationPanelDemo() {
+  const [sidebarOpen, setSidebarOpen] = React.useState(true);
+  const [draft, setDraft] = React.useState("");
+  const [sample, setSample] = React.useState(true);
+  const [messages, setMessages] = React.useState<string[]>([]);
+  const [files, setFiles] = React.useState<string[]>([]);
+  const workspaceInput = React.useRef<HTMLTextAreaElement>(null);
+
   return (
-    <Stack className="w-full min-w-0">
-      <Row label="Local dock controls">
+    <div className="grid w-full min-w-0 gap-lg lg:grid-cols-2">
+      {(["小影", "超级小影"] as const).map((title) => {
+        const sidebar = title === "小影";
+        return (
+          <ConversationPanelExample
+            key={title}
+            title={title}
+            open={!sidebar || sidebarOpen}
+            onOpenChange={sidebar ? setSidebarOpen : undefined}
+            onOpenWorkspace={
+              sidebar ? () => workspaceInput.current?.focus() : undefined
+            }
+            inputRef={sidebar ? undefined : workspaceInput}
+            draft={draft}
+            setDraft={setDraft}
+            sample={sample}
+            messages={messages}
+            files={files}
+            setFiles={setFiles}
+            onSelectSample={(show) => {
+              setSample(show);
+              setMessages([]);
+            }}
+            onSend={() => {
+              if (!draft.trim()) return;
+              setMessages((items) => [...items, draft.trim()]);
+              setDraft("");
+              setFiles([]);
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function ConversationPanelExample({
+  title,
+  open,
+  onOpenChange,
+  onOpenWorkspace,
+  inputRef,
+  draft,
+  setDraft,
+  sample,
+  messages,
+  files,
+  setFiles,
+  onSelectSample,
+  onSend,
+}: {
+  title: "小影" | "超级小影";
+  open: boolean;
+  onOpenChange: ((open: boolean) => void) | undefined;
+  onOpenWorkspace: (() => void) | undefined;
+  inputRef: React.Ref<HTMLTextAreaElement> | undefined;
+  draft: string;
+  setDraft: (text: string) => void;
+  sample: boolean;
+  messages: readonly string[];
+  files: readonly string[];
+  setFiles: (files: string[]) => void;
+  onSelectSample: (show: boolean) => void;
+  onSend: () => void;
+}) {
+  const [wide, setWide] = React.useState(false);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const [operation, setOperation] = React.useState("待确认");
+  const transcript = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const viewport = transcript.current;
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+  }, [messages.length, sample]);
+  const sidebar = title === "小影";
+  return (
+    <div className="flex h-120 min-w-0 items-start justify-center">
+      {!open && (
         <Button
+          className="m-md"
           variant="outline"
-          aria-pressed={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => onOpenChange?.(true)}
         >
-          {open ? "Close panel" : "Open panel"}
+          打开小影
         </Button>
-        <Button
-          variant="outline"
-          aria-pressed={wide}
-          onClick={() => setWide((value) => !value)}
-        >
-          {wide ? "Narrow panel" : "Widen panel"}
-        </Button>
-      </Row>
-      <div className="flex h-96 w-full min-w-0 justify-end overflow-hidden rounded-md border border-border">
+      )}
+      <div
+        className={cn(
+          "flex h-full min-w-0",
+          open ? "w-full" : "w-0",
+          !wide && "max-w-panel-sm",
+        )}
+      >
         <ShellPanelDock
           open={open}
-          width={wide ? "lg" : "sm"}
-          aria-label="Preview panel"
+          width="full"
+          aria-label={title + "对话框"}
+          className={open ? "rounded-lg border border-border" : undefined}
         >
           <ShellPanelToolbar
-            title="Assistant"
-            titleAside={<StatusBadge tone="neutral">Preview</StatusBadge>}
+            variant="conversation"
+            title={title}
+            lead={<AgentAvatar size="md" state="completed" />}
+            titleAside={
+              <span className="text-body-small text-muted-foreground">
+                逐项确认
+              </span>
+            }
+            overflowLabel="更多对话操作"
             actions={
-              <Button
-                variant="ghost"
-                size="icon-default"
-                aria-label="Close sample panel"
-                onClick={() => setOpen(false)}
-              >
-                <Icon name="x" size="sm" />
-              </Button>
+              <>
+                <ShellIconButton
+                  icon="plus"
+                  label="新对话"
+                  onClick={() => onSelectSample(false)}
+                />
+                <Popover open={historyOpen} onOpenChange={setHistoryOpen}>
+                  <PopoverTrigger
+                    render={<ShellIconButton icon="list" label="对话历史" />}
+                  />
+                  <PopoverContent align="end" width="sm" aria-label="对话历史">
+                    <ShellPanelRow
+                      label="今天的工作安排"
+                      active={sample}
+                      onClick={() => {
+                        onSelectSample(true);
+                        setOperation("待确认");
+                        setHistoryOpen(false);
+                      }}
+                    />
+                  </PopoverContent>
+                </Popover>
+                <ShellIconButton
+                  icon="arrow-left-right"
+                  label={wide ? "切换窄幅" : "切换宽幅"}
+                  onClick={() => setWide(!wide)}
+                />
+                {onOpenWorkspace && (
+                  <ShellIconButton
+                    icon="workspace"
+                    label="打开超级小影"
+                    onClick={onOpenWorkspace}
+                  />
+                )}
+                {onOpenChange && (
+                  <ShellIconButton
+                    icon="x"
+                    label="关闭对话面板"
+                    onClick={() => onOpenChange(false)}
+                  />
+                )}
+              </>
             }
           />
-          <ShellPanelContext
-            actions={<StatusBadge tone="info">Workspace</StatusBadge>}
-          >
-            Discussion scope: sample work
+          <ShellPanelContext lead={<Icon name="map-pin" size="sm" />}>
+            对话范围：default workspace
           </ShellPanelContext>
-          <ShellContentRegion>
-            <Field>
-              <FieldLabel htmlFor="panel-preview-draft">
-                Draft preserved across dock changes
-              </FieldLabel>
-              <Input
-                id="panel-preview-draft"
-                defaultValue="Continue this task"
+          <ConversationTranscript ref={transcript} aria-label={title}>
+            {sample && (
+              <>
+                <ConversationMessage role="user" author="你">
+                  帮我看看今天的工作安排。
+                </ConversationMessage>
+                <ConversationMessage
+                  role="assistant"
+                  author="小影"
+                  footer={
+                    sidebar && (
+                      <ConversationProgress>
+                        正在整理工作安排
+                      </ConversationProgress>
+                    )
+                  }
+                >
+                  今天有两项工作待处理。我可以先帮你梳理优先级。
+                </ConversationMessage>
+                {!sidebar && (
+                  <>
+                    <ConversationMessage role="user" author="你">
+                      把月度复盘交给林晓。
+                    </ConversationMessage>
+                    <ConversationOperation
+                      title="确认业务操作"
+                      summary="将「月度复盘」的负责人改为林晓。"
+                      status={operation}
+                      tone={operation === "待确认" ? "warning" : "neutral"}
+                      actions={
+                        operation === "待确认" && (
+                          <>
+                            <Button onClick={() => setOperation("已确认")}>
+                              确认执行
+                            </Button>
+                            <Button
+                              variant="outline"
+                              onClick={() => setOperation("已拒绝")}
+                            >
+                              拒绝
+                            </Button>
+                          </>
+                        )
+                      }
+                    />
+                  </>
+                )}
+              </>
+            )}
+            {messages.map((message, index) => (
+              <ConversationMessage key={index} role="user" author="你">
+                {message}
+              </ConversationMessage>
+            ))}
+          </ConversationTranscript>
+          <form
+            className="shrink-0 p-md"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSend();
+            }}
+          >
+            <ConversationComposer aria-label="消息输入区">
+              {files.length > 0 && (
+                <InputGroupAddon align="block-start">
+                  {files.join("、")}
+                </InputGroupAddon>
+              )}
+              <InputGroupTextarea
+                ref={inputRef}
+                aria-label={title + "消息"}
+                placeholder={"给" + title + "发消息"}
+                rows={2}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
               />
-            </Field>
-          </ShellContentRegion>
+              <ConversationComposerActions
+                leading={
+                  <>
+                    <FileTrigger
+                      variant="ghost"
+                      size="icon-default"
+                      multiple
+                      onSelect={(picked) =>
+                        setFiles(picked.map((file) => file.name))
+                      }
+                    >
+                      <Icon name="plus" size="sm" />
+                      <span className="sr-only">上传附件</span>
+                    </FileTrigger>
+                    <Popover>
+                      <PopoverTrigger
+                        render={
+                          <Button type="button" variant="ghost">
+                            <Icon name="magic-wand" size="sm" />
+                            技能
+                          </Button>
+                        }
+                      />
+                      <PopoverContent align="start" width="sm">
+                        可用技能由产品配置。
+                      </PopoverContent>
+                    </Popover>
+                  </>
+                }
+                trailing={
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-default"
+                      aria-label="模型与路由设置"
+                      aria-disabled="true"
+                      title="模型与路由设置，规划中"
+                    >
+                      <Icon name="settings" size="sm" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-default"
+                      aria-label="语音输入"
+                      aria-disabled="true"
+                      title="语音输入，规划中"
+                    >
+                      <Icon name="microphone" size="sm" />
+                    </Button>
+                    <Button
+                      type="submit"
+                      size="icon-default"
+                      aria-label="发送"
+                      disabled={!draft.trim()}
+                    >
+                      <Icon name="arrow-up" size="sm" />
+                    </Button>
+                  </>
+                }
+              />
+            </ConversationComposer>
+          </form>
         </ShellPanelDock>
       </div>
-    </Stack>
+    </div>
   );
 }
 
@@ -4697,7 +5013,7 @@ function MetricSummaryDemo() {
               label: "\u5386\u53f2\u7248\u672c",
               value: 12,
               unit: "\u9879",
-              href: "#MetricSummary",
+              href: "#c-MetricSummary",
             },
             {
               id: "zero",
@@ -5207,13 +5523,17 @@ function ShellPanelDemo() {
                 <ShellPanelRow
                   icon="squares-four"
                   label="应用中心"
+                  description="查看可用应用"
                   href="#applications"
+                  newTab
                 />
               ) : null}
               <ShellPanelRow
                 icon="buildings"
                 label="租户信息"
+                description="查看租户资料与认证"
                 href={`${TENANT_CONSOLE}/profile`}
+                newTab
               />
               {switchScopeEntry}
             </>
@@ -5478,13 +5798,7 @@ function ControlledShellDemo() {
         onSelect={() => setSelected(query)}
       />
       <p className="text-body-small">{selected || "No selection"}</p>
-      <ShellScrollFeedback
-        visible={false}
-        atEnd={false}
-        endLabel="End"
-        scrollLabel="Down"
-        onScroll={() => {}}
-      />
+      <ShellScrollFeedback visible={false} atEnd={false} scrollLabel="Down" />
       <p className="text-body-small">
         Viewport feedback is exercised in the controlled-shell browser fixture;
         hidden here to avoid overlaying the preview page.
@@ -5730,6 +6044,7 @@ function InputSuggestionDemo({
             name="suggested"
             type="number"
             inputMode="decimal"
+            stepLabels={{ increase: "增加金额", decrease: "减少金额" }}
             {...field.inputProps}
             aria-describedby={`${id}-hint`}
           />
