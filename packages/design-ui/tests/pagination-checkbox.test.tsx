@@ -8,7 +8,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { DataPagination } from "../src/components/composite/data/DataPagination";
+import {
+  DataPagination,
+  Pagination,
+} from "../src/components/composite/data/DataPagination";
+import {
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "../src/components/base/navigation/Pagination";
 import { BreadcrumbEllipsis } from "../src/components/base/navigation/Breadcrumb";
 import { Checkbox } from "../src/components/base/form/Checkbox";
 import { Icon } from "../src/icons";
@@ -134,6 +142,69 @@ describe("DataPagination · 图标翻页按钮", () => {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
   });
+});
+
+describe("分页 · URL 链接与受控按钮", () => {
+  it("共用页码和方向样式，并保留原生链接", () => {
+    render(
+      <>
+        <PaginationPrevious href="?page=2" aria-label="Previous page" />
+        <PaginationLink href="?page=3" isActive>
+          3
+        </PaginationLink>
+        <PaginationNext href="?page=4" aria-label="Next page">
+          Next week
+        </PaginationNext>
+        <DataPagination {...base} page={3} />
+      </>,
+    );
+    const previous = screen.getByRole("link", { name: "Previous page" });
+    const current = screen.getByRole("link", { name: "3" });
+    const next = screen.getByRole("link", { name: "Next page" });
+    expect(previous).toHaveAttribute("href", "?page=2");
+    expect(previous).toHaveTextContent(/^$/);
+    expect(previous).toHaveAttribute("title", "Previous page");
+    expect(previous.className).toBe(
+      screen.getByRole("button", { name: "Previous page" }).className,
+    );
+    expect(current).toHaveAttribute("aria-current", "page");
+    expect(current.className).toBe(
+      screen.getByRole("button", { name: "3" }).className,
+    );
+    expect(next).toHaveTextContent("Next week");
+  });
+});
+
+it("keeps both native links and legacy controlled callers on the public Pagination entry", async () => {
+  const user = userEvent.setup();
+  const onPageChange = vi.fn();
+  const onPageSizeChange = vi.fn();
+  render(
+    <>
+      <Pagination aria-label="URL pages">
+        <PaginationNext href="?page=2" />
+      </Pagination>
+      <Pagination
+        {...base}
+        aria-label="Table pages"
+        pageSize={20}
+        pageSizeOptions={[10, 20]}
+        pageSizeAutoLabel="Automatic"
+        onPageSizeChange={onPageSizeChange}
+        onPageChange={onPageChange}
+      />
+    </>,
+  );
+  expect(screen.getByRole("link", { name: "Go to next page" })).toHaveAttribute(
+    "href",
+    "?page=2",
+  );
+  const table = screen.getByRole("navigation", { name: "Table pages" });
+  expect(table).not.toHaveAttribute("pagesizeautolabel");
+  await user.click(screen.getByRole("button", { name: "Next page" }));
+  await user.click(screen.getByRole("radio", { name: "10 per page" }));
+  expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2);
+  expect(onPageSizeChange).toHaveBeenCalledExactlyOnceWith(10);
 });
 
 describe("DataPagination · 计数语与逃生口", () => {

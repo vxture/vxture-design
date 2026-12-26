@@ -4,7 +4,7 @@
 
 运营等需谨慎识别的独立入口可选择局部warning配方：框体挂 `vx-entry-frame`、引导文字挂 `vx-entry-eyebrow`，均声明 `data-tone="warning"`。DS提供细边/局部暖光和语义文字颜色/加粗，不改变布局、整页背景、primary或按钮。Header归属标识复用 `StatusBadge tone="warning" icon={false}`。默认用户页不选此配方；不得通过根节点覆盖primary把整页染色，也不在内容卡内重复放归属标签。颜色跟随深浅主题，四项个人偏好仍由User Panel统一控制。
 
-适用版本：**DS 18.0.4** ｜ 更新：2026-11-10
+适用版本：**DS 18.1.0** ｜ 更新：2026-11-10
 
 同一件事只有一种画法。选错件不是审美问题，是语义错误。
 
@@ -110,7 +110,8 @@ ResultPage 本质是 EmptyState 的整页形态——直接组合它，不重写
 | 件         | 特征                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | MetricCard | 读数 20px 不用展示体大字（成排出现，36px 会让四张卡各自都在喊）；语气只染顶缘色条与图标，不染底 |
-| EntryCard  | 整卡可点；唯一图标带色块底的卡（门牌要比路标醒目）；veil 取 strong 档，hover 染淡品牌色         |
+| EntryCard  | 功能导航入口，整卡可点；图标带品牌浅底，veil 取 strong 档，hover 染淡品牌色                     |
+| ListCard   | 一条数据记录的卡片视图；24px 中性图标，保留详情标题、状态、行操作与补充信息                     |
 
 ## 6. DataTable 行操作标准
 
@@ -132,14 +133,14 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 
 ## 7.1 页面 Header 四种视角
 
-顶栏按**页面视角**分四种（owner 2026-09-25，09-26 重排高度与操作组合；Figma Header_website / Header_console_tenant / Header_console_workforce / Header_product）。不做成四个组件：都是 `ShellHeader` 的三个槽位里拼零件，区别只在放哪些零件。示例见 preview「外壳与登录 → PageHeader」。
+顶栏按**页面视角**分四种（owner 2026-09-25，09-26 重排高度与操作组合；Figma Header_website / Header_console_tenant / Header_console_workforce / Header_product）。不做成四个组件：都是 `ShellHeader` 的三个槽位里拼零件，区别只在放哪些零件。标识示例见 DS 预览 ShellHeaderParts。
 
-| 视角             | `ShellHeader` 参数                                        | 左侧（leading）                                                                                                                                                                                                                             | 右侧（trailing）                                                                                                                                                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 官网           | `layout="centered"` `surface="transparent"` `height="xl"` | `ShellHeaderMark` + `ShellHeaderTitle`（站名）；产品页再加 `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型）                                                                                                                 | 未登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（只给主题 / 语言 / 全屏）+ 注册 / 登录（`Button size="sm"`）；产品页把注册 / 登录换成「官网」；已登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu` |
-| 2 租户用户工作台 | 全宽 `surface="background"`，高度用缺省 `md`（48px）      | `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderTitle`（平台名 vxture.ai）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户，不带图标）                                                                                               | `ShellSearchBox` + `ShellAgentButton` + Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu`                                                                                                                                                           |
-| 3 平台管理工作台 | 同 2                                                      | 同 2，标题同为平台名，但**必须带管理员徽标**（`ShellHeaderTitle badge`，实底 `Badge`，上标位）；分隔线后是 `ShellHeaderDomain`（当前域），不放租户选择                                                                                      | 同 2                                                                                                                                                                                                                                                                                                          |
-| 4 单产品视角     | 同 2                                                      | `ShellIconButton icon="sidebar"` + `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderDivider` + `ShellProductTitle`（标识 / 名称 / 类型 / 上标等级，等级用 `StatusBadge size="sm"`）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户） | 同 2                                                                                                                                                                                                                                                                                                          |
+| 视角             | `ShellHeader` 参数                                        | 左侧（leading）                                                                                                                                                   | 右侧（trailing）                                                                                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 官网           | `layout="centered"` `surface="transparent"` `height="xl"` | `ShellPlatformBrand`（站名）；公共门禁需要同时显示产品时用 `ShellBrandIdentity`                                                                                   | 未登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（只给主题 / 语言 / 全屏）+ 注册 / 登录（`Button size="sm"`）；产品页把注册 / 登录换成「官网」；已登录：Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu` |
+| 2 租户用户工作台 | 全宽 `surface="background"`，高度用缺省 `md`（48px）      | `ShellLauncher` + `ShellHeaderMark` + `ShellHeaderTitle`（平台名 vxture.ai）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户，不带图标）                     | `ShellSearchBox` + `ShellAgentButton` + Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`）（六件）+ `ShellUserMenu`                                                                                                                                                           |
+| 3 平台管理工作台 | 同 2                                                      | 同 2，标题同为平台名，但**必须带运营管理域标签**（`ShellHeaderTitle badge="ADMIN"` 或 `ShellAdminBadge`）；分隔线后是 `ShellHeaderDomain`（当前域），不放租户选择 | 同 2                                                                                                                                                                                                                                                                                                          |
+| 4 单产品视角     | 同 2                                                      | `ShellLauncher` + `ShellProductBrand`（标识 / 名称 / 可选 `tier`）+ `ShellHeaderDivider` + `ShellScopeButton`（当前租户）                                         | 同 2                                                                                                                                                                                                                                                                                                          |
 
 判据：
 
@@ -149,9 +150,10 @@ DataTable 三态一次定齐：加载出骨架行（撑住高度）、空态出 
 - **工具箱常态透明**：`ShellToolbox` 平时无底，悬停或键盘焦点落进组内时才整组亮底、指针所在的工具再亮一层；不要给它补底色。
 - **工具箱用 Framework 的 `ShellHeaderTools`（`@vxturestudio/app-framework/shell/tools/react`），顺序与交互固定**（owner 2026-09-26）：① 主题（点击切换）② 语言（弹出面板选择）③ 全屏（直接切换）④ 帮助（新标签页，定位到**当前页面**的帮助主题）⑤ 消息（侧边抽屉）⑥ 配置（跳转后台配置）。门户只决定给哪几件：访客给前三件，登录后给全部六件。不要用 `ShellToolbox` 自己排顺序——六个门户各排一遍迟早不一样。
 - **两种管理工作台靠徽标与分隔线后的内容区分视角**（标题都是平台名）：租户工作台是「租户用户管理自己」，分隔线后是当前租户（可切换）；平台管理工作台是「平台员工管理平台或全部租户」，标题同为平台名，靠管理员徽标区分，分隔线后是当前管理域。两者同屏出现在截图里要一眼分得开。
-- **徽标与等级读作上标**：`ShellHeaderTitle` 的 `badge`、`ShellProductTitle` 的 `tier` 都放在顶端对齐的版位里（徽标 24px、等级 32px），比标题略高——它们是标题的注脚，不是并列的第二个名字。
-- **单产品视角的主角是产品**：平台标识退为一个小标，产品标题组居中心位置；侧栏开关在最左；分隔线后是当前租户。
+- **徽标与等级读作上标**：`ShellAdminBadge` 和 `ShellProductBrand tier` 共用 32px 上标版位。运营管理入口和工作台使用 16px 琥珀色 `ADMIN` 标签，产品档位使用轻量文字。
+- **单产品视角**：FW 工作台使用 `ShellProductBrand`；分隔线后是当前租户与工作区。公共门禁使用 `ShellBrandIdentity` 并列显示平台与产品。平台管理顶栏使用 `ShellPlatformBrand` 与 `ShellAdminBadge`。旧版字标入口共享 24px 字标与 24px 标识，可在产品升级时逐步迁移。管理域与独立产品类型属于辅助正文。
 - 域名只在 header 出现一次，侧栏不再重复（`ShellSidebarNav` 的 `domainName` 可省）。
+- 伴随内容使用 `ShellPanelDock` 的 panel 宽度和受控开关。FW 管理窄屏抽屉、全页切换和焦点恢复。`ShellDock` 保留既有模式供兼容。
 
 ## 7.2 租户与用户身份摘要
 
@@ -214,9 +216,13 @@ Sidebar rows use their own layout utilities rather than generic control sizes. M
 
 顶栏图标按钮、头像触发器及搜索框统一为 32px，品牌图形为 24px；这些尺寸不随通用控件尺寸或密度改变。独立工具组使用 `ShellHeaderActions`，组间为 16px（窄屏 8px），组内使用 `ShellIconGroup`，间距为 4px；不要在门户自行定义另一套高度或间距。`PhoneNumber` 只呈现调用方提供的 `callingCode` 与 `number`，区号使用弱化文字色；号码解析、国际区号识别与分组由平台负责。
 
-The public and application wordmarks in `ShellBrandIdentity` and `ShellProductBrand` share the brand family, 24px size, 700 weight, 1 line height and tight tracking. Secondary labels have their own typography. Header tool glyphs are 16px inside protected 32px controls; groups use zero padding and 4px gaps. Scope triggers use 8px horizontal padding and a 4px content gap, with stable geometry on hover/open. Full-width administration headers share Console insets (`px-lg`, `max-sm:px-md`) across density preferences. Public headers cap their usable width at 1536px, extending beyond the 1440px body measure on wide screens.
+The public and application wordmarks in `ShellBrandIdentity` and `ShellProductBrand` share the brand family, 24px type, 700 weight, a 32px line box and tight tracking. Secondary labels have their own typography. Header tool glyphs are 16px inside protected 32px controls; groups use zero padding and 4px gaps. Scope triggers use 8px horizontal padding and a 4px content gap, with stable geometry on hover/open. Full-width administration headers share Console insets (`px-lg`, `max-sm:px-md`) across density preferences. Public headers cap their usable width at 1536px, extending beyond the 1440px body measure on wide screens.
 
 Administration header inset parity follows Console: desktop compact/default/comfortable = 12/24/24px; narrow-screen = 8/16/16px. The newer token line has a wider comfortable content inset, so full headers normalize that mode without changing content density.
+
+### Conversation panel
+
+Use the conversation toolbar variant for assistant names. User messages sit on the trailing edge, with the author preserved as an accessible label. Assistant replies sit on the leading edge. The composer uses the card surface. Place execution feedback in the latest assistant message or immediately after the user's message while the first reply is pending. The compact progress line has a leading icon, with motion reserved for active execution. The host supplies real progress and outcome text. Use an operation card for a pending business action that requires a decision.
 
 ### Product preference panel contract
 
@@ -225,6 +231,10 @@ Use `ShellPreferencePanel` inside `ShellUserMenu.settings`; do not reconstruct i
 Language uses the existing `ShellLocaleSwitcher variant="field"` and `LocaleSelectPanel`: the field shows the native name at compact size; the popup retains language marks, translated names and selection checks. Supply supported locales only. Do not replace this pattern with native or generic selects.
 
 Pass controlled `locale`, `theme`, `density`, `fontSize` and their callbacks. Localize every row and option through `labels`. Optional `contentWidth` plus `onContentWidthChange` adds the final narrow/default/wide row. Alternatively enable `showContentWidth` inside `ContentWidthProvider` to use DS-owned defaults and persistence. Explicit controlled row props have higher priority. Product adapters may supply data and callbacks, but must not apply per-row height/font/color CSS or pass a custom `SegmentedControl` recipe.
+
+Use `ShellPanelRow` for tenant and account panel entries. It places the leading icon, title and optional `description`, and destination icon in shared columns. Two-line rows size to their text preference and row padding. A link with `newTab` opens in a new tab and shows the external-link icon by default. Same-tab destinations and subpanel triggers use a chevron. The host supplies localized descriptions and destinations.
+
+`ShellPanelSlots` shares the content column of the preference fields. The leading icon column stays visually empty, and the badge positions are evenly spaced from the language field's left edge to its right edge. The host supplies one image per badge type, with four or five positions. Empty positions and failed images use a 20px borderless neutral circle with a 12px filled medal glyph inside each 32px slot. Supply a localized `emptySlotLabel` for the empty-position tooltip and group description. The empty positions themselves are decorative.
 
 ### Joined list and card view control
 
@@ -290,7 +300,7 @@ DropdownMenu与ContextMenu仅触发方式不同，面板共同使用panel.base�
 
 操作项优先传入有语义的DS Icon，图标使用icon-sm，文字间距使用md（默认16px）。勾选/单选条目保留同宽的状态指示槽，不重复叠加装饰图标。混合图标的ActionMenu自动预留同宽槽位；纯文字菜单不强加空白图标。inset依据行内边距+图标宽度+文字间距计算，不能再使用不相等的旧固定缩进。快捷键位于尾侧，子菜单尾侧保留chevron-right；普通动作没有子菜单时不添加误导箭头。
 
-SectionHeader/ViewHeader有描述时右侧操作区对齐整组内容底部，无描述时垂直居中；窄屏操作区换行。常驻更多操作复用ActionMenu（32px目标、more-vertical竖三点图标），与外放操作同组。具体动作及权限由调用方提供，DS不虚构默认业务动作。详情字段可使用DetailRow.icon，EditableRow透传同一图标契约；图标为装饰，对读屏隐藏，字段名/值仍保持dt/dd语义。没有语义合适的图标可以省略，不使用占位图标凑缩进。
+SectionHeader/ViewHeader 的图标、标题与右侧操作区在首行垂直居中，描述贴着标题左缘另起一行。标题容器窄于 24rem 时，操作区移到内容下方并靠右。常驻更多操作复用ActionMenu（32px目标、more-vertical竖三点图标），与外放操作同组。具体动作及权限由调用方提供，DS不虚构默认业务动作。详情字段可使用DetailRow.icon，EditableRow透传同一图标契约；图标为装饰，对读屏隐藏，字段名/值仍保持dt/dd语义。没有语义合适的图标可以省略，不使用占位图标凑缩进。
 
 电话图标位于号码前；用户身份区不插入租户行。全局更多操作入口使用more-vertical竖三点，dots-three仅保留内容省略用途（如Breadcrumb折叠），不全局替换内容省略符。
 

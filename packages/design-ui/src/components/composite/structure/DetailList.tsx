@@ -59,7 +59,8 @@
 import { textRoles } from "../../../styles/recipes";
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { Icon, type IconName } from "../../../icons";
+import type { IconName } from "../../../icons";
+import { DetailPair } from "./DetailPair";
 
 export type DetailListColumns = 1 | 2 | 3;
 
@@ -139,8 +140,15 @@ const DetailRow = React.forwardRef<HTMLDivElement, DetailRowProps>(
     const stacked = React.useContext(ColumnsContext) > 1;
     const compact = React.useContext(LabelWidthContext) === "compact";
     return (
-      <div
+      <DetailPair
         ref={ref}
+        label={label}
+        icon={icon}
+        labelClassName={cn(
+          !stacked && "sm:shrink-0",
+          !stacked && (compact ? "sm:w-media-md" : "sm:w-media-3xl"),
+        )}
+        valueClassName="flex min-w-0 flex-1 flex-wrap items-center gap-md"
         className={cn(
           "flex flex-col gap-2xs",
           stacked ? "py-0" : "py-sm sm:flex-row sm:items-center sm:gap-lg",
@@ -148,40 +156,20 @@ const DetailRow = React.forwardRef<HTMLDivElement, DetailRowProps>(
         )}
         {...props}
       >
-        <dt
+        <span
           className={cn(
-            "flex items-center gap-sm",
-            textRoles.label,
-            !stacked && "sm:shrink-0",
-            !stacked && (compact ? "sm:w-media-md" : "sm:w-media-3xl"),
+            "flex min-w-0 flex-1 flex-wrap items-center gap-xs text-foreground",
+            textRoles.value,
           )}
         >
-          {icon ? (
-            <Icon
-              name={icon}
-              size="sm"
-              aria-hidden="true"
-              className="shrink-0"
-            />
-          ) : null}
-          <span>{label}</span>
-        </dt>
-        <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-md">
-          <span
-            className={cn(
-              "flex min-w-0 flex-1 flex-wrap items-center gap-xs text-foreground",
-              textRoles.value,
-            )}
-          >
-            {children}
+          {children}
+        </span>
+        {actions ? (
+          <span className="flex shrink-0 flex-wrap items-center gap-2xs">
+            {actions}
           </span>
-          {actions ? (
-            <span className="flex shrink-0 flex-wrap items-center gap-2xs">
-              {actions}
-            </span>
-          ) : null}
-        </dd>
-      </div>
+        ) : null}
+      </DetailPair>
     );
   },
 );

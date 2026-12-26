@@ -212,20 +212,30 @@ try {
           }));
           const resourceActions = [
             ...document.querySelectorAll("[data-resource-panel-mode]"),
-          ].map((e) => {
-            const rows = [...e.querySelectorAll("a,button")].filter((r) =>
-              ["租户信息", "切换租户"].includes(r.textContent.trim()),
-            );
-            return rows.map((r) => ({
-              label: r.textContent.trim(),
-              height: rect(r).h,
-              padding: getComputedStyle(r).padding,
-              gap: getComputedStyle(r).gap,
-              icons: [...r.querySelectorAll("svg")].map((i) => ({
-                color: getComputedStyle(i).color,
-                box: rect(i),
-              })),
-            }));
+          ].map((example) => {
+            const panel = example.querySelector('[data-slot="resource-panel"]');
+            const labels = ["应用中心", "租户信息", "切换租户"];
+            return [...panel.querySelectorAll("a,button")].flatMap((row) => {
+              const [title, description] = row.children[1]?.children ?? [];
+              if (!labels.includes(title?.textContent)) return [];
+              return [
+                {
+                  label: title.textContent,
+                  description: description?.textContent,
+                  textOffset: rect(title).x - rect(row).x,
+                  height: rect(row).h,
+                  padding: getComputedStyle(row).padding,
+                  gap: getComputedStyle(row).gap,
+                  target: row.getAttribute("target"),
+                  rel: row.getAttribute("rel"),
+                  icons: [...row.querySelectorAll("svg")].map((icon) => ({
+                    color: getComputedStyle(icon).color,
+                    width: rect(icon).w,
+                    glyph: icon.innerHTML,
+                  })),
+                },
+              ];
+            });
           });
           const base = rect(baseline);
           baseline.remove();
@@ -273,16 +283,19 @@ try {
               ),
             ].map((e) => ({
               count: e.children.length,
-              row: rect(e.parentElement),
-              rowPadding: parseFloat(
-                getComputedStyle(e.parentElement).paddingLeft,
+              lead: {
+                hidden: e.previousElementSibling?.getAttribute("aria-hidden"),
+                empty: e.previousElementSibling?.childElementCount === 0,
+              },
+              field: rect(
+                e
+                  .closest("#c-ShellPanel")
+                  .querySelector('button[aria-label="语言"]'),
               ),
-              rowChildren: e.parentElement.children.length,
               rect: rect(e),
               scroll: e.scrollWidth,
               gap: parseFloat(getComputedStyle(e).columnGap),
               items: [...e.children].map(rect),
-              padding: parseFloat(getComputedStyle(e).paddingLeft),
               images: [...e.querySelectorAll("img")].map((image) => ({
                 rect: rect(image),
                 frame: rect(image.closest('[data-slot="account-marker"]')),
@@ -291,7 +304,28 @@ try {
                 padding: getComputedStyle(image.parentElement).padding,
                 radius: getComputedStyle(image.parentElement).borderRadius,
               })),
-              embeddedIcons: e.querySelectorAll("svg").length,
+              imageIcons: e.querySelectorAll('[data-slot="account-marker"] svg')
+                .length,
+              placeholders: [
+                ...e.querySelectorAll(
+                  '[data-slot="account-marker-placeholder"]',
+                ),
+              ].map((slot) => {
+                const artwork = slot.querySelector(
+                  '[data-slot="account-marker-placeholder-artwork"]',
+                );
+                const style = getComputedStyle(artwork);
+                return {
+                  rect: rect(slot),
+                  artwork: rect(artwork),
+                  glyph: artwork.querySelector("svg").innerHTML,
+                  hidden: slot.getAttribute("aria-hidden"),
+                  title: slot.title,
+                  fill: style.backgroundColor,
+                  border: style.borderTopWidth,
+                  radius: style.borderRadius,
+                };
+              }),
             })),
           };
         });
@@ -413,20 +447,41 @@ try {
             ),
           "Both resource-panel headers use personalized logos and shared identity typography",
         );
-        for (const actions of measurements.resourceActions) {
-          assert.equal(actions.length, 2);
-          const [profile, switcher] = actions;
-          assert.equal(profile.height, switcher.height);
-          assert.equal(profile.padding, switcher.padding);
-          assert.equal(profile.gap, switcher.gap);
-          assert.deepEqual(
-            profile.icons.map((i) => i.color),
-            switcher.icons.map((i) => i.color),
-          );
-          assert.deepEqual(
-            profile.icons.map((i) => i.box.w),
-            switcher.icons.map((i) => i.box.w),
-          );
+        const [management, product] = measurements.resourceActions;
+        assert.deepEqual(
+          management.map((row) => row.label),
+          ["租户信息", "切换租户"],
+        );
+        assert.deepEqual(
+          product.map((row) => row.label),
+          ["应用中心", "租户信息", "切换租户"],
+        );
+        for (const actions of [management, product]) {
+          const switcher = actions.at(-1);
+          assert.equal(switcher.description, "选择租户及其工作空间");
+          assert.equal(switcher.target, null);
+          assert.equal(switcher.icons.length, 2);
+          for (const link of actions.slice(0, -1)) {
+            assert.equal(
+              link.description,
+              link.label === "应用中心" ? "查看可用应用" : "查看租户资料与认证",
+            );
+            assert.equal(link.target, "_blank");
+            assert.equal(link.rel, "noreferrer noopener");
+            assert.equal(link.height, switcher.height);
+            assert.equal(link.textOffset, switcher.textOffset);
+            assert.equal(link.padding, switcher.padding);
+            assert.equal(link.gap, switcher.gap);
+            assert.equal(link.icons.length, 2);
+            assert.deepEqual(
+              link.icons.map(({ color, width }) => [color, width]),
+              switcher.icons.map(({ color, width }) => [color, width]),
+            );
+            assert.notEqual(
+              link.icons.at(-1).glyph,
+              switcher.icons.at(-1).glyph,
+            );
+          }
         }
         for (const identity of measurements.identities) {
           assert.equal(identity.font, identity.parentFont);
@@ -453,41 +508,51 @@ try {
           Number(measurements.scope.primary) >
             Number(measurements.scope.secondary),
         );
+        assert.equal(measurements.markers.length, 1);
         for (const slots of measurements.markers) {
-          assert.equal(
-            slots.rowChildren,
-            1,
-            "Badges own the complete row, without a leading icon or spacer",
-          );
-          const left = slots.items[0].x - slots.row.x;
-          const right = slots.row.right - slots.items.at(-1).right;
+          assert.deepEqual(slots.lead, { hidden: "true", empty: true });
+          assert.equal(slots.count, 5);
+          const first = slots.items[0];
+          const last = slots.items.at(-1);
           assert.ok(
-            Math.abs(left - right) < 0.2 &&
-              left >= slots.rowPadding + slots.padding - 0.2,
-            "Badge group is centered with a symmetric content inset",
+            Math.abs(first.x - slots.field.x) < 0.2 &&
+              Math.abs(last.right - slots.field.right) < 0.2,
+            "Badge edges align with both edges of the language field",
+          );
+          assert.ok(
+            slots.items.every((item) => Math.abs(item.y - first.y) < 0.2),
+            "All five positions stay in one row at supported panel widths",
           );
           const gaps = slots.items
             .slice(1)
             .map((item, index) => item.x - slots.items[index].right);
           assert.ok(
-            gaps.length > 0 &&
-              gaps.every((gap) => Math.abs(gap - slots.gap) < 0.2),
-            "Account badges use the shared compact gap",
+            gaps[0] > slots.gap &&
+              gaps.every((gap) => Math.abs(gap - gaps[0]) < 0.2),
+            "Space between badges is distributed evenly across the field width",
           );
-          assert.ok(
-            Math.abs(slots.items[0].x - slots.rect.x - slots.padding) < 0.2 &&
-              Math.abs(
-                slots.rect.right - slots.items.at(-1).right - slots.padding,
-              ) < 0.2,
-            "Badge group keeps its symmetric inner padding",
-          );
-          assert.equal(slots.count, 5);
           assert.ok(slots.scroll <= slots.rect.w + 1);
           assert.equal(
-            slots.embeddedIcons,
+            slots.imageIcons,
             0,
-            "Badge artwork is an image, never an inset DS icon",
+            "Loaded badge artwork fills its image frame",
           );
+          assert.equal(slots.placeholders.length, 4);
+          for (const placeholder of slots.placeholders) {
+            assert.equal(placeholder.rect.w, 32);
+            assert.equal(placeholder.rect.h, 32);
+            assert.equal(placeholder.artwork.w, 20);
+            assert.equal(placeholder.artwork.h, 20);
+            assert.equal(placeholder.artwork.x - placeholder.rect.x, 6);
+            assert.equal(placeholder.artwork.y - placeholder.rect.y, 6);
+            assert.ok(placeholder.glyph.length > 0);
+            assert.equal(placeholder.glyph, slots.placeholders[0].glyph);
+            assert.equal(placeholder.hidden, "true");
+            assert.equal(placeholder.title, "空徽章位");
+            assert.notEqual(placeholder.fill, "rgba(0, 0, 0, 0)");
+            assert.equal(placeholder.border, "0px");
+            assert.ok(parseFloat(placeholder.radius) >= 10);
+          }
           assert.equal(slots.images.length, 1);
           for (const image of slots.images) {
             assert.ok(image.loaded);
@@ -566,6 +631,16 @@ try {
     document.documentElement.className = "vx-font-default density-default";
   });
   await page.setViewportSize({ width: 1579, height: 893 });
+  for (const mode of ["management", "product"]) {
+    const panel = page.locator(
+      `[data-resource-panel-mode="${mode}"] [data-slot="resource-panel"]`,
+    );
+    await panel.getByRole("button", { name: /^切换租户/ }).click();
+    const picker = page.getByRole("dialog", { name: "切换租户与工作空间" });
+    await picker.waitFor();
+    await page.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
+  }
   const toolGroup = page.getByRole("toolbar", { name: "主题与语言工具" });
   await toolGroup.hover();
   await page.waitForFunction(() => {
@@ -614,6 +689,25 @@ try {
     if (await section.count())
       await section.screenshot({ path: resolve(out, id + ".png") });
   }
+  const marker = page.locator('#c-ShellPanel [data-slot="account-marker"]');
+  const placeholderArt = '[data-slot="account-marker-placeholder-artwork"]';
+  const badgeUrl = await marker
+    .locator("img")
+    .evaluate((img) => img.currentSrc);
+  await page.route(badgeUrl, (route) => route.abort());
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await marker.locator(placeholderArt).waitFor();
+  assert.equal(await marker.locator("img").count(), 0);
+  assert.equal(
+    await marker.locator(placeholderArt).innerHTML(),
+    await page
+      .locator(
+        `#c-ShellPanel [data-slot="account-marker-placeholder"] ${placeholderArt}`,
+      )
+      .first()
+      .innerHTML(),
+    "A failed badge image displays the same circular badge placeholder as an empty slot",
+  );
   assert.deepEqual(errors, []);
   report.status = "passed";
 } catch (e) {

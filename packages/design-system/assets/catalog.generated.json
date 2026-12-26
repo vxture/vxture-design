@@ -157,13 +157,73 @@
       "sha256": "4f930310afdcb774622681e3a8a1615afe469bc3f0daa2e6ef460fd2ef1588bd"
     },
     {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-16.gif",
+      "role": "unclassified",
+      "bytes": 7801,
+      "sha256": "40ad37152d187d49f96c7cea7514b136f7c6db7f81c1711bce680881c55bea5b"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-16.png",
+      "role": "unclassified",
+      "bytes": 749,
+      "sha256": "c393e64c0b463df22030766a7aac7cc3d20c69eb6eb16de886f76ec9876d79f4"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-20.gif",
+      "role": "unclassified",
+      "bytes": 10034,
+      "sha256": "0301faf307ff00e14b1b91fb18db65b22aaa05bbad7484f9303ad12ffa2bde68"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-20.png",
+      "role": "unclassified",
+      "bytes": 1030,
+      "sha256": "8433cbf699597e0a6355e58f68dc802f459f7079b2a6b277b2232e4b8fffcb05"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-24.gif",
+      "role": "unclassified",
+      "bytes": 12718,
+      "sha256": "2c461d9190fbe51e7aef943708f1fe5e8af87ba0d929ddb2b77fb2d9970a5f7e"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-24.png",
+      "role": "unclassified",
+      "bytes": 1313,
+      "sha256": "ab7727ab48507349ff0170272d5c331f640cedbf85367bca7a633d8122d32e0b"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-32.gif",
+      "role": "unclassified",
+      "bytes": 18901,
+      "sha256": "5a9260c26a4f9a06cf7bc73f4f088ce05aa2cac4beaba9bba9e55b29463baa4d"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-32.png",
+      "role": "unclassified",
+      "bytes": 2020,
+      "sha256": "5619fb8e2d452427ca5dd24a8780c3f7a6bc1cd273372d3b363f67a2226b11f2"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-48.gif",
+      "role": "unclassified",
+      "bytes": 35387,
+      "sha256": "5df669f4e0fafc8eba7ec0ac6dce6b684a62aceb91fd2a298864f1f4d2fce4f7"
+    },
+    {
+      "path": "packages/design-system/assets/identity/agent/ai-agent-48.png",
+      "role": "unclassified",
+      "bytes": 3444,
+      "sha256": "39d392cbf6e4b76c8879932a96df89a652b3c5d62f54782301f6b902179f32a3"
+    },
+    {
       "path": "packages/design-system/assets/identity/agent/default-animated.gif",
       "id": "identity.agent.default",
       "owner": "design-system",
       "role": "animated",
       "component": "AgentAvatar",
-      "bytes": 25024,
-      "sha256": "560d10c83c58e845acf661268065b72396d1611958f2ffdb9ae367615466314c"
+      "bytes": 18901,
+      "sha256": "5a9260c26a4f9a06cf7bc73f4f088ce05aa2cac4beaba9bba9e55b29463baa4d"
     },
     {
       "path": "packages/design-system/assets/identity/agent/default-static.png",
@@ -171,8 +231,8 @@
       "owner": "design-system",
       "role": "static",
       "component": "AgentAvatar",
-      "bytes": 654166,
-      "sha256": "6318e0e2fbfa65dfc6bc8733868489190ccc6202c58a043542aef0f3b31365c6"
+      "bytes": 2020,
+      "sha256": "5619fb8e2d452427ca5dd24a8780c3f7a6bc1cd273372d3b363f67a2226b11f2"
     },
     {
       "path": "packages/design-system/assets/identity/tenant/default.png",
@@ -189,8 +249,8 @@
       "owner": "design-system",
       "role": "1x",
       "component": "HotFire",
-      "bytes": 4075,
-      "sha256": "0bf5fdad08f1bace4ac30787e7d9037bee1ff617e350346b6d04f2ae46299d15"
+      "bytes": 345,
+      "sha256": "5ba782a7adcc00043d46905554001649eedb13e962c6a3696dffd4700ea5ad32"
     },
     {
       "path": "packages/design-system/assets/markers/hot/hot@2x.png",
@@ -198,8 +258,8 @@
       "owner": "design-system",
       "role": "2x",
       "component": "HotFire",
-      "bytes": 11689,
-      "sha256": "9a99b89f6fd750df3ec5a68666445948620fb6b5f49a567e78c0557d120ec69b"
+      "bytes": 714,
+      "sha256": "8bbf3fad1776e75d853b69c99aaf9bae4abdd6a158f88eeb60247bf6fc0aee42"
     },
     {
       "path": "packages/design-system/assets/markers/hot/hot@3x.png",
@@ -207,8 +267,8 @@
       "owner": "design-system",
       "role": "3x",
       "component": "HotFire",
-      "bytes": 22037,
-      "sha256": "ccfb450014c65c171e107ba5ebdcf48eac3201f5edb333c344e0adeec3a512b4"
+      "bytes": 1145,
+      "sha256": "ef832b93a346562f0a801bc5b4bae847269ed71cfeb4e4f24df3b3f8116fa9c0"
     },
     {
       "path": "packages/design-system/assets/markers/hot/source.png",
@@ -216,8 +276,8 @@
       "owner": "design-system",
       "role": "master",
       "component": "HotFire",
-      "bytes": 115386,
-      "sha256": "081cbf0f1fb43976bf223d2009e0368f2fc17128166e9f7b27c2d5e8d4f2841d"
+      "bytes": 1145,
+      "sha256": "ef832b93a346562f0a801bc5b4bae847269ed71cfeb4e4f24df3b3f8116fa9c0"
     },
     {
       "path": "packages/design-ui/assets/identity/user/default-neutral.svg",
@@ -225,8 +285,8 @@
       "owner": "design-ui",
       "role": "export-only",
       "component": "AvatarSilhouette/UserAvatar",
-      "bytes": 358,
-      "sha256": "ce01baa6f3c623fd814ddffcdbffdfdc9aa4ec9ae4c3fdd4b956e274a0e2cd7c"
+      "bytes": 352,
+      "sha256": "3d6a0e338e9f72bf0be26b0ebce78f7c0370299ba2c68b0bac53df60a5c0aa90"
     },
     {
       "path": "packages/design-ui/assets/identity/user/default-offline.svg",
@@ -234,8 +294,8 @@
       "owner": "design-ui",
       "role": "export-only",
       "component": "AvatarSilhouette/UserAvatar",
-      "bytes": 358,
-      "sha256": "636a793d4b56baa66f447ac6c746e08b83ca52154218174d0c53ae8efc147c6d"
+      "bytes": 352,
+      "sha256": "92c9e79c72db69fd4c27218885f5a6c404a75983706ef7d982f1420bca7753bf"
     },
     {
       "path": "packages/design-ui/assets/identity/user/default-online.svg",
@@ -243,8 +303,8 @@
       "owner": "design-ui",
       "role": "export-only",
       "component": "AvatarSilhouette/UserAvatar",
-      "bytes": 358,
-      "sha256": "5e79b55bd2494fe833acae9a4a96c26267a58acbdd7f19b4de80d544f2dc42ac"
+      "bytes": 352,
+      "sha256": "fb4a34800dce7b6d1d516913ce610301fb30ae61952f97f0ffce3cc5d50874ad"
     },
     {
       "path": "packages/design-ui/assets/identity/user/default.svg",
@@ -252,9 +312,22 @@
       "owner": "design-ui",
       "role": "master",
       "component": "AvatarSilhouette/UserAvatar",
-      "bytes": 315,
-      "sha256": "81fe728e5446e7cf89ffca9a74d43a96ac5f37cbedd38ddc7175a2c7c8d53dd9"
+      "bytes": 344,
+      "sha256": "88356fd38bb9058c8a36a009a037d11ad4f358059bbcda40081193d2f93a6e90"
     }
   ],
-  "identicalGroups": []
+  "identicalGroups": [
+    [
+      "packages/design-system/assets/identity/agent/ai-agent-32.gif",
+      "packages/design-system/assets/identity/agent/default-animated.gif"
+    ],
+    [
+      "packages/design-system/assets/identity/agent/ai-agent-32.png",
+      "packages/design-system/assets/identity/agent/default-static.png"
+    ],
+    [
+      "packages/design-system/assets/markers/hot/hot@3x.png",
+      "packages/design-system/assets/markers/hot/source.png"
+    ]
+  ]
 }

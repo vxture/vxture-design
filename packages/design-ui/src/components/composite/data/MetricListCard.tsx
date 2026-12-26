@@ -92,7 +92,7 @@ function MetricListCardHeader({
   readonly actions: React.ReactNode;
 }) {
   return (
-    <header className="col-span-full grid grid-cols-subgrid min-w-0 items-start">
+    <header className="col-span-full grid min-w-0 grid-cols-subgrid items-center gap-y-2xs">
       {icon ? (
         <Icon
           name={icon}
@@ -101,21 +101,26 @@ function MetricListCardHeader({
           className="col-start-1 row-start-1 shrink-0 text-muted-foreground"
         />
       ) : null}
-      <div
+      <span
         className={cn(
-          "row-start-1 flex min-w-0 flex-col gap-2xs",
+          "row-start-1 min-w-0 truncate text-foreground",
+          textRoles.panelTitle,
           icon ? "col-start-2" : "col-start-1",
         )}
       >
-        <span className={cn("truncate text-foreground", textRoles.panelTitle)}>
-          {title}
+        {title}
+      </span>
+      {description ? (
+        <span
+          className={cn(
+            "col-end-[-1] row-start-2 min-w-0 truncate",
+            textRoles.description,
+            icon ? "col-start-2" : "col-start-1",
+          )}
+        >
+          {description}
         </span>
-        {description ? (
-          <span className={cn("truncate", textRoles.description)}>
-            {description}
-          </span>
-        ) : null}
-      </div>
+      ) : null}
       {/* 操作区不冒泡到整卡点击——点"更多"是要开菜单，不是进详情。 */}
       {actions ? (
         <div

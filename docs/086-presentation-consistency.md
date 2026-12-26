@@ -1,6 +1,6 @@
 # VF01 控件与信息行一致性
 
-适用版本：**DS 18.0.4**
+适用版本：**DS 18.1.0**
 
 状态：VF01工程验证已完成，未发布。DS8a77783 / CI48002148046；Framework362e2ea / CI48002294412；722+364测试及27信息控件矩阵和既有回归通过，七tarball哈希核验，3060已切换。最终记录位于output/base-ui-migration/ci-48002148046/final-verification.json。
 

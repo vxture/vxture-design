@@ -12,7 +12,7 @@
 
 import * as React from "react";
 import { cn } from "../../../utils/cn";
-import { type IconName } from "../../../icons";
+import { Icon, type IconName } from "../../../icons";
 import { Card, CardContent } from "../../base/display/Card";
 import { TableTitleCell } from "./TableTitleCell";
 
@@ -41,15 +41,25 @@ function ListCard({
   className,
 }: ListCardProps) {
   return (
-    <Card surface="soft" className={className}>
+    <Card surface="soft" data-slot="list-card" className={className}>
       <CardContent className="flex flex-col gap-sm">
         <div className="flex items-start justify-between gap-sm">
-          <TableTitleCell
-            title={title}
-            {...(description !== undefined ? { description } : {})}
-            {...(icon !== undefined ? { icon } : {})}
-            {...(onTitleClick !== undefined ? { onTitleClick } : {})}
-          />
+          <div className="flex min-w-0 items-start gap-sm">
+            {icon ? (
+              <Icon
+                data-slot="list-card-icon"
+                name={icon}
+                size="lg"
+                fallback="placeholder"
+                className="text-muted-foreground"
+              />
+            ) : null}
+            <TableTitleCell
+              title={title}
+              {...(description !== undefined ? { description } : {})}
+              {...(onTitleClick !== undefined ? { onTitleClick } : {})}
+            />
+          </div>
           {status || actions ? (
             <span className="flex shrink-0 items-center gap-xs">
               {status}

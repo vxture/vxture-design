@@ -24,6 +24,7 @@ export interface SplitViewLayoutProps {
   readonly className?: string;
 }
 
+/** @deprecated For settings use the Framework settings template. For other split regions compose ViewLayout with Grid. */
 export function SplitViewLayout({
   header,
   navigation,

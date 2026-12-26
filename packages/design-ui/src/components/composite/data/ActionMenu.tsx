@@ -261,6 +261,7 @@ function ActionMenu({
             <Button
               variant="ghost"
               size="icon-default"
+              className="text-muted-foreground hover:text-foreground focus-visible:text-foreground"
               aria-label={label}
               disabled={disabled}
               onPointerDown={() => {

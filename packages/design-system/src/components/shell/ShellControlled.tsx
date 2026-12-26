@@ -19,7 +19,7 @@ export interface ShellSearchFieldProps {
   readonly onClose: () => void;
   readonly onSubmit: () => void;
 }
-/** Escape and IME behavior belong to the shared input pattern. */
+/** @deprecated Use ShellSearchBox for global search and CommandInput for an embedded command surface. */
 export const ShellSearchField = forwardRef<
   HTMLInputElement,
   ShellSearchFieldProps
@@ -53,6 +53,7 @@ export interface ShellSearchResultsProps {
   readonly items: readonly { readonly id: string; readonly label: string }[];
   readonly onSelect: (id: string) => void;
 }
+/** @deprecated Use ShellSearchBox groups or CommandList for an embedded command surface. */
 export function ShellSearchResults({
   title,
   items,
@@ -76,7 +77,8 @@ export function ShellSearchResults({
 export interface ShellScrollFeedbackProps {
   readonly visible: boolean;
   readonly atEnd: boolean;
-  readonly endLabel: string;
+  /** @deprecated The indicator disappears at the end of the content. */
+  readonly endLabel?: string;
   readonly scrollLabel: string;
   /** @deprecated The indicator is informational and never invokes scrolling. */
   readonly onScroll?: () => void;

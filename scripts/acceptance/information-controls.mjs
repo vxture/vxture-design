@@ -8,6 +8,39 @@ import {
 const out = resolve("output/playwright/information-controls");
 const { browser, fingerprint, saveReport } = await createAcceptanceRun(out);
 const report = { status: "running", sourceDigest: fingerprint, cases: [] };
+async function comboboxGeometry(anchor, popup) {
+  await popup.waitFor();
+  // Ignore the popup scale during the opening animation.
+  await popup.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations()
+        .map((animation) => animation.finished.catch(() => {})),
+    ),
+  );
+  const anchorWidth = await anchor.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
+  const popupSize = await popup.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      width: box.width,
+      left: box.left,
+      right: box.right,
+      viewport: document.documentElement.clientWidth,
+    };
+  });
+  assert.ok(
+    popupSize.width >= anchorWidth - 0.51,
+    "Combobox popup is at least as wide as the complete anchor",
+  );
+  assert.ok(
+    popupSize.left >= -0.51 && popupSize.right <= popupSize.viewport + 0.51,
+    "Combobox popup remains inside the viewport",
+  );
+  return { anchorWidth, popupWidth: popupSize.width };
+}
+
 try {
   const { page, errors } = await createAcceptancePage(
     browser,
@@ -69,6 +102,33 @@ try {
           document.body.append(plain);
           const normal = getComputedStyle(plain).fontSize;
           const numberFont = number ? getComputedStyle(number).fontSize : null;
+          const separators = [
+            ...document.querySelectorAll(
+              "#c-Field [data-slot=field-label-separator]",
+            ),
+          ].map((separator) => ({
+            visible: getComputedStyle(separator).display !== "none",
+            orientation:
+              separator.closest("[data-orientation]").dataset.orientation,
+          }));
+          const steppers = [
+            ...document.querySelectorAll(
+              "#c-InputGroup [data-slot=input-group-stepper]",
+            ),
+          ].map((stepper) => {
+            const group = stepper.parentElement;
+            const input = group.querySelector('input[type="number"]');
+            const suffix = group.querySelector('[data-align="inline-end"]');
+            return {
+              inputRight: input.getBoundingClientRect().right,
+              unitLeft: suffix.getBoundingClientRect().left,
+              unitRight: suffix.getBoundingClientRect().right,
+              buttonsLeft: stepper.getBoundingClientRect().left,
+              buttons: [...stepper.querySelectorAll("button")].map(
+                (button) => button.getBoundingClientRect().top,
+              ),
+            };
+          });
           plain.remove();
           return {
             fields,
@@ -80,6 +140,8 @@ try {
             ],
             normal,
             numberFont,
+            separators,
+            steppers,
           };
         });
         const result = {
@@ -90,6 +152,20 @@ try {
           measurements,
         };
         report.cases.push(result);
+        assert.ok(measurements.separators.length > 0);
+        assert.ok(
+          measurements.separators.every(
+            ({ visible, orientation }) =>
+              orientation === "labeled" && visible === width >= 640,
+          ),
+          "Field label punctuation only appears in the side-by-side layout",
+        );
+        assert.equal(measurements.steppers.length, 2);
+        for (const stepper of measurements.steppers) {
+          assert.ok(stepper.inputRight <= stepper.unitLeft + 0.1);
+          assert.ok(stepper.unitRight <= stepper.buttonsLeft + 0.1);
+          assert.ok(stepper.buttons[1] > stepper.buttons[0]);
+        }
         assert.ok(
           Math.max(...measurements.fields.map((f) => f.label)) -
             Math.min(...measurements.fields.map((f) => f.label)) <=
@@ -122,6 +198,26 @@ try {
             : parseFloat(measurements.normal),
           "Numbers use the default body size",
         );
+        const comboboxPopup = page.locator(
+          '[data-slot="combobox-content"]:visible',
+        );
+        for (const label of ["选择技术", "选择渲染模式"]) {
+          const field = page
+            .locator('#c-Combobox [data-slot="input-group"]')
+            .filter({
+              has: page.getByRole("combobox", { name: label, exact: true }),
+            });
+          await field.getByRole("button", { name: "Open options" }).click();
+          const geometry = await comboboxGeometry(field, comboboxPopup);
+          if (label === "选择渲染模式")
+            assert.ok(
+              geometry.popupWidth > geometry.anchorWidth + 1,
+              "Long options expand the popup beyond its anchor",
+            );
+          (measurements.comboboxes ??= []).push({ label, ...geometry });
+          await page.keyboard.press("Escape");
+          await comboboxPopup.waitFor({ state: "hidden" });
+        }
         const trigger = page
           .locator("#c-SearchSelect")
           .getByRole("combobox")
@@ -132,6 +228,10 @@ try {
           .filter({ hasText: "稳定通道" })
           .first();
         await option.waitFor();
+        measurements.searchSelect = await comboboxGeometry(
+          trigger,
+          comboboxPopup,
+        );
         const selectedFont = await trigger.evaluate(
           (e) => getComputedStyle(e).fontSize,
         );
@@ -431,6 +531,16 @@ try {
     await input.focus();
     await page.keyboard.press("ArrowRight");
     assert.equal(await input.inputValue(), "123");
+    if (kind === "group") {
+      await demo.getByRole("button", { name: "增加金额", exact: true }).click();
+      assert.equal(await input.inputValue(), "124");
+      await demo.getByRole("button", { name: "减少金额", exact: true }).click();
+      assert.equal(await input.inputValue(), "123");
+      await input.press("ArrowUp");
+      assert.equal(await input.inputValue(), "124");
+      await demo.getByRole("button", { name: "验证提交值" }).click();
+      assert.equal(await demo.locator("output").textContent(), "提交值：124");
+    }
     await demo.screenshot({ path: resolve(out, `suggestion-${kind}.png`) });
   }
   await page.goto("http://localhost:3060/pattern");

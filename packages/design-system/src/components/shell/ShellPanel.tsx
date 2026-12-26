@@ -66,6 +66,7 @@ export const SHELL_PANEL_HAIRLINE =
 const ROW_INSET = "px-sm";
 const ROW_LEAD_WIDTH = "w-icon-sm";
 const ROW_GAP = "gap-md";
+const ROW_COLUMNS = cn("flex items-center", ROW_INSET, ROW_GAP);
 /** 行高统一档：与默认 `Button size="md"` 同值。 */
 const ROW_HEIGHT = "h-control-md";
 /** 行内图标一律走弱化色，与文字拉开层级——各行自己染色是不一致的来源。 */
@@ -133,6 +134,8 @@ function RowLead({
 
 /* ─────────────────────────── 面板外壳 ─────────────────────────── */
 
+const shellPanelLayout = "flex w-80 max-w-full flex-col gap-md p-md";
+
 export interface ShellPanelContentProps extends React.ComponentPropsWithoutRef<
   typeof PopoverContent
 > {}
@@ -169,7 +172,8 @@ export const ShellPanelContent = React.forwardRef<
            扫描本包源码生成，扫描器只认源码里出现过的完整串——拼出来的 `w-80`
            它看不见，于是那条规则根本不会被 emit，运行时表现为"宽度设了没生效"。
            Scope triggers keep their own compact width. */
-        "flex w-80 max-w-full max-h-(--available-height) overflow-y-auto flex-col gap-md p-md",
+        shellPanelLayout,
+        "max-h-(--available-height) overflow-y-auto",
         className,
       )}
       {...props}
@@ -197,15 +201,7 @@ export function ShellPanelSurface({
 }: Readonly<ShellPanelSurfaceProps>) {
   return (
     <div
-      className={cn(
-        panel.base,
-        "rounded-md",
-        /* 与 ShellPanelContent 的 `flex w-80 flex-col gap-md p-md` **刻意重复**、
-           不抽常量：类名由消费方的 Tailwind 扫描本包源码生成，拼出来的串它
-           看不见（理由同 ShellPanelContent 的注释）。 */
-        "flex w-80 max-w-full flex-col gap-md p-md",
-        className,
-      )}
+      className={cn(panel.base, "rounded-md", shellPanelLayout, className)}
       {...props}
     />
   );
@@ -445,11 +441,11 @@ export interface ShellPanelRowProps extends Omit<
    * 调用方换文案或换行，不是把块染红。
    */
   valueTone?: "muted" | "strong" | undefined;
-  /** 右端是否画一个"可进入"的角标。有 onClick/href 时默认为 true。 */
+  /** 是否显示默认去向图标。有 onClick/href 时默认为 true。 */
   chevron?: boolean | undefined;
   /**
-   * 右端角标改用指定图标（给 chevron 之外的去向语义用，例如"新开页面"用
-   * `external-link`）。传了就替代 chevron。
+   * 覆盖默认去向图标。同页导航和面板入口默认用 chevron，新标签页链接默认用
+   * `external-link`。
    */
   trailingIcon?: IconName | undefined;
   /** 在新标签页打开（仅 href 生效），自动补 rel。 */
@@ -472,7 +468,7 @@ export interface ShellPanelRowProps extends Omit<
 
 /**
  * 面板里的一行。三态由 props 组合决定，不另开变体：
- * - 有 `onClick`/`href` → 可点，带 chevron，hover 有反馈
+ * - 有 `onClick`/`href` → 可点，右侧显示去向图标，hover 有反馈
  * - 只有 `label`/`value` → 只读信息行（渲染成 div，不进 tab 序）
  * - `disabled` → 保留结构与文案，去掉交互（"功能在这里，但现在不可用"）
  */
@@ -502,9 +498,10 @@ export const ShellPanelRow = React.forwardRef<
   ref,
 ) {
   const interactive = Boolean(onClick || href) && !disabled;
+  const destinationIcon = href && newTab ? "external-link" : "chevron-right";
   const trailing =
     trailingIcon ??
-    ((chevron ?? Boolean(onClick || href)) ? "chevron-right" : undefined);
+    ((chevron ?? Boolean(onClick || href)) ? destinationIcon : undefined);
 
   const inner = (
     <>
@@ -681,13 +678,7 @@ export function ShellPanelControlRow({
 }: Readonly<ShellPanelControlRowProps>) {
   return (
     <div
-      className={cn(
-        "flex items-center",
-        ROW_HEIGHT,
-        ROW_INSET,
-        ROW_GAP,
-        className,
-      )}
+      className={cn(ROW_COLUMNS, ROW_HEIGHT, className)}
       title={typeof label === "string" ? label : undefined}
     >
       <RowLead icon={icon} />
@@ -865,33 +856,49 @@ export interface ShellPanelSlotsProps {
   slots: ReadonlyArray<ShellPanelSlot>;
   /** Four or five stable positions; missing items retain a quiet placeholder. */
   capacity?: 4 | 5;
+  /** Localized hint for empty positions. */
+  emptySlotLabel?: string | undefined;
   className?: string | undefined;
 }
 
+function AccountMarkerPlaceholder() {
+  return (
+    <span
+      data-slot="account-marker-placeholder-artwork"
+      className="grid size-icon-md shrink-0 place-items-center rounded-full bg-muted-foreground/10"
+    >
+      <Icon
+        name="medal"
+        size="xs"
+        weight="fill"
+        className="text-muted-foreground opacity-subtle"
+      />
+    </span>
+  );
+}
+
 /**
- * 图片徽章居中排列。每个位置由调用者提供一种徽章的当前状态；空位保留。
+ * 徽章与偏好控件共用内容列。首列只留出图标位置，徽章之间均分可用空间。
  */
 export function ShellPanelSlots({
   label,
   slots,
   capacity = 5,
+  emptySlotLabel,
   className,
 }: Readonly<ShellPanelSlotsProps>) {
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn(
-        "flex items-center",
-        "min-h-control-md",
-        ROW_INSET,
-        className,
-      )}
+      aria-description={slots.length < capacity ? emptySlotLabel : undefined}
+      className={cn(ROW_COLUMNS, "min-h-control-md", className)}
     >
+      <RowLead />
       {/* Artwork owns its silhouette: no icon inset, circle mask or colored disc. */}
       <span
         data-slot="account-marker-slots"
-        className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-2xs px-sm"
+        className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2xs"
       >
         {Array.from({ length: capacity }, (_, index) => {
           const slot = slots[index];
@@ -920,8 +927,10 @@ export function ShellPanelSlots({
                 <AvatarFallback
                   delay={0}
                   aria-hidden="true"
-                  className="size-full rounded-sm bg-muted/30"
-                />
+                  className="size-full"
+                >
+                  <AccountMarkerPlaceholder />
+                </AvatarFallback>
               </Avatar>
             </span>
           ) : (
@@ -929,8 +938,11 @@ export function ShellPanelSlots({
               key={`empty-${index}`}
               data-slot="account-marker-placeholder"
               aria-hidden="true"
-              className="size-media-xs shrink-0 rounded-sm bg-muted/30"
-            />
+              title={emptySlotLabel}
+              className="grid size-media-xs shrink-0 place-items-center"
+            >
+              <AccountMarkerPlaceholder />
+            </span>
           );
         })}
       </span>

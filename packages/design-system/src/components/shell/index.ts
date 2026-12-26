@@ -15,3 +15,4 @@ export { tenantDefaultLogoSrc } from "./tenant-assets";
 
 export * from "./HotFire";
 export * from "./ShellBrandIdentity";
+export * from "./ConversationPanel";

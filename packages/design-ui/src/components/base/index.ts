@@ -41,7 +41,15 @@ export * from "./form/InputOTP";
 export * from "./display/Kbd";
 export * from "./form/Label";
 export * from "./form/NativeSelect";
-export * from "./navigation/Pagination";
+export {
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "./navigation/Pagination";
+export type { PaginationLinkProps } from "./navigation/Pagination";
 export * from "./overlay/Popover";
 export * from "./feedback/Progress";
 export * from "./form/RadioGroup";

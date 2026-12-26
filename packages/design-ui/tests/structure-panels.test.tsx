@@ -110,7 +110,9 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
     const { container } = render(<SectionHeader title="标题" />);
     const root = container.firstElementChild as HTMLElement;
     // 只剩标题块，没有 action 层；标题块里也没有图标层
-    expect(root.children).toHaveLength(1);
+    expect(
+      root.querySelector('[data-slot="header-layout"]')?.children,
+    ).toHaveLength(1);
     expect(
       root.querySelector('[data-slot="header-copy"]')!.children,
     ).toHaveLength(1);
@@ -126,16 +128,18 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.children).toHaveLength(2); // content column + actions column
+    expect(
+      root.querySelector('[data-slot="header-layout"]')?.children,
+    ).toHaveLength(2);
     expect(screen.getByText("一句话说清这一块收了什么")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "详情" })).toBeInTheDocument();
   });
 
   /**
-   * 一行对齐（owner 2026-09-26）：图标 | 标题 | 动作在第一行、垂直居中，动作靠右；
-   * 描述是第二行、只在标题列下。
+   * 说明单独一行，右侧操作仍对齐标题行。
+   * 容器过窄时，操作移到内容下方并靠右。
    */
-  it("桌面动作与标题同行；窄屏动作换行，保持靠右", () => {
+  it("有描述时操作对齐首行，窄容器时移到描述下方", () => {
     const { container } = render(
       <SectionHeader
         icon="settings"
@@ -145,7 +149,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root).toHaveClass("flex", "flex-wrap");
+    expect(root).toHaveClass("@container");
     const content = root.querySelector('[data-slot="header-content"]');
     const action = root.querySelector('[data-slot="header-actions"]');
     expect(content).toContainElement(
@@ -155,7 +159,12 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
     expect(action).toContainElement(
       screen.getByRole("button", { name: "详情" }),
     );
-    expect(action).toHaveClass("self-end", "justify-end");
+    expect(content).toHaveClass("row-start-1", "row-span-2");
+    expect(action).toHaveClass(
+      "row-start-3",
+      "@min-[24rem]:row-start-1",
+      "justify-end",
+    );
   });
 
   it("描述在第二行、标题那一列下", () => {
@@ -177,7 +186,12 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.querySelector(".row-start-2")).toBeNull();
+    expect(root.querySelector('[data-slot="header-content"]')).not.toHaveClass(
+      "row-span-2",
+    );
+    expect(root.querySelector('[data-slot="header-actions"]')).toHaveClass(
+      "row-start-2",
+    );
     expect(root.querySelector("p")).toBeNull();
   });
 
@@ -191,7 +205,7 @@ describe("SectionHeader · level 同时定语义元素与排版角色", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root).toHaveClass("flex", "flex-wrap");
+    expect(root).toHaveClass("@container");
     expect(
       root.querySelector('[data-slot="header-content"]')!.children,
     ).toHaveLength(1);
@@ -463,7 +477,9 @@ describe("ViewHeader · 页面级标题", () => {
     const { container } = render(<ViewHeader title="租户详情" />);
     const root = container.firstElementChild as HTMLElement;
     // 只剩中间那个标题块：没有图标层、没有 action 层
-    expect(root.children).toHaveLength(1);
+    expect(
+      root.querySelector('[data-slot="header-layout"]')?.children,
+    ).toHaveLength(1);
     expect(container.querySelector("p")).toBeNull();
   });
 
@@ -478,7 +494,9 @@ describe("ViewHeader · 页面级标题", () => {
       />,
     );
     const root = container.firstElementChild as HTMLElement;
-    expect(root.children).toHaveLength(2); // content column + actions column
+    expect(
+      root.querySelector('[data-slot="header-layout"]')?.children,
+    ).toHaveLength(2);
     expect(screen.getByText("一句话")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "编辑" })).toBeInTheDocument();
     // secondary 与标题同行

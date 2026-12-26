@@ -85,8 +85,10 @@ export function MetricSummary({
         const content = item.target === "label" ? item.label : value;
         const classes = cn(
           interactive,
-          "inline-flex items-baseline justify-center rounded-sm px-xs cursor-pointer no-underline hover:no-underline text-primary-text hover:bg-primary-muted hover:text-primary-muted-foreground",
-          item.active && "bg-primary-muted text-primary-muted-foreground",
+          "inline-flex items-baseline justify-center rounded-sm px-xs cursor-pointer no-underline hover:no-underline",
+          item.active
+            ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+            : "text-primary-text hover:bg-primary-muted hover:text-primary-muted-foreground",
         );
         const target =
           !actionable || unavailable ? (

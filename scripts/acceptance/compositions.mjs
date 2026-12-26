@@ -23,6 +23,7 @@ try {
     1579,
     "#c-MetricListCard",
   );
+  await page.evaluate(() => document.fonts.ready);
   for (const width of [390, 853, 1579]) {
     await page.setViewportSize({ width, height: 893 });
     for (const theme of ["light", "dark"])
@@ -109,7 +110,10 @@ try {
               })),
               slots: [
                 ...document.querySelectorAll("[data-slot=input-otp-slot]"),
-              ].map((e) => ({ ...rect(e), size: e.dataset.size })),
+              ].map((e) => ({
+                ...rect(e),
+                radius: getComputedStyle(e).borderRadius,
+              })),
               otpPanels: [
                 ...document.querySelectorAll("[data-slot=otp-example-card]"),
               ].map((card) => {
@@ -118,6 +122,12 @@ try {
                 ];
                 return {
                   length: Number(card.dataset.otpLength),
+                  width: rect(card).width,
+                  titleFont: parseFloat(
+                    getComputedStyle(
+                      card.querySelector('[data-slot="section-header"] h3'),
+                    ).fontSize,
+                  ),
                   separators: [
                     ...card.querySelectorAll("[data-slot=input-otp-separator]"),
                   ].map((e) => e.textContent.trim()),
@@ -150,6 +160,36 @@ try {
                   action: action ? rect(action) : null,
                 };
               }),
+              cardHeadings: [
+                ...document.querySelectorAll(
+                  '#c-MetricListCard article header, #c-PanelCard [data-slot="header-content"]',
+                ),
+              ].flatMap((header) => {
+                const icon = header.querySelector(
+                  ":scope > svg, :scope > [aria-hidden] > svg",
+                );
+                const title = header.querySelector("h3, span.truncate");
+                const description = header.querySelector(
+                  "p, span.truncate:nth-of-type(2)",
+                );
+                if (!icon) return [];
+                const actions = header.parentElement.querySelector(
+                  '[data-slot="header-actions"]',
+                );
+                const firstRowAction =
+                  actions && getComputedStyle(actions).gridColumnStart === "2";
+                return {
+                  action: firstRowAction ? rect(actions) : null,
+                  title: rect(title),
+                  icon: rect(icon),
+                  description: description ? rect(description) : null,
+                  font: parseFloat(getComputedStyle(title).fontSize),
+                  descriptionFont: description
+                    ? parseFloat(getComputedStyle(description).fontSize)
+                    : null,
+                  rowGap: parseFloat(getComputedStyle(header).rowGap),
+                };
+              }),
               fields: [
                 ...document.querySelectorAll(
                   "#c-Field [data-orientation=labeled]",
@@ -180,37 +220,51 @@ try {
               footerActions: Boolean(
                 document.querySelector("#c-MetricListCard footer button"),
               ),
+              listCardIcons: [
+                ...document.querySelectorAll(
+                  "#c-ListCard [data-slot=list-card-icon]",
+                ),
+              ].map(rect),
               headerActions: [
                 ...document.querySelectorAll(
-                  '[data-slot="section-header"], [data-slot="view-header"]',
+                  '[id="c-结构件族"] :is([data-slot="section-header"], [data-slot="view-header"])',
                 ),
-              ]
-                .filter((e) =>
-                  /^(有描述|无描述|无图标、无描述|[一二三四]级标题)/.test(
-                    e.querySelector("h1,h2,h3,h4")?.textContent ?? "",
-                  ),
-                )
-                .map((e) => {
-                  const title = e.querySelector("h1,h2,h3,h4"),
-                    description = e.querySelector("p"),
-                    action = e.querySelector('[data-slot="header-actions"]');
-                  return {
-                    availableWidth: e.getBoundingClientRect().width,
-                    contentBasis: parseFloat(
-                      getComputedStyle(
-                        e.querySelector('[data-slot="header-content"]'),
-                      ).flexBasis,
+              ].flatMap((e) => {
+                const action = e.querySelector('[data-slot="header-actions"]');
+                if (action?.querySelectorAll("button").length !== 2) return [];
+                const title = e.querySelector("h1,h2,h3,h4");
+                const content = e.querySelector('[data-slot="header-content"]');
+                const copy = e.querySelector('[data-slot="header-copy"]');
+                const layout = e.querySelector('[data-slot="header-layout"]');
+                const icon = content.querySelector(
+                  ':scope > [aria-hidden="true"]',
+                );
+                const description = copy.querySelector(":scope > p");
+                return [
+                  {
+                    text: title.textContent,
+                    root: rect(e),
+                    inline: getComputedStyle(action).gridColumnStart === "2",
+                    inlineThreshold:
+                      24 *
+                      parseFloat(
+                        getComputedStyle(document.documentElement).fontSize,
+                      ),
+                    rowGap: parseFloat(getComputedStyle(layout).rowGap),
+                    actionMargin: parseFloat(
+                      getComputedStyle(action).marginTop,
                     ),
-                    columnGap: parseFloat(getComputedStyle(e).columnGap),
-                    content: rect(
-                      e.querySelector('[data-slot="header-content"]'),
-                    ),
+                    layout: rect(layout),
+                    paddingTop: parseFloat(getComputedStyle(e).paddingTop),
+                    content: rect(content),
                     title: rect(title),
+                    icon: icon ? rect(icon) : null,
                     description: description ? rect(description) : null,
                     action: rect(action),
-                    buttons: action.querySelectorAll("button").length,
-                  };
-                }),
+                    buttons: [...action.querySelectorAll("button")].map(rect),
+                  },
+                ];
+              }),
             };
           });
           const result = {
@@ -275,36 +329,82 @@ try {
               "Resource panel content fits its surface",
             );
           }
+          assert.equal(measurements.listCardIcons.length, 2);
+          assert.ok(
+            measurements.listCardIcons.every(
+              (icon) => icon.width === 24 && icon.height === 24,
+            ),
+          );
           assert.equal(
             measurements.headerActions.length,
-            7,
-            "All header action specimens must exist",
+            13,
+            "All heading and local title action specimens must exist",
           );
           for (const header of measurements.headerActions) {
-            assert.equal(
-              header.buttons,
-              2,
-              "Header shows action and persistent more trigger",
+            const near = (a, b) => Math.abs(a - b) < 0.1;
+            const center = (box) => box.y + box.height / 2;
+            const { text, content, action, title, icon, description, layout } =
+              header;
+            assert.ok(
+              near(action.right, layout.right),
+              text + ": actions end at the right edge",
             );
-            if (
-              header.contentBasis + header.action.width + header.columnGap <=
-              header.availableWidth + 0.1
-            ) {
+            assert.ok(near(layout.y - header.root.y, header.paddingTop));
+            assert.ok(header.paddingTop > 0);
+            if (icon)
               assert.ok(
-                Math.abs(header.action.bottom - header.content.bottom) < 0.1,
-                "All heading levels align content and actions at the bottom",
+                near(center(icon), center(title)),
+                text + ": icon centers on the title row",
+              );
+            else
+              assert.ok(
+                near(title.x, header.root.x),
+                text + ": title starts at the left edge",
+              );
+            if (description)
+              assert.ok(
+                near(description.x, title.x),
+                text + ": description starts under the title",
+              );
+
+            assert.equal(header.inline, layout.width >= header.inlineThreshold);
+            if (header.inline) {
+              assert.ok(
+                near(center(action), center(title)),
+                text + ": actions center on the title row",
               );
               assert.ok(
-                header.content.right <= header.action.x + 0.1,
-                "Content and actions form separate columns",
+                content.right <= action.x + 0.1,
+                text + ": title and actions form separate columns",
               );
             } else {
               assert.ok(
-                header.action.y >= header.content.bottom,
-                "Headers without space for both columns move actions below content",
+                near(
+                  action.y - content.bottom,
+                  header.rowGap + header.actionMargin,
+                ),
+                text +
+                  ": actions wrap below the content with one consistent gap",
               );
             }
+            for (const button of header.buttons)
+              assert.ok(
+                near(center(button), center(action)),
+                text + ": action buttons share a vertical center",
+              );
           }
+          const headingIcons = measurements.headerActions
+            .slice(0, 8)
+            .map(({ icon }) => [icon.width, icon.height]);
+          const headingSizes = [32, 24, 20, 20];
+          assert.deepEqual(
+            headingIcons,
+            headingSizes.flatMap((size) => [
+              [size, size],
+              [size, size],
+            ]),
+            "Each heading uses the same icon size with or without a description",
+          );
           assert.equal(
             measurements.otpPanels.length,
             2,
@@ -315,7 +415,31 @@ try {
             [6, 8],
             "Both code lengths are demonstrated",
           );
+          const [six, eight] = measurements.otpPanels;
+          if (width >= 853) {
+            assert.ok(eight.width > six.width);
+            assert.ok(
+              [...six.digits, ...eight.digits].every(
+                (digit) => digit.height === 56,
+              ),
+            );
+          }
+          assert.equal(six.titleFont, eight.titleFont);
+          if (font === "default") assert.equal(six.titleFont, 18);
+          assert.ok(
+            [...six.digits, ...eight.digits].every(
+              (digit) =>
+                Math.abs(digit.height - six.digits[0].height) < 0.1 &&
+                Math.abs(digit.font - six.digits[0].font) < 0.1,
+            ),
+            "Six and eight digit panels use the same slots and digit size",
+          );
           for (const panel of measurements.otpPanels) {
+            assert.equal(
+              panel.button.height,
+              48,
+              "Verification uses the 48px access-gate button",
+            );
             assert.deepEqual(
               panel.separators,
               ["-"],
@@ -354,10 +478,49 @@ try {
               "OTP must be square",
             );
             assert.ok(
-              slot.width <= (slot.size === "lg" ? 48 : 32) + 0.1,
-              "OTP must not exceed its size",
+              slot.width <= 56.1,
+              "OTP must not exceed the 56px control token",
             );
+            assert.equal(slot.radius, "6px");
           }
+          assert.ok(measurements.cardHeadings.length >= 4);
+          for (const {
+            title,
+            icon,
+            description,
+            font,
+            descriptionFont,
+          } of measurements.cardHeadings) {
+            assert.ok(
+              Math.abs(title.y + title.height / 2 - icon.y - icon.height / 2) <
+                0.1,
+            );
+            if (description) {
+              assert.ok(descriptionFont < font);
+              assert.ok(Math.abs(title.x - description.x) < 0.1);
+              assert.ok(description.y >= title.bottom);
+            }
+          }
+          const descriptionGaps = measurements.cardHeadings
+            .filter(({ description }) => description)
+            .map(({ title, icon, action, description, rowGap }) => ({
+              measured:
+                description.y -
+                Math.max(
+                  title.bottom,
+                  icon.bottom,
+                  action?.bottom ?? -Infinity,
+                ),
+              rowGap,
+            }));
+          assert.equal(descriptionGaps.length, 2);
+          assert.ok(
+            descriptionGaps.every(
+              ({ measured, rowGap }) => Math.abs(measured - rowGap) < 0.1,
+            ),
+            "Card descriptions follow the taller item in the title row with the shared gap",
+          );
+          assert.equal(descriptionGaps[0].rowGap, descriptionGaps[1].rowGap);
           for (const card of measurements.cards) {
             assert.equal(
               card.display,
@@ -398,7 +561,15 @@ try {
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";
   });
-  for (const id of ["c-InputOTP", "c-Field", "c-MetricListCard", "c-Table"]) {
+  for (const id of [
+    "c-InputOTP",
+    "c-Field",
+    "c-MetricListCard",
+    "c-PanelCard",
+    "c-ListCard",
+    "c-结构件族",
+    "c-Table",
+  ]) {
     const section = page.locator(`#${id}`);
     await section.scrollIntoViewIfNeeded();
     await section.screenshot({ path: resolve(out, `${id}.png`) });

@@ -200,12 +200,19 @@ export function inspect(source, file) {
         ? sizeNode.text
         : (sizeNode?.getText(sf) ?? null);
     const approvedEmbedded = isApprovedEmbedded(tag, size, owner);
+    // The verification action uses the documented access-gate Button size.
+    const verificationAction =
+      file === "packages/design-preview/src/preview/registry.tsx" &&
+      owner === "InputOTPDemo" &&
+      tag === "Button" &&
+      size === "xl" &&
+      !attr("variant");
     const regularSizeViolation = hasOverride(
       tag,
       size,
       sizeNode,
       specification,
-      approvedEmbedded,
+      approvedEmbedded || verificationAction,
       attr,
     );
     uses.push({

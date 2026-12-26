@@ -15,7 +15,7 @@
  * - `ShellHeaderTitle`：品牌字体的标题（vxture.ai / Workspace Console），
  *   可带一枚徽标（管理员视角）
  * - `ShellHeaderDivider`：20px 高的竖线，分隔「平台」与「范围 / 产品 / 域」
- * - `ShellHeaderDomain`：当前域名（弱化色 label）
+ * - `ShellHeaderDomain`：平台管理视角的当前域名（弱化辅助正文）
  * - `ShellProductTitle`：单产品视角的产品标题组（标识 + 名称 + 类型 + 等级）
  *
  * 其余零件沿用既有：九宫格 `ShellLauncher`、范围 `ShellScopeButton`、侧栏开关
@@ -26,7 +26,9 @@
  */
 
 import type { ReactNode } from "react";
-import { cn } from "@vxture/design-ui";
+import { StatusBadge, cn } from "@vxture/design-ui";
+import { HeaderSuperscript } from "./HeaderSuperscript";
+import { HeaderBrandMark, HeaderBrandWordmark } from "./HeaderBrandVisuals";
 
 export interface ShellHeaderMarkProps {
   /** 标识图片地址（平台品牌母本由产品侧引入）。 */
@@ -45,17 +47,7 @@ export function ShellHeaderMark({
   href,
   className,
 }: ShellHeaderMarkProps) {
-  const img = (
-    <img
-      src={src}
-      alt={alt}
-      aria-hidden={alt ? undefined : true}
-      width={24}
-      height={24}
-      draggable={false}
-      className="size-icon-lg object-contain"
-    />
-  );
+  const img = <HeaderBrandMark src={src} alt={alt} className="size-icon-lg" />;
   const box = cn(
     "inline-flex size-icon-xl shrink-0 items-center justify-center",
     className,
@@ -71,20 +63,36 @@ export function ShellHeaderMark({
   );
 }
 
+/** Identifies the operations plane in both the entry and workbench headers. */
+export function ShellAdminBadge({
+  children = "ADMIN",
+}: Readonly<{ children?: string }> = {}) {
+  return (
+    <HeaderSuperscript>
+      <StatusBadge
+        data-header-domain-badge="operations"
+        size="sm"
+        tone="warning"
+        icon={false}
+        className="mt-2xs"
+      >
+        {children}
+      </StatusBadge>
+    </HeaderSuperscript>
+  );
+}
+
 export interface ShellHeaderTitleProps {
   children: ReactNode;
   /**
    * 标题后的一枚徽标。平台管理工作台用它标出**管理员视角**——同一套外壳下，
-   * 管理台与租户工作台一眼要分得开（owner 2026-09-25）。
+   * 管理台与租户工作台一眼要分得开。传入文字使用统一的运营管理域标签。
    */
   badge?: ReactNode;
   className?: string | undefined;
 }
 
-/**
- * 品牌字体 heading-3 粗体标题：平台名（官网与两种工作台都写 vxture.ai，Figma 09-26
- * 定稿；两种工作台靠徽标与分隔线后的内容分视角，不靠标题）。
- */
+/** @deprecated Prefer ShellPlatformBrand with ShellAdminBadge for a platform header. */
 export function ShellHeaderTitle({
   children,
   badge,
@@ -95,45 +103,16 @@ export function ShellHeaderTitle({
       data-slot="header-title"
       className={cn("flex min-w-0 items-center gap-xs", className)}
     >
-      {/* font-brand 必须单独写：排版角色的 `text-heading-3` 只带字号 / 行高 / 字距 /
-          字重，**不带字体族**（generate-semantic-scales 的注释）。漏了它标题会落回
-          正文体 Inter，而 Figma 是 Funnel Display（2026-09-26 owner 实页发现）。 */}
-      {/* `px-xs`：Figma BrandTitle 的文字自带左右 8px，与前面的标识、后面的徽标
-          各拉开 16px（槽间距 8 + 自身 8）——标题是这一行的主角，要留出气口。 */}
-      <span className="truncate whitespace-nowrap px-xs font-brand text-heading-3 font-bold text-foreground">
+      <HeaderBrandWordmark className="truncate text-primary-text">
         {children}
-      </span>
-      {badge ? <HeaderSuperscript box="sm">{badge}</HeaderSuperscript> : null}
-    </span>
-  );
-}
-
-/**
- * 标题后的徽标位：版位里**顶端对齐**，徽标因此比标题略高、读作上标——它是
- * 对标题的注脚（管理员视角 / 等级），不是与标题并列的第二个名字。
- *
- * 版位两档，照 Figma 09-26 定稿：
- * - `sm`（24px）：标题徽标（Header_console_workforce）。20px 高的实底徽标只抬
- *   2px——品牌标题字大，徽标抬多了会脱离标题。
- * - `md`（32px）：产品等级（Header_product 的 Pro）。16px 高的小徽标抬得更明显，
- *   才读得出是挂在产品名上的角标。
- */
-function HeaderSuperscript({
-  box,
-  children,
-}: Readonly<{
-  box: "sm" | "md";
-  children: ReactNode;
-}>) {
-  return (
-    <span
-      data-slot="header-superscript"
-      className={cn(
-        "flex shrink-0 items-start",
-        box === "sm" ? "h-icon-lg" : "h-icon-xl",
-      )}
-    >
-      {children}
+      </HeaderBrandWordmark>
+      {badge ? (
+        typeof badge === "string" ? (
+          <ShellAdminBadge>{badge}</ShellAdminBadge>
+        ) : (
+          <HeaderSuperscript>{badge}</HeaderSuperscript>
+        )
+      ) : null}
     </span>
   );
 }
@@ -169,7 +148,7 @@ export function ShellHeaderDomain({
     <span
       data-slot="header-domain"
       className={cn(
-        "min-w-0 truncate whitespace-nowrap text-label-lg text-content-tertiary",
+        "min-w-0 truncate font-sans text-body-small text-muted-foreground",
         className,
       )}
     >
@@ -188,16 +167,13 @@ export interface ShellProductTitleProps {
   type?: ReactNode;
   /**
    * 等级徽标，如 `<StatusBadge tone="brand" size="sm">Pro</StatusBadge>`。用
-   * `size="sm"`（Figma 46×18 的紧凑角标）：标准尺寸挂在 20px 产品名旁边块头太大。
+   * `size="sm"` 保持徽标与字标的视觉层次。
    */
   tier?: ReactNode;
   className?: string | undefined;
 }
 
-/**
- * 单产品视角的产品标题组：标识 + 名称 + 类型 + 等级。名称用 heading-3；类型只是
- * 同字号限定语，显式取原子字号 xl。两者靠字体（品牌体 / 正文体）与颜色分主次。
- */
+/** @deprecated Use ShellProductBrand for linked product headers. This unlinked layout remains available to existing consumers. */
 export function ShellProductTitle({
   logoSrc,
   logoAlt = "",
@@ -211,26 +187,16 @@ export function ShellProductTitle({
       data-slot="header-product"
       className={cn("flex min-w-0 items-center gap-xs", className)}
     >
-      {logoSrc ? (
-        <img
-          src={logoSrc}
-          alt={logoAlt}
-          aria-hidden={logoAlt ? undefined : true}
-          width={24}
-          height={24}
-          draggable={false}
-          className="size-icon-lg shrink-0 object-contain"
-        />
-      ) : null}
-      <span className="truncate whitespace-nowrap font-brand text-heading-default text-foreground">
+      {logoSrc ? <HeaderBrandMark src={logoSrc} alt={logoAlt} /> : null}
+      <HeaderBrandWordmark className="truncate text-foreground">
         {name}
-      </span>
+      </HeaderBrandWordmark>
       {type ? (
-        <span className="truncate whitespace-nowrap font-brand text-heading-default text-muted-foreground">
+        <span className="truncate font-sans text-body-small text-muted-foreground">
           {type}
         </span>
       ) : null}
-      {tier ? <HeaderSuperscript box="md">{tier}</HeaderSuperscript> : null}
+      {tier ? <HeaderSuperscript>{tier}</HeaderSuperscript> : null}
     </span>
   );
 }

@@ -1,6 +1,6 @@
 # 01 使用契约
 
-适用版本：**DS 18.0.4** ｜ 更新：2026-11-10 ｜ 适用：所有 `@vxture/design-system` 消费方
+适用版本：**DS 18.1.0** ｜ 更新：2026-11-10 ｜ 适用：所有 `@vxture/design-system` 消费方
 
 Design System（DS）是 UI 的规则层、基准层和通用能力层。应用端负责业务语义组装，不重新定义基础控件、UI 引擎、设计 token 或通用模式。
 
@@ -130,8 +130,10 @@ registration group. Both groups align right and wrap safely as space narrows.
 Links retain 32px minimum height and keyboard focus styles; no policy icons,
 tooltips or brand link are displayed. Public portals use `layout="centered"`
 and supply Cookie policy plus registrations; tenant user centers omit both.
-Keep upper site navigation separate. Existing custom `children` remain supported
-when `legal` is absent.
+Keep upper site navigation separate. When the host already has a copyright string
+and a list of localized links, pass `copyright`, `links`, and `legalLabel` directly to `ShellFooter`.
+Links stay in the current tab unless `external: true` is provided. Existing custom `children`
+remain supported when structured content is absent. `ShellLegalFooter` remains available for existing imports.
 In a viewport frame, keep header and footer outside the scrolling content, or pass
 `footer` and `surface="user-center"` to `ShellViewport`.
 

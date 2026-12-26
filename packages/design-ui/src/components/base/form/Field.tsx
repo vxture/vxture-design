@@ -48,6 +48,8 @@ const LABEL_WIDTH_CLASS: Record<FieldLabelWidth, string> = {
 };
 
 const FieldDisplayContext = React.createContext(false);
+const FieldOrientationContext =
+  React.createContext<FieldOrientation>("vertical");
 
 const ORIENTATION_CLASS: Record<FieldOrientation, string> = {
   /** 默认：标签在上。 */
@@ -81,6 +83,7 @@ export function Field({
   labelWidth = "md",
   span,
   className,
+  children,
   ...props
 }: FieldProps) {
   const display = React.useContext(FieldDisplayContext);
@@ -101,6 +104,9 @@ export function Field({
         orientation === "labeled" &&
           "[&>[data-slot=field-label]]:col-start-1 sm:[&>[data-slot=field-label]]:justify-self-end",
         orientation === "labeled" &&
+          !display &&
+          "sm:[&>[data-slot=field-label]]:min-h-control-md sm:[&>[data-slot=field-label]]:self-start",
+        orientation === "labeled" &&
           "sm:[&>[data-slot=field-description]]:col-start-2 sm:[&>[data-slot=field-error]]:col-start-2",
         // 失效态经 data-invalid 从 Field 下发：标签随控件一起变色，
         // 只红输入框会让用户找不到是哪一行错了。
@@ -111,7 +117,11 @@ export function Field({
         className,
       )}
       {...props}
-    />
+    >
+      <FieldOrientationContext.Provider value={orientation}>
+        {children}
+      </FieldOrientationContext.Provider>
+    </div>
   );
 }
 
@@ -194,13 +204,31 @@ export function FieldLabel({
   children,
   ...props
 }: FieldLabelProps) {
+  const orientation = React.useContext(FieldOrientationContext);
+  const needsSeparator =
+    orientation === "labeled" &&
+    !(typeof children === "string" && /[:：]\s*$/.test(children));
+
   const text = (
     <Label
       data-slot={hint ? "field-label-text" : "field-label"}
       className={cn("w-fit", textRoles.label, className)}
       {...props}
     >
-      {children}
+      {needsSeparator ? (
+        <span>
+          {children}
+          <span
+            aria-hidden="true"
+            data-slot="field-label-separator"
+            className="hidden sm:inline"
+          >
+            :
+          </span>
+        </span>
+      ) : (
+        children
+      )}
       {required ? (
         <>
           <span aria-hidden="true" className="text-destructive-text">
