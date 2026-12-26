@@ -34,7 +34,8 @@ const controls = new Map([
 ]);
 const isDefault = (tag, value) =>
   value === controls.get(tag) ||
-  (["Button", "Toggle"].includes(tag) && value === "icon-default");
+  (["Button", "FileTrigger", "Toggle"].includes(tag) &&
+    value === "icon-default");
 
 export function inspect(source, file) {
   const sf = ts.createSourceFile(
@@ -134,7 +135,11 @@ export function inspect(source, file) {
       (file.endsWith("/ShellChrome.tsx") &&
         owner === "ShellUserPanelSections" &&
         tag === "Button" &&
-        size === "icon-xs");
+        size === "icon-xs") ||
+      (file.endsWith("/ShellHeaderParts.tsx") &&
+        owner === "ShellAdminBadge" &&
+        tag === "StatusBadge" &&
+        size === "sm");
     return approvedEmbedded;
   }
   function hasOverride(
