@@ -207,7 +207,7 @@ export function FieldLabel({
   const orientation = React.useContext(FieldOrientationContext);
   const needsSeparator =
     orientation === "labeled" &&
-    !(typeof children === "string" && /[:：]\s*$/.test(children));
+    !(typeof children === "string" && /[:\uFF1A]\s*$/.test(children));
 
   const text = (
     <Label
