@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.1.3
+
+- Reveal full scope names on hover or keyboard focus. Keep the scope name on its own line in abbreviated identity headers.
+
 ## 18.1.2
 
 - Align the desktop organization switcher to its parent panel with a slight overlap. Preserve stacked placement on narrow screens.

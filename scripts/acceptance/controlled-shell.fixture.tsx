@@ -26,6 +26,8 @@ import {
   ShellPanelContent,
   ShellPanelRow,
   ShellScopePanel,
+  ShellPanelHeader,
+  ShellScopeButton,
   ShellLegalFooter,
   type ThemeContextValue,
 } from "@vxture/design-system";
@@ -82,8 +84,24 @@ function Consumer() {
         </header>
         <div className="px-md">
           <Popover>
-            <PopoverTrigger render={<button>Current scope</button>} />
+            <PopoverTrigger
+              render={
+                <ShellScopeButton
+                  ariaLabel="Current scope"
+                  label="Ruyin Studio"
+                  labelTooltip="如影智能科技有限公司"
+                  contextLabel="default workspace"
+                />
+              }
+            />
             <ShellPanelContent aria-label="Current scope">
+              <ShellPanelHeader
+                lead="logo"
+                title="Ruyin Studio"
+                titleTooltip="如影智能科技有限公司"
+                titleAside="组织"
+                metaRows={[{ key: "workspace", content: "default workspace" }]}
+              />
               <ShellPanelRow label="First resource" value="10" />
               <ShellPanelRow label="Second resource" value="20" />
               <ShellScopePanel
@@ -95,7 +113,8 @@ function Consumer() {
                 groups={[
                   {
                     key: "organization",
-                    title: "Organization",
+                    title: "Ruyin Studio",
+                    titleTooltip: "如影智能科技有限公司",
                     options: [{ key: "default", label: "default workspace" }],
                   },
                 ]}

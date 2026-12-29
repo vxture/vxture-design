@@ -192,11 +192,39 @@ try {
   const scopeTrigger = page.getByRole("button", { name: "Current scope" });
   const scope = page.getByRole("dialog", { name: "Current scope" });
   const picker = page.getByRole("dialog", { name: "Choose scope" });
+  const fullName = page.getByRole("tooltip", { name: "如影智能科技有限公司" });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
+    if (width === 1440) {
+      await scopeTrigger.hover();
+      await fullName.waitFor();
+    }
     await scopeTrigger.click();
+    const name = scope.getByText("Ruyin Studio", { exact: true });
+    const titleWidth = await name.evaluate((label) => ({
+      available: label.clientWidth,
+      content: label.scrollWidth,
+    }));
+    assert.ok(
+      titleWidth.available >= titleWidth.content,
+      `Scope name truncated at viewport ${width}: ${JSON.stringify(titleWidth)}`,
+    );
+    if (width === 1440) {
+      await name.focus();
+      await fullName.waitFor();
+    }
     await scope.getByRole("button", { name: "Switch scope" }).click();
     await picker.getByRole("radio", { name: "default workspace" }).waitFor();
+    if (width === 1440) {
+      const groupName = picker.getByText("Ruyin Studio", { exact: true });
+      await groupName.hover();
+      await fullName.waitFor();
+      await page.screenshot({
+        path: resolve(out, "scope-short-name-tooltip.png"),
+      });
+      await picker.getByRole("radio", { name: "default workspace" }).hover();
+      await fullName.waitFor({ state: "hidden" });
+    }
     await picker.evaluate(async (panel) => {
       await Promise.all(
         panel.getAnimations().map((animation) => animation.finished),

@@ -285,6 +285,8 @@ export interface ShellPanelHeaderProps {
    */
   compact?: boolean | undefined;
   title: ReactNode;
+  /** Full name to reveal when the visible identity uses a short name. */
+  titleTooltip?: string | undefined;
   /** 标题右侧的贴标（认证状态之类），由调用方直接给节点——DS 不判断"什么算已认证"。 */
   titleAside?: ReactNode | undefined;
   /** Keep the identity title fully visible in a scope/resource panel. */
@@ -314,6 +316,7 @@ export function ShellPanelHeader({
   lead = "avatar",
   compact = false,
   title,
+  titleTooltip,
   titleAside,
   titleWrap = false,
   tone = "default",
@@ -382,6 +385,7 @@ export function ShellPanelHeader({
 
       <IdentityCopy
         name={title}
+        nameTooltip={titleTooltip}
         nameAside={titleAside}
         tone={tone}
         titleWrap={titleWrap}
@@ -1007,6 +1011,7 @@ export interface ShellScopeGroup {
   /** 组标识图标（组织、项目…）。 */
   icon?: IconName | undefined;
   title: ReactNode;
+  titleTooltip?: string | undefined;
   /** 标题右侧的附加块，通常是一枚类型标记（`<Badge>`）。 */
   titleAside?: ReactNode | undefined;
   /** 标题下一行的小字，通常是编号或标识码。 */
@@ -1144,9 +1149,10 @@ function ScopePanelBody({
                 lead={group.logoSrc ? "logo" : "icon"}
                 {...(group.logoSrc ? { avatarSrc: group.logoSrc } : {})}
                 compact
-                titleWrap
+                titleWrap={!group.titleTooltip}
                 {...(group.icon ? { icon: group.icon } : {})}
                 title={group.title}
+                titleTooltip={group.titleTooltip}
                 {...(group.titleAside ? { titleAside: group.titleAside } : {})}
                 tone={current ? "default" : "muted"}
                 metaRows={
@@ -1230,6 +1236,8 @@ export interface ShellScopeButtonProps {
   logoSrc?: string | undefined;
   icon?: IconName | undefined;
   label: ReactNode;
+  /** Full name exposed on hover or keyboard focus when the label is abbreviated. */
+  labelTooltip?: string | undefined;
   /** Optional secondary context, shown after a slash in body-small and a muted tone. */
   contextLabel?: ReactNode;
   /** 无障碍名/tooltip；label 是节点时必须给。 */
@@ -1263,6 +1271,7 @@ export const ShellScopeButton = React.forwardRef<
     appearance = "default",
     icon,
     label,
+    labelTooltip,
     contextLabel,
     logoSrc,
     ariaLabel,
@@ -1276,12 +1285,12 @@ export const ShellScopeButton = React.forwardRef<
   const { className, ...passthrough } = rest as ShellScopeButtonProps & {
     className?: string;
   };
-  return (
+  const button = (
     <Button
       ref={ref}
       variant="ghost"
       size="default"
-      title={ariaLabel}
+      title={labelTooltip ? undefined : ariaLabel}
       aria-label={ariaLabel}
       aria-expanded={active}
       onClick={onClick}
@@ -1334,6 +1343,16 @@ export const ShellScopeButton = React.forwardRef<
         <Icon name="chevron-down" size="xs" className="shrink-0" />
       ) : null}
     </Button>
+  );
+  return labelTooltip ? (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={button} />
+        <TooltipContent>{labelTooltip}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  ) : (
+    button
   );
 });
 
