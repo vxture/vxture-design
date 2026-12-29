@@ -14,6 +14,10 @@ import {
   AvatarFallback,
   AvatarImage,
   Icon,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
   cn,
 } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
@@ -124,34 +128,49 @@ export function IdentityCopy({
   name,
   secondary,
   nameAside,
+  nameTooltip,
   tone = "default",
   titleWrap = false,
 }: Readonly<{
   name: ReactNode;
   secondary?: ReactNode;
   nameAside?: ReactNode;
+  nameTooltip?: string | undefined;
   tone?: "default" | "muted";
   titleWrap?: boolean;
 }>) {
+  const nameLabel = (
+    <span
+      data-slot="identity-name"
+      tabIndex={nameTooltip ? 0 : undefined}
+      title={
+        !nameTooltip && (typeof name === "string" || typeof name === "number")
+          ? String(name)
+          : undefined
+      }
+      className={cn(
+        "min-w-0 flex-1",
+        titleWrap ? "whitespace-normal break-words text-balance" : "truncate",
+        textRoles.panelTitle,
+        tone === "muted" ? "text-muted-foreground" : "text-foreground",
+      )}
+    >
+      {name}
+    </span>
+  );
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-2xs">
       <span className="flex min-w-0 items-center justify-between gap-sm">
-        <span
-          data-slot="identity-name"
-          title={
-            typeof name === "string" || typeof name === "number"
-              ? String(name)
-              : undefined
-          }
-          className={cn(
-            "min-w-0 flex-1",
-            titleWrap ? "whitespace-normal break-words" : "truncate",
-            textRoles.panelTitle,
-            tone === "muted" ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {name}
-        </span>
+        {nameTooltip ? (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger render={nameLabel} />
+              <TooltipContent>{nameTooltip}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ) : (
+          nameLabel
+        )}
         {nameAside != null ? (
           <span className="shrink-0">{nameAside}</span>
         ) : null}
