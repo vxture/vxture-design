@@ -139,6 +139,9 @@ export function IdentityCopy({
   tone?: "default" | "muted";
   titleWrap?: boolean;
 }>) {
+  const asideWithSecondary = Boolean(nameTooltip && secondary != null);
+  const aside =
+    nameAside == null ? null : <span className="shrink-0">{nameAside}</span>;
   const nameLabel = (
     <span
       data-slot="identity-name"
@@ -171,16 +174,18 @@ export function IdentityCopy({
         ) : (
           nameLabel
         )}
-        {nameAside != null ? (
-          <span className="shrink-0">{nameAside}</span>
-        ) : null}
+        {asideWithSecondary ? null : aside}
       </span>{" "}
       {secondary != null ? (
         <span
           data-slot="identity-secondary"
-          className="flex min-w-0 flex-col gap-2xs text-body-small text-muted-foreground"
+          className={cn(
+            "flex min-w-0 gap-2xs text-body-small text-muted-foreground",
+            asideWithSecondary ? "items-start justify-between" : "flex-col",
+          )}
         >
           {secondary}
+          {asideWithSecondary ? aside : null}
         </span>
       ) : null}
     </span>

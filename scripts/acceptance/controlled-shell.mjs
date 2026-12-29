@@ -201,8 +201,13 @@ try {
     }
     await scopeTrigger.click();
     const name = scope.getByText("Ruyin Studio", { exact: true });
+    const titleWidth = await name.evaluate((label) => ({
+      available: label.clientWidth,
+      content: label.scrollWidth,
+    }));
     assert.ok(
-      await name.evaluate((label) => label.clientWidth >= label.scrollWidth),
+      titleWidth.available >= titleWidth.content,
+      `Scope name truncated at viewport ${width}: ${JSON.stringify(titleWidth)}`,
     );
     if (width === 1440) {
       await name.focus();
