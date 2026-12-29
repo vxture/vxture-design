@@ -20,3 +20,27 @@
 .vx-panel-dock[data-open=false]>.vx-panel-dock-inner{opacity:0;transition:opacity var(--transition-duration-fast) var(--ease-exit)}
 @starting-style{.vx-panel-dock[data-open=true]{width:0}.vx-panel-dock[data-open=true]>.vx-panel-dock-inner{opacity:0}}
 @media(prefers-reduced-motion:reduce){.vx-panel-dock,.vx-panel-dock-inner,.vx-panel-dock[data-open=false]>.vx-panel-dock-inner{transition:none}}
+
+/* Shortcut and group columns share tracks on desktop. Phones keep shortcuts
+   in a compact grid and stack the longer groups. */
+:is([data-slot="launcher-shortcuts"], [data-slot="launcher-groups"]) {
+  grid-template-columns: var(--vx-launcher-tracks);
+}
+:is([data-slot="launcher-shortcuts"], [data-slot="launcher-groups"]) > * + * {
+  border-inline-start: var(--border-width-thin) dashed var(--stroke-subtle);
+}
+@media (max-width: 479px) {
+  [data-slot="launcher-shortcuts"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-xs);
+  }
+  [data-slot="launcher-shortcuts"]:has(> :only-child),
+  [data-slot="launcher-groups"] { grid-template-columns: minmax(0, 1fr); }
+  [data-slot="launcher-shortcuts"] > :nth-child(odd) { border-inline-start: 0; }
+  [data-slot="launcher-groups"] > section + section {
+    border-inline-start: 0;
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: var(--border-width-thin) dashed var(--stroke-subtle);
+  }
+}

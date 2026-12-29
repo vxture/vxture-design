@@ -355,6 +355,34 @@ try {
         assert.match(await shortcut.textContent(), /\+\s*K/);
         result.status = "passed";
       }
+  const launcherTrigger = page
+    .locator("#c-ShellLauncher")
+    .getByRole("button", { name: "功能域", exact: true });
+  await launcherTrigger.click();
+  const launcherPanel = page.getByRole("dialog", { name: "功能导航" });
+  const launcherGeometry = () =>
+    launcherPanel.evaluate((panel) => {
+      const shortcuts = panel.querySelector('[data-slot="launcher-shortcuts"]');
+      const groups = panel.querySelector('[data-slot="launcher-groups"]');
+      return {
+        shortcuts:
+          getComputedStyle(shortcuts).gridTemplateColumns.split(" ").length,
+        groups: getComputedStyle(groups).gridTemplateColumns.split(" ").length,
+        divider: getComputedStyle(groups.children[1]).borderBlockStartWidth,
+        fits: panel.scrollWidth <= panel.clientWidth,
+      };
+    });
+  const wide = await launcherGeometry();
+  assert.equal(wide.groups, 4);
+  assert.equal(wide.shortcuts, 4);
+  await page.setViewportSize({ width: 390, height: 900 });
+  const narrow = await launcherGeometry();
+  assert.equal(narrow.shortcuts, 2);
+  assert.equal(narrow.groups, 1);
+  assert.ok(parseFloat(narrow.divider) > 0);
+  assert.equal(narrow.fits, true);
+  await page.keyboard.press("Escape");
+
   await page.setViewportSize({ width: 1868, height: 893 });
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";

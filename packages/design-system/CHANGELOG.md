@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.1.1
+
+- Stack Launcher groups with shared panel dividers on narrow screens while retaining the shortcut row.
+
 ## 18.1.0
 
 - Add shared conversation surfaces and an operations domain badge.

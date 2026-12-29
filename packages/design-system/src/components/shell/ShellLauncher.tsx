@@ -4,7 +4,7 @@
  * @layer Presentation
  * @category Components - Shell
  */
-import { type ElementType } from "react";
+import { type CSSProperties, type ElementType } from "react";
 import { useShellPanelControl, type ShellPanelControl } from "./panel-control";
 import { Icon, Popover, PopoverTrigger, cn } from "@vxture/design-ui";
 import type { IconName } from "@vxture/design-ui";
@@ -59,7 +59,7 @@ export function ShellLauncher({
 }: ShellLauncherProps) {
   const [open, setOpen] = useShellPanelControl(control);
   const columns = Math.max(1, groups.length, items.length);
-  const tracks = { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
+  const tracks = `repeat(${columns}, minmax(0, 1fr))`;
   const tagTone = {
     neutral: "text-muted-foreground",
     brand: "text-primary-text",
@@ -125,17 +125,16 @@ export function ShellLauncher({
         <ShellPanelContent
           align={align}
           aria-label={panelLabel}
-          style={{
-            width: `calc(${columns} * (var(--spacing-media-3xl) + var(--space-lg)) + var(--space-lg))`,
-          }}
+          style={
+            {
+              width: `calc(${columns} * (var(--spacing-media-3xl) + var(--space-lg)) + var(--space-lg))`,
+              "--vx-launcher-tracks": tracks,
+            } as CSSProperties
+          }
           className="max-w-[calc(100vw-var(--space-lg)*2)] bg-gradient-to-b from-gradient-card-from to-gradient-card-to"
         >
           {items.length ? (
-            <div
-              data-slot="launcher-shortcuts"
-              style={tracks}
-              className="grid divide-x divide-dashed divide-stroke-subtle"
-            >
+            <div data-slot="launcher-shortcuts" className="grid">
               {items.map((item) => (
                 <div key={item.key} className="min-w-0 px-xs">
                   {row(item)}
@@ -147,11 +146,7 @@ export function ShellLauncher({
             <div className="border-t border-dashed border-stroke-subtle" />
           ) : null}
           {groups.length ? (
-            <div
-              data-slot="launcher-groups"
-              style={tracks}
-              className="grid divide-x divide-dashed divide-stroke-subtle"
-            >
+            <div data-slot="launcher-groups" className="grid">
               {groups.map((group) => (
                 <section key={group.key} className="min-w-0 px-xs">
                   <h3 className="mb-md px-sm text-body-small font-normal text-muted-foreground">
