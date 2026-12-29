@@ -1017,7 +1017,7 @@ export interface ShellScopeGroup {
 export interface ShellScopePanelProps extends ShellPanelControl {
   /** Omit for inline presentation; provide a ref-forwarding trigger for the standard popover. */
   trigger?: React.ReactElement;
-  /** Align to the entry bottom beside its parent, or open beneath the parent below the DS large breakpoint. */
+  /** Align to the parent panel's bottom, or stack beneath it on narrow screens. */
   placement?: "adjacent";
   /** Visible status content while there are no scope groups to render. */
   emptyContent?: ReactNode;
@@ -1071,11 +1071,13 @@ export function ShellScopePanel({
   const { isLg } = useBreakpoint();
   const adjacent = placement === "adjacent";
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const adjacentAnchor = React.useCallback(
-    () =>
-      triggerRef.current?.closest('[data-slot="popover-content"]') ??
-      triggerRef.current,
+  const parentPanel = React.useCallback(
+    () => triggerRef.current?.closest('[data-slot="popover-content"]') ?? null,
     [],
+  );
+  const adjacentAnchor = React.useCallback(
+    () => parentPanel() ?? triggerRef.current,
+    [parentPanel],
   );
   if (!trigger) return <ScopePanelBody {...props} />;
   return (
@@ -1083,10 +1085,10 @@ export function ShellScopePanel({
       <PopoverTrigger render={trigger} ref={triggerRef} />
       <ShellPanelContent
         aria-label={props.ariaLabel}
-        anchor={adjacent && !isLg ? adjacentAnchor : undefined}
+        anchor={adjacent ? adjacentAnchor : undefined}
         side={adjacent && !isLg ? "bottom" : "right"}
         align={adjacent && isLg ? "end" : "start"}
-        sideOffset={8}
+        sideOffset={adjacent && isLg ? () => (parentPanel() ? -8 : 8) : 8}
         collisionPadding={8}
         onClick={adjacent ? (event) => event.stopPropagation() : undefined}
       >

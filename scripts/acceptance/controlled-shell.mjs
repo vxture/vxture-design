@@ -189,11 +189,42 @@ try {
   assert.throws(() => assert.equal(actualGap, "4px"));
   await wrong.evaluate((e) => e.remove());
   report.negativeControls.push("action-gap-drift-rejected");
+  const scopeTrigger = page.getByRole("button", { name: "Current scope" });
+  const scope = page.getByRole("dialog", { name: "Current scope" });
+  const picker = page.getByRole("dialog", { name: "Choose scope" });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await scopeTrigger.click();
+    await scope.getByRole("button", { name: "Switch scope" }).click();
+    await picker.getByRole("radio", { name: "default workspace" }).waitFor();
+    await picker.evaluate(async (panel) => {
+      await Promise.all(
+        panel.getAnimations().map((animation) => animation.finished),
+      );
+    });
+    const parent = await scope.boundingBox();
+    const child = await picker.boundingBox();
+    assert.ok(parent && child);
+    if (width === 1440) {
+      assert.ok(
+        Math.abs(child.y + child.height - parent.y - parent.height) <= 1,
+      );
+      assert.ok(Math.abs(parent.x + parent.width - child.x - 8) <= 1);
+    } else {
+      assert.ok(child.y >= parent.y + parent.height);
+      assert.ok(child.x >= 0 && child.x + child.width <= width);
+    }
+    await page.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
+    await page.keyboard.press("Escape");
+    await scope.waitFor({ state: "hidden" });
+  }
   assert.deepEqual(errors, []);
   report.interactions = [
     "controlled-group-and-scope-reset",
     "ime-enter",
     "viewport-feedback",
+    "scope-panels-align-at-bottom-or-stack",
   ];
   report.passed = true;
 } catch (error) {
