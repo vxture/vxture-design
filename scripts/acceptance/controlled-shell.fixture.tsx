@@ -21,6 +21,11 @@ import {
   ShellPreferencePanel,
   ShellDock,
   ContentWidthProvider,
+  Popover,
+  PopoverTrigger,
+  ShellPanelContent,
+  ShellPanelRow,
+  ShellScopePanel,
   ShellLegalFooter,
   type ThemeContextValue,
 } from "@vxture/design-system";
@@ -75,6 +80,30 @@ function Consumer() {
             onClick={() => setCount((c) => c + 1)}
           />
         </header>
+        <div className="px-md">
+          <Popover>
+            <PopoverTrigger render={<button>Current scope</button>} />
+            <ShellPanelContent aria-label="Current scope">
+              <ShellPanelRow label="First resource" value="10" />
+              <ShellPanelRow label="Second resource" value="20" />
+              <ShellScopePanel
+                placement="adjacent"
+                ariaLabel="Choose scope"
+                trigger={
+                  <ShellPanelRow label="Switch scope" onClick={() => {}} />
+                }
+                groups={[
+                  {
+                    key: "organization",
+                    title: "Organization",
+                    options: [{ key: "default", label: "default workspace" }],
+                  },
+                ]}
+                value="default"
+              />
+            </ShellPanelContent>
+          </Popover>
+        </div>
         <main className="flex min-w-0 flex-wrap gap-md p-md">
           <div className="hidden w-sidebar-expanded md:block">
             <ShellSidebarNav
