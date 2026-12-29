@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.1.2
+
+- Align the desktop organization switcher to its parent panel with a slight overlap. Preserve stacked placement on narrow screens.
+
 ## 18.1.1
 
 - Stack Launcher groups with shared panel dividers on narrow screens while retaining the shortcut row.
