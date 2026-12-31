@@ -106,6 +106,12 @@ CI 安装私有包：`actions/setup-node` 配 `registry-url: https://npm.pkg.git
 
 DS 提供 `.vx-brand-lockup` / `.vx-brand-mark` / `.vx-brand-name` / `.vx-brand-local-name` / `.vx-brand-separator` 五个组合类，只承载品牌字体、间距、颜色和图标尺寸基线。应用端可组合表达品牌上下文，不得重新定义其中任何基线；现有类不够先扩 DS。
 
+Use `ShellProductBrand recipe="application"` for product workspaces, including
+the product home. The product wordmark uses the 18 px text token with the 32 px
+brand control. `ShellBrandIdentity recipe="public"` uses the 24 px wordmark
+for portal and gate pages. The platform wordmark also uses 24 px in the
+application. In each recipe the artwork remains 24 px.
+
 ## 8. Portal and tenant user-center frames
 
 Public headers use `ShellHeader layout="centered"`: usable width caps at 1536px.
