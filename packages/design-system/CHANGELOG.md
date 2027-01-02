@@ -1,5 +1,9 @@
 # @vxture/design-system — 更新日志
 
+## 18.1.4
+
+- Use the 18px product wordmark in application headers, with 24px public and platform wordmarks and unchanged 32px header controls.
+
 ## 18.1.3
 
 - Reveal full scope names on hover or keyboard focus. Keep the scope name on its own line in abbreviated identity headers.

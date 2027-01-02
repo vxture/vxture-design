@@ -3403,7 +3403,9 @@ function ShellHeaderPartsDemo() {
         <div className="w-full" data-header-example="product">
           <ShellHeader
             surface="background"
-            leading={<ShellProductBrand {...product} tier="PRO" />}
+            leading={
+              <ShellProductBrand {...product} label="示例产品" tier="PRO" />
+            }
           />
         </div>
       </Row>

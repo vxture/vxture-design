@@ -561,6 +561,24 @@ try {
   await page.evaluate(() => {
     document.documentElement.className = "vx-font-default density-default";
   });
+  const wordmarks = await page
+    .locator("[data-header-example] .vx-identity-brand > .vx-header-wordmark")
+    .evaluateAll((marks) =>
+      marks.map((mark) => ({
+        example: mark.closest("[data-header-example]").dataset.headerExample,
+        size: getComputedStyle(mark).fontSize,
+        control: getComputedStyle(mark.parentElement).blockSize,
+        artwork: getComputedStyle(mark.parentElement.querySelector("img"))
+          .inlineSize,
+      })),
+    );
+  assert.deepEqual(wordmarks, [
+    { example: "gate", size: "24px", control: "32px", artwork: "24px" },
+    { example: "gate", size: "24px", control: "32px", artwork: "24px" },
+    { example: "product", size: "18px", control: "32px", artwork: "24px" },
+    { example: "management", size: "24px", control: "32px", artwork: "24px" },
+  ]);
+  report.headerWordmarks = wordmarks;
   for (const id of [
     "c-InputOTP",
     "c-Field",

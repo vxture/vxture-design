@@ -33,7 +33,7 @@
  */
 @layer components {
   .vx-brand-identity { display: inline-flex; align-items: center; min-inline-size: 0; }
-  /* Public and application headers share the Ruyin wordmark typography. */
+  /* Public and platform wordmarks use the shared brand baseline. */
   .vx-identity-brand,
   .vx-header-wordmark,
   .vx-brand-name {
@@ -47,6 +47,9 @@
   .vx-identity-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vx-identity-platform { flex: none; color: var(--primary-text, var(--primary)); }
   .vx-identity-product { color: var(--foreground); }
+  .vx-identity-product[data-brand-recipe="application"] > .vx-header-wordmark {
+    font-size: var(--vx-text-lg);
+  }
   .vx-identity-divider { flex: none; inline-size: var(--border-width-thin); block-size: var(--spacing-icon-md); margin-inline: var(--space-md); background: color-mix(in srgb, var(--muted-foreground) 55%, var(--border)); }
   .vx-identity-brand:focus-visible { outline: var(--border-width-medium) solid var(--ring); outline-offset: var(--spacing-xs); border-radius: var(--radius-sm); }
   .vx-brand-lockup {

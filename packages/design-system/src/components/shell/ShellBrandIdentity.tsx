@@ -107,7 +107,7 @@ export interface ShellBrandIdentityProps {
   readonly recipe?: ShellBrandRecipe;
 }
 
-/** One platform/product lockup. Public and application placements share the same DS wordmark. */
+/** Platform and product identity use the typography of the selected Header recipe. */
 export function ShellBrandIdentity({
   product,
   recipe = "application",
